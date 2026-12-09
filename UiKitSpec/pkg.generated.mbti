@@ -1,0 +1,131 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitSpec"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn badge_spec() -> ComponentSpec
+
+pub fn button_spec() -> ComponentSpec
+
+pub fn card_spec() -> ComponentSpec
+
+pub fn checkbox_spec() -> ComponentSpec
+
+pub fn core_component_specs() -> Array[ComponentSpec]
+
+pub fn switch_spec() -> ComponentSpec
+
+pub fn tabs_spec() -> ComponentSpec
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ActionSource {
+  User
+  Agent
+  Programmatic
+}
+pub fn ActionSource::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AgentActionResult {
+  Ok(@json.Json)
+  Denied(String)
+  NotFound(String)
+  InvalidAction(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AgentNodeSnapshot {
+  id : String
+  component : String
+  role : String
+  label : String
+  disabled : Bool
+  state : Map[String, @json.Json]
+  actions : Array[String]
+}
+pub fn AgentNodeSnapshot::to_json(Self) -> @json.Json
+
+pub struct AgentRegistry {
+  // private fields
+}
+pub fn AgentRegistry::act(Self, String, String, payload? : @json.Json, source? : ActionSource) -> AgentActionResult
+pub fn AgentRegistry::new() -> Self
+pub fn AgentRegistry::query(Self, component? : String, role? : String) -> Array[AgentNodeSnapshot]
+pub fn AgentRegistry::register(Self, String, AgentTarget) -> Unit
+pub fn AgentRegistry::snapshot(Self) -> Array[AgentNodeSnapshot]
+pub fn AgentRegistry::snapshot_json(Self) -> @json.Json
+pub fn AgentRegistry::unregister(Self, String) -> Unit
+
+pub struct AgentTarget {
+  snapshot : () -> AgentNodeSnapshot
+  invoke : (String, @json.Json, ActionSource) -> AgentActionResult
+}
+pub fn AgentTarget::new(snapshot~ : () -> AgentNodeSnapshot, invoke~ : (String, @json.Json, ActionSource) -> AgentActionResult) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ComponentMeta {
+  role : String
+  states : Array[String]
+  focusable : Bool
+  native_widget : Int32
+}
+pub fn ComponentMeta::new(role? : String, states? : Array[String], focusable? : Bool, native_widget? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ComponentSpec {
+  name : String
+  js_name : String
+  meta : ComponentMeta
+  slots : Array[SlotSpec]
+  props : Array[PropSpec]
+  events : Array[EventSpec]
+  actions : Array[String]
+}
+pub fn ComponentSpec::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EventSpec {
+  name : String
+  payload : ValueType
+}
+pub fn EventSpec::new(String, payload? : ValueType) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PropSpec {
+  name : String
+  ty : ValueType
+  optional : Bool
+  is_slot : Bool
+}
+pub fn PropSpec::slot(String) -> Self
+pub fn PropSpec::value(String, ty? : ValueType, optional? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SlotSpec {
+  name : String
+  part_key : String
+  role : String
+}
+pub fn SlotSpec::new(String, part_key? : String, role? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ValueType {
+  Bool
+  Int
+  Float
+  Text
+  Void
+  Json
+}
+pub fn ValueType::name(Self) -> String
+
+// Type aliases
+
+// Traits

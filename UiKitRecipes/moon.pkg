@@ -1,0 +1,8 @@
+// 236-key component part recipes SSOT & DesignSystemSpec presets (`native+js`).
+import {
+  "opraying/tailwind/Tailwind" @tw_compiler,
+  "opraying/tailwind/TailwindMerge" @tw_merge,
+  "opraying/tailwind/TailwindTokens" @tw,
+}
+
+supported_targets = "native+js"

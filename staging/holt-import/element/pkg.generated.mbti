@@ -1,0 +1,2884 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "holt/core/element"
+
+import {
+  "holt/core",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/reactive/Reactive",
+}
+
+// Values
+pub const ALERT_ACTIONS_TS : String = "{ id: string; label: string; role?: \"default\" | \"cancel\" | \"destructive\" }[]"
+
+pub const FIRST_PART_ID : Int32 = 0x40000000
+
+pub const GESTURE_PRESS_MS : Double = 300.0
+
+pub const GUEST_CALL_EVENT : String = "__call"
+
+pub const HOVER_CARD_CLOSE_DELAY : Double = 300.0
+
+pub const HOVER_CARD_OPEN_DELAY : Double = 600.0
+
+pub const LONG_PRESS_MS : Double = 500.0
+
+pub const MOTION_DAMPING : Double = 28.0
+
+pub const MOTION_MASS : Double = 1.0
+
+pub const MOTION_STIFFNESS : Double = 220.0
+
+pub const NO_STYLE : Int32 = -1
+
+pub const OVERLAY_POSITION_TS : String = "{ placement: \"top\" | \"bottom\" | \"left\" | \"right\" | \"center\"; x: number; y: number; width: number; height: number; availableWidth: number; availableHeight: number }"
+
+pub const PRESENCE_MAX_WAIT_MS : Double = 2000.0
+
+pub const REVEAL_MS : Double = 265.0
+
+pub const SHEET_IN_MS : Double = 280.0
+
+pub const SHEET_MOTION_MS : Double = 350.0
+
+pub const SHEET_OUT_MS : Double = 200.0
+
+pub const SLIDER_FALLBACK_LENGTH : Double = 100.0
+
+pub const STATE_CHECKED : Int32 = 2
+
+pub const STATE_DISABLED : Int32 = 1
+
+pub const STATE_EXPANDED : Int32 = 512
+
+pub const STATE_FOCUSED : Int32 = 16
+
+pub const STATE_FOCUS_VISIBLE : Int32 = 64
+
+pub const STATE_FOCUS_WITHIN : Int32 = 32
+
+pub const STATE_HIGHLIGHTED : Int32 = 1024
+
+pub const STATE_HOVERED : Int32 = 128
+
+pub const STATE_INDETERMINATE : Int32 = 4
+
+pub const STATE_PRESSED : Int32 = 256
+
+pub const STATE_SELECTED : Int32 = 8
+
+pub const VIRTUAL_ROWS_PAGE : Int32 = 10
+
+pub fn accordion_next(Array[String], String, multiple~ : Bool, collapsible? : Bool) -> Array[String]
+
+pub fn avatar_initials(String) -> String
+
+pub fn ax_role_name(Int32) -> String
+
+pub fn calendar_config_of(Props) -> CalendarConfig
+
+pub fn calendar_config_specs() -> Array[PropSpec]
+
+pub fn calendar_days_in_month(Int32, Int32) -> Int32
+
+pub fn calendar_first_shown(CalDate, Int32) -> CalDate
+
+pub fn calendar_format(Int32, Int32, Int32) -> String
+
+pub fn calendar_is_leap(Int32) -> Bool
+
+pub fn calendar_parse(String) -> (Int32, Int32, Int32)?
+
+pub let calendar_value_ts : String
+
+pub fn calendar_week_count(CalDate, Int32) -> Int32
+
+pub fn calendar_weeks(CalDate, Int32) -> Array[Array[CalDate]]
+
+pub fn component_meta(String) -> ComponentMeta
+
+pub fn component_methods(String) -> Array[MethodSpec]
+
+pub fn component_methods_json(String) -> @json.Json
+
+pub fn component_ts_types() -> Array[String]
+
+pub let date_matcher_ts : String
+
+pub fn generate_dts_declarations() -> String
+
+pub fn generate_effect_ui_declarations() -> String
+
+pub fn generate_effect_ui_mbt_declarations_shards() -> Array[(String, String)]
+
+pub fn group_context(GroupKind) -> TreeContext[Group]
+
+pub fn guest_fn_of_json(@json.Json) -> Int32?
+
+pub fn is_number_text(String) -> Bool
+
+pub fn is_render_slot_name(String) -> Bool
+
+pub fn join_values(Array[String]) -> String
+
+pub fn js_handler_name(String) -> String
+
+pub fn js_prop_name(String) -> String
+
+pub fn json_of_text(String) -> @json.Json?
+
+pub fn json_text(@json.Json) -> String
+
+pub fn list_sticky_indices(PropValue?) -> Array[UInt32]
+
+pub fn method_number(Array[PropValue?], Int32) -> Double?
+
+pub fn method_string(Array[PropValue?], Int32) -> String?
+
+pub fn native_widget_kind_by_name(String) -> Int32
+
+pub fn normalize_number_text(String) -> String
+
+pub fn number_text(Double) -> String
+
+pub fn numeric_can_step_text(String, Bool, Double, Double?, Double?) -> Bool
+
+pub fn numeric_clamp_to(Double, Double?, Double?) -> Double
+
+pub fn numeric_decimals(Double) -> Int32
+
+pub fn numeric_offset(Double, Double) -> Double
+
+pub fn numeric_step_text(String, Bool, Double, Double?, Double?) -> String?
+
+pub fn numeric_steps(Double, Double) -> Double
+
+pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement~ : String, align~ : String, offset~ : Double, margin~ : Double) -> (Double, Double, String)
+
+pub fn overlay_position_event(OverlayPosition) -> EmittedEvent
+
+pub fn overlay_room(Double, Double, Double, Double, Double, Double, side~ : String, offset~ : Double, margin~ : Double) -> (Double, Double)
+
+pub fn parse_number(String) -> Double?
+
+pub fn render_slot_name(String, String) -> String
+
+pub fn row_offsets(Array[Double]) -> Array[Double]
+
+pub fn row_reveal_offset(Array[Double], Int32, Double, Double) -> Double?
+
+pub fn rows_overlapping(Array[Double], Double, Double) -> (Int32, Int32)
+
+pub fn rows_within(Array[Double], Double, Double) -> (Int32, Int32)
+
+pub fn sheet_away(String, Double, Double) -> (Double, Double)
+
+pub fn split_values(String) -> Array[String]
+
+pub fn time_field_into(Element, Scope, TimeFieldConfig, () -> TimeOfDay, (TimeOfDay) -> Unit) -> Element
+
+// Errors
+
+// Types and methods
+pub(all) struct Accordion {
+  mark : Unit
+}
+pub fn Accordion::component_spec() -> ComponentSpec
+pub fn Accordion::new() -> Self
+pub fn Accordion::register(Registry) -> Result[Unit, String]
+pub fn Accordion::view(Props, Scope) -> Element
+pub impl Component for Accordion
+
+pub(all) struct AccordionHeader {
+  mark : Unit
+}
+pub fn AccordionHeader::component_spec() -> ComponentSpec
+pub fn AccordionHeader::new() -> Self
+pub fn AccordionHeader::register(Registry) -> Result[Unit, String]
+pub fn AccordionHeader::view(Props, Scope) -> Element
+pub impl Component for AccordionHeader
+
+pub(all) struct AccordionItem {
+  mark : Unit
+}
+pub fn AccordionItem::component_spec() -> ComponentSpec
+pub fn AccordionItem::new() -> Self
+pub fn AccordionItem::register(Registry) -> Result[Unit, String]
+pub fn AccordionItem::view(Props, Scope) -> Element
+pub impl Component for AccordionItem
+
+pub(all) struct AccordionPanel {
+  mark : Unit
+}
+pub fn AccordionPanel::component_spec() -> ComponentSpec
+pub fn AccordionPanel::new() -> Self
+pub fn AccordionPanel::register(Registry) -> Result[Unit, String]
+pub fn AccordionPanel::view(Props, Scope) -> Element
+pub impl Component for AccordionPanel
+
+pub(all) struct AccordionTrigger {
+  mark : Unit
+}
+pub fn AccordionTrigger::component_spec() -> ComponentSpec
+pub fn AccordionTrigger::new() -> Self
+pub fn AccordionTrigger::register(Registry) -> Result[Unit, String]
+pub fn AccordionTrigger::view(Props, Scope) -> Element
+pub impl Component for AccordionTrigger
+
+pub struct AlertBook {
+  // private fields
+}
+pub fn AlertBook::new() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AlertButton {
+  label : String
+  role : AlertRole
+}
+
+pub(all) struct AlertDialog {
+  mark : Unit
+}
+pub fn AlertDialog::component_spec() -> ComponentSpec
+pub fn AlertDialog::new() -> Self
+pub fn AlertDialog::register(Registry) -> Result[Unit, String]
+pub fn AlertDialog::view(Props, Scope) -> Element
+pub impl Component for AlertDialog
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AlertRequest {
+  id : Int32
+  title : String
+  message : String
+  buttons : Array[AlertButton]
+  sheet : Bool
+  cancelable : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AlertRole {
+  RegularAction
+  CancelAction
+  DestructiveAction
+}
+pub fn AlertRole::ordinal(Self) -> Int32
+
+pub struct Ambient {
+  // private fields
+}
+
+pub struct AnimBook {
+  // private fields
+}
+pub fn AnimBook::new() -> Self
+pub fn AnimBook::waiting(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AnimCurve {
+  Spring(stiffness~ : Double, damping~ : Double, velocity~ : Double?)
+  Timing(duration_ms~ : Double, easing~ : Int32, delay_ms~ : Double)
+}
+pub fn AnimCurve::spring(stiffness? : Double, damping? : Double, velocity? : Double) -> Self
+pub fn AnimCurve::timing(Double, easing? : Int32, delay_ms? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AnimProp {
+  Opacity
+  TranslateX
+  TranslateY
+  Scale
+  ScaleX
+  ScaleY
+  Rotate
+  Width
+  Height
+}
+pub fn AnimProp::prop_id(Self) -> Int32
+
+pub(all) struct Avatar {
+  mark : Unit
+}
+pub fn Avatar::component_spec() -> ComponentSpec
+pub fn Avatar::new() -> Self
+pub fn Avatar::register(Registry) -> Result[Unit, String]
+pub fn Avatar::view(AvatarProps, Scope) -> Element
+pub impl Component for Avatar
+
+pub(all) struct AvatarGroup {
+  mark : Unit
+}
+pub fn AvatarGroup::clamp_limit(Double) -> Int32
+pub fn AvatarGroup::clamp_total(Double) -> Int32
+pub fn AvatarGroup::component_spec() -> ComponentSpec
+pub fn AvatarGroup::new() -> Self
+pub fn AvatarGroup::register(Registry) -> Result[Unit, String]
+pub fn AvatarGroup::view(AvatarGroupProps, Scope) -> Element
+pub impl Component for AvatarGroup
+
+pub(all) struct AvatarGroupProps {
+  limit : Prop[Double]
+  total : Prop[Double?]
+  accessibility_label : Prop[String?]
+  item_class : Prop[Int32]
+  overflow_class : Prop[Int32]
+  overflow_accessibility_label : Prop[String?]
+}
+pub fn AvatarGroupProps::default() -> Self
+
+pub(all) struct AvatarProps {
+  src : Prop[String?]
+  name : Prop[String?]
+  accessibility_label : Prop[String?]
+  fallback_delay : Prop[Double]
+  show_initials : Prop[Bool]
+  image_class : Prop[Int32]
+  fallback_class : Prop[Int32]
+  initials_class : Prop[Int32]
+}
+pub fn AvatarProps::default() -> Self
+
+pub struct AxAction {
+  name : String
+  label : String
+  // private fields
+}
+
+type AxExtra
+
+pub(all) struct Badge {
+  mark : Unit
+}
+pub fn Badge::component_spec() -> ComponentSpec
+pub fn Badge::new() -> Self
+pub fn Badge::register(Registry) -> Result[Unit, String]
+pub fn Badge::view(BadgeProps, Scope) -> Element
+pub impl Component for Badge
+
+pub(all) struct BadgeProps {
+  label : Prop[String?]
+  label_class : Prop[Int32]
+  accessibility_label : Prop[String?]
+}
+
+pub(all) struct BarContext {
+  disabled : () -> Bool
+  horizontal : Bool?
+  roving : () -> Roving?
+}
+
+pub(all) struct Button {
+  mark : Unit
+}
+pub fn Button::component_spec() -> ComponentSpec
+pub fn Button::new() -> Self
+pub fn Button::press(ButtonProps) -> ButtonEvent?
+pub fn Button::register(Registry) -> Result[Unit, String]
+pub fn Button::view(ButtonProps, Scope) -> Element
+pub impl Component for Button
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ButtonEvent {
+  Press
+  PressDown
+  PressUp
+}
+pub fn ButtonEvent::name(Self) -> String
+
+pub(all) struct ButtonProps {
+  disabled : Prop[Bool]
+  selected : Prop[Bool]
+  accessibility_label : Prop[String?]
+}
+pub fn ButtonProps::default() -> Self
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct CalDate {
+  year : Int32
+  month : Int32
+  day : Int32
+}
+pub fn CalDate::add_days(Self, Int32) -> Self
+pub fn CalDate::add_months(Self, Int32) -> Self
+pub fn CalDate::at_wall(Double, Double) -> Self
+pub fn CalDate::days(Self) -> Int32
+pub fn CalDate::first_of_month(Self) -> Self
+pub fn CalDate::from_days(Int32) -> Self
+pub fn CalDate::iso(Self) -> String
+pub fn CalDate::new(Int32, Int32, Int32) -> Self?
+pub fn CalDate::parse(String) -> Self?
+pub fn CalDate::weekday(Self) -> Int32
+
+pub(all) struct Calendar {
+  mark : Unit
+}
+pub fn Calendar::component_spec() -> ComponentSpec
+pub fn Calendar::new() -> Self
+pub fn Calendar::register(Registry) -> Result[Unit, String]
+pub fn Calendar::view(CalendarProps, Scope) -> Element
+pub impl Component for Calendar
+
+pub(all) struct CalendarConfig {
+  number_of_months : Prop[Int32]
+  first_day_of_week : Prop[Int32]
+  disabled_matcher : Prop[DateMatcher?]
+  year_range : Prop[(Int32, Int32)?]
+  previous_accessibility_label : Prop[String?]
+  next_accessibility_label : Prop[String?]
+  header_class : Prop[Int32]
+  body_class : Prop[Int32]
+  month_class : Prop[Int32]
+  row_class : Prop[Int32]
+  item_class : Prop[Int32]
+  render_item : Prop[Bool]
+}
+pub fn CalendarConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CalendarDate {
+  Single(CalDate?)
+  Range(CalDate?, CalDate?)
+}
+pub fn CalendarDate::end(Self) -> CalDate?
+pub fn CalendarDate::from_json(@json.Json) -> Result[Self, String]
+pub fn CalendarDate::is_complete(Self) -> Bool
+pub fn CalendarDate::marks(Self, CalDate) -> CalendarMarks
+pub fn CalendarDate::picked(Self, CalDate) -> Self
+pub fn CalendarDate::shaped(Self, Bool) -> Self
+pub fn CalendarDate::start(Self) -> CalDate?
+pub fn CalendarDate::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CalendarEvent {
+  Change(CalendarDate)
+}
+pub fn CalendarEvent::emitted(Self) -> EmittedEvent
+pub fn CalendarEvent::name(Self) -> String
+
+pub struct CalendarGrid {
+  // private fields
+}
+pub fn CalendarGrid::disabled(Self, CalDate) -> Bool
+pub fn CalendarGrid::focus_days(Self) -> Unit
+pub fn CalendarGrid::new(CalendarConfig, Scope, () -> CalendarDate, (CalendarDate) -> Unit) -> Self
+pub fn CalendarGrid::pick(Self, CalDate) -> Unit
+pub fn CalendarGrid::show(Self, CalendarDate) -> Unit
+pub fn CalendarGrid::shown(Self) -> CalendarDate
+pub fn CalendarGrid::stop(Self) -> CalDate
+pub fn CalendarGrid::view(Self) -> Array[Element]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CalendarMarks {
+  selected : Bool
+  start : Bool
+  end : Bool
+  middle : Bool
+}
+
+pub(all) struct CalendarProps {
+  value : Prop[CalendarDate?]
+  default_value : Prop[CalendarDate]
+  range : Prop[Bool]
+  config : CalendarConfig
+}
+pub fn CalendarProps::default() -> Self
+
+pub(all) struct Carousel {
+  mark : Unit
+}
+pub fn Carousel::clamp_index(Double, Int32) -> Int32
+pub fn Carousel::component_spec() -> ComponentSpec
+pub fn Carousel::new() -> Self
+pub fn Carousel::register(Registry) -> Result[Unit, String]
+pub fn Carousel::view(Props, Scope) -> Element
+pub impl Component for Carousel
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CarouselEvent {
+  Change(Int32)
+  DragStart
+  DragEnd
+}
+pub fn CarouselEvent::to_emitted(Self) -> EmittedEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CarouselTrack {
+  snaps : Array[Double]
+  max : Double
+  period : Double?
+  slides : Array[(Double, Double)]
+  viewport : Double
+}
+pub fn CarouselTrack::cycle_of(Self, Double) -> Int32
+pub fn CarouselTrack::first_at(Self, Int32) -> Int32
+pub fn CarouselTrack::from_frames(Array[(Double, Double)], Double, looping? : Bool) -> Self
+pub fn CarouselTrack::last_stop(Self, Int32) -> Int32?
+pub fn CarouselTrack::nearest(Self, Double) -> Int32?
+pub fn CarouselTrack::nearest_at(Self, Double) -> (Int32, Double)?
+pub fn CarouselTrack::new(Int32, Double, Double, Double, looping? : Bool) -> Self
+pub fn CarouselTrack::release(Self, Int32, Int32, Double, Double) -> Int32?
+pub fn CarouselTrack::release_at(Self, Int32, Int32, Double, Double) -> (Int32, Double)?
+pub fn CarouselTrack::rest(Self, Int32) -> Double?
+pub fn CarouselTrack::rest_toward(Self, Int32, Double, Int32) -> Double?
+pub fn CarouselTrack::rubber(Self, Double) -> Double
+pub fn CarouselTrack::shift(Self, Int32, Double) -> Double
+pub fn CarouselTrack::step_from(Self, Int32, Int32, Bool, Bool) -> Int32?
+
+pub(all) struct Checkbox {
+  mark : Unit
+}
+pub fn Checkbox::component_spec() -> ComponentSpec
+pub fn Checkbox::new() -> Self
+pub fn Checkbox::press(CheckboxProps) -> CheckboxEvent?
+pub fn Checkbox::register(Registry) -> Result[Unit, String]
+pub fn Checkbox::view(CheckboxProps, Scope) -> Element
+pub impl Component for Checkbox
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CheckboxEvent {
+  Change(Bool)
+}
+pub fn CheckboxEvent::checked(Self) -> Bool
+pub fn CheckboxEvent::name(Self) -> String
+
+pub(all) struct CheckboxProps {
+  checked : Prop[Bool]
+  indeterminate : Prop[Bool]
+  disabled : Prop[Bool]
+  indicator_class : Prop[Int32]
+  accessibility_label : Prop[String?]
+}
+pub fn CheckboxProps::default() -> Self
+
+pub struct ChildAt {
+  index : Int32
+  // private fields
+}
+pub fn ChildAt::count(Self) -> Int32
+pub fn ChildAt::index(Self) -> Int32
+pub fn ChildAt::is_first(Self) -> Bool
+pub fn ChildAt::is_last(Self) -> Bool
+
+pub struct ChildList {
+  // private fields
+}
+pub fn ChildList::children(Self) -> Array[Int32]
+pub fn ChildList::count(Self) -> Int32
+pub fn ChildList::slot(Self) -> String
+pub fn ChildList::wrapper_of(Self, Int32) -> Int32
+
+pub(all) struct Collapsible {
+  mark : Unit
+}
+pub fn Collapsible::component_spec() -> ComponentSpec
+pub fn Collapsible::new() -> Self
+pub fn Collapsible::register(Registry) -> Result[Unit, String]
+pub fn Collapsible::view(CollapsibleProps, Scope) -> Element
+pub impl Component for Collapsible
+
+pub(all) struct CollapsibleProps {
+  open : Prop[Bool?]
+  default_open : Prop[Bool]
+  disabled : Prop[Bool]
+  reveal : Prop[Bool]
+  trigger_class : Prop[Int32]
+  content_class : Prop[Int32]
+  accessibility_label : Prop[String?]
+}
+pub fn CollapsibleProps::default() -> Self
+
+pub(all) struct ColorField {
+  mark : Unit
+}
+pub fn ColorField::canonical_or_black(String) -> String
+pub fn ColorField::component_spec() -> ComponentSpec
+pub fn ColorField::is_full_rrggbb(String) -> Bool
+pub fn ColorField::new() -> Self
+pub fn ColorField::parse(String) -> String?
+pub fn ColorField::register(Registry) -> Result[Unit, String]
+pub fn ColorField::view(ColorFieldProps, Scope) -> Element
+pub impl Component for ColorField
+
+pub struct ColorFieldCtl {
+  props : ColorFieldProps
+  own : @Reactive.Signal[String]
+  draft : @Reactive.Signal[String?]
+}
+pub fn ColorFieldCtl::committed(Self) -> String
+pub fn ColorFieldCtl::request(Self, String) -> ColorFieldEvent?
+pub fn ColorFieldCtl::shown(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorFieldEvent {
+  Change(String)
+}
+pub fn ColorFieldEvent::name(Self) -> String
+pub fn ColorFieldEvent::text(Self) -> String
+
+pub(all) struct ColorFieldProps {
+  value : Prop[String?]
+  default_value : Prop[String]
+  disabled : Prop[Bool]
+}
+pub fn ColorFieldProps::default() -> Self
+
+pub(all) struct ColorWell {
+  mark : Unit
+}
+pub fn ColorWell::component_spec() -> ComponentSpec
+pub fn ColorWell::new() -> Self
+pub fn ColorWell::press(ColorWellProps) -> ColorWellEvent?
+pub fn ColorWell::register(Registry) -> Result[Unit, String]
+pub fn ColorWell::view(ColorWellProps, Scope) -> Element
+pub impl Component for ColorWell
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorWellEvent {
+  Change(String)
+}
+pub fn ColorWellEvent::name(Self) -> String
+pub fn ColorWellEvent::text(Self) -> String
+
+pub(all) struct ColorWellProps {
+  value : Prop[String?]
+  disabled : Prop[Bool]
+  accessibility_label : Prop[String?]
+}
+pub fn ColorWellProps::default() -> Self
+pub fn ColorWellProps::shown(Self) -> String
+
+pub(all) struct Combobox {
+  mark : Unit
+}
+pub fn Combobox::component_spec() -> ComponentSpec
+pub fn Combobox::new() -> Self
+pub fn Combobox::register(Registry) -> Result[Unit, String]
+pub fn Combobox::view(Props, Scope) -> Element
+pub impl Component for Combobox
+
+pub(all) struct Command {
+  mark : Unit
+}
+pub fn Command::component_spec() -> ComponentSpec
+pub fn Command::new() -> Self
+pub fn Command::register(Registry) -> Result[Unit, String]
+pub fn Command::view(Props, Scope) -> Element
+pub impl Component for Command
+
+pub(all) struct ComponentMeta {
+  role : Int32
+  states : Array[String]
+  focusable : Bool
+  native_widget : Int32
+}
+pub fn ComponentMeta::host_events(Self) -> Array[HostEvent]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ComponentSpec {
+  name : String
+  js_name : String
+  props : Array[PropSpec]
+  events : Array[EventSpec]
+}
+pub fn ComponentSpec::has_event(Self, String) -> Bool
+pub fn ComponentSpec::has_prop(Self, String) -> Bool
+pub fn ComponentSpec::parts(Self) -> Array[String]
+pub fn ComponentSpec::to_json(Self) -> @json.Json
+pub fn ComponentSpec::to_json_with_meta(Self) -> @json.Json
+pub fn ComponentSpec::with_part_styles(Self) -> Self
+
+pub(all) struct ComponentSurface {
+  registry : Registry
+  mut nodes : Map[Int32, Instance]
+  // private fields
+}
+pub fn ComponentSurface::accessibility_action(Self, Int32, String) -> (Bool, Array[EmittedEvent])
+pub fn ComponentSurface::anim_end(Self, Int32, Bool) -> Bool
+pub fn ComponentSurface::answer_alert(Self, Int32, Int32) -> Bool
+pub fn ComponentSurface::answer_call(Self, Int32, @json.Json?) -> Bool
+pub fn ComponentSurface::call_method(Self, Int32, String, Array[PropValue?]) -> Result[PropValue?, String]
+pub fn ComponentSurface::change_text(Self, Int32, String) -> (Bool, Array[EmittedEvent])
+pub fn ComponentSurface::checked(Self, Int32) -> Bool
+pub fn ComponentSurface::child_list(Self, Int32, String) -> ChildList?
+pub fn ComponentSurface::contains(Self, Int32) -> Bool
+pub fn ComponentSurface::context_dirty(Self) -> Bool
+pub fn ComponentSurface::context_menu(Self, Int32, Double, Double) -> Array[EmittedEvent]
+pub fn ComponentSurface::context_menu_listener_at(Self, Int32) -> Bool
+pub fn ComponentSurface::create(Self, Int32, String) -> Result[Unit, String]
+pub fn ComponentSurface::deliver_layouts(Self, Array[(Int32, LayoutFrame)]) -> Array[(Int32, EmittedEvent)]
+pub fn ComponentSurface::deliver_scrolls(Self, Array[(Int32, ScrollState)]) -> Array[(Int32, EmittedEvent)]
+pub fn ComponentSurface::destroy(Self, Int32) -> Bool
+pub fn ComponentSurface::disabled(Self, Int32) -> Bool
+pub fn ComponentSurface::dispose(Self) -> Unit
+pub fn ComponentSurface::dts_declarations(Self) -> String
+pub fn ComponentSurface::effect_ui_declarations(Self) -> String
+pub fn ComponentSurface::effect_ui_mbt_declarations_shards(Self) -> Array[(String, String)]
+pub fn ComponentSurface::empty() -> Self
+pub fn ComponentSurface::focus(Self, Int32, Bool) -> Array[EmittedEvent]
+pub fn ComponentSurface::focus_within(Self, Int32, Bool) -> Array[EmittedEvent]
+pub fn ComponentSurface::has_deferred(Self) -> Bool
+pub fn ComponentSurface::has_list_paced(Self) -> Bool
+pub fn ComponentSurface::host_book(Self) -> HostBook
+pub fn ComponentSurface::hover(Self, Int32, Bool) -> Array[EmittedEvent]
+pub fn ComponentSurface::image_load(Self, Int32, ImageLoad) -> (Bool, Array[EmittedEvent])
+pub fn ComponentSurface::insert_child(Self, Int32, Int32, Int32) -> (SlotTarget?, Bool)
+pub fn ComponentSurface::insert_slot(Self, Int32, String, Int32) -> Result[SlotTarget?, String]
+pub fn ComponentSurface::insert_target(Self, Int32, Int32) -> SlotTarget
+pub fn ComponentSurface::is_list(Self, Int32) -> Bool
+pub fn ComponentSurface::is_list_cell(Self, Int32) -> Bool
+pub fn ComponentSurface::is_registered(Self, String) -> Bool
+pub fn ComponentSurface::js_name_of(Self, Int32) -> String?
+pub fn ComponentSurface::key(Self, Int32, String, repeat? : Bool, bindings_only? : Bool) -> (Bool, Array[EmittedEvent])
+pub fn ComponentSurface::key_down(Self, Int32, String, repeat? : Bool) -> Array[EmittedEvent]
+pub fn ComponentSurface::len(Self) -> Int32
+pub fn ComponentSurface::list_add_slot(Self, Int32, UInt32, UInt32) -> Bool
+pub fn ComponentSurface::list_cell_frame(Self, Int32, UInt32, Double) -> (Double, Double, Double, Double)?
+pub fn ComponentSurface::list_cells(Self, Int32) -> Array[(Int32, UInt32?)]
+pub fn ComponentSurface::list_content_len(Self, Int32) -> Double
+pub fn ComponentSurface::list_horizontal(Self, Int32) -> Bool
+pub fn ComponentSurface::list_ids(Self) -> Array[Int32]
+pub fn ComponentSurface::list_is_parent(Self, Int32) -> Bool
+pub fn ComponentSurface::list_measured(Self, Int32, UInt32, Double) -> Double
+pub fn ComponentSurface::list_offset(Self, Int32) -> Double
+pub fn ComponentSurface::list_offset_for_index(Self, Int32, UInt32, view_position? : Double, view_offset? : Double) -> Double?
+pub fn ComponentSurface::list_pin(Self, Int32, UInt32?, view_position? : Double, view_offset? : Double, animated? : Bool) -> Double?
+pub fn ComponentSurface::list_rendered(Self, Int32, UInt32, UInt32) -> Bool
+pub fn ComponentSurface::list_rendered_cells(Self, Int32) -> Array[(Int32, UInt32)]
+pub fn ComponentSurface::list_report(Self, Int32, Double, Double, applied? : UInt32) -> Bool
+pub fn ComponentSurface::list_row_extent(Self, Int32, UInt32) -> Double?
+pub fn ComponentSurface::list_set_outer(Self, Int32, Double, Double, Double, Double, settled? : Bool) -> Bool
+pub fn ComponentSurface::list_set_parent(Self, Int32, Bool) -> Unit
+pub fn ComponentSurface::list_settle(Self, Int32, Double, Double) -> Double?
+pub fn ComponentSurface::list_splice(Self, Int32, UInt32, UInt32, UInt32) -> Double
+pub fn ComponentSurface::list_sticky_cells(Self, Int32) -> Array[(Int32, Double, Double)]?
+pub fn ComponentSurface::list_window(Self, Int32) -> (UInt32, UInt32)?
+pub fn ComponentSurface::long_press(Self, Int32, Double, Double) -> (Bool, Array[EmittedEvent])
+pub fn ComponentSurface::long_press_ms_at(Self, Int32) -> Double?
+pub fn ComponentSurface::motion_active(Self) -> Bool
+pub fn ComponentSurface::next_timer_wait_ms(Self, Double) -> Double?
+pub fn ComponentSurface::note_delivered(Self) -> Unit
+pub fn ComponentSurface::note_tree_change(Self) -> Unit
+pub fn ComponentSurface::number_value(Self, Int32) -> Double
+pub fn ComponentSurface::overlay_dismiss(Self, OverlayPart, OpenChangeReason) -> (Int32, Array[EmittedEvent])
+pub fn ComponentSurface::overlay_hint(Self, OverlayPart, Bool) -> (Int32, Array[EmittedEvent])
+pub fn ComponentSurface::overlay_of(Self, Int32) -> OverlayPart?
+pub fn ComponentSurface::overlay_position(Self, OverlayPart, OverlayPosition) -> (Int32, Array[EmittedEvent])
+pub fn ComponentSurface::own_is_controlled(Self, Int32) -> Bool
+pub fn ComponentSurface::owner_of(Self, Int32) -> Int32?
+pub fn ComponentSurface::pan(Self, Int32, String, Double, Double) -> Array[EmittedEvent]
+pub fn ComponentSurface::pan_claimed(Self, Int32) -> Bool
+pub fn ComponentSurface::pan_listener(Self, Int32) -> Int32?
+pub fn ComponentSurface::pan_sample(Self, Int32, PanSample) -> Array[EmittedEvent]
+pub fn ComponentSurface::pointer_move(Self, Int32, Double, Double) -> Array[EmittedEvent]
+pub fn ComponentSurface::press(Self, Int32) -> Array[EmittedEvent]
+pub fn ComponentSurface::press_edge(Self, Int32, Bool) -> Array[EmittedEvent]
+pub fn ComponentSurface::press_listener_at(Self, Int32) -> Bool
+pub fn ComponentSurface::queue_emitted(Self, Int32, Array[EmittedEvent]) -> Unit
+pub fn ComponentSurface::queue_events(Self, Int32, Array[EmittedEvent]) -> Unit
+pub fn ComponentSurface::remove_child(Self, Int32) -> Bool
+pub fn ComponentSurface::root_owns_focus(Self, Int32) -> Bool
+pub fn ComponentSurface::run_after_answer(Self) -> Bool
+pub fn ComponentSurface::run_after_flush(Self) -> Bool
+pub fn ComponentSurface::selection_change(Self, Int32, Int32, Int32) -> (Bool, Array[EmittedEvent])
+pub fn ComponentSurface::set_alloc(Self, () -> Int32) -> Unit
+pub fn ComponentSurface::set_apple_keys(Self, Bool) -> Unit
+pub fn ComponentSurface::set_clock(Self, () -> Double) -> Unit
+pub fn ComponentSurface::set_desktop(Self, Bool) -> Bool
+pub fn ComponentSurface::set_layout_rtl(Self, Bool) -> Unit
+pub fn ComponentSurface::set_prop(Self, Int32, String, PropValue?) -> Result[Bool, String]
+pub fn ComponentSurface::set_reduce_motion(Self, Bool) -> Bool
+pub fn ComponentSurface::set_safe_area(Self, SafeArea) -> Bool
+pub fn ComponentSurface::set_tree(Self, HostTree) -> Unit
+pub fn ComponentSurface::set_wall_clock(Self, () -> Double, (Double) -> Double) -> Unit
+pub fn ComponentSurface::set_window_size(Self, Double, Double) -> Bool
+pub fn ComponentSurface::settle_context(Self) -> Bool
+pub fn ComponentSurface::slot(Self, Int32, String) -> SlotTarget?
+pub fn ComponentSurface::spec_of(Self, Int32) -> ComponentSpec?
+pub fn ComponentSurface::specs_json(Self) -> String
+pub fn ComponentSurface::step_frame(Self) -> Bool
+pub fn ComponentSurface::string_value(Self, Int32) -> String
+pub fn ComponentSurface::submit(Self, Int32, String) -> (Bool, Array[EmittedEvent])
+pub fn ComponentSurface::take_alert_dismissals(Self) -> Array[Int32]
+pub fn ComponentSurface::take_alerts(Self) -> Array[AlertRequest]
+pub fn ComponentSurface::take_announcements(Self) -> Array[(String, Int32)]
+pub fn ComponentSurface::take_ax_changes(Self) -> Array[Element]
+pub fn ComponentSurface::take_list_events(Self) -> Array[(Int32, String)]
+pub fn ComponentSurface::take_list_paced(Self, Int32, Array[(Int32, UInt32, UInt32)]) -> Int32
+pub fn ComponentSurface::take_ops(Self) -> Array[TreeOp]
+pub fn ComponentSurface::take_routed_events(Self) -> Array[(Int32, EmittedEvent)]
+pub fn ComponentSurface::tick_motion(Self, Double) -> Bool
+pub fn ComponentSurface::tick_timers(Self, Double) -> Bool
+pub fn ComponentSurface::timer_wait_ms(Self, Double) -> Double?
+pub fn ComponentSurface::top_overlay(Self) -> OverlayPart?
+pub fn ComponentSurface::ts_declarations(Self) -> String
+pub fn ComponentSurface::wheel(Self, Int32, WheelSample) -> Array[EmittedEvent]
+pub fn ComponentSurface::wheel_axis_at(Self, Int32) -> String?
+pub fn ComponentSurface::with_button() -> Result[Self, String]
+pub fn ComponentSurface::with_controls() -> Result[Self, String]
+
+type ComponentType
+
+pub struct ContextBook {
+  // private fields
+}
+pub fn[T] ContextBook::consume(Self, @Reactive.Graph, TreeContext[T], root~ : () -> Int32) -> () -> T?
+pub fn ContextBook::is_dirty(Self) -> Bool
+pub fn ContextBook::new() -> Self
+pub fn ContextBook::note_change(Self) -> Unit
+pub fn ContextBook::on_settle(Self, @Reactive.Graph, () -> Unit) -> Unit
+pub fn[T] ContextBook::provide(Self, @Reactive.Graph, TreeContext[T], T, at~ : () -> Int32) -> Unit
+pub fn ContextBook::rank(Self, Int32) -> Int32?
+pub fn ContextBook::set_tree(Self, HostTree) -> Unit
+pub fn ContextBook::settle(Self, (Int32) -> Int32) -> Bool
+
+pub(all) struct ContextMenu {
+  mark : Unit
+}
+pub fn ContextMenu::component_spec() -> ComponentSpec
+pub fn ContextMenu::new() -> Self
+pub fn ContextMenu::register(Registry) -> Result[Unit, String]
+pub fn ContextMenu::view(Props, Scope) -> Element
+pub impl Component for ContextMenu
+
+pub struct Countdown {
+  // private fields
+}
+pub fn Countdown::left(Self) -> Double?
+pub fn Countdown::new(Scope, () -> Unit) -> Self
+pub fn Countdown::pause(Self) -> Unit
+pub fn Countdown::reset(Self, Double) -> Unit
+pub fn Countdown::resume_countdown(Self) -> Unit
+pub fn Countdown::running(Self) -> Bool
+pub fn Countdown::stop(Self) -> Unit
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct DateAt {
+  date : CalDate
+  time : TimeOfDay
+}
+pub fn DateAt::format(Self, String) -> String
+pub fn DateAt::parse(String) -> Self?
+pub fn DateAt::text(Self, TimePrecision?) -> String
+
+pub(all) enum DateMatcher {
+  DayOfWeek(Array[Int32])
+  Interval(before~ : CalDate?, after~ : CalDate?)
+  Within(from~ : CalDate?, to~ : CalDate?)
+  Custom((CalDate) -> Bool)
+  Guest(Int32)
+}
+pub fn DateMatcher::from_json(@json.Json) -> Result[Self, String]
+pub fn DateMatcher::matched(Self, CalDate) -> Bool
+
+pub(all) struct DatePicker {
+  mark : Unit
+}
+pub fn DatePicker::component_spec() -> ComponentSpec
+pub fn DatePicker::new() -> Self
+pub fn DatePicker::register(Registry) -> Result[Unit, String]
+pub fn DatePicker::view(DatePickerProps, Scope) -> Element
+pub impl Component for DatePicker
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DatePickerEvent {
+  Change(DateTime, TimePrecision?)
+}
+pub fn DatePickerEvent::emitted(Self) -> EmittedEvent
+
+pub(all) struct DatePickerProps {
+  value : Prop[DateTime?]
+  default_value : Prop[DateTime]
+  range : Prop[Bool]
+  open : Prop[Bool?]
+  default_open : Prop[Bool]
+  disabled : Prop[Bool]
+  accessibility_label : Prop[String?]
+  date_format : Prop[String?]
+  time_precision : Prop[TimePrecision?]
+  hour_cycle : Prop[HourCycle]
+  default_time : Prop[TimeOfDay?]
+  cleanable : Prop[Bool]
+  presets : Prop[Array[DatePreset]]
+  placement : Prop[String?]
+  align : Prop[String?]
+  offset : Prop[Double?]
+  margin : Prop[Double?]
+  popup_class : Prop[Int32]
+  backdrop_class : Prop[Int32]
+  content_class : Prop[Int32]
+  presets_class : Prop[Int32]
+  preset_class : Prop[Int32]
+  calendar_class : Prop[Int32]
+  time_class : Prop[Int32]
+  time_field_class : Prop[Int32]
+  time_accessibility_label : Prop[String?]
+  segment_class : Prop[Int32]
+  separator_class : Prop[Int32]
+  render_segment : Prop[Bool]
+  clear_button_class : Prop[Int32]
+  clear_button_accessibility_label : Prop[String?]
+  calendar : CalendarConfig
+}
+pub fn DatePickerProps::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DatePreset {
+  label : String
+  value : DateTime
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DateTime {
+  Single(DateAt?)
+  Range(DateAt?, DateAt?)
+}
+pub fn DateTime::date(Self) -> CalendarDate
+pub fn DateTime::end(Self) -> DateAt?
+pub fn DateTime::format(Self, String) -> String?
+pub fn DateTime::from_json(@json.Json) -> Result[Self, String]
+pub fn DateTime::of(CalendarDate, TimeOfDay, TimeOfDay) -> Self
+pub fn DateTime::start(Self) -> DateAt?
+pub fn DateTime::to_json(Self, TimePrecision?) -> @json.Json
+pub fn DateTime::to_json_as_given(Self) -> @json.Json
+
+pub(all) struct Dialog {
+  mark : Unit
+}
+pub fn Dialog::component_spec() -> ComponentSpec
+pub fn Dialog::new() -> Self
+pub fn Dialog::register(Registry) -> Result[Unit, String]
+pub impl Component for Dialog
+
+pub(all) enum ElChild {
+  Node(Element)
+  Slot(String)
+  Region(Region)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ElKind {
+  View
+  Text
+  Input
+  Scroll
+  Image
+}
+
+pub struct Element {
+  kind : ElKind
+  mut id : Int32
+  mut disabled : Bool
+  mut states : Int32
+  mut style : Int32
+  mut inline : Int32
+  mut role : Int32
+  mut text : String
+  mut data : Array[String]
+  mut hidden : Bool
+  mut pointer_events : Int32
+  mut ax_label : String
+  mut value : PropValue?
+  mut expandable : Bool
+  mut range : (() -> (Double, Double))?
+  mut press_boundary : Bool
+  mut focusable : Bool
+  mut listens_press : Bool
+  mut placeholder : String
+  mut motion_x : Double
+  mut motion_y : Double
+  mut motion_vx : Double
+  mut motion_vy : Double
+  mut motion_to_x : Double
+  mut motion_to_y : Double
+  mut motion_spring : Bool
+  mut owns_focus : Bool
+  mut writes : Int32
+  // private fields
+}
+pub fn Element::accessibility_action(Self, String, () -> Unit, label? : String) -> Self
+pub fn Element::accessibility_busy(Self, () -> Bool) -> Self
+pub fn Element::accessibility_focus(Self) -> Unit
+pub fn Element::accessibility_focus_when(Self, () -> Bool) -> Self
+pub fn Element::accessibility_hidden(Self, () -> Bool) -> Self
+pub fn Element::accessibility_label(Self, () -> String) -> Self
+pub fn Element::accessibility_label_value(Self, String) -> Self
+pub fn Element::accessibility_level(Self, () -> Int32) -> Self
+pub fn Element::accessibility_value_text(Self, () -> String) -> Self
+pub fn Element::animate(Self, AnimProp, Double, curve? : AnimCurve, token? : Int32) -> Unit
+pub fn Element::animate_layout(Self, duration_ms? : Double, spring? : Bool) -> Unit
+pub fn Element::auto_capitalize(Self, Int32) -> Self
+pub fn Element::auto_fill(Self, Int32) -> Self
+pub fn Element::ax_actions(Self) -> Array[AxAction]
+pub fn Element::ax_busy(Self) -> Bool
+pub fn Element::ax_hidden(Self) -> Bool
+pub fn Element::ax_level(Self) -> Int32
+pub fn Element::ax_value_text(Self) -> String?
+pub fn Element::bind_ref(Self, ElementRef) -> Self
+pub fn Element::checked(Self, () -> Bool) -> Self
+pub fn Element::child(Self, Self) -> Self
+pub fn Element::children_each(Self, Scope, slot? : String, (ChildAt) -> Self) -> Self
+pub fn Element::clips(Self, () -> Bool) -> Self
+pub fn Element::context_menu_listener_at(Self, Int32) -> Bool
+pub fn Element::data(Self, String, () -> Bool) -> Self
+pub fn Element::data_style(Self, String, () -> Int32) -> Self
+pub fn Element::deliver_ax_action_at(Self, @Reactive.Graph, Int32, String) -> Bool
+pub fn Element::deliver_change_text_at(Self, @Reactive.Graph, Int32, String) -> Bool
+pub fn Element::deliver_context_menu_at(Self, @Reactive.Graph, Int32, Double, Double) -> Bool
+pub fn Element::deliver_focus_at(Self, @Reactive.Graph, Int32, Bool) -> Bool
+pub fn Element::deliver_focus_within_at(Self, @Reactive.Graph, Int32, Bool) -> Bool
+pub fn Element::deliver_hover_at(Self, @Reactive.Graph, Int32, Bool) -> Bool
+pub fn Element::deliver_image_at(Self, @Reactive.Graph, Int32, ImageLoad) -> Bool
+pub fn Element::deliver_key_at(Self, @Reactive.Graph, Int32, String, repeat? : Bool, rtl? : Bool, apple? : Bool, bindings_only? : Bool) -> Bool
+pub fn Element::deliver_layout_at(Self, @Reactive.Graph, Int32, LayoutFrame) -> Bool
+pub fn Element::deliver_long_press_at(Self, @Reactive.Graph, Int32, Double, Double) -> Bool
+pub fn Element::deliver_pan(Self, @Reactive.Graph, Int32, String, Double, Double) -> Bool
+pub fn Element::deliver_pan_sample(Self, @Reactive.Graph, Int32, PanSample) -> Bool
+pub fn Element::deliver_pointer_move(Self, @Reactive.Graph, Int32, Double, Double) -> Bool
+pub fn Element::deliver_press(Self, @Reactive.Graph) -> Bool
+pub fn Element::deliver_press_at(Self, @Reactive.Graph, Int32) -> Bool
+pub fn Element::deliver_press_edge_at(Self, @Reactive.Graph, Int32, Bool) -> Bool
+pub fn Element::deliver_scroll_at(Self, @Reactive.Graph, Int32, ScrollState) -> Bool
+pub fn Element::deliver_selection_at(Self, @Reactive.Graph, Int32, Int32, Int32) -> Bool
+pub fn Element::deliver_submit_at(Self, @Reactive.Graph, Int32, String) -> Bool
+pub fn Element::deliver_wheel_at(Self, @Reactive.Graph, Int32, WheelSample) -> Bool
+pub fn Element::disabled(Self, () -> Bool) -> Self
+pub fn Element::expanded(Self, () -> Bool) -> Self
+pub fn Element::find(Self, Int32) -> Self?
+pub fn Element::fit(Self, ImageFit) -> Self
+pub fn Element::flex_1(Self) -> Self
+pub fn Element::flex_col(Self) -> Self
+pub fn Element::flex_row(Self) -> Self
+pub fn Element::focus_within(Self, () -> Bool) -> Self
+pub fn Element::focusable(Self, () -> Bool) -> Self
+pub fn Element::focused(Self, () -> Bool) -> Self
+pub fn Element::follow(Self, () -> Int32, vertical? : Bool, transition? : Bool) -> Self
+pub fn Element::has_ax_extra(Self) -> Bool
+pub fn Element::hidden(Self, () -> Bool) -> Self
+pub fn Element::highlighted(Self, () -> Bool) -> Self
+pub fn Element::image(Scope) -> Self
+pub fn Element::image_source(Self) -> String
+pub fn Element::indeterminate(Self, () -> Bool) -> Self
+pub fn Element::inline_style(Self, () -> Int32) -> Self
+pub fn Element::input(Scope) -> Self
+pub fn Element::input_option(Self, @core.InputOption) -> Self
+pub fn Element::input_option_with(Self, () -> @core.InputOption) -> Self
+pub fn Element::invisible(Self, () -> Bool) -> Self
+pub fn Element::is_invisible(Self) -> Bool
+pub fn Element::items_center(Self) -> Self
+pub fn Element::justify_between(Self) -> Self
+pub fn Element::keyboard_type(Self, () -> Int32) -> Self
+pub fn Element::layout(Self, Int32, Double) -> Self
+pub fn Element::layout_follows(Self, Int32, () -> Double?) -> Self
+pub fn Element::layout_value(Self, Int32) -> Double?
+pub fn Element::long_press_ms_at(Self, Int32) -> Double?
+pub fn Element::max_length(Self, () -> Int32) -> Self
+pub fn Element::motion_springing(Self) -> Bool
+pub fn Element::mount(Self, MountSink, id~ : Int32, Map[String, SlotTarget], on_ax? : (Self) -> Unit, part? : Bool) -> Unit
+pub fn Element::native_kind(Self, Int32) -> Self
+pub fn Element::native_widget(Self, () -> Int32) -> Self
+pub fn Element::new(Scope) -> Self
+pub fn Element::on_blur(Self, () -> Unit) -> Self
+pub fn Element::on_change_text(Self, (String) -> Unit) -> Self
+pub fn Element::on_context_menu(Self, (Double, Double) -> Unit) -> Self
+pub fn Element::on_focus(Self, () -> Unit) -> Self
+pub fn Element::on_focus_within(Self, (Bool) -> Unit) -> Self
+pub fn Element::on_hover_in(Self, () -> Unit) -> Self
+pub fn Element::on_hover_out(Self, () -> Unit) -> Self
+pub fn Element::on_key(Self, String, () -> Unit, when_? : @core.KeyWhenStub, repeat? : Bool, directed? : Bool, active? : () -> Bool) -> Self
+pub fn Element::on_key_down(Self, (String) -> Bool) -> Self
+pub fn Element::on_layout(Self, (LayoutFrame) -> Unit) -> Self
+pub fn Element::on_load_state(Self, (ImageLoad) -> Unit) -> Self
+pub fn Element::on_long_press(Self, (Double, Double) -> Unit, duration? : Double) -> Self
+pub fn Element::on_pan(Self, (String, Double, Double) -> Unit) -> Self
+pub fn Element::on_pan_sample(Self, (PanSample) -> Unit) -> Self
+pub fn Element::on_pointer_move(Self, (Double, Double) -> Unit) -> Self
+pub fn Element::on_press(Self, () -> Unit) -> Self
+pub fn Element::on_press_down(Self, () -> Unit) -> Self
+pub fn Element::on_press_up(Self, () -> Unit) -> Self
+pub fn Element::on_scroll(Self, (ScrollState) -> Unit) -> Self
+pub fn Element::on_selection_change(Self, (Int32, Int32) -> Unit) -> Self
+pub fn Element::on_submit(Self, (String) -> Unit) -> Self
+pub fn Element::on_wheel(Self, (WheelSample) -> Unit, axis? : () -> String) -> Self
+pub fn Element::optional_accessibility_label(Self, Prop[String?]) -> Self
+pub fn Element::pan_claim(Self, () -> String) -> Self
+pub fn Element::pan_listener_at(Self, Int32) -> Int32?
+pub fn Element::part_ids(Self) -> Array[Int32]
+pub fn Element::parts(Self) -> Array[Self]
+pub fn Element::placeholder(Self, () -> String) -> Self
+pub fn Element::pointer_events(Self, () -> Int32) -> Self
+pub fn Element::press_boundary(Self) -> Self
+pub fn Element::press_listener_at(Self, Int32) -> Bool
+pub fn Element::pressable(Scope, disabled~ : () -> Bool, value? : () -> PropValue?, on_press~ : () -> Unit) -> Self
+pub fn Element::range(Self, () -> (Double, Double)) -> Self
+pub fn Element::region(Self) -> Region
+pub fn Element::render(Scope, String, String, () -> @json.Json) -> Self
+pub fn Element::render_child(Self, Scope, prop~ : String, key~ : String, on~ : () -> Bool, value~ : () -> @json.Json) -> Self
+pub fn Element::reveal(Self) -> Unit
+pub fn Element::role(Self, Int32) -> Self
+pub fn Element::role_follows(Self, () -> Int32) -> Self
+pub fn Element::scroll(Scope) -> Self
+pub fn Element::scroll_config(Self) -> ScrollConfig?
+pub fn Element::scroll_node_to(Self, Int32, x? : Double, y? : Double, animated? : Bool) -> Unit
+pub fn Element::scroll_options(Self, horizontal? : Bool, indicator? : Bool, bounces? : Bool, enabled? : Bool, paging? : Bool, snap_interval? : Double) -> Self
+pub fn Element::scroll_to(Self, x? : Double, y? : Double, animated? : Bool) -> Unit
+pub fn Element::secure(Self, () -> Bool) -> Self
+pub fn Element::select_range(Self, Int32, Int32) -> Unit
+pub fn Element::selected(Self, () -> Bool) -> Self
+pub fn Element::set_anim(Self, AnimProp, Double) -> Unit
+pub fn Element::set_translate(Self, Double, Double) -> Unit
+pub fn Element::slot(Self, String) -> Self
+pub fn Element::source(Self, () -> String) -> Self
+pub fn Element::spring_translate(Self, Double, Double, Double, Double) -> Unit
+pub fn Element::state_style(Self, Int32, () -> Int32) -> Self
+pub fn Element::step_motion(Self, Double) -> Bool
+pub fn Element::style(Self, () -> Int32) -> Self
+pub fn Element::take_focus(Self) -> Unit
+pub fn Element::text(Self, () -> String) -> Self
+pub fn Element::text_node(Scope) -> Self
+pub fn Element::translation(Self) -> (Double, Double)
+pub fn Element::unmount(Self) -> Unit
+pub fn Element::value(Self, () -> PropValue?) -> Self
+pub fn Element::view(disabled~ : Bool, listens_press~ : Bool) -> Self
+pub fn[T : Eq] Element::virtual_rows(Self, Scope, () -> Array[T], key~ : (T) -> String, row~ : (() -> T, () -> Int32) -> Self, estimated? : Double, window? : RowWindow, kind? : (T) -> String, horizontal? : Bool) -> VirtualRows
+pub fn Element::watch_scroll(Self, () -> Int32, (ScrollState) -> Unit) -> Self
+pub fn Element::wheel_axis_of(Self, Int32) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ElementRef {
+  mut id : Int32
+}
+pub fn ElementRef::id(Self) -> Int32
+pub fn ElementRef::is_mounted(Self) -> Bool
+pub fn ElementRef::new() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmittedEvent {
+  name : String
+  checked : Bool?
+  number : Double?
+  string : String?
+  json : @json.Json?
+}
+pub fn EmittedEvent::blur() -> Self
+pub fn EmittedEvent::change(Bool) -> Self
+pub fn EmittedEvent::change_number(Double) -> Self
+pub fn EmittedEvent::change_string(String) -> Self
+pub fn EmittedEvent::focus() -> Self
+pub fn EmittedEvent::named(String) -> Self
+pub fn EmittedEvent::named_json(String, @json.Json) -> Self
+pub fn EmittedEvent::named_string(String, String) -> Self
+pub fn EmittedEvent::open_change(Bool, OpenChangeReason) -> Self
+pub fn EmittedEvent::press() -> Self
+pub fn EmittedEvent::submit_string(String) -> Self
+
+type EnvCell[T]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EventSpec {
+  name : String
+  payload : ValueType
+}
+pub fn EventSpec::new(String, payload? : ValueType) -> Self
+
+pub(all) struct Glass {
+  mark : Unit
+}
+pub fn Glass::component_spec() -> ComponentSpec
+pub fn Glass::new() -> Self
+pub fn Glass::register(Registry) -> Result[Unit, String]
+pub fn Glass::view(Unit, Scope) -> Element
+pub impl Component for Glass
+
+pub struct Group {
+  kind : GroupKind
+  root : ElementRef
+  shown : () -> Array[String]
+  own : @Reactive.Signal[Array[String]]
+  controlled : () -> Bool
+  multiple : () -> Bool
+  disabled : () -> Bool
+  members : Array[GroupMember]
+  mut live : Bool
+  highlight : @Reactive.Signal[String]
+  reveal : @Reactive.Signal[String]
+  open_sub : @Reactive.Signal[String]
+  mut is_open : () -> Bool
+  mut choose : (String) -> Unit
+  version : @Reactive.Signal[Int32]
+  // private fields
+}
+pub fn Group::enabled_values(Self) -> Array[String]
+pub fn Group::find_member(Self, String) -> GroupMember?
+pub fn Group::fresh_key(Self) -> String
+pub fn Group::has(Self, String) -> Bool
+pub fn Group::highlight_by_key(Self, String) -> Unit
+pub fn Group::join(Self, @Reactive.Graph, value~ : () -> String, disabled~ : () -> Bool, label? : () -> String, activate? : () -> Unit, opens_submenu? : Bool, root? : () -> Int32) -> GroupMember
+pub fn Group::peek(Self) -> Array[String]
+pub fn Group::request(Self, Array[String], cx~ : Scope?) -> Unit
+pub fn Group::reveal_row(Self, @Reactive.Graph, () -> String, Element) -> Unit
+pub fn Group::route(Self, EmittedEvent) -> Unit
+pub fn Group::route_to(Self, Int32, EmittedEvent) -> Unit
+pub fn Group::sort_members(Self, notify? : Bool) -> Bool
+pub fn Group::step(Self, String?, String) -> String?
+
+pub struct GroupBook {
+  contexts : ContextBook
+  // private fields
+}
+pub fn GroupBook::current(Self, GroupKind) -> Group?
+pub fn GroupBook::fresh_key(Self) -> String
+pub fn GroupBook::new() -> Self
+pub fn GroupBook::open_group(Self, @Reactive.Graph, GroupKind, root~ : ElementRef, value~ : () -> Array[String]?, default_value~ : Array[String], multiple~ : () -> Bool, disabled~ : () -> Bool) -> Group
+pub fn GroupBook::take_routed(Self) -> Array[(Int32, EmittedEvent)]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GroupKind {
+  Tabs
+  Accordion
+  Menu
+  Radiogroup
+  Togglegroup
+}
+
+pub struct GroupMember {
+  value : () -> String
+  disabled : () -> Bool
+  label : () -> String
+  activate : () -> Unit
+  opens_submenu : Bool
+  mut live : Bool
+  // private fields
+}
+
+pub struct HostBook {
+  timers : TimerBook
+  keys : KeyEnv
+  ambient : Ambient
+  renders : RenderBook
+  alerts : AlertBook
+  anims : AnimBook
+  // private fields
+}
+pub fn HostBook::is_desktop(Self) -> Bool
+pub fn HostBook::new() -> Self
+pub fn HostBook::next_order(Self) -> Int32
+pub fn HostBook::note_ax(Self, Element) -> Unit
+pub fn HostBook::note_pointer(Self, Bool, Double, hit? : Int32) -> Unit
+pub fn HostBook::overlays(Self) -> Array[OverlayPart]
+pub fn HostBook::pointer_down_hit(Self) -> Int32
+pub fn HostBook::prune(Self) -> Unit
+pub fn HostBook::reduce_motion(Self) -> Bool
+pub fn HostBook::set_transition_query(Self, (Int32) -> Double) -> Unit
+pub fn HostBook::take_ax(Self) -> Array[Element]
+pub fn HostBook::take_gesture(Self) -> Unit
+pub fn HostBook::take_gesture_press(Self, Double) -> Bool
+pub fn HostBook::transition_ms(Self, Int32) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HostEvent {
+  name : String
+  payload : ValueType
+  arg : String
+}
+
+pub(all) struct HostTree {
+  parent : (Int32) -> Int32
+  children : (Int32) -> Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HourCycle {
+  H23
+  H12
+}
+pub fn HourCycle::of_text(String) -> Self
+
+pub(all) struct HoverCard {
+  mark : Unit
+}
+pub fn HoverCard::component_spec() -> ComponentSpec
+pub fn HoverCard::new() -> Self
+pub fn HoverCard::register(Registry) -> Result[Unit, String]
+pub fn HoverCard::view(Props, Scope) -> Element
+pub impl Component for HoverCard
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageFit {
+  Cover
+  Contain
+  Stretch
+  Center
+  ScaleDown
+}
+pub fn ImageFit::object_fit(Self) -> Int32
+pub fn ImageFit::parse(String) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageLoad {
+  Idle
+  Loading
+  Loaded
+  Error
+}
+pub fn ImageLoad::name(Self) -> String
+
+pub struct Instance {
+  spec : ComponentSpec
+  props : Props
+  element : Element
+  scope : Scope
+  view_runs : Int32
+  slots : Map[String, SlotTarget]
+  // private fields
+}
+pub fn Instance::call_method(Self, String, Array[PropValue?]) -> Result[(PropValue?, Array[EmittedEvent]), String]
+pub fn Instance::change_text(Self, Int32, String) -> (Bool, Array[EmittedEvent])
+pub fn Instance::context_menu_at(Self, Int32, Double, Double) -> Array[EmittedEvent]
+pub fn Instance::destroy(Self) -> Unit
+pub fn Instance::events(Self) -> Array[EmittedEvent]
+pub fn Instance::focus_at(Self, Int32, Bool) -> Array[EmittedEvent]
+pub fn Instance::hover_at(Self, Int32, Bool) -> Array[EmittedEvent]
+pub fn Instance::image_load(Self, Int32, ImageLoad) -> (Bool, Array[EmittedEvent])
+pub fn Instance::is_live(Self) -> Bool
+pub fn Instance::key(Self, Int32, String, repeat? : Bool, bindings_only? : Bool) -> (Bool, Array[EmittedEvent])
+pub fn Instance::key_at(Self, Int32, String, repeat? : Bool) -> Array[EmittedEvent]
+pub fn Instance::layout_at(Self, Int32, LayoutFrame) -> Array[EmittedEvent]
+pub fn Instance::mount(Self, MountSink, id~ : Int32) -> Unit
+pub fn Instance::pan_at(Self, Int32, String, Double, Double) -> Array[EmittedEvent]
+pub fn Instance::pan_sample_at(Self, Int32, PanSample) -> Array[EmittedEvent]
+pub fn Instance::part_ids(Self) -> Array[Int32]
+pub fn Instance::pointer_move_at(Self, Int32, Double, Double) -> Array[EmittedEvent]
+pub fn Instance::press(Self) -> Array[EmittedEvent]
+pub fn Instance::press_at(Self, Int32) -> Array[EmittedEvent]
+pub fn Instance::press_edge_at(Self, Int32, Bool) -> Array[EmittedEvent]
+pub fn Instance::scroll_at(Self, Int32, ScrollState) -> Array[EmittedEvent]
+pub fn Instance::selection_change(Self, Int32, Int32, Int32) -> (Bool, Array[EmittedEvent])
+pub fn Instance::set_prop(Self, String, PropValue?) -> Result[Bool, String]
+pub fn Instance::slot(Self, String) -> SlotTarget?
+pub fn Instance::submit(Self, Int32, String) -> (Bool, Array[EmittedEvent])
+pub fn Instance::take_events(Self) -> Array[EmittedEvent]
+
+type KeyBindingEntry
+
+pub struct KeyEnv {
+  // private fields
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LayoutFrame {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+  window_x : Double
+  window_y : Double
+}
+pub fn LayoutFrame::new(x~ : Double, y~ : Double, width~ : Double, height~ : Double, window_x? : Double, window_y? : Double) -> Self
+
+pub(all) struct Link {
+  mark : Unit
+}
+pub fn Link::component_spec() -> ComponentSpec
+pub fn Link::new() -> Self
+pub fn Link::press(LinkProps) -> Array[LinkEvent]
+pub fn Link::register(Registry) -> Result[Unit, String]
+pub fn Link::view(LinkProps, Scope) -> Element
+pub impl Component for Link
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LinkEvent {
+  LinkOpen(String)
+  LinkPress
+}
+pub fn LinkEvent::to_emitted(Self) -> EmittedEvent
+
+pub(all) struct LinkProps {
+  href : Prop[String?]
+  open_with : Prop[String?]
+  disabled : Prop[Bool]
+  current : Prop[Bool]
+  accessibility_label : Prop[String?]
+}
+pub fn LinkProps::default() -> Self
+
+pub(all) struct List {
+  mark : Unit
+}
+pub fn List::component_spec() -> ComponentSpec
+pub fn List::new() -> Self
+pub fn List::register(Registry) -> Result[Unit, String]
+pub fn List::view(ListProps, Scope) -> Element
+pub impl Component for List
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ListEvent {
+  Scroll
+  LoadMore
+  LoadMoreAtStart
+}
+pub fn ListEvent::name(Self) -> String
+
+pub(all) struct ListProps {
+  item_count : Prop[Double]
+  estimated_size : Prop[Double]
+  horizontal : Prop[Bool]
+}
+pub fn ListProps::default() -> Self
+
+pub struct Listbox {
+  items : @Reactive.Memo[Array[ListboxItem]]
+  index : @Reactive.Memo[ListboxIndex]
+  shown : @Reactive.Memo[ListboxShown]
+  highlight : @Reactive.Signal[Int32?]
+  // private fields
+}
+pub fn Listbox::bind_keys(Self, Element, choose~ : (Int32) -> Unit, active? : () -> Bool, home_end? : Bool, when_? : @core.KeyWhenStub) -> Element
+pub fn Listbox::closed(Self) -> Unit
+pub fn Listbox::find_now(Self, String) -> Int32?
+pub fn Listbox::follow_items(Self) -> Unit
+pub fn Listbox::follow_query(Self, () -> String) -> Unit
+pub fn Listbox::highlight_first(Self) -> Unit
+pub fn Listbox::highlight_id(Self, String) -> Bool
+pub fn Listbox::is_highlighted(Self, Int32) -> Bool
+pub fn Listbox::item_now(Self, Int32) -> ListboxItem?
+pub fn Listbox::items_now(Self) -> Array[ListboxItem]
+pub fn Listbox::move_by(Self, ListboxMove) -> Unit
+pub fn Listbox::new(Scope, () -> Array[ListboxItem], query~ : () -> String, searchable~ : () -> Bool, separators? : () -> Bool, filter? : () -> Bool) -> Self
+pub fn Listbox::on_highlight_change(Self, (String?) -> Unit) -> Unit
+pub fn Listbox::opened(Self, (ListboxShown, Array[ListboxItem]) -> Int32?) -> Unit
+pub fn Listbox::page(Self) -> Int32
+pub fn Listbox::present(Self, Element, item_class~ : () -> Int32, group_class~ : () -> Int32, separator_class? : () -> Int32, selected? : (String) -> Bool, choose~ : (Int32) -> Unit, render_item? : () -> Bool, render_group? : () -> Bool, id_key? : String, label_key? : String) -> Unit
+pub fn Listbox::set_highlight(Self, Int32?, ListboxVia) -> Unit
+pub fn Listbox::shown_now(Self) -> ListboxShown
+pub fn Listbox::type_ahead(Self, String) -> Bool
+pub fn Listbox::typed(Self, String, Int32?) -> Int32?
+
+pub struct ListboxIndex {
+  folded : Array[String]
+  section : Array[Int32]
+  // private fields
+}
+pub fn ListboxIndex::find(Self, String) -> Int32?
+pub fn ListboxIndex::matching(Self, String, among? : Array[Int32]?) -> Array[Int32]
+pub fn ListboxIndex::new(Array[ListboxItem]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ListboxItem {
+  id : String
+  label : String
+  keywords : Array[String]
+  group : String?
+  shortcut : String?
+  disabled : Bool
+  checked : Bool
+}
+pub fn ListboxItem::entry_json(Self, Int32, id_key? : String, label_key? : String, selected? : Bool, highlighted? : Bool, apple? : Bool) -> @json.Json
+pub fn ListboxItem::list_of_json(@json.Json, id? : String, label? : String) -> Result[Array[Self], String]
+pub fn ListboxItem::new(String, String) -> Self
+pub fn ListboxItem::selected_titles(Array[Self], Array[String]) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ListboxMove {
+  Next
+  Previous
+  First
+  Last
+  PageDown(Int32)
+  PageUp(Int32)
+}
+
+pub struct ListboxQuery {
+  // private fields
+}
+pub fn ListboxQuery::edited(Self, String) -> Bool
+pub fn ListboxQuery::get(Self) -> String
+pub fn ListboxQuery::is_controlled(Self) -> Bool
+pub fn ListboxQuery::new(Scope, controlled? : () -> String?, default? : () -> String) -> Self
+pub fn ListboxQuery::reset(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ListboxRow {
+  Header(heading~ : String, first~ : Int32)
+  Separator(first~ : Int32)
+  Item(Int32)
+}
+pub fn ListboxRow::key(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct ListboxShown {
+  rows : Array[ListboxRow]
+  items : Array[Int32]
+  enabled : Array[Int32]
+  // private fields
+}
+pub fn ListboxShown::find_typed(Self, ListboxIndex, Int32?, String) -> Int32?
+pub fn ListboxShown::follow(Self, Array[ListboxItem], String) -> Int32?
+pub fn ListboxShown::is_enabled(Self, Int32) -> Bool
+pub fn ListboxShown::new(Array[ListboxItem], ListboxIndex, Array[Int32], separators? : Bool) -> Self
+pub fn ListboxShown::of(Array[ListboxItem], String, separators? : Bool) -> Self
+pub fn ListboxShown::row_of(Self, Int32) -> Int32?
+pub fn ListboxShown::step(Self, Int32?, ListboxMove) -> Int32?
+
+pub struct ListboxTypeahead {
+  // private fields
+}
+pub fn ListboxTypeahead::clear(Self) -> Unit
+pub fn ListboxTypeahead::new() -> Self
+pub fn ListboxTypeahead::push(Self, String, Double) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ListboxVia {
+  Keyboard
+  Pointer
+}
+
+pub(all) struct Menu {
+  mark : Unit
+}
+pub fn Menu::component_spec() -> ComponentSpec
+pub fn Menu::new() -> Self
+pub fn Menu::register(Registry) -> Result[Unit, String]
+pub fn Menu::view(Props, Scope) -> Element
+pub impl Component for Menu
+
+pub(all) struct MenuItem {
+  mark : Unit
+}
+pub fn MenuItem::component_spec() -> ComponentSpec
+pub fn MenuItem::new() -> Self
+pub fn MenuItem::register(Registry) -> Result[Unit, String]
+pub fn MenuItem::view(Props, Scope) -> Element
+pub impl Component for MenuItem
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MethodArg {
+  name : String
+  ty : ValueType
+  optional : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MethodSpec {
+  name : String
+  args : Array[MethodArg]
+  ret : ValueType
+}
+
+pub(all) struct MountSink {
+  alloc : () -> Int32
+  emit : (TreeOp) -> Unit
+}
+
+pub(all) struct NumberInput {
+  mark : Unit
+}
+pub fn NumberInput::bounds(Double?, Double?) -> (Double?, Double?)
+pub fn NumberInput::component_spec() -> ComponentSpec
+pub fn NumberInput::effective_step(Double) -> Double
+pub fn NumberInput::new() -> Self
+pub fn NumberInput::register(Registry) -> Result[Unit, String]
+pub fn NumberInput::view(NumberInputProps, Scope) -> Element
+pub impl Component for NumberInput
+
+pub struct NumberInputCtl {
+  props : NumberInputProps
+  text : @Reactive.Signal[String]
+  // private fields
+}
+pub fn NumberInputCtl::can_step(Self, Bool, Double) -> Bool
+pub fn NumberInputCtl::commit(Self) -> Double?
+pub fn NumberInputCtl::shown(Self) -> Double?
+pub fn NumberInputCtl::step(Self, Bool, Double) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NumberInputEvent {
+  Change(Double?)
+  Submit(Double?)
+  Focus
+  Blur
+}
+pub fn NumberInputEvent::emitted(Self) -> EmittedEvent
+pub fn NumberInputEvent::name(Self) -> String
+pub fn NumberInputEvent::number(Self) -> Double?
+
+pub(all) struct NumberInputProps {
+  value : Prop[Double?]
+  default_value : Prop[Double?]
+  min : Prop[Double?]
+  max : Prop[Double?]
+  step : Prop[Double]
+  disabled : Prop[Bool]
+  read_only : Prop[Bool]
+  placeholder : Prop[String?]
+  accessibility_label : Prop[String?]
+  controls_right : Prop[Bool]
+  input_class : Prop[Int32]
+  decrement_class : Prop[Int32]
+  increment_class : Prop[Int32]
+  controls_class : Prop[Int32]
+}
+pub fn NumberInputProps::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct NumericRange {
+  min : Double
+  max : Double
+  step : Double
+  scale : NumericScale
+}
+pub fn NumericRange::clamp(Self, Double) -> Double
+pub fn NumericRange::format(Self, Double) -> String
+pub fn NumericRange::fraction(Self, Double) -> Double
+pub fn NumericRange::max(Self) -> Double
+pub fn NumericRange::min(Self) -> Double
+pub fn NumericRange::new(Double, Double, Double, NumericScale) -> Self
+pub fn NumericRange::page(Self, Double, Double) -> Double
+pub fn NumericRange::snap(Self, Double) -> Double
+pub fn NumericRange::step(Self) -> Double
+pub fn NumericRange::step_by(Self, Double, Double) -> Double
+pub fn NumericRange::value_at(Self, Double) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NumericScale {
+  Linear
+  Logarithmic
+}
+pub fn NumericScale::of_text(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OpenChangeReason {
+  TriggerPress
+  PressOutside
+  BackdropPress
+  Swipe
+  Cancel
+  Select
+  Hover
+  Focus
+  LongPress
+  ContextMenu
+  InputChange
+}
+pub fn OpenChangeReason::dismisses(Self) -> Bool
+pub fn OpenChangeReason::name(Self) -> String
+
+pub struct OpenState {
+  // private fields
+}
+pub fn OpenState::get(Self) -> Bool
+pub fn OpenState::new(Scope, Prop[Bool?], Prop[Bool]) -> Self
+pub fn OpenState::peek(Self) -> Bool
+pub fn OpenState::request(Self, Scope, Bool, OpenChangeReason) -> Unit
+pub fn OpenState::request_with(Self, Bool, OpenChangeReason, (EmittedEvent) -> Unit) -> Bool
+
+pub(all) struct OtpInput {
+  mark : Unit
+}
+pub fn OtpInput::cell_count(Double) -> Int32
+pub fn OtpInput::component_spec() -> ComponentSpec
+pub fn OtpInput::diff(String, String) -> (Int32, String)
+pub fn OtpInput::digit(Char) -> Char?
+pub fn OtpInput::echoed(Array[String], String) -> Bool
+pub fn OtpInput::edit(String, Int32, String, Int32) -> String
+pub fn OtpInput::group_count(Int32, Int32) -> Int32
+pub fn OtpInput::groups_of(Int32, Int32) -> Array[(Int32, Int32)]
+pub fn OtpInput::new() -> Self
+pub fn OtpInput::register(Registry) -> Result[Unit, String]
+pub fn OtpInput::view(Props, Scope) -> Element
+pub impl Component for OtpInput
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OverlayKind {
+  Popup
+  Modal
+  Hint
+  Toast
+  Sheet
+}
+
+pub(all) struct OverlayPart {
+  mut kind : OverlayKind
+  layer : Element
+  popup : Element
+  backdrop : Element?
+  anchor : Element?
+  point : (() -> (Double, Double))?
+  open : () -> Bool
+  presence : Presence
+  placement : () -> String
+  align : () -> String
+  offset : () -> Double
+  margin : () -> Double
+  match_width : Bool
+  close_on_escape : () -> Bool
+  close_on_outside : () -> Bool
+  on_dismiss : (OpenChangeReason) -> Unit
+  on_hint : ((Bool) -> Unit)?
+  hint_delay : () -> Double
+  initial_focus : Element?
+  on_position : ((OverlayPosition) -> Unit)?
+  mut host_position : OverlayPosition?
+  mut host_position_sent : OverlayPosition?
+  mut host_lifted : Bool
+  mut host_shown : Bool
+  mut host_order : Int32
+  mut host_x : Double
+  mut host_y : Double
+  mut host_min_w : Double
+  mut host_prev_focus : Int32
+  mut host_prev_scope : Int32
+  mut host_hover_since : Double
+  mut host_hinted : Bool
+  mut host_ending : Bool
+  mut live : Bool
+  mut root : Int32
+}
+pub fn OverlayPart::backdrop_reason(Self) -> OpenChangeReason
+pub fn OverlayPart::is_sheet(Self) -> Bool
+pub fn OverlayPart::watches_press_outside(Self, Bool) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayPosition {
+  side : String
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+  available_width : Double
+  available_height : Double
+}
+
+pub(all) struct Pagination {
+  mark : Unit
+}
+pub fn Pagination::clamp_page(Double, Int32) -> Int32
+pub fn Pagination::clamp_total(Double) -> Int32
+pub fn Pagination::clamp_visible(Double) -> Int32
+pub fn Pagination::component_spec() -> ComponentSpec
+pub fn Pagination::new() -> Self
+pub fn Pagination::pagination_items(Int32, Int32, Int32) -> Array[PaginationItem]
+pub fn Pagination::places(Int32) -> Int32
+pub fn Pagination::register(Registry) -> Result[Unit, String]
+pub fn Pagination::view(PaginationProps, Scope) -> Element
+pub impl Component for Pagination
+
+pub struct PaginationCtl {
+  props : PaginationProps
+  own : @Reactive.Signal[Double]
+  // private fields
+}
+pub fn PaginationCtl::items(Self) -> Array[PaginationItem]
+pub fn PaginationCtl::request(Self, Int32) -> PaginationEvent?
+pub fn PaginationCtl::shown(Self) -> Int32
+pub fn PaginationCtl::total(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PaginationEvent {
+  Change(Double)
+}
+pub fn PaginationEvent::name(Self) -> String
+pub fn PaginationEvent::number(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PaginationItem {
+  Page(Int32)
+  Ellipsis(Int32, Int32)
+}
+
+pub(all) struct PaginationProps {
+  page : Prop[Double?]
+  default_page : Prop[Double]
+  total : Prop[Double]
+  visible : Prop[Double]
+  disabled : Prop[Bool]
+  compact : Prop[Bool]
+  accessibility_label : Prop[String?]
+  previous_label : Prop[String?]
+  next_label : Prop[String?]
+  item_class : Prop[Int32]
+  render_item : Prop[Bool]
+}
+pub fn PaginationProps::default() -> Self
+
+pub(all) struct PanSample {
+  phase : String
+  dx : Double
+  dy : Double
+  translation_x : Double
+  translation_y : Double
+  velocity_x : Double
+  velocity_y : Double
+  width : Double
+  height : Double
+  local_x : Double
+  local_y : Double
+}
+pub fn PanSample::delta(String, Double, Double) -> Self
+pub fn PanSample::make(String, Double, Double, Double, Double, Double, Double, Double, Double, local_x? : Double, local_y? : Double) -> Self
+
+pub(all) struct Popover {
+  mark : Unit
+}
+pub fn Popover::component_spec() -> ComponentSpec
+pub fn Popover::new() -> Self
+pub fn Popover::register(Registry) -> Result[Unit, String]
+pub fn Popover::view(Props, Scope) -> Element
+pub impl Component for Popover
+
+pub struct Presence {
+  // private fields
+}
+pub fn Presence::shown(Self) -> Bool
+pub fn Presence::status(Self) -> PresenceStatus
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PresenceStatus {
+  Closed
+  Starting
+  Open
+  Ending
+}
+
+pub(all) struct Progress {
+  mark : Unit
+}
+pub fn Progress::component_spec() -> ComponentSpec
+pub fn Progress::new() -> Self
+pub fn Progress::register(Registry) -> Result[Unit, String]
+pub fn Progress::view(ProgressProps, Scope) -> Element
+pub impl Component for Progress
+
+pub(all) struct ProgressProps {
+  value : Prop[Double]
+  indeterminate : Prop[Bool]
+  track_class : Prop[Int32]
+  indicator_class : Prop[Int32]
+  accessibility_label : Prop[String?]
+}
+pub fn ProgressProps::clamped(Self) -> Double
+pub fn ProgressProps::default() -> Self
+
+pub struct Prop[T] {
+  // private fields
+}
+pub fn[T] Prop::bound(@Reactive.Graph, () -> T) -> Self[T]
+pub fn[T] Prop::get(Self[T]) -> T
+pub fn[T, U] Prop::map(Self[T], (T) -> U) -> Self[U]
+pub fn[T] Prop::peek(Self[T]) -> T
+pub fn[T] Prop::value(T) -> Self[T]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PropKind {
+  Value
+  Children
+  Slot
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PropSpec {
+  name : String
+  optional : Bool
+  kind : PropKind
+  ty : ValueType
+}
+pub fn PropSpec::callback(String, ts~ : String) -> Self
+pub fn PropSpec::renderer(String, ts~ : String) -> Self
+pub fn PropSpec::slot(String) -> Self
+pub fn PropSpec::value(String, optional~ : Bool, ty? : ValueType) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PropValue {
+  Bool(Bool)
+  Number(Double)
+  String(String)
+  Json(@json.Json)
+}
+pub fn PropValue::coerce(Self, ValueType) -> Result[Self, String]
+pub fn PropValue::guest_fn(Self) -> Int32?
+
+pub struct Props {
+  // private fields
+}
+pub fn Props::bool(Self, String, default? : Bool) -> Prop[Bool]
+pub fn Props::bool_opt(Self, String) -> Prop[Bool?]
+pub fn Props::checked(Self) -> Bool
+pub fn Props::disabled(Self) -> Bool
+pub fn Props::get(Self, String) -> PropValue?
+pub fn Props::has(Self, String) -> Bool
+pub fn Props::json(Self, String) -> Prop[@json.Json?]
+pub fn Props::new(@Reactive.Graph, ComponentSpec) -> Self
+pub fn Props::number(Self, String) -> Double?
+pub fn Props::number_or(Self, String, Double) -> Double
+pub fn Props::number_or_prop(Self, String, Double) -> Prop[Double]
+pub fn Props::number_prop(Self, String) -> Prop[Double?]
+pub fn Props::peek(Self, String) -> PropValue?
+pub fn Props::set(Self, String, PropValue?) -> Result[Bool, String]
+pub fn Props::string(Self, String) -> String?
+pub fn Props::string_prop(Self, String) -> Prop[String?]
+pub fn Props::style_id(Self, String) -> Prop[Int32]
+pub fn Props::text_prop(Self, String) -> Prop[String?]
+
+pub(all) struct Radio {
+  mark : Unit
+}
+pub fn Radio::component_spec() -> ComponentSpec
+pub fn Radio::new() -> Self
+pub fn Radio::register(Registry) -> Result[Unit, String]
+pub fn Radio::view(Props, Scope) -> Element
+pub impl Component for Radio
+
+pub(all) struct RadioGroup {
+  mark : Unit
+}
+pub fn RadioGroup::component_spec() -> ComponentSpec
+pub fn RadioGroup::new() -> Self
+pub fn RadioGroup::register(Registry) -> Result[Unit, String]
+pub fn RadioGroup::view(Props, Scope) -> Element
+pub impl Component for RadioGroup
+
+pub(all) struct Region {
+  // private fields
+}
+pub fn[T : Eq] Region::each(Self, Scope, () -> Array[T], key~ : (T) -> String, row~ : (() -> T, () -> Int32) -> Element) -> Unit
+pub fn Region::new() -> Self
+pub fn Region::reconcile(Self, Array[Element]) -> Unit
+pub fn Region::rows(Self) -> Array[Element]
+pub fn Region::set(Self, Array[Element]) -> Unit
+
+pub(all) struct Registry {
+  mut by_name : Map[String, ComponentType]
+  mut by_export : Map[String, String]
+  graph : @Reactive.Graph
+  groups : GroupBook
+  host : HostBook
+}
+pub fn Registry::create(Self, String) -> Result[Instance, String]
+pub fn Registry::get(Self, String) -> ComponentSpec?
+pub fn Registry::get_export(Self, String) -> ComponentSpec?
+pub fn Registry::len(Self) -> Int32
+pub fn Registry::new() -> Self
+pub fn[C : Component] Registry::register(Self, C) -> Result[Unit, String]
+pub fn Registry::specs(Self) -> Array[ComponentSpec]
+pub fn Registry::with_graph(@Reactive.Graph) -> Self
+
+pub struct RenderBook {
+  // private fields
+}
+pub fn RenderBook::flush(Self, (TreeOp) -> Unit) -> Unit
+pub fn RenderBook::insert_holder(Self, Int32, String, Int32) -> SlotTarget?
+pub fn RenderBook::is_empty(Self) -> Bool
+pub fn RenderBook::new() -> Self
+pub fn RenderBook::place(Self, root~ : Int32, prop~ : String, key~ : String, id~ : Int32, value~ : @json.Json) -> Unit
+pub fn RenderBook::placeholder(Self, Int32, String, String) -> Int32?
+pub fn RenderBook::take_events(Self) -> Array[(Int32, EmittedEvent)]
+pub fn RenderBook::unplace(Self, Int32) -> Unit
+
+pub(all) struct Resizable {
+  mark : Unit
+}
+pub fn Resizable::component_spec() -> ComponentSpec
+pub fn Resizable::drag(Array[Double], Double, Double, Double) -> Array[Double]
+pub fn Resizable::format_sizes(Array[Double]) -> String
+pub fn Resizable::new() -> Self
+pub fn Resizable::parse_sizes(String) -> Array[Double]
+pub fn Resizable::register(Registry) -> Result[Unit, String]
+pub fn Resizable::view(ResizableProps, Scope) -> Element
+pub impl Component for Resizable
+
+pub struct ResizableCtl {
+  props : ResizableProps
+  own : @Reactive.Signal[String]
+  horizontal : Bool
+}
+pub fn ResizableCtl::request(Self, String) -> ResizableEvent?
+pub fn ResizableCtl::shown(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ResizableEvent {
+  Change(String)
+}
+pub fn ResizableEvent::name(Self) -> String
+pub fn ResizableEvent::text(Self) -> String
+
+pub(all) struct ResizableProps {
+  sizes : Prop[String?]
+  default_sizes : Prop[String]
+  axis : Prop[String]
+  min : Prop[Double]
+  disabled : Prop[Bool]
+}
+pub fn ResizableProps::default() -> Self
+
+pub struct Roving {
+  // private fields
+}
+pub fn Roving::new(Scope, keys? : () -> RovingKeys, home_end? : Bool, remember? : Bool, wrap? : () -> Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RovingKeys {
+  Both
+  Horizontal
+  Vertical
+}
+
+pub struct RowWindow {
+  // private fields
+}
+pub fn RowWindow::following(Int32) -> Self
+pub fn RowWindow::new(margin? : Int32, ahead? : Int32) -> Self
+pub fn RowWindow::rows(Self, Int32, Int32, Int32) -> (Int32, Int32)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SafeArea {
+  top : Double
+  right : Double
+  bottom : Double
+  left : Double
+}
+pub fn SafeArea::zero() -> Self
+
+pub struct Scope {
+  graph : @Reactive.Graph
+  groups : GroupBook
+  host : HostBook
+  // private fields
+}
+pub fn Scope::after_answer(Self, () -> Unit) -> Timer
+pub fn Scope::after_flush(Self, () -> Unit) -> Timer
+pub fn Scope::animate(Self, Element, AnimProp, Double, curve? : AnimCurve, on_end? : (Bool) -> Unit) -> Unit
+pub fn Scope::announce(Self, String, assertive? : Bool) -> Unit
+pub fn Scope::bar(Self) -> () -> BarContext?
+pub fn Scope::bar_disabled(Self) -> () -> Bool
+pub fn Scope::bar_item(Self, Element, current? : () -> Bool, disabled~ : () -> Bool) -> Unit
+pub fn Scope::bar_roving(Self) -> () -> Roving?
+pub fn Scope::call_guest(Self, String, Array[@json.Json], (@json.Json?) -> Unit) -> Unit
+pub fn Scope::child_list(Self, String) -> ChildList?
+pub fn Scope::directed(Self, String) -> String
+pub fn Scope::dismiss_alert(Self, Int32) -> Unit
+pub fn Scope::emit(Self, String, checked? : Bool, number? : Double, string? : String) -> Unit
+pub fn Scope::emit_event(Self, EmittedEvent) -> Unit
+pub fn Scope::emit_routed(Self, EmittedEvent) -> Unit
+pub fn Scope::events(Self) -> Array[EmittedEvent]
+pub fn Scope::follow_open(Self, () -> Bool, () -> Bool, Element) -> () -> Bool
+pub fn Scope::is_desktop(Self) -> Bool
+pub fn Scope::join_group(Self, () -> Group?, value~ : () -> String, disabled~ : () -> Bool, label? : () -> String, activate? : () -> Unit, opens_submenu? : Bool) -> Unit
+pub fn Scope::leave_bar(Self) -> Unit
+pub fn Scope::new(graph? : @Reactive.Graph, groups? : GroupBook, host? : HostBook) -> Self
+pub fn Scope::next_frame(Self, () -> Unit) -> Timer
+pub fn Scope::now_ms(Self) -> Double
+pub fn Scope::overlay(Self, OverlayKind, layer~ : Element, popup~ : Element, backdrop? : Element, anchor? : Element, point? : () -> (Double, Double), open~ : () -> Bool, placement? : () -> String, align? : () -> String, offset? : () -> Double, margin? : () -> Double, match_width? : Bool, close_on_escape? : () -> Bool, close_on_outside? : () -> Bool, on_dismiss~ : (OpenChangeReason) -> Unit, on_hint? : (Bool) -> Unit, hint_delay? : () -> Double, initial_focus? : Element, on_position? : (OverlayPosition) -> Unit, lifecycle? : Bool, touch_sheet? : Bool, motion_ms? : () -> Double) -> OverlayPart
+pub fn[T] Scope::provide(Self, TreeContext[T], T) -> Unit
+pub fn Scope::provide_bar(Self, BarContext) -> Unit
+pub fn Scope::reduce_motion(Self) -> Bool
+pub fn Scope::register_method(Self, String, (Array[PropValue?]) -> PropValue?) -> Unit
+pub fn Scope::root_id(Self) -> Int32
+pub fn Scope::rove(Self, Element, () -> Roving?, current? : () -> Bool, disabled~ : () -> Bool, activate? : () -> Unit) -> Unit
+pub fn Scope::rtl(Self) -> Bool
+pub fn Scope::safe_area(Self) -> SafeArea
+pub fn Scope::set_interval(Self, Double, () -> Unit) -> Timer
+pub fn Scope::set_timeout(Self, Double, () -> Unit) -> Timer
+pub fn Scope::show_alert(Self, title~ : String, message~ : String, buttons~ : Array[AlertButton], sheet? : Bool, cancelable? : Bool, (Int32?) -> Unit) -> Int32
+pub fn Scope::spring_translate(Self, Element, Double, Double, Double, Double) -> Unit
+pub fn Scope::take(Self) -> Array[EmittedEvent]
+pub fn Scope::today(Self) -> CalDate?
+pub fn[T] Scope::use_context(Self, TreeContext[T]) -> () -> T?
+pub fn Scope::use_group(Self, GroupKind) -> () -> Group?
+pub fn Scope::window_size(Self) -> (Double, Double)
+
+pub(all) struct Scroll {
+  mark : Unit
+}
+pub fn Scroll::component_spec() -> ComponentSpec
+pub fn Scroll::new() -> Self
+pub fn Scroll::register(Registry) -> Result[Unit, String]
+pub fn Scroll::view(ScrollProps, Scope) -> Element
+pub impl Component for Scroll
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScrollConfig {
+  horizontal : Bool
+  indicator : Bool
+  bounces : Bool
+  enabled : Bool
+  paging : Bool
+  snap_interval : Double
+}
+pub fn ScrollConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ScrollEvent {
+  Scroll
+}
+pub fn ScrollEvent::name(Self) -> String
+
+type ScrollExt
+
+pub(all) struct ScrollProps {
+  horizontal : Prop[Bool]
+}
+pub fn ScrollProps::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScrollState {
+  offset_x : Double
+  offset_y : Double
+  content_width : Double
+  content_height : Double
+  viewport_width : Double
+  viewport_height : Double
+}
+pub fn ScrollState::content_along(Self, Bool) -> Double
+pub fn ScrollState::new(offset_x? : Double, offset_y? : Double, content_width? : Double, content_height? : Double, viewport_width? : Double, viewport_height? : Double) -> Self
+pub fn ScrollState::offset_along(Self, Bool) -> Double
+pub fn ScrollState::range_along(Self, Bool) -> Double
+pub fn ScrollState::viewport_along(Self, Bool) -> Double
+
+pub(all) struct Scrollbar {
+  mark : Unit
+}
+pub fn Scrollbar::component_spec() -> ComponentSpec
+pub fn Scrollbar::new() -> Self
+pub fn Scrollbar::register(Registry) -> Result[Unit, String]
+pub fn Scrollbar::thumb_length(Double, Double, Double, Double) -> Double
+pub fn Scrollbar::thumb_position(Double, Double, Double, Double) -> Double
+pub fn Scrollbar::view(ScrollbarProps, Scope) -> Element
+pub impl Component for Scrollbar
+
+pub struct ScrollbarCtl {
+  props : ScrollbarProps
+  cx : Scope
+  metrics : @Reactive.Signal[ScrollState?]
+  rail_frame : @Reactive.Signal[LayoutFrame?]
+  active : @Reactive.Signal[Bool]
+  over_track : @Reactive.Signal[Bool]
+  drag : @Reactive.Signal[Double?]
+  mut deadline : Double?
+  mut track : Element?
+}
+pub fn ScrollbarCtl::horizontal(Self) -> Bool
+pub fn ScrollbarCtl::measured(Self, ScrollState) -> Unit
+pub fn ScrollbarCtl::offset(Self) -> Double
+pub fn ScrollbarCtl::position(Self) -> Double
+pub fn ScrollbarCtl::range(Self) -> Double
+pub fn ScrollbarCtl::scrolls(Self) -> Bool
+pub fn ScrollbarCtl::shown(Self) -> Bool
+pub fn ScrollbarCtl::takes_pointer(Self) -> Bool
+pub fn ScrollbarCtl::thumb(Self) -> Double
+
+pub(all) struct ScrollbarProps {
+  scroll : Prop[Double?]
+  axis : Prop[String]
+  mode : Prop[String]
+  idle : Prop[Double]
+  min_thumb_length : Prop[Double]
+  thumb_class : Prop[Int32]
+  accessibility_label : Prop[String?]
+}
+pub fn ScrollbarProps::default() -> Self
+
+pub(all) struct SearchField {
+  mark : Unit
+}
+pub fn SearchField::component_spec() -> ComponentSpec
+pub fn SearchField::new() -> Self
+pub fn SearchField::press(TextFieldProps) -> TextFieldEvent?
+pub fn SearchField::register(Registry) -> Result[Unit, String]
+pub fn SearchField::view(TextFieldProps, Scope) -> Element
+pub impl Component for SearchField
+
+pub(all) struct SecureField {
+  mark : Unit
+}
+pub fn SecureField::component_spec() -> ComponentSpec
+pub fn SecureField::new() -> Self
+pub fn SecureField::press(TextFieldProps) -> TextFieldEvent?
+pub fn SecureField::register(Registry) -> Result[Unit, String]
+pub fn SecureField::view(TextFieldProps, Scope) -> Element
+pub impl Component for SecureField
+
+#derive(Eq, @debug.Debug)
+pub struct SegmentEditor {
+  mut time : TimeOfDay
+  mut precision : TimePrecision
+  mut hour_cycle : HourCycle
+  mut segment : TimeSegment
+  mut pending : Int32?
+}
+pub fn SegmentEditor::clear_segment(Self) -> Bool
+pub fn SegmentEditor::input_digit(Self, Int32) -> Bool
+pub fn SegmentEditor::input_period(Self, Bool) -> Bool
+pub fn SegmentEditor::label(Self, TimeSegment) -> String
+pub fn SegmentEditor::move_segment(Self, Int32) -> Bool
+pub fn SegmentEditor::new(TimeOfDay, TimePrecision, HourCycle) -> Self
+pub fn SegmentEditor::segment(Self) -> TimeSegment
+pub fn SegmentEditor::segments(Self) -> Array[TimeSegment]
+pub fn SegmentEditor::select_segment(Self, TimeSegment) -> Bool
+pub fn SegmentEditor::set_format(Self, TimePrecision, HourCycle) -> Unit
+pub fn SegmentEditor::set_time(Self, TimeOfDay) -> Bool
+pub fn SegmentEditor::step(Self, Int32) -> Bool
+pub fn SegmentEditor::time(Self) -> TimeOfDay
+pub fn SegmentEditor::value(Self, TimeSegment) -> Int32
+
+pub(all) struct Select {
+  mark : Unit
+}
+pub fn Select::component_spec() -> ComponentSpec
+pub fn Select::new() -> Self
+pub fn Select::register(Registry) -> Result[Unit, String]
+pub fn Select::view(Props, Scope) -> Element
+pub impl Component for Select
+
+pub(all) struct Separator {
+  mark : Unit
+}
+pub fn Separator::component_spec() -> ComponentSpec
+pub fn Separator::new() -> Self
+pub fn Separator::register(Registry) -> Result[Unit, String]
+pub fn Separator::view(SeparatorProps, Scope) -> Element
+pub impl Component for Separator
+
+pub(all) struct SeparatorProps {
+  vertical : Prop[Bool]
+}
+
+pub(all) struct Sheet {
+  mark : Unit
+}
+pub fn Sheet::component_spec() -> ComponentSpec
+pub fn Sheet::new() -> Self
+pub fn Sheet::register(Registry) -> Result[Unit, String]
+pub fn Sheet::view(Props, Scope) -> Element
+pub impl Component for Sheet
+
+pub struct SheetMotion {
+  // private fields
+}
+pub fn SheetMotion::exit_ms(Self) -> Double
+pub fn SheetMotion::fling(Self, Double) -> Unit
+pub fn SheetMotion::moving(Self) -> Bool
+pub fn SheetMotion::new(Scope, Element, backdrop? : Element, side~ : () -> String, open~ : () -> Bool) -> Self
+pub fn SheetMotion::size(Self) -> (Double, Double)?
+
+pub(all) struct Slider {
+  mark : Unit
+}
+pub fn Slider::component_spec() -> ComponentSpec
+pub fn Slider::new() -> Self
+pub fn Slider::register(Registry) -> Result[Unit, String]
+pub fn Slider::view(SliderProps, Scope) -> Element
+pub impl Component for Slider
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SliderAxis {
+  Horizontal
+  Vertical
+}
+pub fn SliderAxis::of_text(String) -> Self
+
+pub struct SliderCtl {
+  props : SliderProps
+  own : @Reactive.Signal[SliderValue?]
+  pending : @Reactive.Signal[SliderValue?]
+  // private fields
+}
+pub fn SliderCtl::ax_range(Self, SliderThumb) -> (Double, Double)
+pub fn SliderCtl::current(Self) -> SliderValue
+pub fn SliderCtl::fraction(Self, SliderThumb) -> Double
+pub fn SliderCtl::nudge(Self, SliderThumb, String) -> Bool
+pub fn SliderCtl::range(Self) -> NumericRange
+pub fn SliderCtl::shown(Self) -> SliderValue
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SliderEvent {
+  Change(SliderValue)
+  ChangeEnd(SliderValue)
+}
+pub fn SliderEvent::emitted(Self) -> EmittedEvent
+pub fn SliderEvent::name(Self) -> String
+pub fn SliderEvent::value(Self) -> SliderValue
+
+pub(all) struct SliderProps {
+  value : Prop[SliderValue?]
+  default_value : Prop[SliderValue]
+  min : Prop[Double]
+  max : Prop[Double]
+  step : Prop[Double]
+  scale : Prop[NumericScale]
+  axis : Prop[SliderAxis]
+  disabled : Prop[Bool]
+  accessibility_label : Prop[String?]
+  start_accessibility_label : Prop[String?]
+  track_class : Prop[Int32]
+  indicator_class : Prop[Int32]
+  range_class : Prop[Int32]
+  thumb_class : Prop[Int32]
+}
+pub fn SliderProps::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SliderThumb {
+  Start
+  End
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SliderValue {
+  Single(Double)
+  Range(Double, Double)
+}
+pub fn SliderValue::end(Self) -> Double
+pub fn SliderValue::from_json(@json.Json) -> Result[Self, String]
+pub fn SliderValue::held(Self, NumericRange) -> Self
+pub fn SliderValue::is_range(Self) -> Bool
+pub fn SliderValue::of(Self, SliderThumb) -> Double
+pub fn SliderValue::set(Self, SliderThumb, Double) -> Self
+pub fn SliderValue::start(Self) -> Double
+pub fn SliderValue::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SlotTarget {
+  parent : Int32
+  before : Int32
+}
+
+pub(all) struct Stepper {
+  mark : Unit
+}
+pub fn Stepper::clamp(Double, Double, Double) -> Double
+pub fn Stepper::component_spec() -> ComponentSpec
+pub fn Stepper::effective_step(Double) -> Double
+pub fn Stepper::new() -> Self
+pub fn Stepper::press_next(Double, Double, Double, Double) -> Double
+pub fn Stepper::press_prev(Double, Double, Double, Double) -> Double
+pub fn Stepper::range(Double, Double, Double) -> NumericRange
+pub fn Stepper::register(Registry) -> Result[Unit, String]
+pub fn Stepper::step_by(Double, Double, Double, Double, Double) -> Double
+pub fn Stepper::view(StepperProps, Scope) -> Element
+pub impl Component for Stepper
+
+pub struct StepperCtl {
+  props : StepperProps
+  own : @Reactive.Signal[Double]
+}
+pub fn StepperCtl::request(Self, Double) -> StepperEvent?
+pub fn StepperCtl::shown(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StepperEvent {
+  Change(Double)
+}
+pub fn StepperEvent::name(Self) -> String
+pub fn StepperEvent::number(Self) -> Double
+
+pub(all) struct StepperProps {
+  value : Prop[Double?]
+  default_value : Prop[Double]
+  min : Prop[Double]
+  max : Prop[Double]
+  step : Prop[Double]
+  disabled : Prop[Bool]
+  decrement_class : Prop[Int32]
+  increment_class : Prop[Int32]
+  accessibility_label : Prop[String?]
+}
+pub fn StepperProps::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StyleLayer {
+  style : Int32
+  states : Int32
+  data : String
+}
+pub fn StyleLayer::always(Int32) -> Self
+
+pub(all) struct Submenu {
+  mark : Unit
+}
+pub fn Submenu::component_spec() -> ComponentSpec
+pub fn Submenu::new() -> Self
+pub fn Submenu::register(Registry) -> Result[Unit, String]
+pub fn Submenu::view(Props, Scope) -> Element
+pub impl Component for Submenu
+
+pub(all) struct Switch {
+  mark : Unit
+}
+pub fn Switch::component_spec() -> ComponentSpec
+pub fn Switch::new() -> Self
+pub fn Switch::press(SwitchProps) -> SwitchEvent?
+pub fn Switch::register(Registry) -> Result[Unit, String]
+pub fn Switch::view(SwitchProps, Scope) -> Element
+pub impl Component for Switch
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SwitchEvent {
+  Change(Bool)
+}
+pub fn SwitchEvent::checked(Self) -> Bool
+pub fn SwitchEvent::name(Self) -> String
+
+pub(all) struct SwitchProps {
+  checked : Prop[Bool]
+  disabled : Prop[Bool]
+  track_class : Prop[Int32]
+  thumb_class : Prop[Int32]
+  accessibility_label : Prop[String?]
+}
+pub fn SwitchProps::default() -> Self
+
+pub(all) struct Tab {
+  mark : Unit
+}
+pub fn Tab::component_spec() -> ComponentSpec
+pub fn Tab::new() -> Self
+pub fn Tab::register(Registry) -> Result[Unit, String]
+pub fn Tab::view(Props, Scope) -> Element
+pub impl Component for Tab
+
+pub(all) struct Table {
+  mark : Unit
+}
+pub fn Table::component_spec() -> ComponentSpec
+pub fn Table::new() -> Self
+pub fn Table::register(Registry) -> Result[Unit, String]
+pub fn Table::view(TableProps, Scope) -> Element
+pub impl Component for Table
+
+pub(all) struct TableBody {
+  mark : Unit
+}
+pub fn TableBody::component_spec() -> ComponentSpec
+pub fn TableBody::new() -> Self
+pub fn TableBody::register(Registry) -> Result[Unit, String]
+pub fn TableBody::view(Scope) -> Element
+pub impl Component for TableBody
+
+pub(all) struct TableCaption {
+  mark : Unit
+}
+pub fn TableCaption::component_spec() -> ComponentSpec
+pub fn TableCaption::new() -> Self
+pub fn TableCaption::register(Registry) -> Result[Unit, String]
+pub fn TableCaption::view(Scope) -> Element
+pub impl Component for TableCaption
+
+pub(all) struct TableCell {
+  mark : Unit
+}
+pub fn TableCell::component_spec() -> ComponentSpec
+pub fn TableCell::new() -> Self
+pub fn TableCell::register(Registry) -> Result[Unit, String]
+pub fn TableCell::view(Scope) -> Element
+pub impl Component for TableCell
+
+pub(all) struct TableFooter {
+  mark : Unit
+}
+pub fn TableFooter::component_spec() -> ComponentSpec
+pub fn TableFooter::new() -> Self
+pub fn TableFooter::register(Registry) -> Result[Unit, String]
+pub fn TableFooter::view(Scope) -> Element
+pub impl Component for TableFooter
+
+pub(all) struct TableHead {
+  mark : Unit
+}
+pub fn TableHead::component_spec() -> ComponentSpec
+pub fn TableHead::new() -> Self
+pub fn TableHead::register(Registry) -> Result[Unit, String]
+pub fn TableHead::view(Scope) -> Element
+pub impl Component for TableHead
+
+pub(all) struct TableHeader {
+  mark : Unit
+}
+pub fn TableHeader::component_spec() -> ComponentSpec
+pub fn TableHeader::new() -> Self
+pub fn TableHeader::register(Registry) -> Result[Unit, String]
+pub fn TableHeader::view(Scope) -> Element
+pub impl Component for TableHeader
+
+pub(all) struct TableProps {
+  accessibility_label : Prop[String?]
+}
+
+pub(all) struct TableRow {
+  mark : Unit
+}
+pub fn TableRow::component_spec() -> ComponentSpec
+pub fn TableRow::new() -> Self
+pub fn TableRow::register(Registry) -> Result[Unit, String]
+pub fn TableRow::view(Scope) -> Element
+pub impl Component for TableRow
+
+pub(all) struct Tabs {
+  mark : Unit
+}
+pub fn Tabs::component_spec() -> ComponentSpec
+pub fn Tabs::new() -> Self
+pub fn Tabs::register(Registry) -> Result[Unit, String]
+pub fn Tabs::view(Props, Scope) -> Element
+pub impl Component for Tabs
+
+pub(all) struct TextArea {
+  mark : Unit
+}
+pub fn TextArea::component_spec() -> ComponentSpec
+pub fn TextArea::new() -> Self
+pub fn TextArea::press(TextFieldProps) -> TextFieldEvent?
+pub fn TextArea::register(Registry) -> Result[Unit, String]
+pub fn TextArea::view(TextFieldProps, Scope) -> Element
+pub impl Component for TextArea
+
+pub(all) struct TextField {
+  mark : Unit
+}
+pub fn TextField::component_spec() -> ComponentSpec
+pub fn TextField::new() -> Self
+pub fn TextField::press(TextFieldProps) -> TextFieldEvent?
+pub fn TextField::register(Registry) -> Result[Unit, String]
+pub fn TextField::view(TextFieldProps, Scope) -> Element
+pub impl Component for TextField
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TextFieldEvent {
+  Change(String)
+}
+pub fn TextFieldEvent::name(Self) -> String
+pub fn TextFieldEvent::text(Self) -> String
+
+pub(all) struct TextFieldProps {
+  value : Prop[String?]
+  disabled : Prop[Bool]
+  placeholder : Prop[String?]
+  accessibility_label : Prop[String?]
+}
+pub fn TextFieldProps::default() -> Self
+pub fn TextFieldProps::press(Self) -> TextFieldEvent?
+pub fn TextFieldProps::shown(Self) -> String
+
+pub(all) struct TimeField {
+  mark : Unit
+}
+pub fn TimeField::component_spec() -> ComponentSpec
+pub fn TimeField::new() -> Self
+pub fn TimeField::register(Registry) -> Result[Unit, String]
+pub fn TimeField::view(TimeFieldProps, Scope) -> Element
+pub impl Component for TimeField
+
+pub(all) struct TimeFieldConfig {
+  precision : Prop[TimePrecision]
+  hour_cycle : Prop[HourCycle]
+  disabled : Prop[Bool]
+  accessibility_label : Prop[String?]
+  segment_class : Prop[Int32]
+  separator_class : Prop[Int32]
+  render_segment : Prop[Bool]
+}
+pub fn TimeFieldConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TimeFieldEvent {
+  Change(TimeOfDay)
+}
+pub fn TimeFieldEvent::emitted(Self) -> EmittedEvent
+pub fn TimeFieldEvent::name(Self) -> String
+
+pub(all) struct TimeFieldProps {
+  value : Prop[TimeOfDay?]
+  default_value : Prop[TimeOfDay]
+  config : TimeFieldConfig
+}
+pub fn TimeFieldProps::default() -> Self
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct TimeOfDay {
+  hour : Int32
+  minute : Int32
+  second : Int32
+}
+pub fn TimeOfDay::midnight() -> Self
+pub fn TimeOfDay::new(Int32, Int32, Int32) -> Self?
+pub fn TimeOfDay::parse(String) -> Self?
+pub fn TimeOfDay::shown(Self, TimePrecision, HourCycle) -> String
+pub fn TimeOfDay::text(Self, TimePrecision) -> String
+pub fn TimeOfDay::to_string(Self) -> String
+pub fn TimeOfDay::truncate(Self, TimePrecision) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TimePrecision {
+  Minute
+  Second
+}
+pub fn TimePrecision::of_text(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TimeSegment {
+  Hour
+  Minute
+  Second
+  Period
+}
+pub fn TimeSegment::name(Self) -> String
+
+pub struct Timer {
+  // private fields
+}
+pub fn Timer::cancel(Self) -> Unit
+pub fn Timer::pending(Self) -> Bool
+
+pub struct TimerBook {
+  // private fields
+}
+pub fn TimerBook::arm_answer_jobs(Self) -> Unit
+pub fn TimerBook::calls_pending(Self) -> Int32
+pub fn TimerBook::clear(Self) -> Unit
+pub fn TimerBook::jobs_pending(Self) -> Bool
+pub fn TimerBook::new() -> Self
+pub fn TimerBook::now(Self) -> Double
+pub fn TimerBook::pending(Self) -> Int32
+pub fn TimerBook::run_answer_jobs(Self) -> Int32
+pub fn TimerBook::run_flush_jobs(Self) -> Int32
+pub fn TimerBook::run_frame_jobs(Self) -> Int32
+pub fn TimerBook::set_clock(Self, () -> Double) -> Unit
+pub fn TimerBook::tick(Self, Double) -> Int32
+pub fn TimerBook::wait_ms(Self, Double) -> Double?
+
+pub(all) struct Toast {
+  mark : Unit
+}
+pub fn Toast::component_spec() -> ComponentSpec
+pub fn Toast::new() -> Self
+pub fn Toast::register(Registry) -> Result[Unit, String]
+pub fn Toast::view(Props, Scope) -> Element
+pub impl Component for Toast
+
+pub(all) struct ToastStack {
+  mark : Unit
+}
+pub fn ToastStack::component_spec() -> ComponentSpec
+pub fn ToastStack::distance(Array[Double], Int32, Double, Double) -> (Double, Double)
+pub fn ToastStack::heights(Array[Double], Double, Double) -> (Double, Double)
+pub fn ToastStack::new() -> Self
+pub fn ToastStack::register(Registry) -> Result[Unit, String]
+pub fn ToastStack::swipe_direction(String, String) -> String
+pub fn ToastStack::view(Props, Scope) -> Element
+pub impl Component for ToastStack
+
+pub(all) struct Toggle {
+  mark : Unit
+}
+pub fn Toggle::component_spec() -> ComponentSpec
+pub fn Toggle::new() -> Self
+pub fn Toggle::press(ToggleProps) -> ToggleEvent?
+pub fn Toggle::register(Registry) -> Result[Unit, String]
+pub fn Toggle::view(Props, Scope) -> Element
+pub impl Component for Toggle
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ToggleEvent {
+  Change(Bool)
+}
+
+pub(all) struct ToggleGroup {
+  mark : Unit
+}
+pub fn ToggleGroup::component_spec() -> ComponentSpec
+pub fn ToggleGroup::new() -> Self
+pub fn ToggleGroup::register(Registry) -> Result[Unit, String]
+pub fn ToggleGroup::view(Props, Scope) -> Element
+pub impl Component for ToggleGroup
+
+pub(all) struct ToggleProps {
+  pressed : Prop[Bool]
+  disabled : Prop[Bool]
+  accessibility_label : Prop[String?]
+}
+pub fn ToggleProps::default() -> Self
+
+pub(all) struct Toolbar {
+  mark : Unit
+}
+pub fn Toolbar::component_spec() -> ComponentSpec
+pub fn Toolbar::new() -> Self
+pub fn Toolbar::register(Registry) -> Result[Unit, String]
+pub fn Toolbar::view(Props, Scope) -> Element
+pub impl Component for Toolbar
+
+pub(all) struct ToolbarGroup {
+  mark : Unit
+}
+pub fn ToolbarGroup::component_spec() -> ComponentSpec
+pub fn ToolbarGroup::new() -> Self
+pub fn ToolbarGroup::register(Registry) -> Result[Unit, String]
+pub fn ToolbarGroup::view(Props, Scope) -> Element
+pub impl Component for ToolbarGroup
+
+pub(all) struct Tooltip {
+  mark : Unit
+}
+pub fn Tooltip::component_spec() -> ComponentSpec
+pub fn Tooltip::new() -> Self
+pub fn Tooltip::register(Registry) -> Result[Unit, String]
+pub fn Tooltip::view(Props, Scope) -> Element
+pub impl Component for Tooltip
+
+pub(all) struct Tree {
+  mark : Unit
+}
+pub fn Tree::component_spec() -> ComponentSpec
+pub fn Tree::new() -> Self
+pub fn Tree::register(Registry) -> Result[Unit, String]
+pub fn Tree::view(Props, Scope) -> Element
+pub impl Component for Tree
+
+pub struct TreeContext[T] {
+  // private fields
+}
+pub fn[T] TreeContext::new() -> Self[T]
+
+pub struct TreeFlat {
+  nodes : Array[TreeNode]
+  index : Map[String, Int32]
+}
+pub fn TreeFlat::ancestors(Self, Int32) -> Array[Int32]
+pub fn TreeFlat::children(Self, Int32) -> Array[Int32]
+pub fn TreeFlat::enabled(Self, Int32) -> Bool
+pub fn TreeFlat::find(Self, String) -> Int32?
+pub fn TreeFlat::folder(Self, Int32) -> Bool
+pub fn TreeFlat::id(Self, Int32) -> String?
+pub fn TreeFlat::new(Array[TreeItem]) -> Self
+pub fn TreeFlat::open(Self, Array[String]) -> TreeOpen
+pub fn TreeFlat::parent(Self, Int32) -> Int32?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TreeItem {
+  id : String
+  label : String
+  children : Array[TreeItem]
+  disabled : Bool
+}
+pub fn TreeItem::child(Self, Self) -> Self
+pub fn TreeItem::disabled(Self, Bool) -> Self
+pub fn TreeItem::list_of_json(@json.Json) -> Result[Array[Self], String]
+pub fn TreeItem::new(String, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct TreeNode {
+  id : String
+  label : String
+  parent : Int32
+  depth : Int32
+  end : Int32
+  disabled : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TreeOp {
+  Create(id~ : Int32, kind~ : ElKind)
+  Insert(parent~ : Int32, child~ : Int32, before~ : Int32)
+  Delete(id~ : Int32)
+  SetStyle(id~ : Int32, style~ : Int32)
+  SetStyles(id~ : Int32, styles~ : Array[StyleLayer])
+  SetStates(id~ : Int32, states~ : Int32)
+  SetRole(id~ : Int32, role~ : Int32)
+  SetAccessibilityLabel(id~ : Int32, label~ : String)
+  SetText(id~ : Int32, text~ : String)
+  SetTranslate(id~ : Int32, x~ : Double, y~ : Double)
+  ScrollTo(id~ : Int32, x~ : Double?, y~ : Double?, animated~ : Bool)
+  WatchScroll(id~ : Int32, target~ : Int32)
+  SetScrollConfig(id~ : Int32, config~ : ScrollConfig)
+  Focus(id~ : Int32)
+  SetData(id~ : Int32, names~ : Array[String])
+  SetHidden(id~ : Int32, hidden~ : Bool)
+  SetFocusable(id~ : Int32, focusable~ : Bool)
+  SetBaseLayout(id~ : Int32, props~ : Array[(Int32, Double)])
+  SetPlaceholder(id~ : Int32, text~ : String)
+  SetInputOption(id~ : Int32, option~ : @core.InputOption)
+  SetSelection(id~ : Int32, start~ : Int32, end~ : Int32)
+  Reveal(id~ : Int32)
+  WatchLayout(id~ : Int32, on~ : Bool)
+  Follow(id~ : Int32, target~ : Int32, vertical~ : Bool, transition~ : Bool)
+  AccessibilityFocus(id~ : Int32)
+  SetImageSource(id~ : Int32, uri~ : String)
+  Animate(id~ : Int32, prop~ : Int32, to~ : Double, curve~ : AnimCurve, token~ : Int32)
+  SetAnimProp(id~ : Int32, prop~ : Int32, value~ : Double)
+  AnimateLayout(id~ : Int32, duration_ms~ : Double, spring~ : Bool)
+  SetInvisible(id~ : Int32, invisible~ : Bool)
+  SetClip(id~ : Int32, clip~ : Bool)
+  SetPointerEvents(id~ : Int32, mode~ : Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct TreeOpen {
+  nodes : Array[Int32]
+}
+pub fn TreeOpen::contains(Self, Int32) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub struct TreeShown {
+  rows : Array[Int32]
+}
+pub fn TreeShown::cursor(Self, TreeFlat, Int32?) -> Int32?
+pub fn TreeShown::find_typed(Self, TreeFlat, Int32?, String) -> Int32?
+pub fn TreeShown::new(TreeFlat, TreeOpen) -> Self
+pub fn TreeShown::row_of(Self, Int32) -> Int32?
+pub fn TreeShown::step(Self, TreeFlat, Int32?, TreeStep) -> Int32?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TreeStep {
+  Next
+  Previous
+  First
+  Last
+}
+
+pub struct TreeTypeahead {
+  // private fields
+}
+pub fn TreeTypeahead::new() -> Self
+pub fn TreeTypeahead::push(Self, String, Double) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ValueType {
+  Bool
+  Number
+  Text
+  StyleClass
+  InlineStyle
+  Structured(ts~ : String)
+  Render(ts~ : String)
+  Void
+  Any
+}
+pub fn ValueType::wire(Self) -> String
+
+pub struct VirtualRows {
+  // private fields
+}
+pub fn VirtualRows::count(Self) -> Int32
+pub fn VirtualRows::in_view(Self) -> (Int32, Int32)?
+pub fn VirtualRows::is_built(Self, Int32) -> Bool
+pub fn VirtualRows::offset_of(Self, Int32) -> Double
+pub fn VirtualRows::page(Self) -> Int32
+pub fn VirtualRows::reveal(Self, Int32) -> Unit
+pub fn VirtualRows::row_element(Self, Int32) -> Element?
+pub fn VirtualRows::span(Self) -> (Int32, Int32)
+pub fn VirtualRows::stats(Self) -> (Int32, Int32)
+pub fn VirtualRows::total(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WheelSample {
+  dx : Double
+  dy : Double
+  phase : String
+  precise : Bool
+}
+pub fn WheelSample::new(Double, Double, phase? : String, precise? : Bool) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait Component {
+  fn spec() -> ComponentSpec
+  fn view(Props, Scope) -> Element
+}

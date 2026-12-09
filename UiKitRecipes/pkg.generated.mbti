@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitRecipes"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+}
+
+// Values
+pub fn compile_part(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> @Tailwind.CompiledClassList
+
+pub fn kit_all_presets() -> Array[KitPreset]
+
+pub fn kit_default_parts() -> Map[String, String]
+
+pub fn kit_design_system(KitPreset) -> @TailwindTokens.DesignSystemSpec
+
+pub fn kit_design_system_by_name(String) -> @TailwindTokens.DesignSystemSpec
+
+pub fn kit_eightbit_parts() -> Map[String, String]
+
+pub fn kit_shadcn_parts() -> Map[String, String]
+
+pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum KitPreset {
+  Default
+  Shadcn
+  EightBit
+  Cartridge
+  Tokyo90s
+  Material3
+  AppleHig
+  WinUI3
+}
+pub fn KitPreset::name(Self) -> String
+
+// Type aliases
+
+// Traits

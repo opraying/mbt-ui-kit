@@ -1,0 +1,23 @@
+// Hand-written core element::Component / Registry and about 30 headless
+// components (Button, Checkbox, Switch, Radio, Slider, Stepper, TextField,
+// TextArea, Select, Menu, Tabs, Dialog, Popover, Tooltip, List, …).
+// ComponentSurface is the Memory HostOps hook.
+// R2 (signal-graph-decision.md §14): instances run on the native graph
+// (reactive): view runs once under an instance owner, props are Held
+// signals (`Props` / `Prop[T]` Value|Bound|Held), element attributes follow
+// through render effects, press emits only (Slider `own` per frame-host `Ctl`).
+// Element tree: view() makes nodes with no look (style ids, state bits,
+// role, slots); mounting emits host-agnostic TreeOps.
+// No extra base-library bulk.
+
+import {
+  "opraying/reactive/Reactive" @reactive,
+  "holt/core",
+  "holt/spec",
+  "holt/core/layout",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+  "moonbitlang/core/string",
+}
+
+supported_targets = "native+js"

@@ -1,0 +1,2 @@
+// Framework-agnostic Primitive Spec, Slot contracts, and Agent Bridge (`native+js`).
+supported_targets = "native+js"

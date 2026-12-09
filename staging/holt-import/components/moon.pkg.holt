@@ -1,0 +1,36 @@
+// Official Default Styled Component System (`holt/components`, `native+js`, zero JS FFI).
+import {
+  "holt/dsl/view",
+  "holt/ui/base/state",
+  "holt/core/form",
+  "holt/core/nav/router",
+  "holt/core/style/theme",
+  "holt/ui/base" @headless,
+  "holt/widgets/chart",
+  "holt/widgets/editor",
+  "holt/widgets/highlight",
+  "holt/widgets/richtext",
+  "holt/widgets/richtext/kernel" @rt_kernel,
+  "holt/core/style",
+  "holt/core/a11y",
+  "opraying/colors/Colors" @color,
+  "holt/core",
+  "holt/spec",
+  "holt/core/i18n",
+  "holt/ui/icons",
+  "holt/widgets/markdown",
+  "opraying/fabric/Fabric" @fabric,
+  "moonbitlang/core/math",
+}
+
+import {
+  "holt/dsl/view",
+  "holt/ui/base/state",
+  "holt/core/form",
+  "holt/core/style/theme",
+  "holt/widgets/editor",
+  "holt/ui/icons",
+  "holt/ui/components",
+} for "test"
+
+supported_targets = "native+js"

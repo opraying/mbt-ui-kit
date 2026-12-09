@@ -1,0 +1,98 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKit"
+
+import {
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-kit/UiKitBehaviors",
+  "opraying/ui-kit/UiKitRecipes",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Msg, R] badge(String, design? : @TailwindTokens.DesignSystemSpec, tone? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] button(String, design? : @TailwindTokens.DesignSystemSpec, variant? : String, size? : String, disabled? : Bool, on_press? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] card(ArrayView[@Ui.ViewNode[Msg, R]], design? : @TailwindTokens.DesignSystemSpec, title? : String, detail? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] checkbox(checked~ : Bool, label~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn core_component_specs() -> Array[@UiKitSpec.ComponentSpec]
+
+pub fn kit_all_presets() -> Array[@UiKitRecipes.KitPreset]
+
+pub fn kit_default_parts() -> Map[String, String]
+
+pub fn kit_design_system(@UiKitRecipes.KitPreset) -> @TailwindTokens.DesignSystemSpec
+
+pub fn kit_design_system_by_name(String) -> @TailwindTokens.DesignSystemSpec
+
+pub fn kit_eightbit_parts() -> Map[String, String]
+
+pub fn kit_shadcn_parts() -> Map[String, String]
+
+pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
+
+pub fn[Msg, R] switch_toggle(checked~ : Bool, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, on_toggle? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] tabs(ArrayView[(String, String)], active~ : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @UiKitSpec {type ActionSource}
+
+pub using @UiKitSpec {type AgentActionResult}
+
+pub using @UiKitSpec {type AgentNodeSnapshot}
+
+pub using @UiKitSpec {type AgentRegistry}
+
+pub using @UiKitSpec {type AgentTarget}
+
+pub using @UiKitBehaviors {type ComboboxState}
+
+pub using @UiKitBehaviors {type CommandPaletteState}
+
+pub using @UiKitSpec {type ComponentMeta}
+
+pub using @UiKitSpec {type ComponentSpec}
+
+pub using @UiKitBehaviors {type DockPanelState}
+
+pub using @UiKitSpec {type EventSpec}
+
+pub using @UiKitRecipes {type KitPreset}
+
+pub using @UiKitBehaviors {type MenuAimState}
+
+pub using @UiKitBehaviors {type OtpState}
+
+pub using @UiKitSpec {type PropSpec}
+
+pub using @UiKitBehaviors {type SelectState}
+
+pub using @UiKitBehaviors {type SidebarShellState}
+
+pub using @UiKitSpec {type SlotSpec}
+
+pub using @UiKitBehaviors {type SplitNode}
+
+pub using @UiKitBehaviors {type TableAxis}
+
+pub using @UiKitBehaviors {type TableColumns}
+
+pub using @UiKitBehaviors {type TableSelection}
+
+pub using @UiKitBehaviors {type TooltipGroup}
+
+pub using @UiKitBehaviors {type TreeFlat}
+
+pub using @UiKitSpec {type ValueType}
+
+// Traits

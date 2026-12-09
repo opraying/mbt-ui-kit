@@ -1,0 +1,11 @@
+// Ring-0 portable headless UI behaviors and state controllers (`native+js`).
+import {
+  "moonbitlang/core/json",
+  "opraying/colors/Colors",
+}
+
+import {
+  "opraying/ui-kit/UiKitBehaviors" @state,
+} for "test"
+
+supported_targets = "native+js"
