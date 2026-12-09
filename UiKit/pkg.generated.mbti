@@ -113,7 +113,7 @@ pub fn[Msg, R] sidebar_shell(ArrayView[SidebarNavSection], @Ui.ViewNode[Msg, R],
 
 pub fn[Msg, R] skeleton(variant? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] slider(value~ : Double, min? : Double, max? : Double, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] slider(value~ : Double, min? : Double, max? : Double, step? : Double, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, on_change? : (Double) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] split_view(@Ui.ViewNode[Msg, R], @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

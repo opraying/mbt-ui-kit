@@ -90,8 +90,36 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.3.0"
+  "0.4.0"
 }
+
+///|
+/// Canonical semantic primitive tags matching the cross-platform `ui:*` protocol.
+let tag_vstack : String = "ui:vstack"
+
+///|
+let tag_hstack : String = "ui:hstack"
+
+///|
+let tag_row_button : String = "ui:row_button"
+
+///|
+let tag_label : String = "ui:label"
+
+///|
+let tag_text_field : String = "ui:text_field"
+
+///|
+let tag_slider : String = "ui:slider"
+
+///|
+let tag_progress : String = "ui:progress"
+
+///|
+let tag_divider : String = "ui:divider"
+
+///|
+let tag_scroll : String = "ui:scroll"
 
 ///|
 fn[Msg, R] styled_el(
@@ -100,23 +128,46 @@ fn[Msg, R] styled_el(
   cls : String,
   role~ : String = "",
   state~ : String = "",
+  disabled~ : Bool = false,
+  checked~ : Bool = false,
   key? : String,
 ) -> @ui.ViewBuilder[Msg, R] {
   let mut b = @ui.ViewBuilder::make(tag)
     .attr("data-slot", slot)
     .class_name(cls)
     .prop_str("class", cls)
+    .prop_str("chrome", "styled")
   if !role.is_empty() {
     b = b.attr("role", role)
   }
   if !state.is_empty() {
-    b = b.attr("data-state", state)
+    b = b.attr("data-state", state).prop_str("data_state", state)
+  }
+  if disabled {
+    b = b.bool_attr("disabled", true).prop_bool("disabled", true)
+  }
+  if checked {
+    b = b.prop_bool("checked", true)
   }
   match key {
     Some(k) => b = b.key(k)
     None => ()
   }
   b
+}
+
+///|
+fn[Msg, R] styled_text(
+  slot : String,
+  cls : String,
+  text : String,
+  role~ : String = "",
+  state~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  styled_el(tag_label, slot, cls, role~, state~, key?)
+  .prop_str("text", text)
+  .text_child(text)
 }
 
 ///|
@@ -144,20 +195,21 @@ pub fn[Msg, R] button(
   }
   let label_cls = part_class(design, label_key)
   let mut b = styled_el(
-    "button",
+    tag_row_button,
     "button-root",
     root_cls,
     role="button",
     state=if disabled { "disabled" } else { "idle" },
+    disabled~,
     key?,
-  ).bool_attr("disabled", disabled)
+  )
   if !disabled {
     match on_press {
       Some(msg) => b = b.on_click(msg)
       None => ()
     }
   }
-  b.children([styled_el("span", "button-label", label_cls).text_child(label)])
+  b.children([styled_text("button-label", label_cls, label)])
 }
 
 ///|
@@ -171,8 +223,8 @@ pub fn[Msg, R] badge(
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "badge.root.\{tone}", extra=extra_class)
   let label_cls = part_class(design, "badge.label.\{tone}")
-  styled_el("span", "badge-root", root_cls, role="status", key?).children([
-    styled_el("span", "badge-label", label_cls).text_child(label),
+  styled_el(tag_hstack, "badge-root", root_cls, role="status", key?).children([
+    styled_text("badge-label", label_cls, label),
   ])
 }
 
@@ -190,18 +242,16 @@ pub fn[Msg, R] card(
   let items : Array[@ui.ViewNode[Msg, R]] = []
   if !title.is_empty() {
     let title_cls = part_class(design, "card.title")
-    items.push(styled_el("div", "card-title", title_cls).text_child(title))
+    items.push(styled_text("card-title", title_cls, title))
   }
   if !detail.is_empty() {
     let detail_cls = part_class(design, "card.description")
-    items.push(
-      styled_el("div", "card-description", detail_cls).text_child(detail),
-    )
+    items.push(styled_text("card-description", detail_cls, detail))
   }
   for child in children {
     items.push(child)
   }
-  styled_el("section", "card-root", root_cls, role="region", key?).children(
+  styled_el(tag_vstack, "card-root", root_cls, role="region", key?).children(
     items,
   )
 }
@@ -221,15 +271,15 @@ pub fn[Msg, R] switch_toggle(
   let thumb_cls = part_class(design, "switch.thumb")
   let state = if checked { "checked" } else { "unchecked" }
   let mut b = styled_el(
-      "button",
-      "switch-track",
-      track_cls,
-      role="switch",
-      state~,
-      key?,
-    )
-    .attr("aria-checked", if checked { "true" } else { "false" })
-    .bool_attr("disabled", disabled)
+    tag_row_button,
+    "switch-track",
+    track_cls,
+    role="switch",
+    state~,
+    disabled~,
+    checked~,
+    key?,
+  ).attr("aria-checked", if checked { "true" } else { "false" })
   if !label.is_empty() {
     b = b.attr("aria-label", label)
   }
@@ -239,7 +289,9 @@ pub fn[Msg, R] switch_toggle(
       None => ()
     }
   }
-  b.children([styled_el("span", "switch-thumb", thumb_cls, state~).to_node()])
+  b.children([
+    styled_el(tag_vstack, "switch-thumb", thumb_cls, state~, checked~).to_node(),
+  ])
 }
 
 ///|
@@ -257,22 +309,22 @@ pub fn[Msg, R] checkbox(
   let label_cls = part_class(design, "label.regular.label.sm")
   let state = if checked { "checked" } else { "unchecked" }
   let mut b = styled_el(
-      "button",
-      "checkbox-indicator",
-      box_cls,
-      role="checkbox",
-      state~,
-      key?,
-    )
-    .attr("aria-checked", if checked { "true" } else { "false" })
-    .bool_attr("disabled", disabled)
+    tag_row_button,
+    "checkbox-indicator",
+    box_cls,
+    role="checkbox",
+    state~,
+    disabled~,
+    checked~,
+    key?,
+  ).attr("aria-checked", if checked { "true" } else { "false" })
   if !disabled {
     match on_toggle {
       Some(msg) => b = b.on_click(msg)
       None => ()
     }
   }
-  b.children([styled_el("span", "checkbox-label", label_cls).text_child(label)])
+  b.children([styled_text("checkbox-label", label_cls, label)])
 }
 
 ///|
@@ -294,22 +346,24 @@ pub fn[Msg, R] tabs(
     let selected = id == active
     let state = if selected { "selected" } else { "idle" }
     let mut t = styled_el(
-      "button",
-      "tab-trigger",
-      tab_cls,
-      role="tab",
-      state~,
-      key=id,
-    ).attr("aria-selected", if selected { "true" } else { "false" })
+        tag_row_button,
+        "tab-trigger",
+        tab_cls,
+        role="tab",
+        state~,
+        key=id,
+      )
+      .attr("aria-selected", if selected { "true" } else { "false" })
+      .prop_str("selected", if selected { id } else { "" })
     match on_select {
       Some(f) => t = t.on_click(f(id))
       None => ()
     }
     triggers.push(
-      t.children([styled_el("span", "tab-label", label_cls).text_child(label)]),
+      t.children([styled_text("tab-label", label_cls, label, state~)]),
     )
   }
-  styled_el("div", "tabs-track", list_cls, role="tablist", key?).children(
+  styled_el(tag_hstack, "tabs-track", list_cls, role="tablist", key?).children(
     triggers,
   )
 }

@@ -24,23 +24,17 @@ pub fn[Msg, R] breadcrumb(
   for i = 0; i < items.length(); i = i + 1 {
     let (id, label) = items[i]
     if i > 0 {
-      nodes.push(
-        styled_el("span", "breadcrumb-sep", sep_cls)
-        .attr("aria-hidden", "true")
-        .text_child(separator_text),
-      )
+      nodes.push(styled_text("breadcrumb-sep", sep_cls, separator_text))
     }
     if i == last {
       nodes.push(
-        styled_el("span", "breadcrumb-current", cur_cls, key=id)
+        styled_el(tag_hstack, "breadcrumb-current", cur_cls, key=id)
         .attr("aria-current", "page")
-        .children([
-          styled_el("span", "breadcrumb-label", cur_lbl).text_child(label),
-        ]),
+        .children([styled_text("breadcrumb-label", cur_lbl, label)]),
       )
     } else {
       let mut btn = styled_el(
-        "button",
+        tag_row_button,
         "breadcrumb-item",
         idle_cls,
         role="link",
@@ -51,13 +45,11 @@ pub fn[Msg, R] breadcrumb(
         None => ()
       }
       nodes.push(
-        btn.children([
-          styled_el("span", "breadcrumb-label", idle_lbl).text_child(label),
-        ]),
+        btn.children([styled_text("breadcrumb-label", idle_lbl, label)]),
       )
     }
   }
-  styled_el("nav", "breadcrumb-row", row_cls, role="navigation", key?)
+  styled_el(tag_hstack, "breadcrumb-row", row_cls, role="navigation", key?)
   .attr("aria-label", "Breadcrumb")
   .children(nodes)
 }
@@ -80,7 +72,7 @@ pub fn[Msg, R] pagination(
   for p = 1; p <= total; p = p + 1 {
     let selected = p == page
     let mut b = styled_el(
-      "button",
+      tag_row_button,
       "pagination-item",
       item_cls,
       role="button",
@@ -92,12 +84,10 @@ pub fn[Msg, R] pagination(
       None => ()
     }
     nodes.push(
-      b.children([
-        styled_el("span", "pagination-label", lbl_cls).text_child(p.to_string()),
-      ]),
+      b.children([styled_text("pagination-label", lbl_cls, p.to_string())]),
     )
   }
-  styled_el("nav", "pagination-row", row_cls, role="navigation", key?)
+  styled_el(tag_hstack, "pagination-row", row_cls, role="navigation", key?)
   .attr("aria-label", "Pagination")
   .children(nodes)
 }
@@ -116,16 +106,18 @@ pub fn[Msg, R] empty_state(
   let title_cls = part_class(design, "empty.title")
   let detail_cls = part_class(design, "empty.detail")
   let items : Array[@ui.ViewNode[Msg, R]] = [
-    styled_el("div", "empty-title", title_cls).text_child(title),
+    styled_text("empty-title", title_cls, title),
   ]
   if !detail.is_empty() {
-    items.push(styled_el("div", "empty-detail", detail_cls).text_child(detail))
+    items.push(styled_text("empty-detail", detail_cls, detail))
   }
   match action {
     Some(a) => items.push(a)
     None => ()
   }
-  styled_el("div", "empty-root", root_cls, role="status", key?).children(items)
+  styled_el(tag_vstack, "empty-root", root_cls, role="status", key?).children(
+    items,
+  )
 }
 
 ///|
@@ -164,7 +156,7 @@ pub fn[Msg, R] combobox(
       if q.is_empty() || lbl.to_lower().contains(q) {
         let is_sel = id == selected
         let mut r = styled_el(
-          "button",
+          tag_row_button,
           "combobox-option",
           opt_cls,
           role="option",
@@ -177,22 +169,22 @@ pub fn[Msg, R] combobox(
         }
         rows.push(
           r.children([
-            styled_el(
-              "span",
+            styled_text(
               "combobox-option-text",
               if is_sel {
                 opt_sel
               } else {
                 opt_lbl
               },
-            ).text_child(lbl),
+              lbl,
+            ),
           ]),
         )
       }
     }
     children.push(
       styled_el(
-        "div",
+        tag_vstack,
         "combobox-panel",
         panel_cls,
         role="listbox",
@@ -200,7 +192,7 @@ pub fn[Msg, R] combobox(
       ).children(rows),
     )
   }
-  styled_el("div", "combobox-root", "relative flex-col gap-1", key?).children(
+  styled_el(tag_vstack, "combobox-root", "relative flex-col gap-1", key?).children(
     children,
   )
 }
@@ -231,7 +223,7 @@ pub fn[Msg, R] command_palette(
   }
   let panel_cls = part_class(design, "command.panel")
   let list_cls = part_class(design, "command.list")
-  let content = styled_el("div", "command-panel", panel_cls).children([
+  let content = styled_el(tag_vstack, "command-panel", panel_cls).children([
     input(
       value=query,
       placeholder~,
@@ -239,7 +231,7 @@ pub fn[Msg, R] command_palette(
       design~,
       on_input?=on_query,
     ),
-    styled_el("div", "command-list", list_cls).children([
+    styled_el(tag_vstack, "command-list", list_cls).children([
       menu(filtered, open=true, highlighted~, design~, on_select?),
     ]),
   ])
@@ -280,7 +272,7 @@ pub fn[Msg, R] data_table(
   let head_cells : Array[@ui.ViewNode[Msg, R]] = []
   for col in columns {
     let mut hc = styled_el(
-      "button",
+      tag_row_button,
       "table-head-cell",
       head_cell_cls,
       role="columnheader",
@@ -290,17 +282,19 @@ pub fn[Msg, R] data_table(
       Some(f) => hc = hc.on_click(f(col.id))
       None => ()
     }
-    head_cells.push(hc.text_child(col.label))
+    head_cells.push(
+      hc.children([styled_text("table-head-label", "text-inherit", col.label)]),
+    )
   }
   let body_nodes : Array[@ui.ViewNode[Msg, R]] = [
-    styled_el("div", "table-header", header_cls, role="row").children(
+    styled_el(tag_hstack, "table-header", header_cls, role="row").children(
       head_cells,
     ),
   ]
   for row in rows {
     let is_sel = !selected_id.is_empty() && row.id == selected_id
     let mut r = styled_el(
-      "div",
+      tag_row_button,
       "table-row",
       row_cls,
       role="row",
@@ -313,13 +307,11 @@ pub fn[Msg, R] data_table(
     }
     let cells : Array[@ui.ViewNode[Msg, R]] = []
     for c in row.cells {
-      cells.push(
-        styled_el("div", "table-cell", cell_cls, role="cell").text_child(c),
-      )
+      cells.push(styled_text("table-cell", cell_cls, c, role="cell"))
     }
     body_nodes.push(r.children(cells))
   }
-  styled_el("div", "table-root", root_cls, role="table", key?).children(
+  styled_el(tag_vstack, "table-root", root_cls, role="table", key?).children(
     body_nodes,
   )
 }
@@ -353,16 +345,15 @@ pub fn[Msg, R] tree_view(
   for row in rows {
     let is_sel = !selected_id.is_empty() && row.id == selected_id
     let pad = row.depth * 14 + 8
+    let row_pad_cls = "\{row_cls} pl-[\{pad}px]"
     let mut r = styled_el(
-        "div",
-        "tree-row",
-        row_cls,
-        role="treeitem",
-        state=if is_sel { "selected" } else { "idle" },
-        key=row.id,
-      )
-      .style("padding-left: \{pad}px")
-      .attr("aria-expanded", if row.expanded { "true" } else { "false" })
+      tag_row_button,
+      "tree-row",
+      row_pad_cls,
+      role="treeitem",
+      state=if is_sel { "selected" } else { "idle" },
+      key=row.id,
+    ).attr("aria-expanded", if row.expanded { "true" } else { "false" })
     match on_select {
       Some(f) => r = r.on_click(f(row.id))
       None => ()
@@ -374,7 +365,7 @@ pub fn[Msg, R] tree_view(
     } else {
       "▸"
     }
-    let mut chev = styled_el("button", "tree-chevron", chev_cls)
+    let mut chev = styled_el(tag_row_button, "tree-chevron", chev_cls)
     if row.has_children {
       match on_toggle {
         Some(f) => chev = chev.on_click(f(row.id))
@@ -383,12 +374,14 @@ pub fn[Msg, R] tree_view(
     }
     nodes.push(
       r.children([
-        chev.text_child(glyph),
-        styled_el("span", "tree-label", lbl_cls).text_child(row.label),
+        chev.children([styled_text("tree-chevron-glyph", chev_cls, glyph)]),
+        styled_text("tree-label", lbl_cls, row.label),
       ]),
     )
   }
-  styled_el("div", "tree-root", root_cls, role="tree", key?).children(nodes)
+  styled_el(tag_vstack, "tree-root", root_cls, role="tree", key?).children(
+    nodes,
+  )
 }
 
 ///|
@@ -403,10 +396,10 @@ pub fn[Msg, R] split_view(
   let root_cls = part_class(design, "split.root", extra=extra_class)
   let pane_cls = part_class(design, "split.pane")
   let div_cls = part_class(design, "split.divider")
-  styled_el("div", "split-root", root_cls, key?).children([
-    styled_el("div", "split-pane-leading", pane_cls).children([leading]),
-    styled_el("div", "split-divider", div_cls, role="separator").to_node(),
-    styled_el("div", "split-pane-trailing", pane_cls).children([trailing]),
+  styled_el(tag_hstack, "split-root", root_cls, key?).children([
+    styled_el(tag_vstack, "split-pane-leading", pane_cls).children([leading]),
+    styled_el(tag_divider, "split-divider", div_cls, role="separator").to_node(),
+    styled_el(tag_vstack, "split-pane-trailing", pane_cls).children([trailing]),
   ])
 }
 
@@ -436,15 +429,13 @@ pub fn[Msg, R] sidebar_shell(
   let rail_nodes : Array[@ui.ViewNode[Msg, R]] = []
   for sec in sections {
     if !sec.title.is_empty() {
-      rail_nodes.push(
-        styled_el("div", "sidebar-section-title", sec_cls).text_child(sec.title),
-      )
+      rail_nodes.push(styled_text("sidebar-section-title", sec_cls, sec.title))
     }
     for item in sec.items {
       let (id, label) = item
       let selected = id == active_id
       let mut btn = styled_el(
-        "button",
+        tag_row_button,
         "sidebar-item",
         item_cls,
         role="button",
@@ -455,13 +446,17 @@ pub fn[Msg, R] sidebar_shell(
         Some(f) => btn = btn.on_click(f(id))
         None => ()
       }
-      rail_nodes.push(btn.text_child(label))
+      rail_nodes.push(
+        btn.children([styled_text("sidebar-item-label", "text-inherit", label)]),
+      )
     }
   }
-  styled_el("div", "sidebar-shell", shell_cls, key?).children([
-    styled_el("aside", "sidebar-rail", rail_cls, role="navigation").children(
-      rail_nodes,
-    ),
-    styled_el("main", "sidebar-main", main_cls, role="main").children([main]),
+  styled_el(tag_hstack, "sidebar-shell", shell_cls, key?).children([
+    styled_el(tag_scroll, "sidebar-rail", rail_cls, role="navigation")
+    .prop_bool("vertical", true)
+    .children(rail_nodes),
+    styled_el(tag_scroll, "sidebar-main", main_cls, role="main")
+    .prop_bool("vertical", true)
+    .children([main]),
   ])
 }

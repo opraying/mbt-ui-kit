@@ -11,7 +11,7 @@ pub fn[Msg, R] separator(
 ) -> @ui.ViewNode[Msg, R] {
   let part = if vertical { "separator.vertical" } else { "separator.root" }
   let cls = part_class(design, part, extra=extra_class)
-  styled_el("div", "separator-root", cls, role="separator", key?)
+  styled_el(tag_divider, "separator-root", cls, role="separator", key?)
   .attr("aria-orientation", if vertical { "vertical" } else { "horizontal" })
   .to_node()
 }
@@ -30,12 +30,12 @@ pub fn[Msg, R] callout(
   let items : Array[@ui.ViewNode[Msg, R]] = []
   if !title.is_empty() {
     let title_cls = part_class(design, "callout.title.\{tone}")
-    items.push(styled_el("div", "callout-title", title_cls).text_child(title))
+    items.push(styled_text("callout-title", title_cls, title))
   }
   for child in children {
     items.push(child)
   }
-  styled_el("aside", "callout-root", root_cls, role="note", key?).children(
+  styled_el(tag_vstack, "callout-root", root_cls, role="note", key?).children(
     items,
   )
 }
@@ -49,7 +49,7 @@ pub fn[Msg, R] skeleton(
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let cls = part_class(design, "skeleton.\{variant}", extra=extra_class)
-  styled_el("div", "skeleton-root", cls, role="presentation", key?)
+  styled_el(tag_vstack, "skeleton-root", cls, role="presentation", key?)
   .attr("aria-hidden", "true")
   .to_node()
 }
@@ -70,11 +70,9 @@ pub fn[Msg, R] avatar(
     extra=extra_class,
   )
   let text_cls = part_class(design, "avatar.initials")
-  styled_el("div", "avatar-root", root_cls, role="img", key?)
+  styled_el(tag_hstack, "avatar-root", root_cls, role="img", key?)
   .attr("aria-label", initials)
-  .children([
-    styled_el("span", "avatar-initials", text_cls).text_child(initials),
-  ])
+  .children([styled_text("avatar-initials", text_cls, initials)])
 }
 
 ///|
@@ -87,7 +85,7 @@ pub fn[Msg, R] kbd(
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "kbd.root", extra=extra_class)
   let lbl_cls = part_class(design, "kbd.label")
-  styled_el("kbd", "kbd-root", root_cls, key?).children([
-    styled_el("span", "kbd-label", lbl_cls).text_child(text),
+  styled_el(tag_hstack, "kbd-root", root_cls, key?).children([
+    styled_text("kbd-label", lbl_cls, text),
   ])
 }

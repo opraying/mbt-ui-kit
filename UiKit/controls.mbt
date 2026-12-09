@@ -16,17 +16,17 @@ pub fn[Msg, R] input(
 ) -> @ui.ViewNode[Msg, R] {
   let cls = part_class(design, "input.root", extra=extra_class)
   let mut b = styled_el(
-      "input",
+      tag_text_field,
       "input-root",
       cls,
       role="textbox",
       state=if disabled { "disabled" } else { "idle" },
+      disabled~,
       key?,
     )
     .attr("type", input_type)
     .attr("value", value)
     .prop_str("value", value)
-    .bool_attr("disabled", disabled)
   if !placeholder.is_empty() {
     b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
   }
@@ -52,15 +52,14 @@ pub fn[Msg, R] textarea(
 ) -> @ui.ViewNode[Msg, R] {
   let cls = part_class(design, "field.multi", extra=extra_class)
   let mut b = styled_el(
-      "textarea",
-      "textarea-root",
-      cls,
-      role="textbox",
-      state=if disabled { "disabled" } else { "idle" },
-      key?,
-    )
-    .prop_str("value", value)
-    .bool_attr("disabled", disabled)
+    tag_text_field,
+    "textarea-root",
+    cls,
+    role="textbox",
+    state=if disabled { "disabled" } else { "idle" },
+    disabled~,
+    key?,
+  ).prop_str("value", value)
   if !placeholder.is_empty() {
     b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
   }
@@ -88,19 +87,19 @@ pub fn[Msg, R] field(
   let items : Array[@ui.ViewNode[Msg, R]] = []
   if !label.is_empty() {
     let lbl_cls = part_class(design, "label.bold.label.xs")
-    items.push(styled_el("label", "field-label", lbl_cls).text_child(label))
+    items.push(styled_text("field-label", lbl_cls, label))
   }
   items.push(control)
   if !error.is_empty() {
     let err_cls = part_class(design, "label.regular.danger.xs")
-    items.push(
-      styled_el("span", "field-error", err_cls, role="alert").text_child(error),
-    )
+    items.push(styled_text("field-error", err_cls, error, role="alert"))
   } else if !hint.is_empty() {
     let hint_cls = part_class(design, "label.regular.muted.xs")
-    items.push(styled_el("span", "field-hint", hint_cls).text_child(hint))
+    items.push(styled_text("field-hint", hint_cls, hint))
   }
-  styled_el("div", "field-root", root_cls, role="group", key?).children(items)
+  styled_el(tag_vstack, "field-root", root_cls, role="group", key?).children(
+    items,
+  )
 }
 
 ///|
@@ -115,47 +114,101 @@ fn clamp_unit(v : Double) -> Double {
 }
 
 ///|
-/// Portable Slider (`value` in `[min, max]`, emits percentage fill + ARIA slider attrs).
+fn parse_slider_double(raw : String) -> Double? {
+  let s = raw.trim().to_owned()
+  if s.is_empty() {
+    return None
+  }
+  let mut i = 0
+  let len = s.length()
+  let mut sign = 1.0
+  let first = s.code_unit_at(0).to_int()
+  if first == '-'.to_int() {
+    sign = -1.0
+    i = 1
+  } else if first == '+'.to_int() {
+    i = 1
+  }
+  let mut int_part = 0.0
+  let mut frac_part = 0.0
+  let mut frac_div = 1.0
+  let mut seen_dot = false
+  let mut digits = 0
+  while i < len {
+    let cu = s.code_unit_at(i).to_int()
+    if cu >= '0'.to_int() && cu <= '9'.to_int() {
+      let d = (cu - '0'.to_int()).to_double()
+      if seen_dot {
+        frac_div = frac_div * 10.0
+        frac_part = frac_part + d / frac_div
+      } else {
+        int_part = int_part * 10.0 + d
+      }
+      digits += 1
+    } else if cu == '.'.to_int() && !seen_dot {
+      seen_dot = true
+    } else {
+      return None
+    }
+    i += 1
+  }
+  if digits == 0 {
+    None
+  } else {
+    Some(sign * (int_part + frac_part))
+  }
+}
+
+///|
+/// Portable Slider (`value` in `[min, max]`, emits `ui:slider` primitive with ARIA slider attrs).
 pub fn[Msg, R] slider(
   value~ : Double,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
+  step? : Double,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   disabled~ : Bool = false,
   label~ : String = "",
+  on_change? : (Double) -> Msg,
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let span = if max > min { max - min } else { 1.0 }
-  let ratio = clamp_unit((value - min) / span)
-  let pct = (ratio * 100.0).round().to_int()
   let root_cls = part_class(design, "slider.root", extra=extra_class)
-  let track_cls = part_class(design, "slider.track")
-  let ind_cls = part_class(design, "slider.indicator")
-  let range_cls = part_class(design, "slider.range")
-  let thumb_cls = part_class(design, "slider.thumb")
   let mut root = styled_el(
-      "div",
+      tag_slider,
       "slider-root",
       root_cls,
       role="slider",
       state=if disabled { "disabled" } else { "idle" },
+      disabled~,
       key?,
     )
     .attr("aria-valuemin", min.to_string())
     .attr("aria-valuemax", max.to_string())
     .attr("aria-valuenow", value.to_string())
-    .prop_num("value", ratio)
+    .prop_num("num_value", value)
+    .prop_num("min", min)
+    .prop_num("max", max)
+  match step {
+    Some(s) => root = root.prop_num("step", s)
+    None => ()
+  }
   if !label.is_empty() {
     root = root.attr("aria-label", label)
   }
-  let fill = styled_el("div", "slider-range", range_cls)
-    .style("width: \{pct}%")
-    .to_node()
-  let thumb = styled_el("div", "slider-thumb", thumb_cls).to_node()
-  let ind = styled_el("div", "slider-indicator", ind_cls).children([fill, thumb])
-  let track = styled_el("div", "slider-track", track_cls).children([ind])
-  root.children([track])
+  if !disabled {
+    match on_change {
+      Some(f) =>
+        root = root.on_with("change", fn(p) {
+          match parse_slider_double(p.value()) {
+            Some(v) => Some(f(v))
+            None => None
+          }
+        })
+      None => ()
+    }
+  }
+  root.to_node()
 }
 
 ///|
@@ -172,38 +225,31 @@ pub fn[Msg, R] progress(
   let pct = (ratio * 100.0).round().to_int()
   let root_cls = part_class(design, "progress.root", extra=extra_class)
   let track_cls = part_class(design, "progress.track")
-  let ind_key = if indeterminate {
-    "progress.indicatorIndeterminate"
-  } else {
-    "progress.indicator"
-  }
-  let ind_cls = part_class(design, ind_key)
-  let mut ind = styled_el("div", "progress-indicator", ind_cls)
-  if !indeterminate {
-    ind = ind.style("width: \{pct}%")
-  }
   let items : Array[@ui.ViewNode[Msg, R]] = []
   if !label.is_empty() {
     let lbl_cls = part_class(design, "progress.label")
-    items.push(styled_el("span", "progress-label", lbl_cls).text_child(label))
+    items.push(styled_text("progress-label", lbl_cls, label))
   }
-  items.push(
-    styled_el("div", "progress-track", track_cls).children([ind.to_node()]),
-  )
-  let mut root = styled_el(
-      "div",
-      "progress-root",
-      root_cls,
+  let bar = styled_el(
+      tag_progress,
+      "progress-bar",
+      track_cls,
       role="progressbar",
       state=if indeterminate { "indeterminate" } else { "determinate" },
-      key?,
     )
     .attr("aria-valuemin", "0")
     .attr("aria-valuemax", "100")
-  if !indeterminate {
-    root = root.attr("aria-valuenow", pct.to_string())
+    .prop_num("num_value", ratio)
+    .prop_num("min", 0.0)
+    .prop_num("max", 1.0)
+    .prop_bool("indeterminate", indeterminate)
+  let bar_node = if !indeterminate {
+    bar.attr("aria-valuenow", pct.to_string()).to_node()
+  } else {
+    bar.to_node()
   }
-  root.children(items)
+  items.push(bar_node)
+  styled_el(tag_vstack, "progress-root", root_cls, key?).children(items)
 }
 
 ///|
@@ -227,15 +273,15 @@ pub fn[Msg, R] radio_group(
     let checked = id == value
     let state = if checked { "checked" } else { "unchecked" }
     let mut btn = styled_el(
-        "button",
-        "radio-control",
-        ctrl_cls,
-        role="radio",
-        state~,
-        key=id,
-      )
-      .attr("aria-checked", if checked { "true" } else { "false" })
-      .bool_attr("disabled", disabled)
+      tag_row_button,
+      "radio-control",
+      ctrl_cls,
+      role="radio",
+      state~,
+      disabled~,
+      checked~,
+      key=id,
+    ).attr("aria-checked", if checked { "true" } else { "false" })
     if !disabled {
       match on_change {
         Some(f) => btn = btn.on_click(f(id))
@@ -243,13 +289,13 @@ pub fn[Msg, R] radio_group(
       }
     }
     rows.push(
-      styled_el("div", "radio-option", opt_cls, key="opt-\{id}").children([
+      styled_el(tag_hstack, "radio-option", opt_cls, key="opt-\{id}").children([
         btn.to_node(),
-        styled_el("span", "radio-label", lbl_cls).text_child(label),
+        styled_text("radio-label", lbl_cls, label),
       ]),
     )
   }
-  styled_el("div", "radio-root", root_cls, role="radiogroup", key?).children(
+  styled_el(tag_vstack, "radio-root", root_cls, role="radiogroup", key?).children(
     rows,
   )
 }
@@ -274,24 +320,25 @@ pub fn[Msg, R] toggle_group(
     let root_cls = part_class(design, "button.root.\{variant}.sm")
     let lbl_cls = part_class(design, "button.label.\{variant}")
     let mut b = styled_el(
-        "button",
+        tag_row_button,
         "toggle-item",
         root_cls,
         role="button",
         state=if selected { "selected" } else { "idle" },
+        disabled~,
         key=id,
       )
       .attr("aria-pressed", if selected { "true" } else { "false" })
-      .bool_attr("disabled", disabled)
+      .prop_str("selected", if selected { id } else { "" })
     if !disabled {
       match on_toggle {
         Some(f) => b = b.on_click(f(id))
         None => ()
       }
     }
-    children.push(
-      b.children([styled_el("span", "toggle-label", lbl_cls).text_child(label)]),
-    )
+    children.push(b.children([styled_text("toggle-label", lbl_cls, label)]))
   }
-  styled_el("div", "toggle-row", row_cls, role="group", key?).children(children)
+  styled_el(tag_hstack, "toggle-row", row_cls, role="group", key?).children(
+    children,
+  )
 }

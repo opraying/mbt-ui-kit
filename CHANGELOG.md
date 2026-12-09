@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (2026-12-09)
+
+### Semantic `ui:*` Primitive Protocol Alignment
+- Migrated all `UiKit` components (`lib.mbt`, `controls.mbt`, `display.mbt`, `overlays.mbt`, `workbench.mbt`) to emit canonical cross-platform `ui:*` primitive tags (`ui:vstack`, `ui:hstack`, `ui:row_button`, `ui:label`, `ui:text_field`, `ui:slider`, `ui:progress`, `ui:divider`, `ui:scroll`) with `chrome="styled"`, `class`, `disabled`, `checked`, and `data_state` props alongside semantic HTML ARIA/`data-slot` attributes.
+- Added optional `step?` and `on_change?` numeric change handler to `UiKit.slider` and removed Web-only inline `.style(...)` strings from `slider`, `progress`, and `tree_view`.
+
 ## 0.3.0 (2026-12-09)
 
 ### Tier 3 Workbench Components (`UiKit/workbench.mbt` & `UiKitRecipes`)

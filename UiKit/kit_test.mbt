@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.3.0")
+  assert_eq(@UiKit.version(), "0.4.0")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -10,11 +10,19 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
     on_press="save",
   )
   match btn.to_vnode() {
-    Element(tag~, attrs~, events~, ..) => {
-      assert_eq(tag, "button")
+    Element(tag~, attrs~, props~, events~, children~, ..) => {
+      assert_eq(tag, "ui:row_button")
       assert_true(attrs.contains(("data-slot", "button-root")))
       assert_true(attrs.contains(("role", "button")))
+      assert_true(props.contains(("chrome", Str("styled"))))
       assert_eq(events.length(), 1)
+      match children[0] {
+        Element(tag=ltag, props=lprops, ..) => {
+          assert_eq(ltag, "ui:label")
+          assert_true(lprops.contains(("text", Str("Save"))))
+        }
+        _ => fail("expected ui:label child")
+      }
     }
     _ => fail("expected Element VNode")
   }
@@ -26,10 +34,13 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
     on_toggle="toggle",
   )
   match sw.to_vnode() {
-    Element(attrs~, ..) => {
+    Element(tag~, attrs~, props~, ..) => {
+      assert_eq(tag, "ui:row_button")
       assert_true(attrs.contains(("role", "switch")))
       assert_true(attrs.contains(("data-state", "checked")))
       assert_true(attrs.contains(("aria-checked", "true")))
+      assert_true(props.contains(("checked", Bool(true))))
+      assert_true(props.contains(("data_state", Str("checked"))))
     }
     _ => fail("expected switch Element")
   }
@@ -41,7 +52,8 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
     on_select=fn(id) { id },
   )
   match tab_strip.to_vnode() {
-    Element(attrs~, children~, ..) => {
+    Element(tag~, attrs~, children~, ..) => {
+      assert_eq(tag, "ui:hstack")
       assert_true(attrs.contains(("role", "tablist")))
       assert_eq(children.length(), 2)
     }
@@ -69,9 +81,14 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
     design=ds,
   )
   match fld.to_vnode() {
-    Element(attrs~, children~, ..) => {
+    Element(tag~, attrs~, children~, ..) => {
+      assert_eq(tag, "ui:vstack")
       assert_true(attrs.contains(("data-slot", "field-root")))
       assert_eq(children.length(), 3)
+      match children[1] {
+        Element(tag=itag, ..) => assert_eq(itag, "ui:text_field")
+        _ => fail("expected ui:text_field inside field")
+      }
     }
     _ => fail("expected field Element")
   }
@@ -80,15 +97,44 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
     value=42.0,
     min=0.0,
     max=100.0,
+    step=1.0,
     design=ds,
     label="Opacity",
+    on_change=fn(v) { v.to_string() },
   )
   match sld.to_vnode() {
-    Element(attrs~, ..) => {
+    Element(tag~, attrs~, props~, events~, ..) => {
+      assert_eq(tag, "ui:slider")
       assert_true(attrs.contains(("role", "slider")))
       assert_true(attrs.contains(("aria-valuenow", "42")))
+      assert_true(props.contains(("num_value", Num(42.0))))
+      assert_eq(events.length(), 1)
     }
     _ => fail("expected slider Element")
+  }
+
+  let prog : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.progress(
+    value=0.5,
+    design=ds,
+  )
+  match prog.to_vnode() {
+    Element(tag~, children~, ..) => {
+      assert_eq(tag, "ui:vstack")
+      match children[0] {
+        Element(tag=ptag, props=pprops, ..) => {
+          assert_eq(ptag, "ui:progress")
+          assert_true(pprops.contains(("num_value", Num(0.5))))
+        }
+        _ => fail("expected ui:progress child")
+      }
+    }
+    _ => fail("expected progress wrapper")
+  }
+
+  let sep : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.separator(design=ds)
+  match sep.to_vnode() {
+    Element(tag~, ..) => assert_eq(tag, "ui:divider")
+    _ => fail("expected ui:divider")
   }
 
   let dlg : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.dialog(

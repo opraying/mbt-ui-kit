@@ -46,7 +46,7 @@ pub fn[Msg, R] accordion(
   for item in items {
     let state = if item.open { "open" } else { "closed" }
     let mut trig = styled_el(
-      "button",
+      tag_row_button,
       "accordion-trigger",
       trig_cls,
       role="button",
@@ -58,8 +58,10 @@ pub fn[Msg, R] accordion(
     }
     let children : Array[@ui.ViewNode[Msg, R]] = [
       trig.children([
-        styled_el("span", "accordion-title", title_cls).text_child(item.title),
-        styled_el("span", "accordion-mark", mark_cls).text_child(
+        styled_text("accordion-title", title_cls, item.title),
+        styled_text(
+          "accordion-mark",
+          mark_cls,
           if item.open {
             "−"
           } else {
@@ -70,19 +72,21 @@ pub fn[Msg, R] accordion(
     ]
     if item.open {
       children.push(
-        styled_el("div", "accordion-content", content_cls, state="open").children([
-            styled_el("div", "accordion-body", body_cls).children([item.body]),
+        styled_el(tag_vstack, "accordion-content", content_cls, state="open").children([
+            styled_el(tag_vstack, "accordion-body", body_cls).children([
+              item.body,
+            ]),
           ],
         ),
       )
     }
     nodes.push(
-      styled_el("div", "accordion-item", item_cls, state~, key=item.id).children(
+      styled_el(tag_vstack, "accordion-item", item_cls, state~, key=item.id).children(
         children,
       ),
     )
   }
-  styled_el("div", "accordion-root", root_cls, role="region", key?).children(
+  styled_el(tag_vstack, "accordion-root", root_cls, role="region", key?).children(
     nodes,
   )
 }
@@ -113,7 +117,7 @@ pub fn[Msg, R] dialog(
   let backdrop_cls = part_class(design, "dialog.backdrop")
   let panel_cls = part_class(design, "dialog.panel", extra=extra_class)
   let mut backdrop = apply_presence_attrs(
-    styled_el("div", "dialog-backdrop", backdrop_cls, state~, key?),
+    styled_el(tag_row_button, "dialog-backdrop", backdrop_cls, state~, key?),
     eff_phase,
   )
   match on_dismiss {
@@ -123,13 +127,13 @@ pub fn[Msg, R] dialog(
   let body : Array[@ui.ViewNode[Msg, R]] = []
   if !title.is_empty() {
     let title_cls = part_class(design, "card.title")
-    body.push(styled_el("h2", "dialog-title", title_cls).text_child(title))
+    body.push(styled_text("dialog-title", title_cls, title))
   }
   for child in children {
     body.push(child)
   }
   let panel = apply_presence_attrs(
-    styled_el("div", "dialog-panel", panel_cls, role="dialog", state~).attr(
+    styled_el(tag_vstack, "dialog-panel", panel_cls, role="dialog", state~).attr(
       "aria-modal", "true",
     ),
     eff_phase,
@@ -163,7 +167,7 @@ pub fn[Msg, R] sheet(
   let backdrop_cls = part_class(design, "sheet.backdrop")
   let panel_cls = part_class(design, "sheet.panel", extra=extra_class)
   let mut backdrop = apply_presence_attrs(
-    styled_el("div", "sheet-backdrop", backdrop_cls, state~, key?),
+    styled_el(tag_row_button, "sheet-backdrop", backdrop_cls, state~, key?),
     eff_phase,
   )
   match on_dismiss {
@@ -171,7 +175,7 @@ pub fn[Msg, R] sheet(
     None => ()
   }
   let panel = apply_presence_attrs(
-    styled_el("div", "sheet-panel", panel_cls, role="dialog", state~)
+    styled_el(tag_vstack, "sheet-panel", panel_cls, role="dialog", state~)
     .attr("aria-modal", "true")
     .attr("data-side", side),
     eff_phase,
@@ -202,7 +206,7 @@ pub fn[Msg, R] popover(
   }
   let cls = part_class(design, "popover.panel", extra=extra_class)
   apply_presence_attrs(
-    styled_el("div", "popover-panel", cls, role="dialog", state~, key?),
+    styled_el(tag_vstack, "popover-panel", cls, role="dialog", state~, key?),
     eff_phase,
   ).children(children)
 }
@@ -222,13 +226,13 @@ pub fn[Msg, R] tooltip(
   let panel_cls = part_class(design, "tooltip.panel", extra=extra_class)
   let lbl_cls = part_class(design, "tooltip.label")
   styled_el(
-    "div",
+    tag_hstack,
     "tooltip-panel",
     panel_cls,
     role="tooltip",
     state="open",
     key?,
-  ).children([styled_el("span", "tooltip-label", lbl_cls).text_child(text)])
+  ).children([styled_text("tooltip-label", lbl_cls, text)])
 }
 
 ///|
@@ -278,13 +282,14 @@ pub fn[Msg, R] menu(
       "idle"
     }
     let mut row = styled_el(
-      "button",
+      tag_row_button,
       "menu-item",
       item_cls,
       role="menuitem",
       state~,
+      disabled=item.disabled,
       key=item.id,
-    ).bool_attr("disabled", item.disabled)
+    )
     if is_hi {
       row = row.attr("data-highlighted", "true")
     }
@@ -295,16 +300,21 @@ pub fn[Msg, R] menu(
       }
     }
     let parts : Array[@ui.ViewNode[Msg, R]] = [
-      styled_el("span", "menu-item-label", lbl_cls).text_child(item.label),
+      styled_text("menu-item-label", lbl_cls, item.label),
     ]
     if !item.shortcut.is_empty() {
       parts.push(kbd(item.shortcut, design~))
     }
     rows.push(row.children(parts))
   }
-  styled_el("div", "menu-panel", panel_cls, role="menu", state="open", key?).children(
-    rows,
-  )
+  styled_el(
+    tag_vstack,
+    "menu-panel",
+    panel_cls,
+    role="menu",
+    state="open",
+    key?,
+  ).children(rows)
 }
 
 ///|
@@ -340,14 +350,13 @@ pub fn[Msg, R] select(
     },
   )
   let mut trig = styled_el(
-      "button",
-      "select-trigger",
-      trig_cls,
-      role="combobox",
-      state=if open { "open" } else { "closed" },
-    )
-    .attr("aria-expanded", if open { "true" } else { "false" })
-    .bool_attr("disabled", disabled)
+    tag_row_button,
+    "select-trigger",
+    trig_cls,
+    role="combobox",
+    state=if open { "open" } else { "closed" },
+    disabled~,
+  ).attr("aria-expanded", if open { "true" } else { "false" })
   if !disabled {
     match on_toggle {
       Some(msg) => trig = trig.on_click(msg)
@@ -355,7 +364,9 @@ pub fn[Msg, R] select(
     }
   }
   let trig_node = trig.children([
-    styled_el("span", "select-trigger-text", text_cls).text_child(
+    styled_text(
+      "select-trigger-text",
+      text_cls,
       if has_val {
         selected_label
       } else {
@@ -382,7 +393,7 @@ pub fn[Msg, R] select(
         "idle"
       }
       let mut row = styled_el(
-        "button",
+        tag_row_button,
         "select-option",
         opt_cls,
         role="option",
@@ -398,25 +409,31 @@ pub fn[Msg, R] select(
       }
       opt_nodes.push(
         row.children([
-          styled_el(
-            "span",
+          styled_text(
             "select-option-text",
             if is_sel {
               opt_sel_cls
             } else {
               opt_text_cls
             },
-          ).text_child(lbl),
+            lbl,
+          ),
         ]),
       )
     }
     wrapper_children.push(
-      styled_el("div", "select-panel", panel_cls, role="listbox", state="open").children(
-        opt_nodes,
-      ),
+      styled_el(
+        tag_vstack,
+        "select-panel",
+        panel_cls,
+        role="listbox",
+        state="open",
+      ).children(opt_nodes),
     )
   }
-  styled_el("div", "select-root", "relative", key?).children(wrapper_children)
+  styled_el(tag_vstack, "select-root", "relative", key?).children(
+    wrapper_children,
+  )
 }
 
 ///|
@@ -433,12 +450,18 @@ pub fn[Msg, R] toast(
   let title_cls = part_class(design, "toast.title")
   let body_cls = part_class(design, "toast.body")
   let parts : Array[@ui.ViewNode[Msg, R]] = [
-    styled_el("div", "toast-title", title_cls).text_child(title),
+    styled_text("toast-title", title_cls, title),
   ]
   if !body.is_empty() {
-    parts.push(styled_el("div", "toast-body", body_cls).text_child(body))
+    parts.push(styled_text("toast-body", body_cls, body))
   }
-  let mut root = styled_el("div", "toast-root", root_cls, role="status", key?)
+  let mut root = styled_el(
+    tag_row_button,
+    "toast-root",
+    root_cls,
+    role="status",
+    key?,
+  )
   match on_dismiss {
     Some(msg) => root = root.on_click(msg)
     None => ()
@@ -456,7 +479,7 @@ pub fn[Msg, R] toast_region(
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let cls = part_class(design, "toast.region.\{placement}", extra=extra_class)
-  styled_el("div", "toast-region", cls, role="region", key?)
+  styled_el(tag_vstack, "toast-region", cls, role="region", key?)
   .attr("aria-live", "polite")
   .children(toasts)
 }

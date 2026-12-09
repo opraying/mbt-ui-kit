@@ -5,6 +5,20 @@
 /// HTML preview document (verified on both `native` and `js` targets).
 
 ///|
+fn map_ui_tag_to_html(tag : String) -> String {
+  match tag {
+    "ui:row_button" => "button"
+    "ui:label" => "span"
+    "ui:text_field" => "input"
+    "ui:slider" => "input"
+    "ui:progress" => "progress"
+    "ui:divider" => "hr"
+    "ui:scroll" | "ui:vstack" | "ui:hstack" => "div"
+    _ => tag
+  }
+}
+
+///|
 fn render_vnode_html(
   node : @ui.VNode[String],
   sheet : @tw.TailwindSheet,
@@ -19,7 +33,11 @@ fn render_vnode_html(
         render_vnode_html(child, sheet, sb)
       }
     Element(tag~, attrs~, children~, ..) => {
-      sb.write_string("<\{tag}")
+      let html_tag = map_ui_tag_to_html(tag)
+      sb.write_string("<\{html_tag}")
+      if tag == "ui:slider" {
+        sb.write_string(" type=\"range\"")
+      }
       for pair in attrs {
         let (k, v) = pair
         if k == "class" && !v.is_empty() {
@@ -27,14 +45,14 @@ fn render_vnode_html(
         }
         sb.write_string(" \{k}=\"\{v}\"")
       }
-      if tag == "input" {
+      if html_tag == "input" || html_tag == "hr" {
         sb.write_string(" />")
       } else {
         sb.write_string(">")
         for child in children {
           render_vnode_html(child, sheet, sb)
         }
-        sb.write_string("</\{tag}>")
+        sb.write_string("</\{html_tag}>")
       }
     }
     _ => ()
@@ -46,9 +64,10 @@ fn build_demo_page(
   design : @tw_tokens.DesignSystemSpec,
 ) -> @ui.ViewNode[String, @ui.NoEnv] {
   let main_content : @ui.ViewNode[String, @ui.NoEnv] = @ui.ViewBuilder::make(
-      "div",
+      "ui:vstack",
     )
     .class_name("flex flex-col gap-4 max-w-3xl")
+    .prop_str("chrome", "styled")
     .children([
       @kit.breadcrumb(
         [("home", "UiKit"), ("gallery", "Basic Example")],
@@ -65,8 +84,9 @@ fn build_demo_page(
       ),
       @kit.card(
         [
-          @ui.ViewBuilder::make("div")
+          @ui.ViewBuilder::make("ui:hstack")
           .class_name("flex flex-row flex-wrap items-center gap-2")
+          .prop_str("chrome", "styled")
           .children([
             @kit.button("Primary", design~, variant="primary"),
             @kit.button("Secondary", design~, variant="secondary"),
@@ -87,8 +107,9 @@ fn build_demo_page(
             hint="Zero-FFI native + js component kit",
             design~,
           ),
-          @ui.ViewBuilder::make("div")
+          @ui.ViewBuilder::make("ui:hstack")
           .class_name("flex flex-row items-center gap-4")
+          .prop_str("chrome", "styled")
           .children([
             @kit.switch_toggle(checked=true, label="Dark mode", design~),
             @kit.checkbox(checked=true, label="Enable AgentBridge", design~),
