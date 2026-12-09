@@ -373,6 +373,15 @@ pub fn[Msg, R] select(
         placeholder
       },
     ),
+    styled_text(
+      "select-chevron",
+      "text-[11px] text-muted-foreground shrink-0",
+      if open {
+        "▴"
+      } else {
+        "▾"
+      },
+    ),
   ])
   let wrapper_children : Array[@ui.ViewNode[Msg, R]] = [trig_node]
   if open {

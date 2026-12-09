@@ -328,22 +328,34 @@ pub fn[Msg, R] radio_group(
 
 ///|
 /// Portable ToggleGroup (`items`: `(id, label)` pairs; active item renders with primary emphasis).
+/// Set `fill=true` to stretch the row across its container and size every segment equally.
 pub fn[Msg, R] toggle_group(
   items : ArrayView[(String, String)],
   active~ : String,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   disabled~ : Bool = false,
+  fill~ : Bool = false,
   on_toggle? : (String) -> Msg,
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let row_cls = part_class(design, "toggle.row", extra=extra_class)
+  let row_extra = if fill {
+    "w-full flex-nowrap " + extra_class
+  } else {
+    extra_class
+  }
+  let row_cls = part_class(design, "toggle.row", extra=row_extra)
+  let item_extra = if fill { "flex-1 min-w-0" } else { "" }
   let children : Array[@ui.ViewNode[Msg, R]] = []
   for item in items {
     let (id, label) = item
     let selected = id == active
     let variant = if selected { "primary" } else { "secondary" }
-    let root_cls = part_class(design, "button.root.\{variant}.sm")
+    let root_cls = part_class(
+      design,
+      "button.root.\{variant}.sm",
+      extra=item_extra,
+    )
     let lbl_cls = part_class(design, "button.label.\{variant}")
     let mut b = styled_el(
         tag_row_button,

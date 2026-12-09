@@ -234,7 +234,7 @@ fn holt_kit_default_parts() -> Map[String, String] {
   parts["pagination.label"] = "text-xs text-foreground selected:font-bold selected:text-primary-foreground disabled:text-muted-foreground"
   // Accordion (card-styled disclosure matching Studio Inspector Rail)
   parts["accordion.root"] = "w-full flex-col gap-2.5"
-  parts["accordion.item"] = "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border-soft bg-card shadow-xs overflow-hidden"
+  parts["accordion.item"] = "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border-soft bg-card shadow-xs"
   parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
   parts["accordion.content"] = "w-full flex-col"
   parts["accordion.title"] = "text-xs font-semibold text-foreground"

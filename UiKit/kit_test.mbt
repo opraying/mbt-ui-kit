@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.4.1")
+  assert_eq(@UiKit.version(), "0.4.2")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -292,5 +292,54 @@ test "UiKit Tier 3 workbench components render cleanly" {
       assert_eq(children.length(), 2)
     }
     _ => fail("expected sidebar shell")
+  }
+}
+
+///|
+test "UiKit 0.4.2 toggle_group fill and select chevron" {
+  let ds = @UiKit.kit_design_system(Default)
+  let tg : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.toggle_group(
+    [("light", "Light"), ("dark", "Dark")],
+    active="light",
+    fill=true,
+    design=ds,
+  )
+  match tg.to_vnode() {
+    Element(children~, ..) => {
+      assert_eq(children.length(), 2)
+      match children[0] {
+        Element(attrs~, ..) => {
+          let cls = attrs
+            .iter()
+            .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
+            .next()
+            .unwrap_or("")
+          assert_true(cls.contains("flex-1"))
+        }
+        _ => fail("expected toggle item element")
+      }
+    }
+    _ => fail("expected toggle_group root")
+  }
+  let sel : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.select(
+    [("us", "US East")],
+    value="us",
+    open=false,
+    design=ds,
+  )
+  match sel.to_vnode() {
+    Element(children~, ..) =>
+      match children[0] {
+        Element(children=trig_children, ..) => {
+          assert_eq(trig_children.length(), 2)
+          match trig_children[1] {
+            Element(attrs~, ..) =>
+              assert_true(attrs.contains(("data-slot", "select-chevron")))
+            _ => fail("expected chevron element")
+          }
+        }
+        _ => fail("expected select trigger element")
+      }
+    _ => fail("expected select wrapper")
   }
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 (2026-12-09)
+
+- Added `fill~ : Bool = false` to `UiKit.toggle_group` (`w-full flex-nowrap` row + `flex-1 min-w-0` segments) for full-width equal-segment controls.
+- Added trailing `select-chevron` (`▾` / `▴`) inside `UiKit.select` triggers.
+- Removed `overflow-hidden` from `accordion.item` in `UiKitRecipes` so `shadow-xs` is not clipped on macOS `CALayer`.
+
 ## 0.4.1 (2026-12-09)
 
 ### Visual Parity, Token Alignment & Control Layout Fixes
