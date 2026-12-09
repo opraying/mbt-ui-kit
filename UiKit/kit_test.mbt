@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.4.4")
+  assert_eq(@UiKit.version(), "0.4.5")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
