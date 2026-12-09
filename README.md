@@ -1,4 +1,4 @@
-# `mbt-ui-kit` (`opraying/ui-kit`)
+# opraying/ui-kit
 
 Zero-FFI, dual-target (`native + js`) headless UI behaviors, `ui-sdk.dev`-inspired Primitive Spec & Agent Bridge, 236-key `DesignSystemSpec` part recipes, and portable component kit shared by **Holt** (Native / TS / mbt-js), **`opraying/ui-native`**, and **Design System Studio**.
 
@@ -22,3 +22,13 @@ moon fmt && moon info && ./scripts/check-version.sh UiKit/lib.mbt
 moon test --target native
 moon test --target js
 ```
+
+`./scripts/ci.sh` is the full gate. Commands and invariants are in [`AGENTS.md`](AGENTS.md).
+
+## Changelog
+
+See [`CHANGELOG.md`](CHANGELOG.md).
+
+## License
+
+Apache-2.0 (see [LICENSE](LICENSE)).
