@@ -1,0 +1,500 @@
+///|
+/// Extended Tier 1 + Tier 2 `ComponentSpec` catalog (26 total core & compound specs)
+/// and structured JSON catalog export for multi-target codegen & AI Agent skills.
+
+///|
+pub fn input_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Input",
+    js_name: "Input",
+    meta: ComponentMeta::new(
+      role="textbox",
+      states=["focus", "disabled", "invalid"],
+      focusable=true,
+      native_widget=NativeWidgetKind::TextField.ordinal(),
+    ),
+    slots: [SlotSpec::new("input-root", part_key="input.root", role="textbox")],
+    props: [
+      PropSpec::value("value", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("kind", ty=Text),
+    ],
+    events: [EventSpec::new("input", payload=Text)],
+    actions: ["setValue", "clear"],
+  }
+}
+
+///|
+pub fn textarea_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::TextArea",
+    js_name: "TextArea",
+    meta: ComponentMeta::new(
+      role="textbox",
+      states=["focus", "disabled"],
+      focusable=true,
+      native_widget=NativeWidgetKind::TextArea.ordinal(),
+    ),
+    slots: [
+      SlotSpec::new("textarea-root", part_key="field.multi", role="textbox"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+    ],
+    events: [EventSpec::new("input", payload=Text)],
+    actions: ["setValue"],
+  }
+}
+
+///|
+pub fn field_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Field",
+    js_name: "Field",
+    meta: ComponentMeta::new(role="group"),
+    slots: [
+      SlotSpec::new("field-root", part_key="field.column", role="group"),
+      SlotSpec::new("field-label", part_key="label.bold.label.xs"),
+      SlotSpec::new("field-hint", part_key="label.regular.muted.xs"),
+      SlotSpec::new("field-error", part_key="label.regular.danger.xs"),
+    ],
+    props: [
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("hint", ty=Text),
+      PropSpec::value("error", ty=Text),
+      PropSpec::slot("children"),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn slider_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Slider",
+    js_name: "Slider",
+    meta: ComponentMeta::new(
+      role="slider",
+      states=["focus-visible", "disabled"],
+      focusable=true,
+      native_widget=NativeWidgetKind::Slider.ordinal(),
+    ),
+    slots: [
+      SlotSpec::new("slider-root", part_key="slider.root", role="slider"),
+      SlotSpec::new("slider-track", part_key="slider.track"),
+      SlotSpec::new("slider-range", part_key="slider.range"),
+      SlotSpec::new("slider-thumb", part_key="slider.thumb"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Float),
+      PropSpec::value("min", ty=Float),
+      PropSpec::value("max", ty=Float),
+      PropSpec::value("step", ty=Float),
+      PropSpec::value("disabled", ty=Bool),
+    ],
+    events: [EventSpec::new("change", payload=Float)],
+    actions: ["setValue", "increment", "decrement"],
+  }
+}
+
+///|
+pub fn progress_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Progress",
+    js_name: "Progress",
+    meta: ComponentMeta::new(
+      role="progressbar",
+      native_widget=NativeWidgetKind::Progress.ordinal(),
+    ),
+    slots: [
+      SlotSpec::new(
+        "progress-root",
+        part_key="progress.root",
+        role="progressbar",
+      ),
+      SlotSpec::new("progress-track", part_key="progress.track"),
+      SlotSpec::new("progress-indicator", part_key="progress.indicator"),
+      SlotSpec::new("progress-label", part_key="progress.label"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Float),
+      PropSpec::value("indeterminate", ty=Bool),
+      PropSpec::value("label", ty=Text),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn separator_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Separator",
+    js_name: "Separator",
+    meta: ComponentMeta::new(role="separator"),
+    slots: [
+      SlotSpec::new(
+        "separator-root",
+        part_key="separator.root",
+        role="separator",
+      ),
+    ],
+    props: [PropSpec::value("vertical", ty=Bool)],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn callout_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Callout",
+    js_name: "Callout",
+    meta: ComponentMeta::new(role="note"),
+    slots: [
+      SlotSpec::new("callout-root", part_key="callout.neutral", role="note"),
+      SlotSpec::new("callout-title", part_key="callout.title.neutral"),
+    ],
+    props: [
+      PropSpec::value("tone", ty=Text),
+      PropSpec::value("title", ty=Text),
+      PropSpec::slot("children"),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn skeleton_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Skeleton",
+    js_name: "Skeleton",
+    meta: ComponentMeta::new(role="presentation"),
+    slots: [SlotSpec::new("skeleton-root", part_key="skeleton.block")],
+    props: [PropSpec::value("variant", ty=Text)],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn avatar_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Avatar",
+    js_name: "Avatar",
+    meta: ComponentMeta::new(role="img"),
+    slots: [
+      SlotSpec::new("avatar-root", part_key="avatar.root.md.accent", role="img"),
+      SlotSpec::new("avatar-initials", part_key="avatar.initials"),
+    ],
+    props: [
+      PropSpec::value("initials", ty=Text),
+      PropSpec::value("size", ty=Text),
+      PropSpec::value("tone", ty=Text),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn kbd_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Kbd",
+    js_name: "Kbd",
+    meta: ComponentMeta::new(),
+    slots: [
+      SlotSpec::new("kbd-root", part_key="kbd.root"),
+      SlotSpec::new("kbd-label", part_key="kbd.label"),
+    ],
+    props: [PropSpec::value("text", ty=Text)],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn radio_group_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::RadioGroup",
+    js_name: "RadioGroup",
+    meta: ComponentMeta::new(
+      role="radiogroup",
+      states=["checked", "disabled", "focus-visible"],
+      focusable=true,
+      native_widget=NativeWidgetKind::Radio.ordinal(),
+    ),
+    slots: [
+      SlotSpec::new("radio-root", part_key="radio.root", role="radiogroup"),
+      SlotSpec::new("radio-option", part_key="radio.option"),
+      SlotSpec::new("radio-control", part_key="radio.control", role="radio"),
+    ],
+    props: [PropSpec::value("value", ty=Text), PropSpec::slot("items")],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: ["select"],
+  }
+}
+
+///|
+pub fn toggle_group_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ToggleGroup",
+    js_name: "ToggleGroup",
+    meta: ComponentMeta::new(
+      role="group",
+      states=["selected", "disabled", "focus-visible"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("toggle-row", part_key="toggle.row", role="group"),
+      SlotSpec::new("toggle-item", part_key="button.root.secondary.sm"),
+    ],
+    props: [PropSpec::value("value", ty=Text), PropSpec::slot("items")],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: ["toggle"],
+  }
+}
+
+///|
+pub fn accordion_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Accordion",
+    js_name: "Accordion",
+    meta: ComponentMeta::new(
+      role="region",
+      states=["expanded", "disabled", "focus-visible"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("accordion-root", part_key="accordion.root"),
+      SlotSpec::new("accordion-item", part_key="accordion.item"),
+      SlotSpec::new(
+        "accordion-trigger",
+        part_key="accordion.trigger",
+        role="button",
+      ),
+      SlotSpec::new("accordion-title", part_key="accordion.title"),
+      SlotSpec::new("accordion-content", part_key="accordion.content"),
+      SlotSpec::new("accordion-body", part_key="accordion.body"),
+    ],
+    props: [PropSpec::value("openIds", ty=Json), PropSpec::slot("items")],
+    events: [EventSpec::new("toggle", payload=Text)],
+    actions: ["toggle"],
+  }
+}
+
+///|
+pub fn dialog_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Dialog",
+    js_name: "Dialog",
+    meta: ComponentMeta::new(
+      role="dialog",
+      states=["open", "starting", "ending"],
+      focusable=true,
+      native_widget=NativeWidgetKind::Dialog.ordinal(),
+    ),
+    slots: [
+      SlotSpec::new("dialog-backdrop", part_key="dialog.backdrop"),
+      SlotSpec::new("dialog-panel", part_key="dialog.panel", role="dialog"),
+    ],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("title", ty=Text),
+      PropSpec::slot("children"),
+    ],
+    events: [EventSpec::new("dismiss")],
+    actions: ["open", "close"],
+  }
+}
+
+///|
+pub fn sheet_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Sheet",
+    js_name: "Sheet",
+    meta: ComponentMeta::new(
+      role="dialog",
+      states=["open", "starting", "ending"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("sheet-backdrop", part_key="sheet.backdrop"),
+      SlotSpec::new("sheet-panel", part_key="sheet.panel", role="dialog"),
+    ],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("side", ty=Text),
+      PropSpec::slot("children"),
+    ],
+    events: [EventSpec::new("dismiss")],
+    actions: ["open", "close"],
+  }
+}
+
+///|
+pub fn popover_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Popover",
+    js_name: "Popover",
+    meta: ComponentMeta::new(
+      role="dialog",
+      states=["open", "starting", "ending"],
+      native_widget=NativeWidgetKind::Popover.ordinal(),
+    ),
+    slots: [
+      SlotSpec::new("popover-panel", part_key="popover.panel", role="dialog"),
+    ],
+    props: [PropSpec::value("open", ty=Bool), PropSpec::slot("children")],
+    events: [EventSpec::new("dismiss")],
+    actions: ["open", "close"],
+  }
+}
+
+///|
+pub fn tooltip_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Tooltip",
+    js_name: "Tooltip",
+    meta: ComponentMeta::new(role="tooltip", states=["open"]),
+    slots: [
+      SlotSpec::new("tooltip-panel", part_key="tooltip.panel", role="tooltip"),
+      SlotSpec::new("tooltip-label", part_key="tooltip.label"),
+    ],
+    props: [PropSpec::value("text", ty=Text), PropSpec::value("open", ty=Bool)],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn menu_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Menu",
+    js_name: "Menu",
+    meta: ComponentMeta::new(
+      role="menu",
+      states=["open", "highlighted", "disabled"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("menu-panel", part_key="menu.panel", role="menu"),
+      SlotSpec::new("menu-item", part_key="menu.item", role="menuitem"),
+      SlotSpec::new("menu-item-label", part_key="menu.itemLabel"),
+    ],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("highlighted", ty=Text),
+      PropSpec::slot("items"),
+    ],
+    events: [EventSpec::new("select", payload=Text)],
+    actions: ["select", "close"],
+  }
+}
+
+///|
+pub fn select_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Select",
+    js_name: "Select",
+    meta: ComponentMeta::new(
+      role="combobox",
+      states=["open", "selected", "highlighted", "disabled"],
+      focusable=true,
+      native_widget=NativeWidgetKind::Select.ordinal(),
+    ),
+    slots: [
+      SlotSpec::new(
+        "select-trigger",
+        part_key="select.trigger",
+        role="combobox",
+      ),
+      SlotSpec::new("select-panel", part_key="select.panel", role="listbox"),
+      SlotSpec::new("select-option", part_key="select.option", role="option"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("open", ty=Bool),
+      PropSpec::slot("items"),
+    ],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: ["open", "close", "select"],
+  }
+}
+
+///|
+pub fn toast_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Toast",
+    js_name: "Toast",
+    meta: ComponentMeta::new(role="status", states=["open"]),
+    slots: [
+      SlotSpec::new("toast-region", part_key="toast.region.bottom-end"),
+      SlotSpec::new("toast-root", part_key="toast.root", role="status"),
+      SlotSpec::new("toast-title", part_key="toast.title"),
+      SlotSpec::new("toast-body", part_key="toast.body"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("body", ty=Text),
+      PropSpec::value("placement", ty=Text),
+    ],
+    events: [EventSpec::new("dismiss")],
+    actions: ["dismiss"],
+  }
+}
+
+///|
+/// Return all 26 Tier 1 + Tier 2 `ComponentSpec` definitions.
+pub fn all_component_specs() -> Array[ComponentSpec] {
+  [
+    button_spec(),
+    badge_spec(),
+    card_spec(),
+    switch_spec(),
+    checkbox_spec(),
+    tabs_spec(),
+    input_spec(),
+    textarea_spec(),
+    field_spec(),
+    slider_spec(),
+    progress_spec(),
+    separator_spec(),
+    callout_spec(),
+    skeleton_spec(),
+    avatar_spec(),
+    kbd_spec(),
+    radio_group_spec(),
+    toggle_group_spec(),
+    accordion_spec(),
+    dialog_spec(),
+    sheet_spec(),
+    popover_spec(),
+    tooltip_spec(),
+    menu_spec(),
+    select_spec(),
+    toast_spec(),
+  ]
+}
+
+///|
+pub fn find_component_spec(js_name : String) -> ComponentSpec? {
+  for s in all_component_specs() {
+    if s.js_name == js_name {
+      return Some(s)
+    }
+  }
+  None
+}
+
+///|
+/// Serialize the entire component catalog as structured JSON (for codegen & AI agent skills).
+pub fn component_catalog_json() -> Json {
+  Json::array(all_component_specs().map(fn(s) { s.to_json() }))
+}

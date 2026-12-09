@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.1.0")
+  assert_eq(@UiKit.version(), "0.2.0")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -46,5 +46,105 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
       assert_eq(children.length(), 2)
     }
     _ => fail("expected tablist Element")
+  }
+}
+
+///|
+test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence contracts" {
+  assert_eq(@UiKit.all_component_specs().length(), 26)
+  assert_true(@UiKit.find_component_spec("Select") is Some(_))
+  assert_true(
+    @UiKit.component_catalog_json().stringify().contains("\"Dialog\""),
+  )
+
+  let ds = @UiKit.kit_design_system(WinUI3)
+  let fld : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.field(
+    @UiKit.input(value="hello", placeholder="Type…", design=ds, on_input=fn(
+      s,
+    ) {
+      s
+    }),
+    label="Prompt",
+    hint="Enter a message",
+    design=ds,
+  )
+  match fld.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("data-slot", "field-root")))
+      assert_eq(children.length(), 3)
+    }
+    _ => fail("expected field Element")
+  }
+
+  let sld : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.slider(
+    value=42.0,
+    min=0.0,
+    max=100.0,
+    design=ds,
+    label="Opacity",
+  )
+  match sld.to_vnode() {
+    Element(attrs~, ..) => {
+      assert_true(attrs.contains(("role", "slider")))
+      assert_true(attrs.contains(("aria-valuenow", "42")))
+    }
+    _ => fail("expected slider Element")
+  }
+
+  let dlg : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.dialog(
+    [
+      @UiKit.callout(
+        [@ui.ViewNode::text("Saved")],
+        title="Done",
+        tone="success",
+        design=ds,
+      ),
+    ],
+    open=true,
+    phase=Starting,
+    title="Settings",
+    design=ds,
+    on_dismiss="close",
+  )
+  match dlg.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("data-slot", "dialog-backdrop")))
+      assert_true(attrs.contains(("data-starting", "true")))
+      assert_eq(children.length(), 1)
+    }
+    _ => fail("expected dialog backdrop")
+  }
+
+  let sel : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.select(
+    [("light", "Light"), ("dark", "Dark")],
+    value="dark",
+    open=true,
+    highlighted="light",
+    design=@UiKit.kit_design_system(Tokyo90s),
+    on_select=fn(v) { v },
+  )
+  match sel.to_vnode() {
+    Element(children~, ..) => assert_eq(children.length(), 2)
+    _ => fail("expected select root with trigger + listbox")
+  }
+
+  let acc : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.accordion(
+    [
+      {
+        id: "a",
+        title: "Colors",
+        open: true,
+        body: @UiKit.kbd("⌘K", design=ds),
+      },
+    ],
+    design=ds,
+    on_toggle=fn(id) { id },
+  )
+  match acc.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("data-slot", "accordion-root")))
+      assert_eq(children.length(), 1)
+    }
+    _ => fail("expected accordion")
   }
 }

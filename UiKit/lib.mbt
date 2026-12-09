@@ -28,7 +28,24 @@ pub using @spec {
   type AgentActionResult,
   type AgentTarget,
   type AgentRegistry,
+  type NativeWidgetKind,
+  STATE_NONE,
+  STATE_DISABLED,
+  STATE_CHECKED,
+  STATE_INDETERMINATE,
+  STATE_SELECTED,
+  STATE_FOCUSED,
+  STATE_FOCUS_WITHIN,
+  STATE_FOCUS_VISIBLE,
+  STATE_HOVERED,
+  STATE_PRESSED,
+  STATE_EXPANDED,
+  STATE_HIGHLIGHTED,
+  state_mask_to_data_attrs,
   core_component_specs,
+  all_component_specs,
+  find_component_spec,
+  component_catalog_json,
 }
 
 ///|
@@ -73,7 +90,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.1.0"
+  "0.2.0"
 }
 
 ///|

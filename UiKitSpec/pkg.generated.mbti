@@ -7,19 +7,91 @@ import {
 }
 
 // Values
+pub const STATE_CHECKED : UInt32 = 2
+
+pub const STATE_DISABLED : UInt32 = 1
+
+pub const STATE_EXPANDED : UInt32 = 512
+
+pub const STATE_FOCUSED : UInt32 = 16
+
+pub const STATE_FOCUS_VISIBLE : UInt32 = 64
+
+pub const STATE_FOCUS_WITHIN : UInt32 = 32
+
+pub const STATE_HIGHLIGHTED : UInt32 = 1024
+
+pub const STATE_HOVERED : UInt32 = 128
+
+pub const STATE_INDETERMINATE : UInt32 = 4
+
+pub const STATE_NONE : UInt32 = 0
+
+pub const STATE_PRESSED : UInt32 = 256
+
+pub const STATE_SELECTED : UInt32 = 8
+
+pub fn accordion_spec() -> ComponentSpec
+
+pub fn all_component_specs() -> Array[ComponentSpec]
+
+pub fn avatar_spec() -> ComponentSpec
+
 pub fn badge_spec() -> ComponentSpec
 
 pub fn button_spec() -> ComponentSpec
+
+pub fn callout_spec() -> ComponentSpec
 
 pub fn card_spec() -> ComponentSpec
 
 pub fn checkbox_spec() -> ComponentSpec
 
+pub fn component_catalog_json() -> @json.Json
+
 pub fn core_component_specs() -> Array[ComponentSpec]
+
+pub fn dialog_spec() -> ComponentSpec
+
+pub fn field_spec() -> ComponentSpec
+
+pub fn find_component_spec(String) -> ComponentSpec?
+
+pub fn input_spec() -> ComponentSpec
+
+pub fn kbd_spec() -> ComponentSpec
+
+pub fn menu_spec() -> ComponentSpec
+
+pub fn popover_spec() -> ComponentSpec
+
+pub fn progress_spec() -> ComponentSpec
+
+pub fn radio_group_spec() -> ComponentSpec
+
+pub fn select_spec() -> ComponentSpec
+
+pub fn separator_spec() -> ComponentSpec
+
+pub fn sheet_spec() -> ComponentSpec
+
+pub fn skeleton_spec() -> ComponentSpec
+
+pub fn slider_spec() -> ComponentSpec
+
+pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
 
 pub fn switch_spec() -> ComponentSpec
 
 pub fn tabs_spec() -> ComponentSpec
+
+pub fn textarea_spec() -> ComponentSpec
+
+pub fn toast_spec() -> ComponentSpec
+
+pub fn toggle_group_spec() -> ComponentSpec
+
+pub fn tooltip_spec() -> ComponentSpec
 
 // Errors
 
@@ -96,6 +168,30 @@ pub(all) struct EventSpec {
   payload : ValueType
 }
 pub fn EventSpec::new(String, payload? : ValueType) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NativeWidgetKind {
+  None
+  Button
+  Checkbox
+  Switch
+  Radio
+  Slider
+  Stepper
+  ColorWell
+  Progress
+  TextField
+  SecureField
+  TextArea
+  SearchField
+  Popover
+  Select
+  Dialog
+  AlertDialog
+  DatePicker
+  Glass
+}
+pub fn NativeWidgetKind::ordinal(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PropSpec {

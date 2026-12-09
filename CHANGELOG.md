@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-12-09)
+
+### Phase A · Atomic Behaviors (`UiKitBehaviors`)
+- Added 7 zero-node interaction primitives: `OpenState` / `OpenChangeReason` / `OverlayKind`, 4-phase `PresenceState`, `overlay_place` / `place_overlay` (flip + clamp + `match_width`), `RovingFocus` (RTL + wrap + disabled skipping), `TypeaheadState`, `KeyEnv` / `KeyStroke` (`mod`, RTL mirroring, `KeyWhen`), and O(log N) Fenwick `VirtualListModel`.
+
+### Phase B · Primitive Spec Catalog (`UiKitSpec`)
+- Added canonical 11-bit `STATE_*` bitmask constants, `state_mask_to_data_attrs`, 18-control `NativeWidgetKind` catalog, and 26 complete Tier 1 + Tier 2 `ComponentSpec` definitions (`all_component_specs`, `find_component_spec`, `component_catalog_json`).
+
+### Phase C · Tier 1 & Tier 2 Portable Components (`UiKit`)
+- Added 19 semantic Tailwind `@Ui.ViewNode` components: `input`, `textarea`, `field`, `slider`, `progress`, `radio_group`, `toggle_group`, `separator`, `callout`, `skeleton`, `avatar`, `kbd`, `accordion`, `dialog`, `sheet`, `popover`, `tooltip`, `menu`, `select`, `toast`, and `toast_region` (total 25+ portable controls, 100% DesignSystemSpec-driven across all 8 presets).
+
 ## 0.1.0 (2026-12-09)
 
 ### Initial MVP
