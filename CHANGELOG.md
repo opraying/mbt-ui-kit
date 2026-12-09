@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.10 (2026-12-09)
+
+- Dependency lockstep: `opraying/colors@0.4.2` (exact 8-bit transfer/APCA lookup & solver memo), `opraying/tailwind@0.5.9`, and `opraying/fabric@0.5.18` (CSS `background-image` multi-layer gradient/pattern paint & `background-attachment: fixed`). No API change.
+
 ## 0.4.9 (2026-12-09)
 
 - Dependency lockstep: `opraying/tailwind@0.5.9` (`resolve_css_var_atom` fallback to `resolve_number` for `--lift-x`/`--lift-y`/`--press-x`/`--press-y`) and `opraying/fabric@0.5.16`. No API change.
