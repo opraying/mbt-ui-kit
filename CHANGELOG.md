@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.8 (2026-12-09)
+
+- Dependency bump: `opraying/fabric@0.5.15` (typed `TextVisuals.text_shadows`). No API change.
+
 ## 0.4.7 (2026-12-09)
 
 - Dependency lockstep: `opraying/tailwind@0.5.8` (`var(--...)` typed resolution + allocation-free `cn_merge` + `0.5.6` hot-path perf) and `opraying/fabric@0.5.14` (`StyleEngine::resolve` finalize memo + `O(1)` front parse cache). No component API changes.
