@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.4.10")
+  assert_eq(@UiKit.version(), "0.4.11")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -341,5 +341,99 @@ test "UiKit 0.4.2 toggle_group fill and select chevron" {
         _ => fail("expected select trigger element")
       }
     _ => fail("expected select wrapper")
+  }
+}
+
+///|
+test "UiKit 0.4.11 signature button/badge/glass recipes and testid/trailing forwarding" {
+  let ds = @UiKit.kit_design_system(Tokyo90s)
+  let icon_btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
+    "+",
+    design=ds,
+    variant="primary",
+    size="icon",
+    trailing="↗",
+    label_class="font-mono",
+    testid="btn-plus",
+  )
+  match icon_btn.to_vnode() {
+    Element(attrs~, props~, children~, ..) => {
+      assert_true(attrs.contains(("data-testid", "btn-plus")))
+      assert_true(props.contains(("testid", Str("btn-plus"))))
+      let cls = attrs
+        .iter()
+        .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
+        .next()
+        .unwrap_or("")
+      assert_true(cls.contains("w-9"))
+      assert_true(cls.contains("h-9"))
+      assert_true(cls.contains("--color-primary-edge"))
+      assert_true(cls.contains("hover:[translate:var(--lift-x)_var(--lift-y)]"))
+      assert_eq(children.length(), 2)
+      match children[1] {
+        Element(attrs=tattrs, ..) => {
+          assert_true(tattrs.contains(("data-slot", "button-trailing")))
+          let tcls = tattrs
+            .iter()
+            .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
+            .next()
+            .unwrap_or("")
+          assert_true(tcls.contains("font-mono"))
+          assert_true(tcls.contains("--label-case"))
+        }
+        _ => fail("expected trailing element")
+      }
+    }
+    _ => fail("expected icon button element")
+  }
+
+  let dis_btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
+    "Disabled",
+    design=ds,
+    disabled=true,
+  )
+  match dis_btn.to_vnode() {
+    Element(attrs~, ..) => {
+      let cls = attrs
+        .iter()
+        .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
+        .next()
+        .unwrap_or("")
+      assert_true(!cls.contains("--lift-x"))
+    }
+    _ => fail("expected disabled button element")
+  }
+
+  let b : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.badge(
+    "Info",
+    design=ds,
+    tone="info",
+    label_class="tracking-tight",
+    testid="badge-info",
+  )
+  match b.to_vnode() {
+    Element(attrs~, ..) => {
+      assert_true(attrs.contains(("data-testid", "badge-info")))
+      let cls = attrs
+        .iter()
+        .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
+        .next()
+        .unwrap_or("")
+      assert_true(cls.contains("--color-info-edge"))
+    }
+    _ => fail("expected badge element")
+  }
+
+  let c : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.card([], design=ds)
+  match c.to_vnode() {
+    Element(attrs~, ..) => {
+      let cls = attrs
+        .iter()
+        .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
+        .next()
+        .unwrap_or("")
+      assert_true(cls.contains("[backdrop-filter:var(--surface-backdrop)]"))
+    }
+    _ => fail("expected card element")
   }
 }

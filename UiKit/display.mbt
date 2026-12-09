@@ -7,11 +7,12 @@ pub fn[Msg, R] separator(
   vertical~ : Bool = false,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let part = if vertical { "separator.vertical" } else { "separator.root" }
   let cls = part_class(design, part, extra=extra_class)
-  styled_el(tag_divider, "separator-root", cls, role="separator", key?)
+  styled_el(tag_divider, "separator-root", cls, role="separator", testid?, key?)
   .attr("aria-orientation", if vertical { "vertical" } else { "horizontal" })
   .to_node()
 }
@@ -24,6 +25,7 @@ pub fn[Msg, R] callout(
   tone~ : String = "neutral",
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "callout.\{tone}", extra=extra_class)
@@ -35,7 +37,7 @@ pub fn[Msg, R] callout(
   for child in children {
     items.push(child)
   }
-  styled_el(tag_vstack, "callout-root", root_cls, role="note", key?).children(
+  styled_el(tag_vstack, "callout-root", root_cls, role="note", testid?, key?).children(
     items,
   )
 }
@@ -46,10 +48,18 @@ pub fn[Msg, R] skeleton(
   variant~ : String = "block",
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let cls = part_class(design, "skeleton.\{variant}", extra=extra_class)
-  styled_el(tag_vstack, "skeleton-root", cls, role="presentation", key?)
+  styled_el(
+    tag_vstack,
+    "skeleton-root",
+    cls,
+    role="presentation",
+    testid?,
+    key?,
+  )
   .attr("aria-hidden", "true")
   .to_node()
 }
@@ -62,6 +72,7 @@ pub fn[Msg, R] avatar(
   tone~ : String = "accent",
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(
@@ -70,7 +81,7 @@ pub fn[Msg, R] avatar(
     extra=extra_class,
   )
   let text_cls = part_class(design, "avatar.initials")
-  styled_el(tag_hstack, "avatar-root", root_cls, role="img", key?)
+  styled_el(tag_hstack, "avatar-root", root_cls, role="img", testid?, key?)
   .attr("aria-label", initials)
   .children([styled_text("avatar-initials", text_cls, initials)])
 }
@@ -80,12 +91,14 @@ pub fn[Msg, R] avatar(
 pub fn[Msg, R] kbd(
   text : String,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  label_class~ : String = "",
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "kbd.root", extra=extra_class)
-  let lbl_cls = part_class(design, "kbd.label")
-  styled_el(tag_hstack, "kbd-root", root_cls, key?).children([
+  let lbl_cls = part_class(design, "kbd.label", extra=label_class)
+  styled_el(tag_hstack, "kbd-root", root_cls, testid?, key?).children([
     styled_text("kbd-label", lbl_cls, text),
   ])
 }

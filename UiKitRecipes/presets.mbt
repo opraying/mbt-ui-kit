@@ -81,7 +81,7 @@ pub fn kit_workbench_parts() -> Map[String, String] {
       "sidebar.shell", "w-full flex-row rounded-(--radius-card) border-(length:--border-w-card) border-border bg-background overflow-hidden",
     ),
     (
-      "sidebar.rail", "w-[220] shrink-0 flex-col gap-2 p-2 bg-sidebar border-r border-border",
+      "sidebar.rail", "w-[220px] shrink-0 flex-col gap-2 p-2 bg-sidebar border-r border-border",
     ),
     (
       "sidebar.sectionTitle", "px-2 pt-1 text-xs font-semibold text-muted-foreground",
@@ -93,7 +93,7 @@ pub fn kit_workbench_parts() -> Map[String, String] {
     ("split.root", "w-full flex-row items-stretch"),
     ("split.pane", "flex-1 min-w-0"),
     (
-      "split.divider", "w-[4] shrink-0 bg-border hover:bg-primary cursor-col-resize",
+      "split.divider", "w-1 shrink-0 bg-border hover:bg-primary cursor-col-resize",
     ),
     (
       "empty.root", "w-full flex-col items-center justify-center gap-2 p-6 rounded-(--radius-card) border-(length:--border-w-control) border-border bg-card",
@@ -101,9 +101,9 @@ pub fn kit_workbench_parts() -> Map[String, String] {
     ("empty.title", "text-sm font-semibold text-foreground"),
     ("empty.detail", "text-xs text-muted-foreground"),
     (
-      "command.panel", "w-full max-w-[480] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-card border-(length:--border-w-card) border-border shadow-(--shadow-card)",
+      "command.panel", "w-full max-w-[480px] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card)",
     ),
-    ("command.list", "w-full flex-col gap-0.5 max-h-[280] overflow-y-auto"),
+    ("command.list", "w-full flex-col gap-0.5 max-h-[280px] overflow-y-auto"),
   ])
 }
 
@@ -118,12 +118,12 @@ fn kit_merged_default_parts() -> Map[String, String] {
 let default_kit_parts_cache : Map[String, String] = kit_merged_default_parts()
 
 ///|
-/// Merge all UiKit part recipes onto any custom `DesignSystemSpec` while
-/// preserving any part overrides already present on `spec`.
+/// Overlay all upgraded UiKit part recipes onto any custom `DesignSystemSpec`
+/// (ensuring base TailwindTokens defaults are upgraded to Signature-Style kit recipes).
 pub fn with_kit_parts(spec : @tw.DesignSystemSpec) -> @tw.DesignSystemSpec {
   let merged : Map[String, String] = Map([])
-  default_kit_parts_cache.each(fn(k, v) { merged[k] = v })
   spec.parts.each(fn(k, v) { merged[k] = v })
+  default_kit_parts_cache.each(fn(k, v) { merged[k] = v })
   spec.extend_spec(name=spec.name, parts_patch=merged)
 }
 

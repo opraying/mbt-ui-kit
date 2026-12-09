@@ -35,23 +35,23 @@ pub const STATE_PRESSED : UInt32 = 256
 
 pub const STATE_SELECTED : UInt32 = 8
 
-pub fn[Msg, R] accordion(ArrayView[AccordionItem[Msg, R]], design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] accordion(ArrayView[AccordionItem[Msg, R]], design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn all_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
-pub fn[Msg, R] avatar(String, size? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] avatar(String, size? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] badge(String, design? : @TailwindTokens.DesignSystemSpec, tone? : String, dot? : Bool, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] badge(String, design? : @TailwindTokens.DesignSystemSpec, tone? : String, dot? : Bool, label_class? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] breadcrumb(ArrayView[(String, String)], design? : @TailwindTokens.DesignSystemSpec, on_navigate? : (String) -> Msg, separator_text? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] button(String, design? : @TailwindTokens.DesignSystemSpec, variant? : String, size? : String, disabled? : Bool, on_press? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] button(String, design? : @TailwindTokens.DesignSystemSpec, variant? : String, size? : String, disabled? : Bool, on_press? : Msg, label_class? : String, trailing? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] callout(ArrayView[@Ui.ViewNode[Msg, R]], title? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] callout(ArrayView[@Ui.ViewNode[Msg, R]], title? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] card(ArrayView[@Ui.ViewNode[Msg, R]], design? : @TailwindTokens.DesignSystemSpec, title? : String, detail? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] card(ArrayView[@Ui.ViewNode[Msg, R]], design? : @TailwindTokens.DesignSystemSpec, title? : String, detail? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] checkbox(checked~ : Bool, label~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] checkbox(checked~ : Bool, label~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, label_class? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] combobox(ArrayView[(String, String)], query? : String, selected? : String, open? : Bool, placeholder? : String, design? : @TailwindTokens.DesignSystemSpec, on_query? : (String) -> Msg, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -61,19 +61,19 @@ pub fn component_catalog_json() -> @json.Json
 
 pub fn core_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
-pub fn[Msg, R] data_table(ArrayView[DataTableColumn], ArrayView[DataTableRow], selected_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_sort? : (String) -> Msg, on_select_row? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] data_table(ArrayView[DataTableColumn], ArrayView[DataTableRow], selected_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_sort? : (String) -> Msg, on_select_row? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] dialog(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, phase? : @UiKitBehaviors.PresencePhase, title? : String, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] dialog(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, phase? : @UiKitBehaviors.PresencePhase, title? : String, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] empty_state(title~ : String, detail? : String, action? : @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] field(@Ui.ViewNode[Msg, R], label? : String, hint? : String, error? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] field(@Ui.ViewNode[Msg, R], label? : String, hint? : String, error? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn find_component_spec(String) -> @UiKitSpec.ComponentSpec?
 
-pub fn[Msg, R] input(value? : String, placeholder? : String, input_type? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] input(value? : String, placeholder? : String, input_type? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] kbd(String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] kbd(String, design? : @TailwindTokens.DesignSystemSpec, label_class? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn kit_all_presets() -> Array[@UiKitRecipes.KitPreset]
 
@@ -87,7 +87,7 @@ pub fn kit_eightbit_parts() -> Map[String, String]
 
 pub fn kit_shadcn_parts() -> Map[String, String]
 
-pub fn[Msg, R] menu(ArrayView[MenuItemSpec], open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] menu(ArrayView[MenuItemSpec], open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
 
@@ -97,43 +97,43 @@ pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> 
 
 pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
 
-pub fn[Msg, R] popover(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, phase? : @UiKitBehaviors.PresencePhase, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] popover(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, phase? : @UiKitBehaviors.PresencePhase, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] progress(value? : Double, indeterminate? : Bool, label? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] progress(value? : Double, indeterminate? : Bool, label? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] radio_group(ArrayView[(String, String)], value~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_change? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] radio_group(ArrayView[(String, String)], value~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_change? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] select(ArrayView[(String, String)], value? : String, placeholder? : String, open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] select(ArrayView[(String, String)], value? : String, placeholder? : String, open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, on_select? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] separator(vertical? : Bool, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] separator(vertical? : Bool, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] sheet(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, side? : String, phase? : @UiKitBehaviors.PresencePhase, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] sheet(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, side? : String, phase? : @UiKitBehaviors.PresencePhase, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] sidebar_shell(ArrayView[SidebarNavSection], @Ui.ViewNode[Msg, R], active_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] skeleton(variant? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] skeleton(variant? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] slider(value~ : Double, min? : Double, max? : Double, step? : Double, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, on_change? : (Double) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] slider(value~ : Double, min? : Double, max? : Double, step? : Double, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, on_change? : (Double) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] split_view(@Ui.ViewNode[Msg, R], @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
 
-pub fn[Msg, R] switch_toggle(checked~ : Bool, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, on_toggle? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] switch_toggle(checked~ : Bool, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, on_toggle? : Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tabs(ArrayView[(String, String)], active~ : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tabs(ArrayView[(String, String)], active~ : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] textarea(value? : String, placeholder? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_input? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] textarea(value? : String, placeholder? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_input? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] toast(title~ : String, body? : String, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toast(title~ : String, body? : String, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] toast_region(ArrayView[@Ui.ViewNode[Msg, R]], placement? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toast_region(ArrayView[@Ui.ViewNode[Msg, R]], placement? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] toggle_group(ArrayView[(String, String)], active~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toggle_group(ArrayView[(String, String)], active~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tooltip(String, open? : Bool, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tooltip(String, open? : Bool, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tree_view(ArrayView[TreeViewRow], selected_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(ArrayView[TreeViewRow], selected_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, on_select? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn version() -> String
 

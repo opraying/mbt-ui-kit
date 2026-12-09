@@ -13,6 +13,7 @@ pub fn[Msg, R] input(
   invalid~ : Bool = false,
   on_input? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let inv_extra = if invalid {
@@ -35,6 +36,7 @@ pub fn[Msg, R] input(
       role="textbox",
       state~,
       disabled~,
+      testid?,
       key?,
     )
     .attr("type", input_type)
@@ -64,6 +66,7 @@ pub fn[Msg, R] textarea(
   disabled~ : Bool = false,
   on_input? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let cls = part_class(design, "field.multi", extra=extra_class)
@@ -74,6 +77,7 @@ pub fn[Msg, R] textarea(
     role="textbox",
     state=if disabled { "disabled" } else { "idle" },
     disabled~,
+    testid?,
     key?,
   ).prop_str("value", value)
   if !placeholder.is_empty() {
@@ -97,6 +101,7 @@ pub fn[Msg, R] field(
   error~ : String = "",
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "field.column", extra=extra_class)
@@ -113,7 +118,7 @@ pub fn[Msg, R] field(
     let hint_cls = part_class(design, "label.regular.muted.xs")
     items.push(styled_text("field-hint", hint_cls, hint))
   }
-  styled_el(tag_vstack, "field-root", root_cls, role="group", key?).children(
+  styled_el(tag_vstack, "field-root", root_cls, role="group", testid?, key?).children(
     items,
   )
 }
@@ -187,6 +192,7 @@ pub fn[Msg, R] slider(
   label~ : String = "",
   on_change? : (Double) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "slider.root", extra=extra_class)
@@ -197,6 +203,7 @@ pub fn[Msg, R] slider(
       role="slider",
       state=if disabled { "disabled" } else { "idle" },
       disabled~,
+      testid?,
       key?,
     )
     .attr("aria-valuemin", min.to_string())
@@ -235,6 +242,7 @@ pub fn[Msg, R] progress(
   label~ : String = "",
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let ratio = clamp_unit(value)
@@ -265,7 +273,9 @@ pub fn[Msg, R] progress(
     bar.to_node()
   }
   items.push(bar_node)
-  styled_el(tag_vstack, "progress-root", root_cls, key?).children(items)
+  styled_el(tag_vstack, "progress-root", root_cls, testid?, key?).children(
+    items,
+  )
 }
 
 ///|
@@ -277,6 +287,7 @@ pub fn[Msg, R] radio_group(
   disabled~ : Bool = false,
   on_change? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "radio.root", extra=extra_class)
@@ -321,9 +332,14 @@ pub fn[Msg, R] radio_group(
     )
     rows.push(row.children([ctrl, styled_text("radio-label", lbl_cls, label)]))
   }
-  styled_el(tag_vstack, "radio-root", root_cls, role="radiogroup", key?).children(
-    rows,
-  )
+  styled_el(
+    tag_vstack,
+    "radio-root",
+    root_cls,
+    role="radiogroup",
+    testid?,
+    key?,
+  ).children(rows)
 }
 
 ///|
@@ -337,6 +353,7 @@ pub fn[Msg, R] toggle_group(
   fill~ : Bool = false,
   on_toggle? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let row_extra = if fill {
@@ -376,7 +393,7 @@ pub fn[Msg, R] toggle_group(
     }
     children.push(b.children([styled_text("toggle-label", lbl_cls, label)]))
   }
-  styled_el(tag_hstack, "toggle-row", row_cls, role="group", key?).children(
+  styled_el(tag_hstack, "toggle-row", row_cls, role="group", testid?, key?).children(
     children,
   )
 }

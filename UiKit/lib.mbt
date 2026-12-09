@@ -91,7 +91,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.4.10"
+  "0.4.11"
 }
 
 ///|
@@ -131,6 +131,7 @@ fn[Msg, R] styled_el(
   state~ : String = "",
   disabled~ : Bool = false,
   checked~ : Bool = false,
+  testid? : String,
   key? : String,
 ) -> @ui.ViewBuilder[Msg, R] {
   let mut b = @ui.ViewBuilder::make(tag)
@@ -149,6 +150,11 @@ fn[Msg, R] styled_el(
   }
   if checked {
     b = b.prop_bool("checked", true)
+  }
+  match testid {
+    Some(id) if !id.is_empty() =>
+      b = b.attr("data-testid", id).prop_str("testid", id)
+    _ => ()
   }
   match key {
     Some(k) => b = b.key(k)
@@ -172,8 +178,8 @@ fn[Msg, R] styled_text(
 }
 
 ///|
-/// Portable styled Button (`variant`: `"primary"|"secondary"|"outline"|"ghost"|"danger"`,
-/// `size`: `"sm"|"md"|"lg"`).
+/// Portable styled Button (`variant`: `"primary"|"secondary"|"outline"|"ghost"|"danger"|"destructive"|"success"|"warning"|"info"`,
+/// `size`: `"sm"|"md"|"lg"|"icon"`).
 pub fn[Msg, R] button(
   label : String,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
@@ -181,20 +187,36 @@ pub fn[Msg, R] button(
   size~ : String = "md",
   disabled~ : Bool = false,
   on_press? : Msg,
+  label_class~ : String = "",
+  trailing~ : String = "",
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
+  let motion = if disabled {
+    ""
+  } else {
+    "hover:[translate:var(--lift-x)_var(--lift-y)] active:[translate:var(--press-x)_var(--press-y)] active:[scale:var(--press-scale)]"
+  }
+  let merged_extra = if motion.is_empty() {
+    extra_class
+  } else if extra_class.is_empty() {
+    motion
+  } else {
+    motion + " " + extra_class
+  }
   let root_cls = part_class(
     design,
     "button.root.\{variant}.\{size}",
-    extra=extra_class,
+    extra=merged_extra,
   )
-  let label_key = if size == "lg" {
-    "button.label.\{variant}.lg"
-  } else {
-    "button.label.\{variant}"
+  let label_key = match size {
+    "sm" => "button.label.\{variant}.sm"
+    "lg" => "button.label.\{variant}.lg"
+    "icon" => "button.label.\{variant}.icon"
+    _ => "button.label.\{variant}"
   }
-  let label_cls = part_class(design, label_key)
+  let label_cls = part_class(design, label_key, extra=label_class)
   let mut b = styled_el(
     tag_row_button,
     "button-root",
@@ -202,6 +224,7 @@ pub fn[Msg, R] button(
     role="button",
     state=if disabled { "disabled" } else { "idle" },
     disabled~,
+    testid?,
     key?,
   )
   if !disabled {
@@ -210,7 +233,13 @@ pub fn[Msg, R] button(
       None => ()
     }
   }
-  b.children([styled_text("button-label", label_cls, label)])
+  let children : Array[@ui.ViewNode[Msg, R]] = [
+    styled_text("button-label", label_cls, label),
+  ]
+  if !trailing.is_empty() {
+    children.push(styled_text("button-trailing", label_cls, trailing))
+  }
+  b.children(children)
 }
 
 ///|
@@ -220,18 +249,20 @@ pub fn[Msg, R] badge(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   tone~ : String = "neutral",
   dot~ : Bool = false,
+  label_class~ : String = "",
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "badge.root.\{tone}", extra=extra_class)
-  let label_cls = part_class(design, "badge.label.\{tone}")
+  let label_cls = part_class(design, "badge.label.\{tone}", extra=label_class)
   let items : Array[@ui.ViewNode[Msg, R]] = []
   if dot {
     let dot_cls = part_class(design, "badge.dot.\{tone}")
     items.push(styled_el(tag_vstack, "badge-dot", dot_cls).to_node())
   }
   items.push(styled_text("badge-label", label_cls, label))
-  styled_el(tag_hstack, "badge-root", root_cls, role="status", key?).children(
+  styled_el(tag_hstack, "badge-root", root_cls, role="status", testid?, key?).children(
     items,
   )
 }
@@ -244,6 +275,7 @@ pub fn[Msg, R] card(
   title~ : String = "",
   detail~ : String = "",
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "card.root", extra=extra_class)
@@ -259,7 +291,7 @@ pub fn[Msg, R] card(
   for child in children {
     items.push(child)
   }
-  styled_el(tag_vstack, "card-root", root_cls, role="region", key?).children(
+  styled_el(tag_vstack, "card-root", root_cls, role="region", testid?, key?).children(
     items,
   )
 }
@@ -273,6 +305,7 @@ pub fn[Msg, R] switch_toggle(
   label~ : String = "",
   on_toggle? : Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let base_track = part_class(design, "switch.track", extra=extra_class)
@@ -288,6 +321,7 @@ pub fn[Msg, R] switch_toggle(
     state~,
     disabled~,
     checked~,
+    testid?,
     key?,
   ).attr("aria-checked", if checked { "true" } else { "false" })
   if !label.is_empty() {
@@ -312,13 +346,19 @@ pub fn[Msg, R] checkbox(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   disabled~ : Bool = false,
   on_toggle? : Msg,
+  label_class~ : String = "",
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "checkbox.root", extra=extra_class)
   let box_cls = part_class(design, "checkbox.indicator")
   let mark_cls = part_class(design, "checkbox.mark")
-  let label_cls = part_class(design, "label.regular.label.sm")
+  let label_cls = part_class(
+    design,
+    "label.regular.label.sm",
+    extra=label_class,
+  )
   let state = if checked { "checked" } else { "unchecked" }
   let mut b = styled_el(
     tag_row_button,
@@ -328,6 +368,7 @@ pub fn[Msg, R] checkbox(
     state~,
     disabled~,
     checked~,
+    testid?,
     key?,
   ).attr("aria-checked", if checked { "true" } else { "false" })
   if !disabled {
@@ -361,6 +402,7 @@ pub fn[Msg, R] tabs(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let list_cls = part_class(design, "tabs.track", extra=extra_class)
@@ -389,7 +431,7 @@ pub fn[Msg, R] tabs(
       t.children([styled_text("tab-label", label_cls, label, state~)]),
     )
   }
-  styled_el(tag_hstack, "tabs-track", list_cls, role="tablist", key?).children(
+  styled_el(tag_hstack, "tabs-track", list_cls, role="tablist", testid?, key?).children(
     triggers,
   )
 }

@@ -261,6 +261,7 @@ pub fn[Msg, R] data_table(
   on_sort? : (String) -> Msg,
   on_select_row? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "table.root", extra=extra_class)
@@ -311,7 +312,7 @@ pub fn[Msg, R] data_table(
     }
     body_nodes.push(r.children(cells))
   }
-  styled_el(tag_vstack, "table-root", root_cls, role="table", key?).children(
+  styled_el(tag_vstack, "table-root", root_cls, role="table", testid?, key?).children(
     body_nodes,
   )
 }
@@ -335,6 +336,7 @@ pub fn[Msg, R] tree_view(
   on_toggle? : (String) -> Msg,
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "tree.root", extra=extra_class)
@@ -379,7 +381,7 @@ pub fn[Msg, R] tree_view(
       ]),
     )
   }
-  styled_el(tag_vstack, "tree-root", root_cls, role="tree", key?).children(
+  styled_el(tag_vstack, "tree-root", root_cls, role="tree", testid?, key?).children(
     nodes,
   )
 }

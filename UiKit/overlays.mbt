@@ -33,6 +33,7 @@ pub fn[Msg, R] accordion(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   on_toggle? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "accordion.root", extra=extra_class)
@@ -86,9 +87,14 @@ pub fn[Msg, R] accordion(
       ),
     )
   }
-  styled_el(tag_vstack, "accordion-root", root_cls, role="region", key?).children(
-    nodes,
-  )
+  styled_el(
+    tag_vstack,
+    "accordion-root",
+    root_cls,
+    role="region",
+    testid?,
+    key?,
+  ).children(nodes)
 }
 
 ///|
@@ -101,6 +107,7 @@ pub fn[Msg, R] dialog(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   on_dismiss? : Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let eff_phase = match phase {
@@ -117,7 +124,14 @@ pub fn[Msg, R] dialog(
   let backdrop_cls = part_class(design, "dialog.backdrop")
   let panel_cls = part_class(design, "dialog.panel", extra=extra_class)
   let mut backdrop = apply_presence_attrs(
-    styled_el(tag_row_button, "dialog-backdrop", backdrop_cls, state~, key?),
+    styled_el(
+      tag_row_button,
+      "dialog-backdrop",
+      backdrop_cls,
+      state~,
+      testid?,
+      key?,
+    ),
     eff_phase,
   )
   match on_dismiss {
@@ -151,6 +165,7 @@ pub fn[Msg, R] sheet(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   on_dismiss? : Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let eff_phase = match phase {
@@ -167,7 +182,14 @@ pub fn[Msg, R] sheet(
   let backdrop_cls = part_class(design, "sheet.backdrop")
   let panel_cls = part_class(design, "sheet.panel", extra=extra_class)
   let mut backdrop = apply_presence_attrs(
-    styled_el(tag_row_button, "sheet-backdrop", backdrop_cls, state~, key?),
+    styled_el(
+      tag_row_button,
+      "sheet-backdrop",
+      backdrop_cls,
+      state~,
+      testid?,
+      key?,
+    ),
     eff_phase,
   )
   match on_dismiss {
@@ -191,6 +213,7 @@ pub fn[Msg, R] popover(
   phase? : @behaviors.PresencePhase,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let eff_phase = match phase {
@@ -206,7 +229,15 @@ pub fn[Msg, R] popover(
   }
   let cls = part_class(design, "popover.panel", extra=extra_class)
   apply_presence_attrs(
-    styled_el(tag_vstack, "popover-panel", cls, role="dialog", state~, key?),
+    styled_el(
+      tag_vstack,
+      "popover-panel",
+      cls,
+      role="dialog",
+      state~,
+      testid?,
+      key?,
+    ),
     eff_phase,
   ).children(children)
 }
@@ -218,6 +249,7 @@ pub fn[Msg, R] tooltip(
   open~ : Bool = true,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   if !open {
@@ -231,6 +263,7 @@ pub fn[Msg, R] tooltip(
     panel_cls,
     role="tooltip",
     state="open",
+    testid?,
     key?,
   ).children([styled_text("tooltip-label", lbl_cls, text)])
 }
@@ -263,6 +296,7 @@ pub fn[Msg, R] menu(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   if !open {
@@ -313,6 +347,7 @@ pub fn[Msg, R] menu(
     panel_cls,
     role="menu",
     state="open",
+    testid?,
     key?,
   ).children(rows)
 }
@@ -330,6 +365,7 @@ pub fn[Msg, R] select(
   on_toggle? : Msg,
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let mut selected_label = ""
@@ -440,7 +476,7 @@ pub fn[Msg, R] select(
       ).children(opt_nodes),
     )
   }
-  styled_el(tag_vstack, "select-root", "relative", key?).children(
+  styled_el(tag_vstack, "select-root", "relative", testid?, key?).children(
     wrapper_children,
   )
 }
@@ -453,6 +489,7 @@ pub fn[Msg, R] toast(
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   on_dismiss? : Msg,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "toast.root", extra=extra_class)
@@ -469,6 +506,7 @@ pub fn[Msg, R] toast(
     "toast-root",
     root_cls,
     role="status",
+    testid?,
     key?,
   )
   match on_dismiss {
@@ -485,10 +523,11 @@ pub fn[Msg, R] toast_region(
   placement~ : String = "bottom-end",
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let cls = part_class(design, "toast.region.\{placement}", extra=extra_class)
-  styled_el(tag_vstack, "toast-region", cls, role="region", key?)
+  styled_el(tag_vstack, "toast-region", cls, role="region", testid?, key?)
   .attr("aria-live", "polite")
   .children(toasts)
 }

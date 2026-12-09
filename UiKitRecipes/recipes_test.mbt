@@ -38,3 +38,52 @@ test "part_class conflict-merges extra overrides cleanly" {
   )
   assert_true(merged.contains("px-8"))
 }
+
+///|
+fn has_unitless_bracket_length(cls : String) -> Bool {
+  let len = cls.length()
+  let mut i = 0
+  while i < len {
+    if cls.code_unit_at(i).to_int() == '['.to_int() {
+      let mut j = i + 1
+      let mut all_digits = j < len
+      while j < len && cls.code_unit_at(j).to_int() != ']'.to_int() {
+        let cu = cls.code_unit_at(j).to_int()
+        if cu < '0'.to_int() || cu > '9'.to_int() {
+          all_digits = false
+        }
+        j += 1
+      }
+      if all_digits && j < len && cls.code_unit_at(j).to_int() == ']'.to_int() {
+        return true
+      }
+    }
+    i += 1
+  }
+  false
+}
+
+///|
+test "with_kit_parts upgrades base defaults and recipes use no unitless bracket lengths" {
+  let upgraded = @UiKitRecipes.with_kit_parts(@tw.default_design_system())
+  let btn_cls = @UiKitRecipes.part_class(upgraded, "button.root.primary.md")
+  assert_true(btn_cls.contains("--color-primary-edge"))
+  assert_true(
+    @UiKitRecipes.part_class(upgraded, "card.root").contains(
+      "[backdrop-filter:var(--surface-backdrop)]",
+    ),
+  )
+  for
+    parts in [
+      @UiKitRecipes.kit_default_parts(),
+      @UiKitRecipes.kit_shadcn_parts(),
+      @UiKitRecipes.kit_eightbit_parts(),
+      @UiKitRecipes.kit_workbench_parts(),
+    ] {
+    parts.each(fn(k, v) {
+      if has_unitless_bracket_length(v) {
+        abort("unitless [digits] found in recipe " + k + ": " + v)
+      }
+    })
+  }
+}
