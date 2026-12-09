@@ -42,6 +42,10 @@ pub fn object_rows(ObjectValue, Map[String, Bool], limit? : Int32, hide_root? : 
 
 pub fn oklch_to_rgb(@Colors.Oklch) -> Rgb
 
+pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
+
+pub fn place_overlay(anchor~ : OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : OverlaySide, align? : OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> OverlayPlacement
+
 pub fn preview_value(ObjectValue, budget? : Int32) -> String
 
 pub fn resize_split_group(Array[SplitSize], Array[SplitNode], Int32, Double, Double, divider_px? : Double) -> Array[SplitSize]
@@ -234,6 +238,44 @@ pub(all) enum DockPlacement {
 pub fn DockPlacement::name(Self) -> String
 pub fn DockPlacement::parse(String) -> Self
 
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyEnv {
+  apple : Bool
+  rtl : Bool
+}
+pub fn KeyEnv::new(apple? : Bool, rtl? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyEvent {
+  key : String
+  ctrl : Bool
+  alt : Bool
+  shift : Bool
+  meta : Bool
+  repeat : Bool
+  editing : Bool
+}
+pub fn KeyEvent::new(String, ctrl? : Bool, alt? : Bool, shift? : Bool, meta? : Bool, repeat? : Bool, editing? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyStroke {
+  key : String
+  ctrl : Bool
+  alt : Bool
+  shift : Bool
+  meta : Bool
+}
+pub fn KeyStroke::has_modifier(Self) -> Bool
+pub fn KeyStroke::matches(Self, KeyEvent, KeyEnv, when_? : KeyWhen, directed? : Bool, allow_repeat? : Bool) -> Bool
+pub fn KeyStroke::parse(String, apple? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KeyWhen {
+  Auto
+  Always
+  NotEditing
+}
+
 pub struct MenuAimState {
   mut last_point : AimPoint?
   mut aim_until_ms : Double
@@ -278,6 +320,41 @@ pub fn ObjectValue::from_json(@json.Json) -> Self
 pub fn ObjectValue::from_json_string(String) -> Result[Self, String]
 pub fn ObjectValue::kind(Self) -> ValueKind
 
+#derive(Eq, @debug.Debug)
+pub(all) enum OpenChangeReason {
+  TriggerPress
+  PressOutside
+  BackdropPress
+  Swipe
+  Cancel
+  Select
+  Hover
+  Focus
+  LongPress
+  ContextMenu
+  InputChange
+  Agent
+}
+pub fn OpenChangeReason::dismisses(Self) -> Bool
+pub fn OpenChangeReason::name(Self) -> String
+
+pub struct OpenState {
+  // private fields
+}
+pub fn OpenState::is_open(Self, controlled? : Bool) -> Bool
+pub fn OpenState::new(default_open? : Bool) -> Self
+pub fn OpenState::request(Self, Bool, OpenChangeReason, controlled? : Bool) -> OpenTransition
+pub fn OpenState::toggle(Self, reason? : OpenChangeReason, controlled? : Bool) -> OpenTransition
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OpenTransition {
+  changed : Bool
+  next_open : Bool
+  emit_open_change : Bool
+  emit_dismiss : Bool
+  reason : OpenChangeReason
+}
+
 pub struct OtpState {
   length : Int32
   digits : Array[String]
@@ -293,6 +370,73 @@ pub fn OtpState::paste_at(Self, Int32, String) -> Int32
 pub fn OtpState::value(Self) -> String
 
 #derive(Eq, @debug.Debug)
+pub(all) enum OverlayAlign {
+  Start
+  Center
+  End
+}
+pub fn OverlayAlign::name(Self) -> String
+pub fn OverlayAlign::parse(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OverlayKind {
+  Popup
+  Modal
+  Hint
+  Toast
+  Sheet
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayPlacement {
+  x : Double
+  y : Double
+  side : OverlaySide
+  width : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayRect {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+pub fn OverlayRect::new(Double, Double, Double, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OverlaySide {
+  Top
+  Bottom
+  Left
+  Right
+}
+pub fn OverlaySide::name(Self) -> String
+pub fn OverlaySide::opposite(Self) -> Self
+pub fn OverlaySide::parse(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PresencePhase {
+  Closed
+  Starting
+  Open
+  Ending
+}
+
+pub struct PresenceState {
+  // private fields
+}
+pub fn PresenceState::data_state(Self) -> String
+pub fn PresenceState::is_ending(Self) -> Bool
+pub fn PresenceState::is_mounted(Self) -> Bool
+pub fn PresenceState::is_starting(Self) -> Bool
+pub fn PresenceState::new(initial_open? : Bool) -> Self
+pub fn PresenceState::on_enter_frame(Self) -> PresencePhase
+pub fn PresenceState::on_exit_complete(Self) -> PresencePhase
+pub fn PresenceState::phase(Self) -> PresencePhase
+pub fn PresenceState::sync(Self, open~ : Bool, reduce_motion? : Bool, has_exit_transition? : Bool) -> PresencePhase
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Rgb {
   r : Double
   g : Double
@@ -303,6 +447,33 @@ pub fn Rgb::from_u32(UInt32, alpha? : Double) -> Self
 pub fn Rgb::new(Double, Double, Double, a? : Double) -> Self
 pub fn Rgb::to_hex(Self) -> String
 pub fn Rgb::to_u32(Self) -> UInt32
+
+pub struct RovingFocus {
+  orientation : RovingOrientation
+  wrap : Bool
+  home_end : Bool
+  // private fields
+}
+pub fn RovingFocus::active_stop(Self, ArrayView[RovingItem]) -> String?
+pub fn RovingFocus::current(Self) -> String?
+pub fn RovingFocus::handle_key(Self, String, ArrayView[RovingItem], rtl? : Bool) -> String?
+pub fn RovingFocus::is_tab_stop(Self, String, ArrayView[RovingItem]) -> Bool
+pub fn RovingFocus::new(orientation? : RovingOrientation, wrap? : Bool, home_end? : Bool, initial? : String) -> Self
+pub fn RovingFocus::set_current(Self, String?) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RovingItem {
+  id : String
+  disabled : Bool
+}
+pub fn RovingItem::new(String, disabled? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RovingOrientation {
+  Horizontal
+  Vertical
+  Both
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ScoredCommand {
@@ -630,6 +801,23 @@ pub(all) struct TreeMove {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct TypeaheadItem {
+  id : String
+  label : String
+  disabled : Bool
+}
+pub fn TypeaheadItem::new(String, String, disabled? : Bool) -> Self
+
+pub struct TypeaheadState {
+  timeout_ms : Double
+  // private fields
+}
+pub fn TypeaheadState::buffer(Self) -> String
+pub fn TypeaheadState::new(timeout_ms? : Double) -> Self
+pub fn TypeaheadState::push(Self, String, Double, ArrayView[TypeaheadItem], current_id? : String) -> String?
+pub fn TypeaheadState::reset(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
 pub(all) enum ValueKind {
   StrKind
   NumKind
@@ -639,6 +827,20 @@ pub(all) enum ValueKind {
   ObjKind
   LazyKind
 }
+
+pub struct VirtualListModel {
+  default_height : Double
+  // private fields
+}
+pub fn VirtualListModel::count(Self) -> Int32
+pub fn VirtualListModel::height_of(Self, Int32) -> Double
+pub fn VirtualListModel::index_at_offset(Self, Double) -> Int32
+pub fn VirtualListModel::new(Int32, default_height? : Double) -> Self
+pub fn VirtualListModel::offset_of(Self, Int32) -> Double
+pub fn VirtualListModel::set_count(Self, Int32) -> Unit
+pub fn VirtualListModel::set_height(Self, Int32, Double) -> Unit
+pub fn VirtualListModel::total_height(Self) -> Double
+pub fn VirtualListModel::visible_range(Self, Double, Double, overscan? : Int32) -> (Int32, Int32)
 
 // Type aliases
 pub using @Colors {type Hsl}

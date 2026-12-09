@@ -32,7 +32,11 @@ pub fn kit_eightbit_parts() -> Map[String, String]
 
 pub fn kit_shadcn_parts() -> Map[String, String]
 
+pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
+
 pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
+
+pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
 
 pub fn[Msg, R] switch_toggle(checked~ : Bool, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, on_toggle? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -67,13 +71,47 @@ pub using @UiKitBehaviors {type DockPanelState}
 
 pub using @UiKitSpec {type EventSpec}
 
+pub using @UiKitBehaviors {type KeyEnv}
+
+pub using @UiKitBehaviors {type KeyEvent}
+
+pub using @UiKitBehaviors {type KeyStroke}
+
+pub using @UiKitBehaviors {type KeyWhen}
+
 pub using @UiKitRecipes {type KitPreset}
 
 pub using @UiKitBehaviors {type MenuAimState}
 
+pub using @UiKitBehaviors {type OpenChangeReason}
+
+pub using @UiKitBehaviors {type OpenState}
+
+pub using @UiKitBehaviors {type OpenTransition}
+
 pub using @UiKitBehaviors {type OtpState}
 
+pub using @UiKitBehaviors {type OverlayAlign}
+
+pub using @UiKitBehaviors {type OverlayKind}
+
+pub using @UiKitBehaviors {type OverlayPlacement}
+
+pub using @UiKitBehaviors {type OverlayRect}
+
+pub using @UiKitBehaviors {type OverlaySide}
+
+pub using @UiKitBehaviors {type PresencePhase}
+
+pub using @UiKitBehaviors {type PresenceState}
+
 pub using @UiKitSpec {type PropSpec}
+
+pub using @UiKitBehaviors {type RovingFocus}
+
+pub using @UiKitBehaviors {type RovingItem}
+
+pub using @UiKitBehaviors {type RovingOrientation}
 
 pub using @UiKitBehaviors {type SelectState}
 
@@ -93,6 +131,12 @@ pub using @UiKitBehaviors {type TooltipGroup}
 
 pub using @UiKitBehaviors {type TreeFlat}
 
+pub using @UiKitBehaviors {type TypeaheadItem}
+
+pub using @UiKitBehaviors {type TypeaheadState}
+
 pub using @UiKitSpec {type ValueType}
+
+pub using @UiKitBehaviors {type VirtualListModel}
 
 // Traits
