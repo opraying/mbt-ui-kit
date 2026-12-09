@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 (2026-12-09)
+
+- Dependency lockstep: `opraying/tailwind@0.5.3` (font stacks keep named families, rgba arbitrary shadows, full `line-clamp` recipe) and `opraying/fabric@0.5.8` (CSS `flex-shrink: 1` default, inherited `text-transform`). No component API changes.
+
 ## 0.4.2 (2026-12-09)
 
 - Added `fill~ : Bool = false` to `UiKit.toggle_group` (`w-full flex-nowrap` row + `flex-1 min-w-0` segments) for full-width equal-segment controls.
