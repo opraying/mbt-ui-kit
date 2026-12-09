@@ -1,10 +1,19 @@
-_build/
-_release/
-_cache/
-.git/
-scripts/
-examples/
-staging/
-bench/
+# Filter for `moon package` / `moon publish`.
+# In this directory `.moonignore` replaces `.gitignore` (they are not merged).
+
+/_build/
+/_cache/
+/_release/
+/target/
+**/.moon/
 **/pkg.generated.mbti
-.DS_Store
+/.direnv/
+/.mooncakes/
+/.envrc
+/.DS_Store
+**/.DS_Store
+/scripts/
+/examples/
+/staging/
+/flake.nix
+/flake.lock
