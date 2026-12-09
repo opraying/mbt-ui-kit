@@ -12,6 +12,7 @@ pub using @recipes {
   kit_eightbit_parts,
   kit_design_system,
   kit_design_system_by_name,
+  with_kit_parts,
   part_class,
 }
 
@@ -90,7 +91,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.4.0"
+  "0.4.1"
 }
 
 ///|
@@ -213,19 +214,26 @@ pub fn[Msg, R] button(
 }
 
 ///|
-/// Portable styled Badge (`tone`: `"neutral"|"info"|"success"|"warning"|"destructive"|"secondary"|"outline"`).
+/// Portable styled Badge (`tone`: `"neutral"|"primary"|"info"|"success"|"warning"|"destructive"|"secondary"|"outline"|"success-soft"|"warning-soft"|"destructive-soft"|"info-soft"`, optional leading status dot).
 pub fn[Msg, R] badge(
   label : String,
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   tone~ : String = "neutral",
+  dot~ : Bool = false,
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "badge.root.\{tone}", extra=extra_class)
   let label_cls = part_class(design, "badge.label.\{tone}")
-  styled_el(tag_hstack, "badge-root", root_cls, role="status", key?).children([
-    styled_text("badge-label", label_cls, label),
-  ])
+  let items : Array[@ui.ViewNode[Msg, R]] = []
+  if dot {
+    let dot_cls = part_class(design, "badge.dot.\{tone}")
+    items.push(styled_el(tag_vstack, "badge-dot", dot_cls).to_node())
+  }
+  items.push(styled_text("badge-label", label_cls, label))
+  styled_el(tag_hstack, "badge-root", root_cls, role="status", key?).children(
+    items,
+  )
 }
 
 ///|
@@ -267,7 +275,9 @@ pub fn[Msg, R] switch_toggle(
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let track_cls = part_class(design, "switch.track", extra=extra_class)
+  let base_track = part_class(design, "switch.track", extra=extra_class)
+  let track_cls = base_track +
+    (if checked { " justify-end" } else { " justify-start" })
   let thumb_cls = part_class(design, "switch.thumb")
   let state = if checked { "checked" } else { "unchecked" }
   let mut b = styled_el(
@@ -295,7 +305,7 @@ pub fn[Msg, R] switch_toggle(
 }
 
 ///|
-/// Portable styled Checkbox with label.
+/// Portable styled Checkbox row (`checkbox-root` wraps `[checkbox-indicator, checkbox-label]`).
 pub fn[Msg, R] checkbox(
   checked~ : Bool,
   label~ : String,
@@ -305,13 +315,15 @@ pub fn[Msg, R] checkbox(
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let box_cls = part_class(design, "checkbox.indicator", extra=extra_class)
+  let root_cls = part_class(design, "checkbox.root", extra=extra_class)
+  let box_cls = part_class(design, "checkbox.indicator")
+  let mark_cls = part_class(design, "checkbox.mark")
   let label_cls = part_class(design, "label.regular.label.sm")
   let state = if checked { "checked" } else { "unchecked" }
   let mut b = styled_el(
     tag_row_button,
-    "checkbox-indicator",
-    box_cls,
+    "checkbox-root",
+    root_cls,
     role="checkbox",
     state~,
     disabled~,
@@ -324,7 +336,21 @@ pub fn[Msg, R] checkbox(
       None => ()
     }
   }
-  b.children([styled_text("checkbox-label", label_cls, label)])
+  let ind = styled_el(
+    tag_hstack,
+    "checkbox-indicator",
+    box_cls,
+    state~,
+    disabled~,
+    checked~,
+  ).children(
+    if checked {
+      [styled_text("checkbox-mark", mark_cls, "✓", state~)]
+    } else {
+      []
+    },
+  )
+  b.children([ind, styled_text("checkbox-label", label_cls, label)])
 }
 
 ///|

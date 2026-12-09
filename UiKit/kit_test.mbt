@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.4.0")
+  assert_eq(@UiKit.version(), "0.4.1")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -43,6 +43,55 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
       assert_true(props.contains(("data_state", Str("checked"))))
     }
     _ => fail("expected switch Element")
+  }
+
+  assert_true(
+    @UiKit.part_class(@tw.shadcn_design_system(), "badge.root.success-soft").contains(
+      "bg-success-soft",
+    ),
+  )
+
+  let ok_btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
+    "Approve",
+    design=ds,
+    variant="success",
+  )
+  match ok_btn.to_vnode() {
+    Element(attrs~, ..) => {
+      let mut cls = ""
+      for pair in attrs {
+        if pair.0 == "class" {
+          cls = pair.1
+        }
+      }
+      assert_true(cls.contains("bg-success"))
+    }
+    _ => fail("expected success button")
+  }
+
+  let soft_badge : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.badge(
+    "Healthy",
+    design=ds,
+    tone="success-soft",
+    dot=true,
+  )
+  match soft_badge.to_vnode() {
+    Element(children~, ..) => assert_eq(children.length(), 2)
+    _ => fail("expected dot + label inside badge")
+  }
+
+  let chk : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.checkbox(
+    checked=true,
+    label="Enforce WCAG contrast",
+    design=ds,
+  )
+  match chk.to_vnode() {
+    Element(tag~, attrs~, children~, ..) => {
+      assert_eq(tag, "ui:row_button")
+      assert_true(attrs.contains(("data-slot", "checkbox-root")))
+      assert_eq(children.length(), 2)
+    }
+    _ => fail("expected checkbox row wrapper")
   }
 
   let tab_strip : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.tabs(

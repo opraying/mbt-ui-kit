@@ -26,6 +26,8 @@ pub fn kit_workbench_parts() -> Map[String, String]
 
 pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
 
+pub fn with_kit_parts(@TailwindTokens.DesignSystemSpec) -> @TailwindTokens.DesignSystemSpec
+
 // Errors
 
 // Types and methods

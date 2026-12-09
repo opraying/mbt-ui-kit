@@ -41,7 +41,7 @@ pub fn all_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
 pub fn[Msg, R] avatar(String, size? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] badge(String, design? : @TailwindTokens.DesignSystemSpec, tone? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] badge(String, design? : @TailwindTokens.DesignSystemSpec, tone? : String, dot? : Bool, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] breadcrumb(ArrayView[(String, String)], design? : @TailwindTokens.DesignSystemSpec, on_navigate? : (String) -> Msg, separator_text? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -71,7 +71,7 @@ pub fn[Msg, R] field(@Ui.ViewNode[Msg, R], label? : String, hint? : String, erro
 
 pub fn find_component_spec(String) -> @UiKitSpec.ComponentSpec?
 
-pub fn[Msg, R] input(value? : String, placeholder? : String, input_type? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_input? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] input(value? : String, placeholder? : String, input_type? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] kbd(String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -136,6 +136,8 @@ pub fn[Msg, R] tooltip(String, open? : Bool, design? : @TailwindTokens.DesignSys
 pub fn[Msg, R] tree_view(ArrayView[TreeViewRow], selected_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn version() -> String
+
+pub fn with_kit_parts(@TailwindTokens.DesignSystemSpec) -> @TailwindTokens.DesignSystemSpec
 
 // Errors
 

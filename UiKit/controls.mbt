@@ -10,23 +10,39 @@ pub fn[Msg, R] input(
   input_type~ : String = "text",
   design~ : @tw.DesignSystemSpec = kit_design_system(Default),
   disabled~ : Bool = false,
+  invalid~ : Bool = false,
   on_input? : (String) -> Msg,
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let cls = part_class(design, "input.root", extra=extra_class)
+  let inv_extra = if invalid {
+    "border-destructive focus:border-destructive " + extra_class
+  } else {
+    extra_class
+  }
+  let cls = part_class(design, "input.root", extra=inv_extra)
+  let state = if disabled {
+    "disabled"
+  } else if invalid {
+    "invalid"
+  } else {
+    "idle"
+  }
   let mut b = styled_el(
       tag_text_field,
       "input-root",
       cls,
       role="textbox",
-      state=if disabled { "disabled" } else { "idle" },
+      state~,
       disabled~,
       key?,
     )
     .attr("type", input_type)
     .attr("value", value)
     .prop_str("value", value)
+  if invalid {
+    b = b.attr("aria-invalid", "true")
+  }
   if !placeholder.is_empty() {
     b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
   }
@@ -266,16 +282,17 @@ pub fn[Msg, R] radio_group(
   let root_cls = part_class(design, "radio.root", extra=extra_class)
   let opt_cls = part_class(design, "radio.option")
   let ctrl_cls = part_class(design, "radio.control")
+  let dot_cls = part_class(design, "radio.dot")
   let lbl_cls = part_class(design, "label.regular.label.sm")
   let rows : Array[@ui.ViewNode[Msg, R]] = []
   for item in items {
     let (id, label) = item
     let checked = id == value
     let state = if checked { "checked" } else { "unchecked" }
-    let mut btn = styled_el(
+    let mut row = styled_el(
       tag_row_button,
-      "radio-control",
-      ctrl_cls,
+      "radio-option",
+      opt_cls,
       role="radio",
       state~,
       disabled~,
@@ -284,16 +301,25 @@ pub fn[Msg, R] radio_group(
     ).attr("aria-checked", if checked { "true" } else { "false" })
     if !disabled {
       match on_change {
-        Some(f) => btn = btn.on_click(f(id))
+        Some(f) => row = row.on_click(f(id))
         None => ()
       }
     }
-    rows.push(
-      styled_el(tag_hstack, "radio-option", opt_cls, key="opt-\{id}").children([
-        btn.to_node(),
-        styled_text("radio-label", lbl_cls, label),
-      ]),
+    let ctrl = styled_el(
+      tag_hstack,
+      "radio-control",
+      ctrl_cls,
+      state~,
+      disabled~,
+      checked~,
+    ).children(
+      if checked {
+        [styled_el(tag_vstack, "radio-dot", dot_cls, state~).to_node()]
+      } else {
+        []
+      },
     )
+    rows.push(row.children([ctrl, styled_text("radio-label", lbl_cls, label)]))
   }
   styled_el(tag_vstack, "radio-root", root_cls, role="radiogroup", key?).children(
     rows,

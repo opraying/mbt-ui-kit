@@ -59,45 +59,49 @@ pub fn kit_eightbit_parts() -> Map[String, String] {
 pub fn kit_workbench_parts() -> Map[String, String] {
   Map([
     (
-      "table.root", "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-line bg-surface overflow-hidden",
+      "table.root", "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden",
     ),
     (
-      "table.header", "w-full flex-row items-center bg-elevated border-b border-line px-3 h-(--control-h-sm)",
+      "table.header", "w-full flex-row items-center bg-panel border-b border-border px-3 h-(--control-h-sm)",
     ),
-    ("table.headCell", "flex-1 text-xs font-semibold text-muted text-left"),
     (
-      "table.row", "w-full flex-row items-center px-3 h-(--control-h-md) border-b border-line bg-surface hover:bg-hover selected:bg-selection",
+      "table.headCell", "flex-1 text-xs font-semibold text-muted-foreground text-left",
     ),
-    ("table.cell", "flex-1 text-xs text-label"),
+    (
+      "table.row", "w-full flex-row items-center px-3 h-(--control-h-md) border-b border-border-soft bg-card hover:bg-hover selected:bg-selection",
+    ),
+    ("table.cell", "flex-1 text-xs text-foreground"),
     ("tree.root", "w-full flex-col gap-0.5"),
     (
       "tree.row", "w-full h-(--control-h-sm) px-2 flex-row items-center gap-1.5 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection",
     ),
-    ("tree.label", "text-xs text-label"),
-    ("tree.chevron", "w-4 text-xs font-mono text-muted"),
+    ("tree.label", "text-xs text-foreground"),
+    ("tree.chevron", "w-4 text-xs font-mono text-muted-foreground"),
     (
-      "sidebar.shell", "w-full flex-row rounded-(--radius-card) border-(length:--border-w-card) border-line bg-canvas overflow-hidden",
+      "sidebar.shell", "w-full flex-row rounded-(--radius-card) border-(length:--border-w-card) border-border bg-background overflow-hidden",
     ),
     (
-      "sidebar.rail", "w-[220] shrink-0 flex-col gap-2 p-2 bg-sidebar border-r border-line",
+      "sidebar.rail", "w-[220] shrink-0 flex-col gap-2 p-2 bg-sidebar border-r border-border",
     ),
-    ("sidebar.sectionTitle", "px-2 pt-1 text-xs font-semibold text-muted"),
     (
-      "sidebar.item", "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between rounded-(--radius-control) bg-transparent text-xs text-label hover:bg-hover selected:bg-selection selected:font-semibold",
+      "sidebar.sectionTitle", "px-2 pt-1 text-xs font-semibold text-muted-foreground",
     ),
-    ("sidebar.main", "flex-1 flex-col p-4 bg-canvas"),
+    (
+      "sidebar.item", "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between rounded-(--radius-control) bg-transparent text-xs text-foreground hover:bg-hover selected:bg-selection selected:font-semibold",
+    ),
+    ("sidebar.main", "flex-1 flex-col p-4 bg-background"),
     ("split.root", "w-full flex-row items-stretch"),
     ("split.pane", "flex-1 min-w-0"),
     (
-      "split.divider", "w-[4] shrink-0 bg-line hover:bg-accent cursor-col-resize",
+      "split.divider", "w-[4] shrink-0 bg-border hover:bg-primary cursor-col-resize",
     ),
     (
-      "empty.root", "w-full flex-col items-center justify-center gap-2 p-6 rounded-(--radius-card) border-(length:--border-w-control) border-line bg-surface",
+      "empty.root", "w-full flex-col items-center justify-center gap-2 p-6 rounded-(--radius-card) border-(length:--border-w-control) border-border bg-card",
     ),
-    ("empty.title", "text-sm font-semibold text-label"),
-    ("empty.detail", "text-xs text-muted"),
+    ("empty.title", "text-sm font-semibold text-foreground"),
+    ("empty.detail", "text-xs text-muted-foreground"),
     (
-      "command.panel", "w-full max-w-[480] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-surface border-(length:--border-w-card) border-line shadow-(--shadow-card)",
+      "command.panel", "w-full max-w-[480] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-card border-(length:--border-w-card) border-border shadow-(--shadow-card)",
     ),
     ("command.list", "w-full flex-col gap-0.5 max-h-[280] overflow-y-auto"),
   ])
@@ -108,6 +112,19 @@ fn kit_merged_default_parts() -> Map[String, String] {
   let parts = holt_kit_default_parts()
   kit_workbench_parts().each(fn(k, v) { parts[k] = v })
   parts
+}
+
+///|
+let default_kit_parts_cache : Map[String, String] = kit_merged_default_parts()
+
+///|
+/// Merge all UiKit part recipes onto any custom `DesignSystemSpec` while
+/// preserving any part overrides already present on `spec`.
+pub fn with_kit_parts(spec : @tw.DesignSystemSpec) -> @tw.DesignSystemSpec {
+  let merged : Map[String, String] = Map([])
+  default_kit_parts_cache.each(fn(k, v) { merged[k] = v })
+  spec.parts.each(fn(k, v) { merged[k] = v })
+  spec.extend_spec(name=spec.name, parts_patch=merged)
 }
 
 ///|
@@ -199,7 +216,12 @@ pub fn part_class(
   part : String,
   extra~ : String = "",
 ) -> String {
-  let base = design.part_class(part)
+  let raw = design.part_class(part)
+  let base = if raw.is_empty() {
+    default_kit_parts_cache.get(part).unwrap_or("")
+  } else {
+    raw
+  }
   if extra.is_empty() {
     base
   } else if base.is_empty() {

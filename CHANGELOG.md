@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 (2026-12-09)
+
+### Visual Parity, Token Alignment & Control Layout Fixes
+- Upgraded dependency to `opraying/tailwind@0.5.1`.
+- **Unambiguous recipe tokens & fallback**: Migrated `UiKitRecipes` (`design_parts.mbt` & `presets.mbt`) to `bg-primary` / `text-primary-foreground` / `bg-secondary` / `text-secondary-foreground` / `bg-card` / `border-border` / `text-foreground` / `text-muted-foreground` / `shadow-(--shadow-control)`, added `with_kit_parts(spec)` helper, and added automatic default-recipe fallback inside `part_class` so custom specs always render styled controls.
+- **Structural fixes**:
+  - `checkbox` now wraps `[checkbox-indicator, checkbox-label]` inside a clickable `checkbox-root` row button with a `"✓"` checkmark text inside the indicator box (fixing label clipping inside the 16×16 box).
+  - `switch_toggle` aligns its thumb cleanly (`justify-end` / `justify-start`) on both AppKit and Web DOM.
+  - `radio_group` makes the full row clickable with an inner `radio-dot` when checked.
+  - Added `badge(..., dot~ : Bool = false)` with `success-soft` / `warning-soft` / `destructive-soft` / `info-soft` pill tones, `button` `success`/`warning`/`info` variants (`sm`/`md`/`lg`), and `input(..., invalid~ : Bool = false)`.
+
 ## 0.4.0 (2026-12-09)
 
 ### Semantic `ui:*` Primitive Protocol Alignment
