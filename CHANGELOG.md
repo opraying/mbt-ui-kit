@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-12-09)
+
+### Tier 3 Workbench Components (`UiKit/workbench.mbt` & `UiKitRecipes`)
+- Added 9 navigation, data & workbench components: `breadcrumb`, `pagination`, `empty_state`, `combobox`, `command_palette`, `data_table`, `tree_view`, `split_view`, and `sidebar_shell`, backed by `kit_workbench_parts()` semantic Tailwind recipes across all 8 presets.
+
+### Codegen & Infrastructure (`UiKitCodegen`, `examples/basic`, `scripts/ci.sh`)
+- Added `UiKitCodegen` (`generate_agent_skill_md`, `generate_ts_recipe_pack`).
+- Added minimal runnable `examples/basic` rendering Tier 1–3 `UiKit` components with live `TailwindSheet` CSS compilation.
+- Added `scripts/ci.sh` full verification pipeline (fmt, version, info, native+js tests, example smoke run).
+
 ## 0.2.0 (2026-12-09)
 
 ### Phase A · Atomic Behaviors (`UiKitBehaviors`)

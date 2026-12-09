@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.2.0")
+  assert_eq(@UiKit.version(), "0.3.0")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -146,5 +146,56 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
       assert_eq(children.length(), 1)
     }
     _ => fail("expected accordion")
+  }
+}
+
+///|
+test "UiKit Tier 3 workbench components render cleanly" {
+  let ds = @UiKit.kit_design_system(Material3)
+  let tbl : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.data_table(
+    [{ id: "name", label: "Name", }],
+    [{ id: "r1", cells: ["Button"], }],
+    selected_id="r1",
+    design=ds,
+  )
+  match tbl.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("role", "table")))
+      assert_eq(children.length(), 2)
+    }
+    _ => fail("expected table")
+  }
+  let tree : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.tree_view(
+    [
+      {
+        id: "root",
+        label: "UiKit",
+        depth: 0,
+        has_children: true,
+        expanded: true,
+      },
+    ],
+    selected_id="root",
+    design=ds,
+  )
+  match tree.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("role", "tree")))
+      assert_eq(children.length(), 1)
+    }
+    _ => fail("expected tree")
+  }
+  let shell : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.sidebar_shell(
+    [{ title: "Nav", items: [("a", "Overview")], }],
+    @UiKit.empty_state(title="Nothing here", detail="Add items", design=ds),
+    active_id="a",
+    design=ds,
+  )
+  match shell.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("data-slot", "sidebar-shell")))
+      assert_eq(children.length(), 2)
+    }
+    _ => fail("expected sidebar shell")
   }
 }

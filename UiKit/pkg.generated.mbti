@@ -43,6 +43,8 @@ pub fn[Msg, R] avatar(String, size? : String, tone? : String, design? : @Tailwin
 
 pub fn[Msg, R] badge(String, design? : @TailwindTokens.DesignSystemSpec, tone? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] breadcrumb(ArrayView[(String, String)], design? : @TailwindTokens.DesignSystemSpec, on_navigate? : (String) -> Msg, separator_text? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] button(String, design? : @TailwindTokens.DesignSystemSpec, variant? : String, size? : String, disabled? : Bool, on_press? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] callout(ArrayView[@Ui.ViewNode[Msg, R]], title? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -51,11 +53,19 @@ pub fn[Msg, R] card(ArrayView[@Ui.ViewNode[Msg, R]], design? : @TailwindTokens.D
 
 pub fn[Msg, R] checkbox(checked~ : Bool, label~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] combobox(ArrayView[(String, String)], query? : String, selected? : String, open? : Bool, placeholder? : String, design? : @TailwindTokens.DesignSystemSpec, on_query? : (String) -> Msg, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] command_palette(ArrayView[MenuItemSpec], open~ : Bool, query? : String, highlighted? : String, placeholder? : String, design? : @TailwindTokens.DesignSystemSpec, on_query? : (String) -> Msg, on_select? : (String) -> Msg, on_dismiss? : Msg, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn component_catalog_json() -> @json.Json
 
 pub fn core_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
+pub fn[Msg, R] data_table(ArrayView[DataTableColumn], ArrayView[DataTableRow], selected_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_sort? : (String) -> Msg, on_select_row? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] dialog(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, phase? : @UiKitBehaviors.PresencePhase, title? : String, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] empty_state(title~ : String, detail? : String, action? : @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] field(@Ui.ViewNode[Msg, R], label? : String, hint? : String, error? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -81,6 +91,8 @@ pub fn[Msg, R] menu(ArrayView[MenuItemSpec], open? : Bool, highlighted? : String
 
 pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
 
+pub fn[Msg, R] pagination(page~ : Int32, total_pages~ : Int32, design? : @TailwindTokens.DesignSystemSpec, on_page? : (Int32) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
 
 pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
@@ -97,9 +109,13 @@ pub fn[Msg, R] separator(vertical? : Bool, design? : @TailwindTokens.DesignSyste
 
 pub fn[Msg, R] sheet(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, side? : String, phase? : @UiKitBehaviors.PresencePhase, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] sidebar_shell(ArrayView[SidebarNavSection], @Ui.ViewNode[Msg, R], active_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] skeleton(variant? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] slider(value~ : Double, min? : Double, max? : Double, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, label? : String, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] split_view(@Ui.ViewNode[Msg, R], @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
 
@@ -117,6 +133,8 @@ pub fn[Msg, R] toggle_group(ArrayView[(String, String)], active~ : String, desig
 
 pub fn[Msg, R] tooltip(String, open? : Bool, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] tree_view(ArrayView[TreeViewRow], selected_id? : String, design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, on_select? : (String) -> Msg, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn version() -> String
 
 // Errors
@@ -129,6 +147,16 @@ pub(all) struct AccordionItem[Msg, R] {
   body : @Ui.ViewNode[Msg, R]
 }
 
+pub(all) struct DataTableColumn {
+  id : String
+  label : String
+}
+
+pub(all) struct DataTableRow {
+  id : String
+  cells : Array[String]
+}
+
 pub(all) struct MenuItemSpec {
   id : String
   label : String
@@ -136,6 +164,19 @@ pub(all) struct MenuItemSpec {
   shortcut : String
 }
 pub fn MenuItemSpec::new(String, String, disabled? : Bool, shortcut? : String) -> Self
+
+pub(all) struct SidebarNavSection {
+  title : String
+  items : Array[(String, String)]
+}
+
+pub(all) struct TreeViewRow {
+  id : String
+  label : String
+  depth : Int32
+  has_children : Bool
+  expanded : Bool
+}
 
 // Type aliases
 pub using @UiKitSpec {type ActionSource}

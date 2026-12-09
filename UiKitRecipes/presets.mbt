@@ -54,16 +54,73 @@ pub fn kit_eightbit_parts() -> Map[String, String] {
 }
 
 ///|
-/// Build a complete `DesignSystemSpec` for `preset` with all 236 kit part recipes attached.
+/// Return workbench & data component part recipes (`table.*`, `tree.*`, `sidebar.*`,
+/// `split.*`, `empty.*`, `command.*`) using 100% semantic Tailwind tokens.
+pub fn kit_workbench_parts() -> Map[String, String] {
+  Map([
+    (
+      "table.root", "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-line bg-surface overflow-hidden",
+    ),
+    (
+      "table.header", "w-full flex-row items-center bg-elevated border-b border-line px-3 h-(--control-h-sm)",
+    ),
+    ("table.headCell", "flex-1 text-xs font-semibold text-muted text-left"),
+    (
+      "table.row", "w-full flex-row items-center px-3 h-(--control-h-md) border-b border-line bg-surface hover:bg-hover selected:bg-selection",
+    ),
+    ("table.cell", "flex-1 text-xs text-label"),
+    ("tree.root", "w-full flex-col gap-0.5"),
+    (
+      "tree.row", "w-full h-(--control-h-sm) px-2 flex-row items-center gap-1.5 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection",
+    ),
+    ("tree.label", "text-xs text-label"),
+    ("tree.chevron", "w-4 text-xs font-mono text-muted"),
+    (
+      "sidebar.shell", "w-full flex-row rounded-(--radius-card) border-(length:--border-w-card) border-line bg-canvas overflow-hidden",
+    ),
+    (
+      "sidebar.rail", "w-[220] shrink-0 flex-col gap-2 p-2 bg-sidebar border-r border-line",
+    ),
+    ("sidebar.sectionTitle", "px-2 pt-1 text-xs font-semibold text-muted"),
+    (
+      "sidebar.item", "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between rounded-(--radius-control) bg-transparent text-xs text-label hover:bg-hover selected:bg-selection selected:font-semibold",
+    ),
+    ("sidebar.main", "flex-1 flex-col p-4 bg-canvas"),
+    ("split.root", "w-full flex-row items-stretch"),
+    ("split.pane", "flex-1 min-w-0"),
+    (
+      "split.divider", "w-[4] shrink-0 bg-line hover:bg-accent cursor-col-resize",
+    ),
+    (
+      "empty.root", "w-full flex-col items-center justify-center gap-2 p-6 rounded-(--radius-card) border-(length:--border-w-control) border-line bg-surface",
+    ),
+    ("empty.title", "text-sm font-semibold text-label"),
+    ("empty.detail", "text-xs text-muted"),
+    (
+      "command.panel", "w-full max-w-[480] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-surface border-(length:--border-w-card) border-line shadow-(--shadow-card)",
+    ),
+    ("command.list", "w-full flex-col gap-0.5 max-h-[280] overflow-y-auto"),
+  ])
+}
+
+///|
+fn kit_merged_default_parts() -> Map[String, String] {
+  let parts = holt_kit_default_parts()
+  kit_workbench_parts().each(fn(k, v) { parts[k] = v })
+  parts
+}
+
+///|
+/// Build a complete `DesignSystemSpec` for `preset` with all kit part recipes attached.
 pub fn kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
   match preset {
     Default =>
       @tw.default_design_system().extend_spec(
         name="@ui-kit/default",
-        parts_patch=holt_kit_default_parts(),
+        parts_patch=kit_merged_default_parts(),
       )
     Shadcn => {
-      let merged = holt_kit_default_parts()
+      let merged = kit_merged_default_parts()
       holt_kit_shadcn_parts().each(fn(k, v) { merged[k] = v })
       @tw.shadcn_design_system().extend_spec(
         name="@ui-kit/shadcn",
@@ -71,7 +128,7 @@ pub fn kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
       )
     }
     EightBit => {
-      let merged = holt_kit_default_parts()
+      let merged = kit_merged_default_parts()
       holt_kit_eightbit_parts().each(fn(k, v) { merged[k] = v })
       @tw.eightbit_design_system().extend_spec(
         name="@ui-kit/8bit",
@@ -83,33 +140,36 @@ pub fn kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/cartridge",
-        parts_patch=holt_kit_default_parts(),
+        parts_patch=kit_merged_default_parts(),
       )
     Tokyo90s =>
       @tw.vaporwave_pixel_recipe()
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/tokyo90s",
-        parts_patch=holt_kit_default_parts(),
+        parts_patch=kit_merged_default_parts(),
       )
     Material3 =>
       @tw.material_tonal_recipe()
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/material3",
-        parts_patch=holt_kit_default_parts(),
+        parts_patch=kit_merged_default_parts(),
       )
     AppleHig =>
       @tw.cupertino_glass_recipe()
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/apple-hig",
-        parts_patch=holt_kit_default_parts(),
+        parts_patch=kit_merged_default_parts(),
       )
     WinUI3 =>
       @tw.fluent_mica_recipe()
       .semantic_design_system()
-      .extend_spec(name="@ui-kit/winui3", parts_patch=holt_kit_default_parts())
+      .extend_spec(
+        name="@ui-kit/winui3",
+        parts_patch=kit_merged_default_parts(),
+      )
   }
 }
 

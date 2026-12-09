@@ -1,0 +1,467 @@
+///|
+/// Tier 3 Navigation, Data & Workbench Components (`breadcrumb`, `pagination`,
+/// `empty_state`, `combobox`, `command_palette`, `data_table`, `tree_view`,
+/// `split_view`, `sidebar_shell`) — 100% semantic Tailwind tokens.
+
+///|
+/// Breadcrumb trail (`items`: `(id, label)` pairs; last item renders as current page).
+pub fn[Msg, R] breadcrumb(
+  items : ArrayView[(String, String)],
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  on_navigate? : (String) -> Msg,
+  separator_text~ : String = "/",
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let row_cls = part_class(design, "breadcrumb.row", extra=extra_class)
+  let sep_cls = part_class(design, "breadcrumb.sep")
+  let cur_cls = part_class(design, "breadcrumb.item.current")
+  let idle_cls = part_class(design, "breadcrumb.item.idle")
+  let cur_lbl = part_class(design, "breadcrumb.label.current")
+  let idle_lbl = part_class(design, "breadcrumb.label.idle")
+  let nodes : Array[@ui.ViewNode[Msg, R]] = []
+  let last = items.length() - 1
+  for i = 0; i < items.length(); i = i + 1 {
+    let (id, label) = items[i]
+    if i > 0 {
+      nodes.push(
+        styled_el("span", "breadcrumb-sep", sep_cls)
+        .attr("aria-hidden", "true")
+        .text_child(separator_text),
+      )
+    }
+    if i == last {
+      nodes.push(
+        styled_el("span", "breadcrumb-current", cur_cls, key=id)
+        .attr("aria-current", "page")
+        .children([
+          styled_el("span", "breadcrumb-label", cur_lbl).text_child(label),
+        ]),
+      )
+    } else {
+      let mut btn = styled_el(
+        "button",
+        "breadcrumb-item",
+        idle_cls,
+        role="link",
+        key=id,
+      )
+      match on_navigate {
+        Some(f) => btn = btn.on_click(f(id))
+        None => ()
+      }
+      nodes.push(
+        btn.children([
+          styled_el("span", "breadcrumb-label", idle_lbl).text_child(label),
+        ]),
+      )
+    }
+  }
+  styled_el("nav", "breadcrumb-row", row_cls, role="navigation", key?)
+  .attr("aria-label", "Breadcrumb")
+  .children(nodes)
+}
+
+///|
+/// Page switcher (`page` is 1-based, `total_pages >= 1`).
+pub fn[Msg, R] pagination(
+  page~ : Int32,
+  total_pages~ : Int32,
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  on_page? : (Int32) -> Msg,
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let row_cls = part_class(design, "pagination.row", extra=extra_class)
+  let item_cls = part_class(design, "pagination.root")
+  let lbl_cls = part_class(design, "pagination.label")
+  let total = if total_pages < 1 { 1 } else { total_pages }
+  let nodes : Array[@ui.ViewNode[Msg, R]] = []
+  for p = 1; p <= total; p = p + 1 {
+    let selected = p == page
+    let mut b = styled_el(
+      "button",
+      "pagination-item",
+      item_cls,
+      role="button",
+      state=if selected { "selected" } else { "idle" },
+      key="p-\{p}",
+    ).attr("aria-current", if selected { "page" } else { "false" })
+    match on_page {
+      Some(f) => b = b.on_click(f(p))
+      None => ()
+    }
+    nodes.push(
+      b.children([
+        styled_el("span", "pagination-label", lbl_cls).text_child(p.to_string()),
+      ]),
+    )
+  }
+  styled_el("nav", "pagination-row", row_cls, role="navigation", key?)
+  .attr("aria-label", "Pagination")
+  .children(nodes)
+}
+
+///|
+/// Empty state card with title, optional detail, and optional action slot.
+pub fn[Msg, R] empty_state(
+  title~ : String,
+  detail~ : String = "",
+  action? : @ui.ViewNode[Msg, R],
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let root_cls = part_class(design, "empty.root", extra=extra_class)
+  let title_cls = part_class(design, "empty.title")
+  let detail_cls = part_class(design, "empty.detail")
+  let items : Array[@ui.ViewNode[Msg, R]] = [
+    styled_el("div", "empty-title", title_cls).text_child(title),
+  ]
+  if !detail.is_empty() {
+    items.push(styled_el("div", "empty-detail", detail_cls).text_child(detail))
+  }
+  match action {
+    Some(a) => items.push(a)
+    None => ()
+  }
+  styled_el("div", "empty-root", root_cls, role="status", key?).children(items)
+}
+
+///|
+/// Filterable Combobox combining `input` + `select` dropdown panel.
+pub fn[Msg, R] combobox(
+  options : ArrayView[(String, String)],
+  query~ : String = "",
+  selected~ : String = "",
+  open~ : Bool = false,
+  placeholder~ : String = "Search…",
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  on_query? : (String) -> Msg,
+  on_select? : (String) -> Msg,
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let children : Array[@ui.ViewNode[Msg, R]] = [
+    input(
+      value=query,
+      placeholder~,
+      input_type="search",
+      design~,
+      on_input?=on_query,
+      extra_class~,
+    ),
+  ]
+  if open {
+    let q = query.trim().to_owned().to_lower()
+    let panel_cls = part_class(design, "select.panel")
+    let opt_cls = part_class(design, "select.option")
+    let opt_lbl = part_class(design, "select.optionText")
+    let opt_sel = part_class(design, "select.optionTextSelected")
+    let rows : Array[@ui.ViewNode[Msg, R]] = []
+    for opt in options {
+      let (id, lbl) = opt
+      if q.is_empty() || lbl.to_lower().contains(q) {
+        let is_sel = id == selected
+        let mut r = styled_el(
+          "button",
+          "combobox-option",
+          opt_cls,
+          role="option",
+          state=if is_sel { "selected" } else { "idle" },
+          key=id,
+        ).attr("aria-selected", if is_sel { "true" } else { "false" })
+        match on_select {
+          Some(f) => r = r.on_click(f(id))
+          None => ()
+        }
+        rows.push(
+          r.children([
+            styled_el(
+              "span",
+              "combobox-option-text",
+              if is_sel {
+                opt_sel
+              } else {
+                opt_lbl
+              },
+            ).text_child(lbl),
+          ]),
+        )
+      }
+    }
+    children.push(
+      styled_el(
+        "div",
+        "combobox-panel",
+        panel_cls,
+        role="listbox",
+        state="open",
+      ).children(rows),
+    )
+  }
+  styled_el("div", "combobox-root", "relative flex-col gap-1", key?).children(
+    children,
+  )
+}
+
+///|
+/// Command Palette modal combining search input + filtered command actions.
+pub fn[Msg, R] command_palette(
+  commands : ArrayView[MenuItemSpec],
+  open~ : Bool,
+  query~ : String = "",
+  highlighted~ : String = "",
+  placeholder~ : String = "Type a command…",
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  on_query? : (String) -> Msg,
+  on_select? : (String) -> Msg,
+  on_dismiss? : Msg,
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  if !open {
+    return @ui.ViewNode::empty()
+  }
+  let q = query.trim().to_owned().to_lower()
+  let filtered : Array[MenuItemSpec] = []
+  for cmd in commands {
+    if q.is_empty() || cmd.label.to_lower().contains(q) {
+      filtered.push(cmd)
+    }
+  }
+  let panel_cls = part_class(design, "command.panel")
+  let list_cls = part_class(design, "command.list")
+  let content = styled_el("div", "command-panel", panel_cls).children([
+    input(
+      value=query,
+      placeholder~,
+      input_type="search",
+      design~,
+      on_input?=on_query,
+    ),
+    styled_el("div", "command-list", list_cls).children([
+      menu(filtered, open=true, highlighted~, design~, on_select?),
+    ]),
+  ])
+  dialog([content], open=true, design~, on_dismiss?, key?)
+}
+
+///|
+/// DataTable column & row types.
+pub(all) struct DataTableColumn {
+  id : String
+  label : String
+}
+
+///|
+pub(all) struct DataTableRow {
+  id : String
+  cells : Array[String]
+}
+
+///|
+/// Portable DataTable with clickable header sort and selectable rows.
+pub fn[Msg, R] data_table(
+  columns : ArrayView[DataTableColumn],
+  rows : ArrayView[DataTableRow],
+  selected_id~ : String = "",
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  on_sort? : (String) -> Msg,
+  on_select_row? : (String) -> Msg,
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let root_cls = part_class(design, "table.root", extra=extra_class)
+  let header_cls = part_class(design, "table.header")
+  let head_cell_cls = part_class(design, "table.headCell")
+  let row_cls = part_class(design, "table.row")
+  let cell_cls = part_class(design, "table.cell")
+
+  let head_cells : Array[@ui.ViewNode[Msg, R]] = []
+  for col in columns {
+    let mut hc = styled_el(
+      "button",
+      "table-head-cell",
+      head_cell_cls,
+      role="columnheader",
+      key=col.id,
+    )
+    match on_sort {
+      Some(f) => hc = hc.on_click(f(col.id))
+      None => ()
+    }
+    head_cells.push(hc.text_child(col.label))
+  }
+  let body_nodes : Array[@ui.ViewNode[Msg, R]] = [
+    styled_el("div", "table-header", header_cls, role="row").children(
+      head_cells,
+    ),
+  ]
+  for row in rows {
+    let is_sel = !selected_id.is_empty() && row.id == selected_id
+    let mut r = styled_el(
+      "div",
+      "table-row",
+      row_cls,
+      role="row",
+      state=if is_sel { "selected" } else { "idle" },
+      key=row.id,
+    ).attr("aria-selected", if is_sel { "true" } else { "false" })
+    match on_select_row {
+      Some(f) => r = r.on_click(f(row.id))
+      None => ()
+    }
+    let cells : Array[@ui.ViewNode[Msg, R]] = []
+    for c in row.cells {
+      cells.push(
+        styled_el("div", "table-cell", cell_cls, role="cell").text_child(c),
+      )
+    }
+    body_nodes.push(r.children(cells))
+  }
+  styled_el("div", "table-root", root_cls, role="table", key?).children(
+    body_nodes,
+  )
+}
+
+///|
+/// Flat rendered TreeView row descriptor (directly compatible with `UiKitBehaviors::TreeFlat`).
+pub(all) struct TreeViewRow {
+  id : String
+  label : String
+  depth : Int32
+  has_children : Bool
+  expanded : Bool
+}
+
+///|
+/// Portable TreeView with depth indentation, expand chevrons, and selection.
+pub fn[Msg, R] tree_view(
+  rows : ArrayView[TreeViewRow],
+  selected_id~ : String = "",
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  on_toggle? : (String) -> Msg,
+  on_select? : (String) -> Msg,
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let root_cls = part_class(design, "tree.root", extra=extra_class)
+  let row_cls = part_class(design, "tree.row")
+  let lbl_cls = part_class(design, "tree.label")
+  let chev_cls = part_class(design, "tree.chevron")
+  let nodes : Array[@ui.ViewNode[Msg, R]] = []
+  for row in rows {
+    let is_sel = !selected_id.is_empty() && row.id == selected_id
+    let pad = row.depth * 14 + 8
+    let mut r = styled_el(
+        "div",
+        "tree-row",
+        row_cls,
+        role="treeitem",
+        state=if is_sel { "selected" } else { "idle" },
+        key=row.id,
+      )
+      .style("padding-left: \{pad}px")
+      .attr("aria-expanded", if row.expanded { "true" } else { "false" })
+    match on_select {
+      Some(f) => r = r.on_click(f(row.id))
+      None => ()
+    }
+    let glyph = if !row.has_children {
+      " "
+    } else if row.expanded {
+      "▾"
+    } else {
+      "▸"
+    }
+    let mut chev = styled_el("button", "tree-chevron", chev_cls)
+    if row.has_children {
+      match on_toggle {
+        Some(f) => chev = chev.on_click(f(row.id))
+        None => ()
+      }
+    }
+    nodes.push(
+      r.children([
+        chev.text_child(glyph),
+        styled_el("span", "tree-label", lbl_cls).text_child(row.label),
+      ]),
+    )
+  }
+  styled_el("div", "tree-root", root_cls, role="tree", key?).children(nodes)
+}
+
+///|
+/// Two-pane SplitView with draggable divider handle.
+pub fn[Msg, R] split_view(
+  leading : @ui.ViewNode[Msg, R],
+  trailing : @ui.ViewNode[Msg, R],
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let root_cls = part_class(design, "split.root", extra=extra_class)
+  let pane_cls = part_class(design, "split.pane")
+  let div_cls = part_class(design, "split.divider")
+  styled_el("div", "split-root", root_cls, key?).children([
+    styled_el("div", "split-pane-leading", pane_cls).children([leading]),
+    styled_el("div", "split-divider", div_cls, role="separator").to_node(),
+    styled_el("div", "split-pane-trailing", pane_cls).children([trailing]),
+  ])
+}
+
+///|
+/// Sidebar section descriptor (`title`, `items`: `(id, label)` pairs).
+pub(all) struct SidebarNavSection {
+  title : String
+  items : Array[(String, String)]
+}
+
+///|
+/// Application shell with navigation sidebar rail and main content pane.
+pub fn[Msg, R] sidebar_shell(
+  sections : ArrayView[SidebarNavSection],
+  main : @ui.ViewNode[Msg, R],
+  active_id~ : String = "",
+  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  on_select? : (String) -> Msg,
+  extra_class~ : String = "",
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let shell_cls = part_class(design, "sidebar.shell", extra=extra_class)
+  let rail_cls = part_class(design, "sidebar.rail")
+  let sec_cls = part_class(design, "sidebar.sectionTitle")
+  let item_cls = part_class(design, "sidebar.item")
+  let main_cls = part_class(design, "sidebar.main")
+  let rail_nodes : Array[@ui.ViewNode[Msg, R]] = []
+  for sec in sections {
+    if !sec.title.is_empty() {
+      rail_nodes.push(
+        styled_el("div", "sidebar-section-title", sec_cls).text_child(sec.title),
+      )
+    }
+    for item in sec.items {
+      let (id, label) = item
+      let selected = id == active_id
+      let mut btn = styled_el(
+        "button",
+        "sidebar-item",
+        item_cls,
+        role="button",
+        state=if selected { "selected" } else { "idle" },
+        key=id,
+      )
+      match on_select {
+        Some(f) => btn = btn.on_click(f(id))
+        None => ()
+      }
+      rail_nodes.push(btn.text_child(label))
+    }
+  }
+  styled_el("div", "sidebar-shell", shell_cls, key?).children([
+    styled_el("aside", "sidebar-rail", rail_cls, role="navigation").children(
+      rail_nodes,
+    ),
+    styled_el("main", "sidebar-main", main_cls, role="main").children([main]),
+  ])
+}

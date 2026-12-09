@@ -1,0 +1,8 @@
+// Multi-target code & AI Agent Skill generators from `UiKitSpec` + `UiKitRecipes` (`native+js`).
+import {
+  "opraying/tailwind/TailwindTokens" @tw,
+  "opraying/ui-kit/UiKitSpec" @spec,
+  "opraying/ui-kit/UiKitRecipes" @recipes,
+}
+
+supported_targets = "native+js"

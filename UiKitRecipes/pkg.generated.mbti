@@ -22,6 +22,8 @@ pub fn kit_eightbit_parts() -> Map[String, String]
 
 pub fn kit_shadcn_parts() -> Map[String, String]
 
+pub fn kit_workbench_parts() -> Map[String, String]
+
 pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
 
 // Errors
