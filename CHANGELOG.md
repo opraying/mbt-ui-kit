@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.9 (2026-12-09)
+
+- Dependency lockstep: `opraying/tailwind@0.5.9` (`resolve_css_var_atom` fallback to `resolve_number` for `--lift-x`/`--lift-y`/`--press-x`/`--press-y`) and `opraying/fabric@0.5.16`. No API change.
+
 ## 0.4.8 (2026-12-09)
 
 - Dependency bump: `opraying/fabric@0.5.15` (typed `TextVisuals.text_shadows`). No API change.
