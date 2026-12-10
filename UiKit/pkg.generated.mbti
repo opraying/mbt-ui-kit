@@ -235,6 +235,22 @@ pub using @UiKitSpec {type AgentRegistry}
 
 pub using @UiKitSpec {type AgentTarget}
 
+pub using @UiKitBehaviors {type CalendarDate}
+
+pub using @UiKitBehaviors {type CalendarMarks}
+
+pub using @UiKitBehaviors {type CalendarMode}
+
+pub using @UiKitBehaviors {type CalendarModel}
+
+pub using @UiKitBehaviors {type CalendarModelConfig}
+
+pub using @UiKitBehaviors {type CarouselEvent}
+
+pub using @UiKitBehaviors {type CarouselModel}
+
+pub using @UiKitBehaviors {type CarouselTrack}
+
 pub using @UiKitBehaviors {type ComboboxState}
 
 pub using @UiKitBehaviors {type CommandPaletteState}
@@ -245,9 +261,23 @@ pub using @UiKitSpec {type ComponentMeta}
 
 pub using @UiKitSpec {type ComponentSpec}
 
+pub using @UiKitBehaviors {type Countdown}
+
+pub using @UiKitBehaviors {type DateAt}
+
+pub using @UiKitBehaviors {type DateMatcher}
+
+pub using @UiKitBehaviors {type DatePickerModel}
+
+pub using @UiKitBehaviors {type DatePreset}
+
+pub using @UiKitBehaviors {type DateTime}
+
 pub using @UiKitBehaviors {type DockPanelState}
 
 pub using @UiKitSpec {type EventSpec}
+
+pub using @UiKitBehaviors {type HourCycle}
 
 pub using @UiKitBehaviors {type KeyEnv}
 
@@ -264,6 +294,12 @@ pub using @UiKitBehaviors {type MenuAimState}
 pub using @UiKitSpec {type NativeControlSpec}
 
 pub using @UiKitSpec {type NativeWidgetKind}
+
+pub using @UiKitBehaviors {type NumberInputModel}
+
+pub using @UiKitBehaviors {type NumericRange}
+
+pub using @UiKitBehaviors {type NumericScale}
 
 pub using @UiKitBehaviors {type OpenChangeReason}
 
@@ -283,11 +319,17 @@ pub using @UiKitBehaviors {type OverlayRect}
 
 pub using @UiKitBehaviors {type OverlaySide}
 
+pub using @UiKitBehaviors {type PaginationItem}
+
+pub using @UiKitBehaviors {type PaginationModel}
+
 pub using @UiKitBehaviors {type PresencePhase}
 
 pub using @UiKitBehaviors {type PresenceState}
 
 pub using @UiKitSpec {type PropSpec}
+
+pub using @UiKitBehaviors {type ResizableModel}
 
 pub using @UiKitBehaviors {type RovingFocus}
 
@@ -295,21 +337,53 @@ pub using @UiKitBehaviors {type RovingItem}
 
 pub using @UiKitBehaviors {type RovingOrientation}
 
+pub using @UiKitBehaviors {type ScrollConfig}
+
+pub using @UiKitBehaviors {type ScrollState}
+
+pub using @UiKitBehaviors {type ScrollbarMode}
+
+pub using @UiKitBehaviors {type ScrollbarModel}
+
+pub using @UiKitBehaviors {type SegmentEditor}
+
 pub using @UiKitBehaviors {type SelectState}
 
 pub using @UiKitRecipes {type SemanticPalette}
 
 pub using @UiKitBehaviors {type SidebarShellState}
 
+pub using @UiKitBehaviors {type SliderAxis}
+
+pub using @UiKitBehaviors {type SliderModel}
+
+pub using @UiKitBehaviors {type SliderThumb}
+
+pub using @UiKitBehaviors {type SliderValue}
+
 pub using @UiKitSpec {type SlotSpec}
 
 pub using @UiKitBehaviors {type SplitNode}
+
+pub using @UiKitBehaviors {type StepperModel}
 
 pub using @UiKitBehaviors {type TableAxis}
 
 pub using @UiKitBehaviors {type TableColumns}
 
 pub using @UiKitBehaviors {type TableSelection}
+
+pub using @UiKitBehaviors {type TimePrecision}
+
+pub using @UiKitBehaviors {type TimeSegment}
+
+pub using @UiKitBehaviors {type Timer}
+
+pub using @UiKitBehaviors {type TimerBook}
+
+pub using @UiKitBehaviors {type ToastItem}
+
+pub using @UiKitBehaviors {type ToastQueue}
 
 pub using @UiKitBehaviors {type TooltipGroup}
 

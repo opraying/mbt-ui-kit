@@ -105,6 +105,43 @@ pub using @behaviors {
   type KeyEvent,
   type KeyStroke,
   type VirtualListModel,
+  type NumericScale,
+  type NumericRange,
+  type CalendarDate,
+  type CalendarMarks,
+  type DateMatcher,
+  type CalendarMode,
+  type CalendarModelConfig,
+  type CalendarModel,
+  type TimePrecision,
+  type HourCycle,
+  type TimeSegment,
+  type SegmentEditor,
+  type DateAt,
+  type DateTime,
+  type DatePreset,
+  type DatePickerModel,
+  type NumberInputModel,
+  type SliderValue,
+  type SliderThumb,
+  type SliderAxis,
+  type SliderModel,
+  type StepperModel,
+  type CarouselTrack,
+  type CarouselEvent,
+  type CarouselModel,
+  type PaginationItem,
+  type PaginationModel,
+  type ScrollState,
+  type ScrollConfig,
+  type ScrollbarMode,
+  type ScrollbarModel,
+  type ResizableModel,
+  type TimerBook,
+  type Timer,
+  type Countdown,
+  type ToastItem,
+  type ToastQueue,
   overlay_place,
   place_overlay,
 }
@@ -112,7 +149,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.7.0"
+  "0.7.1"
 }
 
 ///|
