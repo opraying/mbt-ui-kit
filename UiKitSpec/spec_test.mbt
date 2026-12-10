@@ -11,12 +11,12 @@ test "core_component_specs serialize to structured JSON" {
 }
 
 ///|
-test "all_component_specs covers all 33 UiKitHost specs with Structured types" {
+test "all_component_specs covers all 37 UiKitHost specs with Structured types" {
   let all = @UiKitSpec.all_component_specs()
-  assert_eq(all.length(), 33)
+  assert_eq(all.length(), 37)
   let expected = [
     "Breadcrumb", "Pagination", "EmptyState", "Combobox", "CommandPalette", "DataTable",
-    "TreeView", "Field", "TextArea",
+    "TreeView", "Field", "TextArea", "NavStack", "NavScreen", "NavTabs", "NavSplit",
   ]
   for name in expected {
     let spec = @UiKitSpec.find_component_spec(name).unwrap()

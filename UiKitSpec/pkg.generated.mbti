@@ -73,6 +73,14 @@ pub fn kbd_spec() -> ComponentSpec
 
 pub fn menu_spec() -> ComponentSpec
 
+pub fn nav_screen_spec() -> ComponentSpec
+
+pub fn nav_split_spec() -> ComponentSpec
+
+pub fn nav_stack_spec() -> ComponentSpec
+
+pub fn nav_tabs_spec() -> ComponentSpec
+
 pub fn pagination_spec() -> ComponentSpec
 
 pub fn popover_spec() -> ComponentSpec

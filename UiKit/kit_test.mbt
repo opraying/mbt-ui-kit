@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.5.8")
+  assert_eq(@UiKit.version(), "0.5.9")
   let ds = @UiKit.kit_design_system(AppleHig)
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -112,7 +112,7 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
 
 ///|
 test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence contracts" {
-  assert_eq(@UiKit.all_component_specs().length(), 33)
+  assert_eq(@UiKit.all_component_specs().length(), 37)
   assert_true(@UiKit.find_component_spec("Select") is Some(_))
   assert_true(
     @UiKit.component_catalog_json().stringify().contains("\"Dialog\""),
@@ -435,5 +435,42 @@ test "UiKit 0.4.11 signature button/badge/glass recipes and testid/trailing forw
       assert_true(cls.contains("[backdrop-filter:var(--surface-backdrop)]"))
     }
     _ => fail("expected card element")
+  }
+
+  let hdr : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.nav_header_bar(
+    title="Inspector",
+    subtitle="Detail",
+    can_back=true,
+    back_testid="nav-back-btn",
+    on_back="pop",
+    testid="nav-hdr",
+  )
+  match hdr.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("data-testid", "nav-hdr")))
+      assert_eq(children.length(), 2)
+    }
+    _ => fail("expected nav header element")
+  }
+
+  let tbar : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.nav_tabs_bar(
+    [("home", "Home"), ("settings", "Settings")],
+    active="home",
+    placement="bottom",
+    on_change=fn(v) { "tab:" + v },
+    testid="nav-tabs",
+  )
+  match tbar.to_vnode() {
+    Element(attrs~, children~, ..) => {
+      assert_true(attrs.contains(("data-testid", "nav-tabs")))
+      let cls = attrs
+        .iter()
+        .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
+        .next()
+        .unwrap_or("")
+      assert_true(cls.contains("border-t"))
+      assert_eq(children.length(), 1)
+    }
+    _ => fail("expected nav tabs bar element")
   }
 }

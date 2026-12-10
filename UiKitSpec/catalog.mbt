@@ -649,7 +649,119 @@ pub fn tree_view_spec() -> ComponentSpec {
 }
 
 ///|
-/// Return all 33 Tier 1 + Tier 2 `ComponentSpec` definitions.
+pub fn nav_stack_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::NavStack",
+    js_name: "NavStack",
+    meta: ComponentMeta::new(
+      role="navigation",
+      states=["can-back"],
+      focusable=false,
+    ),
+    slots: [
+      SlotSpec::new("nav-stack-header", part_key="nav.header", role="banner"),
+      SlotSpec::new("nav-stack-content", part_key="nav.content", role="region"),
+      SlotSpec::new("header_leading", part_key="nav.header"),
+      SlotSpec::new("header_trailing", part_key="nav.header"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("subtitle", ty=Text),
+      PropSpec::value("back_label", ty=Text),
+      PropSpec::value("can_back", ty=Bool),
+      PropSpec::value("header_hidden", ty=Bool),
+      PropSpec::value("large_title", ty=Bool),
+      PropSpec::value("active_key", ty=Text),
+    ],
+    events: [
+      EventSpec::new("back"),
+      EventSpec::new("pop_to_root"),
+    ],
+    actions: ["pop", "pop_to_root"],
+  }
+}
+
+///|
+pub fn nav_screen_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::NavScreen",
+    js_name: "NavScreen",
+    meta: ComponentMeta::new(
+      role="region",
+      states=["active"],
+      focusable=false,
+    ),
+    slots: [
+      SlotSpec::new("nav-screen-body", part_key="nav.screen", role="region"),
+    ],
+    props: [
+      PropSpec::value("screen_key", ty=Text),
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("subtitle", ty=Text),
+      PropSpec::value("header_hidden", ty=Bool),
+      PropSpec::value("active", ty=Bool),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn nav_tabs_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::NavTabs",
+    js_name: "NavTabs",
+    meta: ComponentMeta::new(
+      role="navigation",
+      states=["active"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("nav-tabs-bar", part_key="nav.tabs", role="tablist"),
+      SlotSpec::new("nav-tabs-content", part_key="nav.content", role="tabpanel"),
+    ],
+    props: [
+      PropSpec::value("items", ty=Structured("SelectOption[]")),
+      PropSpec::value("active", ty=Text),
+      PropSpec::value("placement", ty=Text),
+    ],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: ["select"],
+  }
+}
+
+///|
+pub fn nav_split_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::NavSplit",
+    js_name: "NavSplit",
+    meta: ComponentMeta::new(
+      role="navigation",
+      states=["sidebar-open", "trailing-open"],
+      focusable=false,
+    ),
+    slots: [
+      SlotSpec::new("sidebar", part_key="nav.sidebar", role="complementary"),
+      SlotSpec::new("trailing", part_key="nav.trailing", role="complementary"),
+      SlotSpec::new("toolbar", part_key="nav.toolbar", role="toolbar"),
+    ],
+    props: [
+      PropSpec::value("sidebar_open", ty=Bool),
+      PropSpec::value("sidebar_width", ty=Float),
+      PropSpec::value("trailing_open", ty=Bool),
+      PropSpec::value("trailing_width", ty=Float),
+      PropSpec::value("title", ty=Text),
+    ],
+    events: [
+      EventSpec::new("sidebar_open_change", payload=Bool),
+      EventSpec::new("trailing_open_change", payload=Bool),
+    ],
+    actions: ["toggle_sidebar", "toggle_trailing"],
+  }
+}
+
+///|
+/// Return all 37 Tier 1 + Tier 2 + Navigation `ComponentSpec` definitions.
 pub fn all_component_specs() -> Array[ComponentSpec] {
   [
     button_spec(),
@@ -685,6 +797,10 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     command_palette_spec(),
     data_table_spec(),
     tree_view_spec(),
+    nav_stack_spec(),
+    nav_screen_spec(),
+    nav_tabs_spec(),
+    nav_split_spec(),
   ]
 }
 

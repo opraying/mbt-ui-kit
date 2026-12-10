@@ -18,7 +18,7 @@ test "generate_ts_recipe_pack emits valid TS preset export" {
 }
 
 ///|
-test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for 33 specs" {
+test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for 37 specs" {
   let a = @UiKitCodegen.generate_ts_jsx_ui()
   let b = @UiKitCodegen.generate_ts_jsx_ui()
   assert_eq(a, b)
@@ -28,6 +28,12 @@ test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for 33 s
   assert_true(a.contains("createElement(\"kit:Select\")"))
   assert_true(a.contains("createElement(\"kit:DataTable\")"))
   assert_true(a.contains("createElement(\"kit:CommandPalette\")"))
+  assert_true(a.contains("createElement(\"kit:NavStack\")"))
+  assert_true(a.contains("createElement(\"kit:NavScreen\")"))
+  assert_true(a.contains("createElement(\"kit:NavTabs\")"))
+  assert_true(a.contains("createElement(\"kit:NavSplit\")"))
+  assert_true(a.contains("bindNavStackHandle"))
+  assert_true(a.contains("bindNavSplitHandle"))
   assert_true(a.contains("mapKitProps"))
   assert_true(a.contains("Object.getOwnPropertyDescriptor"))
   assert_true(a.contains("class?: string;"))
