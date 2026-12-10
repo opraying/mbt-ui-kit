@@ -1,5 +1,5 @@
 ///|
-/// Extended Tier 1 + Tier 2 `ComponentSpec` catalog (26 total core & compound specs)
+/// Extended Tier 1 + Tier 2 `ComponentSpec` catalog (33 total core & compound specs)
 /// and structured JSON catalog export for multi-target codegen & AI Agent skills.
 
 ///|
@@ -451,7 +451,205 @@ pub fn toast_spec() -> ComponentSpec {
 }
 
 ///|
-/// Return all 26 Tier 1 + Tier 2 `ComponentSpec` definitions.
+pub fn breadcrumb_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Breadcrumb",
+    js_name: "Breadcrumb",
+    meta: ComponentMeta::new(role="navigation"),
+    slots: [
+      SlotSpec::new(
+        "breadcrumb-root",
+        part_key="breadcrumb.root",
+        role="navigation",
+      ),
+      SlotSpec::new("breadcrumb-item", part_key="breadcrumb.item"),
+      SlotSpec::new("breadcrumb-separator", part_key="breadcrumb.separator"),
+    ],
+    props: [
+      PropSpec::value("items", ty=Structured("BreadcrumbItem[]")),
+      PropSpec::value("separator", ty=Text),
+    ],
+    events: [EventSpec::new("navigate", payload=Text)],
+    actions: [],
+  }
+}
+
+///|
+pub fn pagination_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Pagination",
+    js_name: "Pagination",
+    meta: ComponentMeta::new(role="navigation", focusable=true),
+    slots: [
+      SlotSpec::new(
+        "pagination-root",
+        part_key="pagination.root",
+        role="navigation",
+      ),
+      SlotSpec::new(
+        "pagination-button",
+        part_key="pagination.button",
+        role="button",
+      ),
+    ],
+    props: [
+      PropSpec::value("page", ty=Int),
+      PropSpec::value("total_pages", ty=Int),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("prev_label", ty=Text),
+      PropSpec::value("next_label", ty=Text),
+    ],
+    events: [EventSpec::new("change", payload=Int)],
+    actions: [],
+  }
+}
+
+///|
+pub fn empty_state_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::EmptyState",
+    js_name: "EmptyState",
+    meta: ComponentMeta::new(role="status"),
+    slots: [
+      SlotSpec::new(
+        "empty-state-root",
+        part_key="empty_state.root",
+        role="status",
+      ),
+      SlotSpec::new("empty-state-title", part_key="empty_state.title"),
+      SlotSpec::new("empty-state-detail", part_key="empty_state.detail"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("detail", ty=Text),
+      PropSpec::slot("children"),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn combobox_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Combobox",
+    js_name: "Combobox",
+    meta: ComponentMeta::new(
+      role="combobox",
+      states=["open", "selected", "disabled", "focus"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("combobox-input", part_key="input.root", role="combobox"),
+      SlotSpec::new(
+        "combobox-panel",
+        part_key="combobox.panel",
+        role="listbox",
+      ),
+    ],
+    props: [
+      PropSpec::value("options", ty=Structured("SelectOption[]")),
+      PropSpec::value("query", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("selected", ty=Text),
+    ],
+    events: [
+      EventSpec::new("query", payload=Text),
+      EventSpec::new("select", payload=Text),
+    ],
+    actions: ["open", "close", "select", "set_value"],
+  }
+}
+
+///|
+pub fn command_palette_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::CommandPalette",
+    js_name: "CommandPalette",
+    meta: ComponentMeta::new(
+      role="dialog",
+      states=["open", "highlighted"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("command-panel", part_key="command.panel", role="dialog"),
+      SlotSpec::new("command-list", part_key="command.list", role="menu"),
+    ],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("commands", ty=Structured("CommandItem[]")),
+      PropSpec::value("query", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("highlighted", ty=Text),
+    ],
+    events: [
+      EventSpec::new("query", payload=Text),
+      EventSpec::new("select", payload=Text),
+      EventSpec::new("dismiss"),
+    ],
+    actions: ["open", "close", "set_value"],
+  }
+}
+
+///|
+pub fn data_table_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::DataTable",
+    js_name: "DataTable",
+    meta: ComponentMeta::new(
+      role="table",
+      states=["selected", "sorted"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("table-root", part_key="table.root", role="table"),
+      SlotSpec::new("table-header", part_key="table.header", role="rowgroup"),
+      SlotSpec::new("table-row", part_key="table.row", role="row"),
+    ],
+    props: [
+      PropSpec::value("columns", ty=Structured("DataTableColumn[]")),
+      PropSpec::value("rows", ty=Structured("DataTableRow[]")),
+      PropSpec::value("selected_id", ty=Text),
+      PropSpec::value("sort_column", ty=Text),
+      PropSpec::value("sort_dir", ty=Text),
+    ],
+    events: [
+      EventSpec::new("sort", payload=Text),
+      EventSpec::new("select", payload=Text),
+    ],
+    actions: ["select"],
+  }
+}
+
+///|
+pub fn tree_view_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::TreeView",
+    js_name: "TreeView",
+    meta: ComponentMeta::new(
+      role="tree",
+      states=["selected", "expanded", "focus-visible"],
+      focusable=true,
+    ),
+    slots: [
+      SlotSpec::new("tree-root", part_key="tree.root", role="tree"),
+      SlotSpec::new("tree-row", part_key="tree.row", role="treeitem"),
+    ],
+    props: [
+      PropSpec::value("rows", ty=Structured("TreeRowItem[]")),
+      PropSpec::value("selected_id", ty=Text),
+    ],
+    events: [
+      EventSpec::new("toggle", payload=Text),
+      EventSpec::new("select", payload=Text),
+    ],
+    actions: ["select", "toggle"],
+  }
+}
+
+///|
+/// Return all 33 Tier 1 + Tier 2 `ComponentSpec` definitions.
 pub fn all_component_specs() -> Array[ComponentSpec] {
   [
     button_spec(),
@@ -480,6 +678,13 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     menu_spec(),
     select_spec(),
     toast_spec(),
+    breadcrumb_spec(),
+    pagination_spec(),
+    empty_state_spec(),
+    combobox_spec(),
+    command_palette_spec(),
+    data_table_spec(),
+    tree_view_spec(),
   ]
 }
 

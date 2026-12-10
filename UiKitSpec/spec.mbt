@@ -11,6 +11,7 @@ pub(all) enum ValueType {
   Text
   Void
   Json
+  Structured(String)
 }
 
 ///|
@@ -22,6 +23,29 @@ pub fn ValueType::name(self : ValueType) -> String {
     Text => "string"
     Void => "void"
     Json => "json"
+    Structured(ts) => ts
+  }
+}
+
+///|
+/// Map a spec `ValueType` to its TypeScript type string.
+pub fn ValueType::ts_type(self : ValueType) -> String {
+  match self {
+    Bool => "boolean"
+    Int | Float => "number"
+    Text => "string"
+    Void => "void"
+    Json => "unknown"
+    Structured(ts) => ts
+  }
+}
+
+///|
+/// Whether `self` crosses the `GuestUi` boundary JSON-encoded as a string.
+pub fn ValueType::is_json_wire(self : ValueType) -> Bool {
+  match self {
+    Json | Structured(_) => true
+    _ => false
   }
 }
 
@@ -150,6 +174,7 @@ pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
     Map([
       ("name", Json::string(self.name)),
       ("jsName", Json::string(self.js_name)),
+      ("hostTag", Json::string(self.host_tag())),
       (
         "meta",
         Json::object(
@@ -307,6 +332,87 @@ pub fn tabs_spec() -> ComponentSpec {
     events: [EventSpec::new("change", payload=Text)],
     actions: ["select"],
   }
+}
+
+///|
+/// Canonical `UiKitHostRegistry` node tag for `self` (e.g. `"kit:Button"`).
+pub fn ComponentSpec::host_tag(self : ComponentSpec) -> String {
+  "kit:\{self.js_name}"
+}
+
+///|
+fn ascii_lower(c : Char) -> Char {
+  if c >= 'A' && c <= 'Z' {
+    Int::unsafe_to_char(c.to_int() + 32)
+  } else {
+    c
+  }
+}
+
+///|
+fn ascii_upper(c : Char) -> Char {
+  if c >= 'a' && c <= 'z' {
+    Int::unsafe_to_char(c.to_int() - 32)
+  } else {
+    c
+  }
+}
+
+///|
+/// Convert an identifier (`openIds`, `total-pages`) into `snake_case` wire keys.
+pub fn to_snake_case(s : String) -> String {
+  let sb = StringBuilder()
+  let chars = s.to_array()
+  for i = 0; i < chars.length(); i = i + 1 {
+    let c = chars[i]
+    if c == '-' || c == ' ' {
+      sb.write_char('_')
+    } else if c >= 'A' && c <= 'Z' {
+      if i > 0 && chars[i - 1] != '_' && chars[i - 1] != '-' {
+        sb.write_char('_')
+      }
+      sb.write_char(ascii_lower(c))
+    } else {
+      sb.write_char(c)
+    }
+  }
+  sb.to_string()
+}
+
+///|
+/// Convert a wire identifier (`total_pages`, `open_ids`) into TypeScript `camelCase`.
+pub fn to_camel_case(s : String) -> String {
+  let sb = StringBuilder()
+  let mut cap_next = false
+  for c in s {
+    if c == '_' || c == '-' {
+      cap_next = sb.to_string().length() > 0
+    } else if cap_next {
+      sb.write_char(ascii_upper(c))
+      cap_next = false
+    } else {
+      sb.write_char(c)
+    }
+  }
+  sb.to_string()
+}
+
+///|
+/// Convert an identifier (`page_change`, `press`) into `PascalCase`.
+pub fn to_pascal_case(s : String) -> String {
+  let sb = StringBuilder()
+  let mut cap_next = true
+  for c in s {
+    if c == '_' || c == '-' {
+      cap_next = true
+    } else if cap_next {
+      sb.write_char(ascii_upper(c))
+      cap_next = false
+    } else {
+      sb.write_char(c)
+    }
+  }
+  sb.to_string()
 }
 
 ///|

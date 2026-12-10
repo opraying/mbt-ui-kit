@@ -39,6 +39,8 @@ pub fn avatar_spec() -> ComponentSpec
 
 pub fn badge_spec() -> ComponentSpec
 
+pub fn breadcrumb_spec() -> ComponentSpec
+
 pub fn button_spec() -> ComponentSpec
 
 pub fn callout_spec() -> ComponentSpec
@@ -47,11 +49,19 @@ pub fn card_spec() -> ComponentSpec
 
 pub fn checkbox_spec() -> ComponentSpec
 
+pub fn combobox_spec() -> ComponentSpec
+
+pub fn command_palette_spec() -> ComponentSpec
+
 pub fn component_catalog_json() -> @json.Json
 
 pub fn core_component_specs() -> Array[ComponentSpec]
 
+pub fn data_table_spec() -> ComponentSpec
+
 pub fn dialog_spec() -> ComponentSpec
+
+pub fn empty_state_spec() -> ComponentSpec
 
 pub fn field_spec() -> ComponentSpec
 
@@ -62,6 +72,8 @@ pub fn input_spec() -> ComponentSpec
 pub fn kbd_spec() -> ComponentSpec
 
 pub fn menu_spec() -> ComponentSpec
+
+pub fn pagination_spec() -> ComponentSpec
 
 pub fn popover_spec() -> ComponentSpec
 
@@ -87,11 +99,19 @@ pub fn tabs_spec() -> ComponentSpec
 
 pub fn textarea_spec() -> ComponentSpec
 
+pub fn to_camel_case(String) -> String
+
+pub fn to_pascal_case(String) -> String
+
+pub fn to_snake_case(String) -> String
+
 pub fn toast_spec() -> ComponentSpec
 
 pub fn toggle_group_spec() -> ComponentSpec
 
 pub fn tooltip_spec() -> ComponentSpec
+
+pub fn tree_view_spec() -> ComponentSpec
 
 // Errors
 
@@ -160,6 +180,7 @@ pub(all) struct ComponentSpec {
   events : Array[EventSpec]
   actions : Array[String]
 }
+pub fn ComponentSpec::host_tag(Self) -> String
 pub fn ComponentSpec::to_json(Self) -> @json.Json
 
 #derive(Eq, @debug.Debug)
@@ -219,8 +240,11 @@ pub(all) enum ValueType {
   Text
   Void
   Json
+  Structured(String)
 }
+pub fn ValueType::is_json_wire(Self) -> Bool
 pub fn ValueType::name(Self) -> String
+pub fn ValueType::ts_type(Self) -> String
 
 // Type aliases
 

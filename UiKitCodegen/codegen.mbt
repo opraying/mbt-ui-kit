@@ -14,6 +14,7 @@ pub fn generate_agent_skill_md() -> String {
   )
   for s in @spec.all_component_specs() {
     sb.write_string("## `\{s.js_name}` (`\{s.name}`)\n")
+    sb.write_string("- **Host Tag**: `\{s.host_tag()}`\n")
     if !s.meta.role.is_empty() {
       sb.write_string("- **Role**: `\{s.meta.role}`")
       if s.meta.focusable {

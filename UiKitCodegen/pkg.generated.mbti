@@ -8,6 +8,10 @@ import {
 // Values
 pub fn generate_agent_skill_md() -> String
 
+pub fn generate_ts_effect_ui() -> String
+
+pub fn generate_ts_jsx_ui() -> String
+
 pub fn generate_ts_recipe_pack(@UiKitRecipes.KitPreset) -> String
 
 // Errors
