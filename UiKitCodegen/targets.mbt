@@ -51,6 +51,19 @@ fn write_shared_ts_types(sb : StringBuilder) -> Unit {
       #|  expanded?: boolean;
       #|}
       #|
+      #|export interface StackedSegmentItem {
+      #|  label: string;
+      #|  value: number;
+      #|  tone?: string;
+      #|  text?: string;
+      #|}
+      #|
+      #|export interface ChartSliceItem {
+      #|  label: string;
+      #|  value: number;
+      #|  tone?: string;
+      #|}
+      #|
       #|
     ),
   )
@@ -523,5 +536,215 @@ pub fn generate_ts_effect_ui() -> String {
       #|
     ),
   )
+  sb.to_string()
+}
+
+///|
+fn emit_native_control_body(
+  sb : StringBuilder,
+  s : @spec.NativeControlSpec,
+) -> Unit {
+  if s.native_kind == "glass" {
+    sb.write_string("  const base = layoutStyle(props);\n")
+    sb.write_string("  return View({\n")
+    sb.write_string("    native: \"glass\",\n")
+    sb.write_string(
+      "    style: props.style ? { ...base, ...props.style } : base,\n",
+    )
+    sb.write_string("    accessibilityLabel: props.accessibilityLabel,\n")
+    sb.write_string("    testID: props.testID,\n")
+    sb.write_string("    children: props.children,\n")
+    sb.write_string("  });\n")
+    return
+  }
+  sb.write_string("  return View({\n")
+  sb.write_string("    native: \"\{s.native_kind}\",\n")
+  sb.write_string("    style: layoutStyle(props),\n")
+  for p in s.props {
+    match p.name {
+      "controlSize" =>
+        sb.write_string("    nativeControlSize: props.controlSize,\n")
+      "bezel" => sb.write_string("    nativeBezel: props.bezel,\n")
+      "tint" => sb.write_string("    nativeTint: props.tint,\n")
+      "checked" => sb.write_string("    value: props.checked,\n")
+      "selected" => sb.write_string("    value: props.selected,\n")
+      "selectedIndex" => sb.write_string("    value: props.selectedIndex,\n")
+      "options" =>
+        sb.write_string("    nativeOptions: props.options.join(\"|\"),\n")
+      "value" =>
+        if s.native_kind == "progress" {
+          sb.write_string(
+            "    value: props.indeterminate ? -1 : props.value,\n",
+          )
+        } else {
+          sb.write_string("    value: props.value,\n")
+        }
+      "min" =>
+        if s.native_kind == "progress" {
+          sb.write_string("    min: props.min ?? 0,\n")
+        } else {
+          sb.write_string("    min: props.min ?? 0,\n")
+        }
+      "max" =>
+        if s.native_kind == "progress" {
+          sb.write_string("    max: props.max ?? 1,\n")
+        } else {
+          sb.write_string("    max: props.max ?? 100,\n")
+        }
+      "placeholder" => sb.write_string("    placeholder: props.placeholder,\n")
+      "autocorrect" => sb.write_string("    autocorrect: props.autocorrect,\n")
+      "dateMode" =>
+        sb.write_string("    dateMode: props.dateMode ?? \"date\",\n")
+      _ => ()
+    }
+  }
+  if s.native_kind == "secure" {
+    sb.write_string("    autocorrect: false,\n")
+  }
+  if s.native_kind != "progress" {
+    sb.write_string("    disabled: props.disabled,\n")
+  }
+  if s.native_kind == "button" ||
+    s.native_kind == "switch" ||
+    s.native_kind == "check" ||
+    s.native_kind == "radio" {
+    sb.write_string("    focusable: !props.disabled,\n")
+  }
+  let a11y_expr = if s.native_kind == "button" ||
+    s.native_kind == "check" ||
+    s.native_kind == "radio" {
+    "props.accessibilityLabel ?? props.label"
+  } else if s.native_kind == "field" ||
+    s.native_kind == "search" ||
+    s.native_kind == "secure" ||
+    s.native_kind == "textarea" {
+    "props.accessibilityLabel ?? props.placeholder"
+  } else {
+    "props.accessibilityLabel"
+  }
+  sb.write_string("    accessibilityLabel: \{a11y_expr},\n")
+  sb.write_string("    testID: props.testID,\n")
+  for ev in s.events {
+    match ev.name {
+      "press" => sb.write_string("    onPress: props.onPress,\n")
+      "select" => sb.write_string("    onPress: props.onSelect,\n")
+      "change" =>
+        if s.native_kind == "switch" || s.native_kind == "check" {
+          sb.write_string(
+            "    onPress: () => props.onChange?.(!props.checked),\n",
+          )
+        } else if s.native_kind == "segmented" || s.native_kind == "popup" {
+          sb.write_string(
+            "    onChange: (v) => { const n = Math.trunc(Number(v)); if (Number.isFinite(n)) props.onChange?.(n); },\n",
+          )
+        } else {
+          match ev.payload {
+            Float =>
+              sb.write_string(
+                "    onChange: (v) => { const n = Number(v); if (Number.isFinite(n)) props.onChange?.(n); },\n",
+              )
+            _ =>
+              sb.write_string(
+                "    onChange: (v) => props.onChange?.(String(v)),\n",
+              )
+          }
+        }
+      "submit" =>
+        sb.write_string(
+          "    onSubmit: (v) => props.onSubmit?.(v ?? props.value),\n",
+        )
+      _ => ()
+    }
+  }
+  if s.native_kind == "button" {
+    sb.write_string("    children: Text({ children: props.label }),\n")
+  } else if s.native_kind == "check" || s.native_kind == "radio" {
+    sb.write_string(
+      "    children: props.label ? Text({ children: props.label }) : undefined,\n",
+    )
+  }
+  sb.write_string("  });\n")
+}
+
+///|
+/// Generate Layer 4 OS-native UI control shims (`verx/native`) from
+/// `@UiKitSpec.native_control_specs()`.
+pub fn generate_ts_native_controls() -> String {
+  let sb = StringBuilder()
+  sb.write_string(
+    (
+      #|// Generated by opraying/ui-kit/UiKitCodegen — DO NOT EDIT
+      #|
+      #|import { Text, View, type StyleObject } from "../ui-host-compat.ts";
+      #|
+      #|export type NativeControlSize = "mini" | "small" | "regular" | "large" | "extraLarge";
+      #|export type NativeBezel =
+      #|  | "push"
+      #|  | "rounded"
+      #|  | "glass"
+      #|  | "inline"
+      #|  | "borderless"
+      #|  | "textured"
+      #|  | "recessed";
+      #|export type NativeDateMode = "date" | "time" | "datetime";
+      #|
+      #|export interface NativeLayoutProps {
+      #|  width?: number | undefined;
+      #|  height?: number | undefined;
+      #|  flexGrow?: number | undefined;
+      #|  disabled?: boolean | undefined;
+      #|  accessibilityLabel?: string | undefined;
+      #|  testID?: string | undefined;
+      #|}
+      #|
+      #|function layoutStyle(props: NativeLayoutProps): StyleObject | undefined {
+      #|  const style: StyleObject = {};
+      #|  let any = false;
+      #|  if (props.width !== undefined) {
+      #|    style.width = props.width;
+      #|    any = true;
+      #|  }
+      #|  if (props.height !== undefined) {
+      #|    style.height = props.height;
+      #|    any = true;
+      #|  }
+      #|  if (props.flexGrow !== undefined) {
+      #|    style.grow = props.flexGrow;
+      #|    any = true;
+      #|  }
+      #|  return any ? style : undefined;
+      #|}
+      #|
+      #|
+    ),
+  )
+  for s in @spec.native_control_specs() {
+    sb.write_string(
+      "export interface \{s.js_name}Props extends NativeLayoutProps {\n",
+    )
+    for p in s.props {
+      if p.is_slot {
+        sb.write_string("  \{p.name}?: JSX.Element | undefined;\n")
+      } else if p.optional {
+        sb.write_string("  \{p.name}?: \{p.ty.ts_type()} | undefined;\n")
+      } else {
+        sb.write_string("  \{p.name}: \{p.ty.ts_type()};\n")
+      }
+    }
+    for ev in s.events {
+      let ev_prop = "on\{@spec.to_pascal_case(ev.name)}"
+      let sig = match ev.payload {
+        Void => "() => void"
+        other => "(value: \{other.ts_type()}) => void"
+      }
+      sb.write_string("  \{ev_prop}?: (\{sig}) | undefined;\n")
+    }
+    sb.write_string("}\n\n")
+    sb.write_string(
+      "export function \{s.js_name}(props: \{s.js_name}Props): JSX.Element {\n",
+    )
+    emit_native_control_body(sb, s)
+    sb.write_string("}\n\n")
+  }
   sb.to_string()
 }

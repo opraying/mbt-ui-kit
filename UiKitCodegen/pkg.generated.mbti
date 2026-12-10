@@ -20,6 +20,8 @@ pub fn generate_ts_effect_ui() -> String
 
 pub fn generate_ts_jsx_ui() -> String
 
+pub fn generate_ts_native_controls() -> String
+
 pub fn generate_ts_recipe_pack(@UiKitRecipes.KitPreset) -> String
 
 pub fn host_parity_entries() -> Array[HostSpecParityEntry]
@@ -30,6 +32,7 @@ pub fn host_parity_entries() -> Array[HostSpecParityEntry]
 #derive(Eq, @debug.Debug)
 pub(all) struct HostSpecParityEntry {
   js_name : String
+  layer : String
   host_tag : String
   wire_props : Array[String]
   json_wire_props : Array[String]

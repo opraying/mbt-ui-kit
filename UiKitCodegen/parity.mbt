@@ -11,6 +11,8 @@
 pub(all) struct HostSpecParityEntry {
   /// Component TypeScript/canonical name (e.g. `"DataTable"`).
   js_name : String
+  /// Architectural layer (`"core"`, `"navigation"`, `"widget"`, `"system"`).
+  layer : String
   /// Canonical `UiKitHostRegistry` tag (e.g. `"kit:DataTable"`).
   host_tag : String
   /// Canonical snake_case wire keys for all non-slot value props.
@@ -27,13 +29,13 @@ pub(all) struct HostSpecParityEntry {
 
 ///|
 /// Return the deduplicated, deterministically sorted canonical snake_case actions
-/// declared across all 37 `UiKitSpec` components.
+/// declared across all `UiKitSpec` components.
 pub fn canonical_host_actions() -> Array[String] {
   @spec.all_canonical_actions()
 }
 
 ///|
-/// Return deterministic Target-A parity entries for all 37 `UiKitSpec` components
+/// Return deterministic Target-A parity entries for all `UiKitSpec` components
 /// (sorted by `js_name`, matching `generate_ts_jsx_ui` and `generate_ts_effect_ui`).
 pub fn host_parity_entries() -> Array[HostSpecParityEntry] {
   sorted_specs().map(fn(s) {
@@ -45,6 +47,7 @@ pub fn host_parity_entries() -> Array[HostSpecParityEntry] {
     }
     {
       js_name: s.js_name,
+      layer: s.layer.name(),
       host_tag: s.host_tag(),
       wire_props: s.wire_prop_keys(),
       json_wire_props: s.json_wire_prop_keys(),
@@ -128,6 +131,7 @@ pub fn generate_mbt_host_parity_table() -> String {
       #|#derive(Eq, Debug)
       #|pub(all) struct KitHostParityRow {
       #|  js_name : String
+      #|  layer : String
       #|  host_tag : String
       #|  wire_props : Array[String]
       #|  json_wire_props : Array[String]
@@ -156,6 +160,7 @@ pub fn generate_mbt_host_parity_table() -> String {
   for entry in entries {
     sb.write_string("  {\n")
     sb.write_string("    js_name: \"\{entry.js_name}\",\n")
+    sb.write_string("    layer: \"\{entry.layer}\",\n")
     sb.write_string("    host_tag: \"\{entry.host_tag}\",\n")
     sb.write_string("    wire_props: ")
     write_mbt_string_array(sb, entry.wire_props)

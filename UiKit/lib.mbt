@@ -38,7 +38,9 @@ pub using @spec {
   type ActionSpec,
   type SlotSpec,
   type ComponentMeta,
+  type ComponentLayer,
   type ComponentSpec,
+  type NativeControlSpec,
   type ActionSource,
   type AgentNodeSnapshot,
   type AgentActionResult,
@@ -59,6 +61,9 @@ pub using @spec {
   STATE_HIGHLIGHTED,
   state_mask_to_data_attrs,
   core_component_specs,
+  nav_component_specs,
+  widget_component_specs,
+  native_control_specs,
   all_component_specs,
   all_canonical_actions,
   find_component_spec,
@@ -107,7 +112,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.6.0"
+  "0.7.0"
 }
 
 ///|

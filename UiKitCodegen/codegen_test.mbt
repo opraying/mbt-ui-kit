@@ -18,7 +18,7 @@ test "generate_ts_recipe_pack emits valid TS preset export" {
 }
 
 ///|
-test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for 37 specs" {
+test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for all 50 specs" {
   let a = @UiKitCodegen.generate_ts_jsx_ui()
   let b = @UiKitCodegen.generate_ts_jsx_ui()
   assert_eq(a, b)
@@ -32,6 +32,12 @@ test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for 37 s
   assert_true(a.contains("createElement(\"kit:NavScreen\")"))
   assert_true(a.contains("createElement(\"kit:NavTabs\")"))
   assert_true(a.contains("createElement(\"kit:NavSplit\")"))
+  assert_true(a.contains("createElement(\"kit:Icon\")"))
+  assert_true(a.contains("createElement(\"kit:LineChart\")"))
+  assert_true(a.contains("createElement(\"kit:DiffView\")"))
+  assert_true(a.contains("createElement(\"kit:MarkdownDocument\")"))
+  assert_true(a.contains("JSON_WIRE_LineChart"))
+  assert_true(a.contains("JSON_WIRE_PieChart"))
   assert_true(a.contains("bindNavStackHandle"))
   assert_true(a.contains("bindNavSplitHandle"))
   assert_true(a.contains("serializeKitProps"))
@@ -185,7 +191,7 @@ test "B-P0-08 generate_ts_jsx_ui derives typed handle methods from ActionSpec wi
 ///|
 test "Target-A host parity entries, generator, and drift checker" {
   let entries = @UiKitCodegen.host_parity_entries()
-  assert_eq(entries.length(), 37)
+  assert_eq(entries.length(), 50)
   let tags = entries.map(fn(e) { e.host_tag })
   let all_actions = @UiKitCodegen.canonical_host_actions()
   assert_eq(
@@ -195,7 +201,7 @@ test "Target-A host parity entries, generator, and drift checker" {
     ),
     [],
   )
-  // Current UiKitHostRegistry::command (9 actions) must flag exact 6 Wave-3 actions.
+  // Current baseline minus 6 actions must flag exact 6 Wave-3 actions.
   let current_host_actions = [
     "open", "close", "toggle", "select", "set_value", "pop", "pop_to_root", "toggle_sidebar",
     "toggle_trailing",
@@ -215,12 +221,35 @@ test "Target-A host parity entries, generator, and drift checker" {
   let mbt_b = @UiKitCodegen.generate_mbt_host_parity_table()
   assert_eq(mbt_a, mbt_b)
   assert_true(mbt_a.contains("pub(all) struct KitHostParityRow"))
+  assert_true(mbt_a.contains("layer: \"widget\""))
   assert_true(mbt_a.contains("pub let kit_host_tags : Array[String]"))
   assert_true(
     mbt_a.contains("pub let kit_host_canonical_actions : Array[String]"),
   )
   assert_true(mbt_a.contains("host_tag: \"kit:DataTable\""))
+  assert_true(mbt_a.contains("host_tag: \"kit:LineChart\""))
   assert_true(mbt_a.contains("json_wire_props: [\"columns\", \"rows\"]"))
   assert_true(mbt_a.contains("(\"set_checked\", \"bool\", \"bool\")"))
   assert_true(mbt_a.contains("(\"set_value\", \"float\", \"float\")"))
+}
+
+///|
+test "generate_ts_native_controls emits deterministic Layer 4 bindings for 16 native controls" {
+  let a = @UiKitCodegen.generate_ts_native_controls()
+  let b = @UiKitCodegen.generate_ts_native_controls()
+  assert_eq(a, b)
+  assert_true(a.contains("export type NativeControlSize"))
+  assert_true(a.contains("export type NativeBezel"))
+  assert_true(
+    a.contains("export function NativeButton(props: NativeButtonProps)"),
+  )
+  assert_true(
+    a.contains("export function NativeSwitch(props: NativeSwitchProps)"),
+  )
+  assert_true(
+    a.contains("export function NativeGlass(props: NativeGlassProps)"),
+  )
+  assert_true(a.contains("native: \"button\""))
+  assert_true(a.contains("native: \"popup\""))
+  assert_true(a.contains("native: \"glass\""))
 }

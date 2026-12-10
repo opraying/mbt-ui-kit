@@ -37,9 +37,15 @@ pub fn all_canonical_actions() -> Array[String]
 
 pub fn all_component_specs() -> Array[ComponentSpec]
 
+pub fn area_chart_spec() -> ComponentSpec
+
 pub fn avatar_spec() -> ComponentSpec
 
 pub fn badge_spec() -> ComponentSpec
+
+pub fn band_bar_chart_spec() -> ComponentSpec
+
+pub fn bar_chart_spec() -> ComponentSpec
 
 pub fn breadcrumb_spec() -> ComponentSpec
 
@@ -50,6 +56,8 @@ pub fn callout_spec() -> ComponentSpec
 pub fn card_spec() -> ComponentSpec
 
 pub fn checkbox_spec() -> ComponentSpec
+
+pub fn code_view_spec() -> ComponentSpec
 
 pub fn combobox_spec() -> ComponentSpec
 
@@ -63,17 +71,33 @@ pub fn data_table_spec() -> ComponentSpec
 
 pub fn dialog_spec() -> ComponentSpec
 
+pub fn diff_view_spec() -> ComponentSpec
+
 pub fn empty_state_spec() -> ComponentSpec
 
 pub fn field_spec() -> ComponentSpec
 
 pub fn find_component_spec(String) -> ComponentSpec?
 
+pub fn icon_spec() -> ComponentSpec
+
 pub fn input_spec() -> ComponentSpec
 
 pub fn kbd_spec() -> ComponentSpec
 
+pub fn line_chart_spec() -> ComponentSpec
+
+pub fn markdown_document_spec() -> ComponentSpec
+
+pub fn math_formula_spec() -> ComponentSpec
+
 pub fn menu_spec() -> ComponentSpec
+
+pub fn metric_card_spec() -> ComponentSpec
+
+pub fn native_control_specs() -> Array[NativeControlSpec]
+
+pub fn nav_component_specs() -> Array[ComponentSpec]
 
 pub fn nav_screen_spec() -> ComponentSpec
 
@@ -85,11 +109,15 @@ pub fn nav_tabs_spec() -> ComponentSpec
 
 pub fn pagination_spec() -> ComponentSpec
 
+pub fn pie_chart_spec() -> ComponentSpec
+
 pub fn popover_spec() -> ComponentSpec
 
 pub fn progress_spec() -> ComponentSpec
 
 pub fn radio_group_spec() -> ComponentSpec
+
+pub fn rich_text_spec() -> ComponentSpec
 
 pub fn select_spec() -> ComponentSpec
 
@@ -100,6 +128,8 @@ pub fn sheet_spec() -> ComponentSpec
 pub fn skeleton_spec() -> ComponentSpec
 
 pub fn slider_spec() -> ComponentSpec
+
+pub fn stacked_bar_spec() -> ComponentSpec
 
 pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
 
@@ -122,6 +152,8 @@ pub fn toggle_group_spec() -> ComponentSpec
 pub fn tooltip_spec() -> ComponentSpec
 
 pub fn tree_view_spec() -> ComponentSpec
+
+pub fn widget_component_specs() -> Array[ComponentSpec]
 
 // Errors
 
@@ -181,6 +213,15 @@ pub struct AgentTarget {
 pub fn AgentTarget::new(snapshot~ : () -> AgentNodeSnapshot, invoke~ : (String, @json.Json, ActionSource) -> AgentActionResult) -> Self
 
 #derive(Eq, @debug.Debug)
+pub(all) enum ComponentLayer {
+  Core
+  Navigation
+  Widget
+  System
+}
+pub fn ComponentLayer::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
 pub(all) struct ComponentMeta {
   role : String
   states : Array[String]
@@ -193,6 +234,7 @@ pub fn ComponentMeta::new(role? : String, states? : Array[String], focusable? : 
 pub(all) struct ComponentSpec {
   name : String
   js_name : String
+  layer : ComponentLayer
   meta : ComponentMeta
   slots : Array[SlotSpec]
   props : Array[PropSpec]
@@ -213,6 +255,14 @@ pub(all) struct EventSpec {
   payload : ValueType
 }
 pub fn EventSpec::new(String, payload? : ValueType) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NativeControlSpec {
+  js_name : String
+  native_kind : String
+  props : Array[PropSpec]
+  events : Array[EventSpec]
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum NativeWidgetKind {

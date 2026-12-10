@@ -436,18 +436,6 @@ pub fn[Msg, R] comp_scroll(
 }
 
 ///|
-fn bytes_to_hex(data : Bytes) -> String {
-  let chars = "0123456789abcdef".to_array()
-  let sb = StringBuilder()
-  for b in data {
-    let n = b.to_int()
-    sb.write_char(chars[(n >> 4) & 0xF])
-    sb.write_char(chars[n & 0xF])
-  }
-  sb.to_string()
-}
-
-///|
 pub fn[Msg, R] comp_canvas(
   width : Int32,
   height : Int32,
@@ -476,15 +464,15 @@ pub fn[Msg, R] comp_canvas(
     b = b.prop_str("canvas2dOps", canvas2d_ops)
   }
   match draw_batch {
-    Some(bs) => b = b.prop_str("drawBatchHex", bytes_to_hex(bs))
+    Some(bs) => b = b.prop_bytes("batch", bs)
     None => ()
   }
   match rgba {
     Some((rw, rh, bytes)) =>
       b = b
-        .prop_num("rgbaWidth", rw.to_double())
-        .prop_num("rgbaHeight", rh.to_double())
-        .prop_str("rgbaHex", bytes_to_hex(bytes))
+        .prop_num("rgba_width", rw.to_double())
+        .prop_num("rgba_height", rh.to_double())
+        .prop_bytes("rgba", bytes)
     None => ()
   }
   for pair in extra_props {

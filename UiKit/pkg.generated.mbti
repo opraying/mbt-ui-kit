@@ -107,6 +107,10 @@ pub fn kit_shadcn_parts() -> Map[String, String]
 
 pub fn[Msg, R] menu(ArrayView[MenuItemSpec], open? : Bool, highlighted? : String, subtitles? : Map[String, String], design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, on_select_cb? : (String) -> Unit, extra_class? : String, item_extra_class? : String, item_testid_prefix? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn native_control_specs() -> Array[@UiKitSpec.NativeControlSpec]
+
+pub fn nav_component_specs() -> Array[@UiKitSpec.ComponentSpec]
+
 pub fn[Msg, R] nav_header_bar(title? : String, subtitle? : String, back_label? : String, can_back? : Bool, large_title? : Bool, design? : @TailwindTokens.DesignSystemSpec, on_back? : Msg, on_back_cb? : () -> Unit, back_testid? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] nav_tabs_bar(ArrayView[(String, String)], active? : String, placement? : String, design? : @TailwindTokens.DesignSystemSpec, on_change? : (String) -> Msg, on_change_cb? : (String) -> Unit, item_testid_prefix? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -173,6 +177,8 @@ pub fn[Msg, R] tree_view(ArrayView[TreeViewRow], selected_id? : String, disabled
 
 pub fn version() -> String
 
+pub fn widget_component_specs() -> Array[@UiKitSpec.ComponentSpec]
+
 pub fn with_kit_parts(@TailwindTokens.DesignSystemSpec) -> @TailwindTokens.DesignSystemSpec
 
 // Errors
@@ -233,6 +239,8 @@ pub using @UiKitBehaviors {type ComboboxState}
 
 pub using @UiKitBehaviors {type CommandPaletteState}
 
+pub using @UiKitSpec {type ComponentLayer}
+
 pub using @UiKitSpec {type ComponentMeta}
 
 pub using @UiKitSpec {type ComponentSpec}
@@ -252,6 +260,8 @@ pub using @UiKitBehaviors {type KeyWhen}
 pub using @UiKitRecipes {type KitPreset}
 
 pub using @UiKitBehaviors {type MenuAimState}
+
+pub using @UiKitSpec {type NativeControlSpec}
 
 pub using @UiKitSpec {type NativeWidgetKind}
 

@@ -171,6 +171,7 @@ fn[Msg, R] clone_with_mods(
           Str(s) => b = b.prop_str(pair.0, s)
           Bool(flag) => b = b.prop_bool(pair.0, flag)
           Num(n) => b = b.prop_num(pair.0, n)
+          Bytes(bs) => b = b.prop_bytes(pair.0, bs)
         }
       }
       for pair in extra_props {
@@ -178,6 +179,7 @@ fn[Msg, R] clone_with_mods(
           Str(s) => b = b.prop_str(pair.0, s)
           Bool(flag) => b = b.prop_bool(pair.0, flag)
           Num(n) => b = b.prop_num(pair.0, n)
+          Bytes(bs) => b = b.prop_bytes(pair.0, bs)
         }
       }
       for ev in events {
@@ -545,6 +547,7 @@ pub fn[Msg, R] kit_custom_view(
       Str(s) => b = b.prop_str(pair.0, s)
       Bool(flag) => b = b.prop_bool(pair.0, flag)
       Num(n) => b = b.prop_num(pair.0, n)
+      Bytes(bs) => b = b.prop_bytes(pair.0, bs)
     }
   }
   b = apply_system_identity(

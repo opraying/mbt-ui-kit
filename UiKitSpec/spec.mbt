@@ -172,10 +172,31 @@ pub fn ComponentMeta::new(
 }
 
 ///|
+/// Architectural layer classification within the 4-layer `ui-kit` stack.
+#derive(Eq, Debug)
+pub(all) enum ComponentLayer {
+  Core
+  Navigation
+  Widget
+  System
+}
+
+///|
+pub fn ComponentLayer::name(self : ComponentLayer) -> String {
+  match self {
+    Core => "core"
+    Navigation => "navigation"
+    Widget => "widget"
+    System => "system"
+  }
+}
+
+///|
 #derive(Eq, Debug)
 pub(all) struct ComponentSpec {
   name : String
   js_name : String
+  layer : ComponentLayer
   meta : ComponentMeta
   slots : Array[SlotSpec]
   props : Array[PropSpec]
@@ -323,6 +344,7 @@ pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
     Map([
       ("name", Json::string(self.name)),
       ("jsName", Json::string(self.js_name)),
+      ("layer", Json::string(self.layer.name())),
       ("hostTag", Json::string(self.host_tag())),
       (
         "meta",
@@ -354,6 +376,7 @@ pub fn button_spec() -> ComponentSpec {
       states=["hover", "active", "focus-visible", "disabled", "selected"],
       focusable=true,
     ),
+    layer: Core,
     slots: [
       SlotSpec::new(
         "button-root",
@@ -380,6 +403,7 @@ pub fn badge_spec() -> ComponentSpec {
     name: "ui-kit::Badge",
     js_name: "Badge",
     meta: ComponentMeta::new(role="status"),
+    layer: Core,
     slots: [
       SlotSpec::new("badge-root", part_key="badge.root.neutral"),
       SlotSpec::new("badge-label", part_key="badge.label.neutral"),
@@ -396,6 +420,7 @@ pub fn card_spec() -> ComponentSpec {
     name: "ui-kit::Card",
     js_name: "Card",
     meta: ComponentMeta::new(role="region"),
+    layer: Core,
     slots: [
       SlotSpec::new("card-root", part_key="card.root", role="region"),
       SlotSpec::new("card-title", part_key="card.title"),
@@ -421,6 +446,7 @@ pub fn switch_spec() -> ComponentSpec {
       states=["checked", "disabled", "focus-visible"],
       focusable=true,
     ),
+    layer: Core,
     slots: [
       SlotSpec::new("switch-track", part_key="switch.track", role="switch"),
       SlotSpec::new("switch-thumb", part_key="switch.thumb"),
@@ -445,6 +471,7 @@ pub fn checkbox_spec() -> ComponentSpec {
       states=["checked", "disabled", "focus-visible"],
       focusable=true,
     ),
+    layer: Core,
     slots: [
       SlotSpec::new(
         "checkbox-indicator",
@@ -473,6 +500,7 @@ pub fn tabs_spec() -> ComponentSpec {
       states=["selected", "disabled", "focus-visible"],
       focusable=true,
     ),
+    layer: Core,
     slots: [
       SlotSpec::new("tabs-track", part_key="tabs.track", role="tablist"),
       SlotSpec::new("tab-trigger", part_key="tab.root", role="tab"),

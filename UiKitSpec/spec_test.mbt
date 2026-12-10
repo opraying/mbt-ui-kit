@@ -11,12 +11,23 @@ test "core_component_specs serialize to structured JSON" {
 }
 
 ///|
-test "all_component_specs covers all 37 UiKitHost specs with Structured types" {
+test "all_component_specs covers all 50 UiKitHost specs across Core, Navigation, and Widget layers" {
   let all = @UiKitSpec.all_component_specs()
-  assert_eq(all.length(), 37)
+  assert_eq(all.length(), 50)
+  assert_eq(@UiKitSpec.nav_component_specs().length(), 4)
+  assert_eq(@UiKitSpec.widget_component_specs().length(), 13)
+  assert_eq(@UiKitSpec.native_control_specs().length(), 16)
+  assert_eq(@UiKitSpec.button_spec().layer, @UiKitSpec.ComponentLayer::Core)
+  assert_eq(
+    @UiKitSpec.nav_stack_spec().layer,
+    @UiKitSpec.ComponentLayer::Navigation,
+  )
+  assert_eq(@UiKitSpec.icon_spec().layer, @UiKitSpec.ComponentLayer::Widget)
   let expected = [
     "Breadcrumb", "Pagination", "EmptyState", "Combobox", "CommandPalette", "DataTable",
     "TreeView", "Field", "TextArea", "NavStack", "NavScreen", "NavTabs", "NavSplit",
+    "Icon", "MetricCard", "BarChart", "StackedBar", "LineChart", "AreaChart", "PieChart",
+    "BandBarChart", "CodeView", "DiffView", "MathFormula", "RichText", "MarkdownDocument",
   ]
   for name in expected {
     let spec = @UiKitSpec.find_component_spec(name).unwrap()
@@ -83,7 +94,7 @@ test "B-P0-08 all 42 actions across 37 specs are canonical snake_case ActionSpec
       total_actions += 1
     }
   }
-  assert_eq(total_actions, 42)
+  assert_eq(total_actions, 44)
   let canonical = @UiKitSpec.all_canonical_actions()
   assert_eq(canonical.length(), 15)
   let expected_canonical = [
@@ -139,5 +150,5 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
   for s in @UiKitSpec.all_component_specs() {
     json_wire_count += s.json_wire_prop_keys().length()
   }
-  assert_eq(json_wire_count, 8)
+  assert_eq(json_wire_count, 16)
 }

@@ -17,6 +17,10 @@ fn[Msg] dump_vnode(
               sb.write_string("prop:" + p.0 + "=" + b.to_string() + "\n")
             Num(v) =>
               sb.write_string("prop:" + p.0 + "=" + v.to_string() + "\n")
+            Bytes(bs) =>
+              sb.write_string(
+                "prop:" + p.0 + "=bytes(" + bs.length().to_string() + ")\n",
+              )
           }
         }
         for da in dyn_attrs {
@@ -54,7 +58,7 @@ test "UiKitWidgets icon_view, charts, code_view, markdown_document, and rich_edi
     @widgets.icon_by_name("search", size=20.0, prefer_native_symbol=true),
   )
   assert_true(snap_icon.contains("ui:custom:canvas"))
-  assert_true(snap_icon.contains("drawBatchHex="))
+  assert_true(snap_icon.contains("prop:batch=bytes("))
   assert_true(snap_icon.contains("iconName=search"))
 
   let hl = @widgets.highlight_code_lines(
@@ -71,12 +75,12 @@ test "UiKitWidgets icon_view, charts, code_view, markdown_document, and rich_edi
       max_points=4,
     ),
   )
-  assert_true(snap_line.contains("drawBatchHex="))
+  assert_true(snap_line.contains("prop:batch=bytes("))
 
   let snap_area = render_tree_snap(
     @widgets.area_chart([0.0, 1.0, 2.0], [5.0, 15.0, 8.0]),
   )
-  assert_true(snap_area.contains("drawBatchHex="))
+  assert_true(snap_area.contains("prop:batch=bytes("))
 
   let snap_band = render_tree_snap(
     @widgets.band_bar_chart([
@@ -84,12 +88,12 @@ test "UiKitWidgets icon_view, charts, code_view, markdown_document, and rich_edi
       ("Q2", 24.0, SeriesSuccess),
     ]),
   )
-  assert_true(snap_band.contains("drawBatchHex="))
+  assert_true(snap_band.contains("prop:batch=bytes("))
 
   let snap_pie = render_tree_snap(
     @widgets.pie_chart([("A", 60.0, SeriesAccent), ("B", 40.0, SeriesWarning)]),
   )
-  assert_true(snap_pie.contains("drawBatchHex="))
+  assert_true(snap_pie.contains("prop:batch=bytes("))
   assert_true(snap_pie.contains("A"))
   assert_true(snap_pie.contains("B"))
 
@@ -105,7 +109,7 @@ test "UiKitWidgets icon_view, charts, code_view, markdown_document, and rich_edi
 
   let snap_math = render_tree_snap(@widgets.math_formula_view("\\frac{a}{b}"))
   assert_true(snap_math.contains("mathTex="))
-  assert_true(snap_math.contains("drawBatchHex="))
+  assert_true(snap_math.contains("prop:batch=bytes("))
 
   let ed = @widgets.RichEditorController::from_markdown("Hello")
   assert_true(ed.insert_text(" World"))

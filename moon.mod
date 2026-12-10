@@ -4,7 +4,7 @@
 
 name = "opraying/ui-kit"
 
-version = "0.6.0"
+version = "0.7.0"
 
 repository = "https://github.com/opraying/mbt-ui-kit"
 
@@ -32,9 +32,9 @@ description = "Zero-FFI cross-platform headless UI behaviors, ui-sdk.dev-inspire
 
 import {
   "opraying/colors@0.4.2",
-  "opraying/tailwind@0.5.9",
+  "opraying/tailwind@0.5.11",
   "opraying/fabric@0.5.21",
   "opraying/reactive@0.1.4",
-  "opraying/ui@0.5.3",
-  "opraying/ui-host@0.1.12",
+  "opraying/ui@0.5.4",
+  "opraying/ui-host@0.1.16",
 }
