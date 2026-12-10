@@ -1,0 +1,16 @@
+// Virtualized code & rich-text editor models (`opraying/ui-kit`, `native+js`).
+import {
+  "opraying/reactive/Reactive" @reactive,
+  "opraying/reactive/ReactiveIncr" @incr,
+  "opraying/ui-kit/UiKitHighlight" @highlight,
+  "opraying/ui-kit/UiKitRichtextKernel" @kernel,
+}
+
+import {
+  "opraying/reactive/Reactive" @reactive,
+  "opraying/ui-kit/UiKitHighlight" @highlight,
+  "opraying/ui-kit/UiKitRichtextKernel" @kernel,
+  "opraying/ui-kit/UiKitEditor" @editor,
+} for "test"
+
+supported_targets = "native+js"

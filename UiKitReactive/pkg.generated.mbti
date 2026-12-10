@@ -64,7 +64,7 @@ pub fn[Msg, R] command_palette(@UiKitBehaviors.CommandPaletteState, @Reactive.Si
 
 pub fn[Msg, R] comp_box(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] comp_canvas(Int32, Int32, class? : String, rgba? : (Int32, Int32, Bytes)?, canvas2d_ops? : String, extra_props? : Array[(String, String)], on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] comp_canvas(Int32, Int32, class? : String, rgba? : (Int32, Int32, Bytes)?, canvas2d_ops? : String, draw_batch? : Bytes?, extra_props? : Array[(String, String)], on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] comp_col(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 

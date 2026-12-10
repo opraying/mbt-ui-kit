@@ -1,0 +1,14 @@
+// Portable chart scales, downsampling, curves, and HDB1 batch builders (`native+js`).
+import {
+  "opraying/colors/Colors" @color,
+  "opraying/ui-host/UiCanvas",
+  "moonbitlang/core/math",
+}
+
+import {
+  "opraying/colors/Colors" @color,
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-kit/UiKitChart" @chart,
+} for "test"
+
+supported_targets = "native+js"

@@ -1,0 +1,9 @@
+// Android Material-idiomatic components (`opraying/ui-kit/UiKitAndroid`, `native+js`, zero C FFI).
+import {
+  "opraying/reactive/Reactive",
+  "opraying/ui/Ui",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-kit/UiKitSystem",
+}
+
+supported_targets = "native+js"

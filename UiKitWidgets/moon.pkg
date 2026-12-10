@@ -1,0 +1,28 @@
+// Layer 3 Composite Widgets (`opraying/ui-kit/UiKitWidgets`, `native+js`, HDB1 vector canvas).
+import {
+  "opraying/ui/Ui",
+  "opraying/reactive/Reactive",
+  "opraying/colors/Colors" @color,
+  "opraying/fabric/Fabric" @fabric,
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-kit/UiKitRecipes" @recipes,
+  "opraying/ui-kit/UiKitReactive",
+  "opraying/ui-kit/UiKitChart" @chart,
+  "opraying/ui-kit/UiKitIcons" @icons,
+  "opraying/ui-kit/UiKitRichtext" @richtext,
+  "opraying/ui-kit/UiKitRichtextKernel" @rt_kernel,
+  "opraying/ui-kit/UiKitEditor" @editor,
+  "opraying/ui-kit/UiKitHighlight" @highlight,
+  "opraying/ui-kit/UiKitMarkdown" @markdown,
+  "moonbitlang/core/math",
+}
+
+import {
+  "opraying/ui/Ui",
+  "opraying/ui-kit/UiKitWidgets" @widgets,
+  "opraying/ui-kit/UiKitEditor" @editor,
+  "opraying/ui-kit/UiKitIcons" @icons,
+} for "test"
+
+supported_targets = "native+js"

@@ -1,0 +1,157 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitHighlight"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/colors/Colors",
+}
+
+// Values
+pub const LEX_MODE_COMMENT : Int32 = 1
+
+pub const LEX_MODE_STRING : Int32 = 32
+
+pub fn expand_tokens(Array[Token]) -> Array[TokenSpan]
+
+pub fn lex_string(String, String, escape? : Char?, multiline? : Bool, interp_open? : String, interp_close? : String, prefix? : String, dollar? : Bool, kind? : TokenKind) -> LexString
+
+pub fn push_token(Array[Token], Int32, TokenKind) -> Unit
+
+pub fn table_lexer(line_comments? : Array[String], block_comments? : Array[(String, String)], nest_comments? : Bool, strings? : Array[LexString], words? : Map[String, TokenKind], fold_case? : Bool, ident_chars? : String, capital_types? : Bool, calls? : Bool, keys? : Bool, assign_keys? : Bool, decorator? : Char?, directives? : Bool, regexps? : Bool, variables? : Bool, operators? : String) -> TableLexer
+
+pub fn tokenize_line(LanguageId, String, LexState) -> (Array[Token], LexState)
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CachedLine {
+  tokens : Array[Token]
+  end_state : LexState
+  settled : Bool
+}
+
+pub(all) struct HighlightCache {
+  lang : LanguageId
+  checkpoint_stride : Int32
+  mut lines : Array[CachedLine]
+  mut dirty_from : Int32
+}
+pub fn HighlightCache::invalidate_from(Self, Int32, Int32) -> Unit
+pub fn HighlightCache::is_settled(Self) -> Bool
+pub fn HighlightCache::line_count(Self) -> Int32
+pub fn HighlightCache::new(LanguageId, checkpoint_stride? : Int32) -> Self
+pub fn HighlightCache::solve_budget(Self, Array[String], () -> Double, budget_ms? : Double) -> Int32
+pub fn HighlightCache::splice(Self, Int32, Int32, Int32) -> Unit
+pub fn HighlightCache::state_after_line(Self, Int32) -> LexState
+pub fn HighlightCache::tokens_for_line(Self, Int32) -> Array[Token]
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum LanguageId {
+  MoonBit
+  TypeScript
+  Rust
+  Go
+  Python
+  Json
+  Toml
+  Css
+  Html
+  Sql
+  Bash
+  Diff
+  Plain
+}
+pub fn LanguageId::from_name(String) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct LexState {
+  bits : UInt64
+}
+pub fn LexState::depth(Self) -> Int32
+pub fn LexState::from_bits(UInt64) -> Self
+pub fn LexState::initial() -> Self
+pub fn LexState::mode(Self) -> Int32
+pub fn LexState::pack(Int32, Int32, UInt64) -> Self
+pub fn LexState::stack(Self) -> UInt64
+
+pub(all) struct LexString {
+  open : String
+  close : String
+  escape : Char?
+  multiline : Bool
+  interp_open : String
+  interp_close : String
+  prefix : String
+  dollar : Bool
+  kind : TokenKind
+}
+
+pub(all) struct TableLexer {
+  line_comments : Array[String]
+  block_comments : Array[(String, String)]
+  nest_comments : Bool
+  strings : Array[LexString]
+  words : Map[String, TokenKind]
+  fold_case : Bool
+  ident_chars : String
+  capital_types : Bool
+  calls : Bool
+  keys : Bool
+  assign_keys : Bool
+  decorator : Char?
+  directives : Bool
+  regexps : Bool
+  variables : Bool
+  operators : String
+  has_prefixes : Bool
+}
+pub fn TableLexer::tokenize(Self, String, LexState) -> (Array[Token], LexState)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Token {
+  end : Int32
+  kind : TokenKind
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum TokenKind {
+  Text
+  Comment
+  Keyword
+  String
+  Number
+  Title
+  Attr
+  Built
+  Deletion
+  Bold
+  Italic
+  Operator
+  Storage
+  Punctuation
+  Escape
+  Regexp
+  Meta
+}
+pub fn TokenKind::settle(Self, String) -> Self?
+pub fn TokenKind::style(Self) -> TokenStyle
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TokenSpan {
+  start : Int32
+  end : Int32
+  kind : TokenKind
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TokenStyle {
+  light : @Colors.Color?
+  dark : @Colors.Color?
+  italic : Bool
+  bold : Bool
+}
+
+// Type aliases
+
+// Traits

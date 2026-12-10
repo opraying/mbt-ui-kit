@@ -1,0 +1,197 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitChart"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/colors/Colors",
+  "opraying/ui-host/UiCanvas",
+}
+
+// Values
+pub fn build_area_batch(PlotRect, Array[Double], Array[Double]?, Array[Double], curve? : CurveKind, fill_color? : @Colors.Color) -> Bytes
+
+pub fn build_bar_batch(PlotRect, Array[BarDatum], BandScale, LinearScale, baseline? : Double) -> Bytes
+
+pub fn build_line_batch(PlotRect, Array[Double], Array[Double], curve? : CurveKind, stroke_color? : @Colors.Color, stroke_width? : Double) -> Bytes
+
+pub fn build_pie_batch(Double, Double, Double, Double, Array[PieSlice]) -> Bytes
+
+pub fn compute_curve(Array[(Double, Double)], CurveKind) -> Array[CurveSegment]
+
+pub fn downsample_lttb(Array[Double], Array[Double], Int32) -> (Array[Double], Array[Double])
+
+pub fn downsample_minmax(Array[Double], Array[Double], Int32) -> (Array[Double], Array[Double])
+
+pub fn emit_area_ops(@UiCanvas.DrawBatchBuilder, PlotRect, Array[Double], Array[Double]?, Array[Double], curve? : CurveKind, fill_color? : @Colors.Color) -> Unit
+
+pub fn emit_axis_ops(@UiCanvas.DrawBatchBuilder, PlotRect, AxisOrientation, Array[Tick], style? : AxisStyle) -> Unit
+
+pub fn emit_bar_ops(@UiCanvas.DrawBatchBuilder, PlotRect, Array[BarDatum], BandScale, LinearScale, baseline? : Double) -> Unit
+
+pub fn emit_grid_ops(@UiCanvas.DrawBatchBuilder, PlotRect, Array[Tick], Array[Tick], @Colors.Color, stroke_width? : Double) -> Unit
+
+pub fn emit_line_ops(@UiCanvas.DrawBatchBuilder, PlotRect, Array[Double], Array[Double], curve? : CurveKind, stroke_color? : @Colors.Color, stroke_width? : Double) -> Unit
+
+pub fn emit_pie_ops(@UiCanvas.DrawBatchBuilder, Double, Double, Double, Double, Array[PieSlice]) -> Unit
+
+pub fn extent(Array[Double]) -> (Double, Double)
+
+pub fn pie_layout(Array[Double], Array[@Colors.Color], pad? : Double) -> Array[PieSlice]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AxisOrientation {
+  Bottom
+  Top
+  Left
+  Right
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AxisStyle {
+  stroke_color : @Colors.Color
+  text_color : @Colors.Color
+  grid_color : @Colors.Color?
+  tick_length : Double
+  label_offset : Double
+  font_size : Double
+  stroke_width : Double
+}
+pub fn AxisStyle::default() -> Self
+
+pub(all) struct BandScale {
+  labels : Array[String]
+  inner : Double
+  outer : Double
+  align : Double
+}
+pub fn BandScale::at(Self, Int32) -> Double
+pub fn BandScale::band(Self, Int32) -> Span
+pub fn BandScale::index(Self, Double) -> Int32?
+pub fn BandScale::new(Array[String], inner? : Double, outer? : Double, align? : Double) -> Self
+pub fn BandScale::ticks(Self) -> Array[Tick]
+pub fn BandScale::width(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BarDatum {
+  label : String
+  value : Double
+  color : @Colors.Color
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CurveKind {
+  Linear
+  Monotone
+  Natural
+  StepAfter
+  StepBefore
+  Step
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CurveSegment {
+  cubic : Bool
+  c1x : Double
+  c1y : Double
+  c2x : Double
+  c2y : Double
+  tox : Double
+  toy : Double
+}
+
+pub(all) struct LinearScale {
+  lo : Double
+  hi : Double
+  clamp : Bool
+}
+pub fn LinearScale::at(Self, Double) -> Double
+pub fn LinearScale::invert(Self, Double) -> Double
+pub fn LinearScale::new(Double, Double, clamp? : Bool) -> Self
+pub fn LinearScale::nice(Self, Int32) -> Self
+pub fn LinearScale::span(Self, Double, Double) -> Span
+pub fn LinearScale::ticks(Self, Int32) -> Array[Tick]
+
+pub(all) struct LogScale {
+  lo : Double
+  hi : Double
+  base : Double
+  clamp : Bool
+}
+pub fn LogScale::at(Self, Double) -> Double
+pub fn LogScale::invert(Self, Double) -> Double
+pub fn LogScale::new(Double, Double, base? : Double, clamp? : Bool) -> Self
+pub fn LogScale::nice(Self) -> Self
+pub fn LogScale::ticks(Self, Int32) -> Array[Tick]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PieSlice {
+  start : Double
+  end : Double
+  pad : Double
+  value : Double
+  color : @Colors.Color
+}
+pub fn PieSlice::mid(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlotRect {
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+pub fn PlotRect::plot_x(Self, Double) -> Double
+pub fn PlotRect::plot_y(Self, Double) -> Double
+
+pub(all) struct PointScale {
+  labels : Array[String]
+  outer : Double
+  align : Double
+}
+pub fn PointScale::at(Self, Int32) -> Double
+pub fn PointScale::new(Array[String], outer? : Double, align? : Double) -> Self
+pub fn PointScale::step(Self) -> Double
+pub fn PointScale::ticks(Self) -> Array[Tick]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  lo : Double
+  hi : Double
+}
+pub fn Span::mid(Self) -> Double
+
+pub(all) struct SymLogScale {
+  lo : Double
+  hi : Double
+  constant : Double
+  clamp : Bool
+}
+pub fn SymLogScale::at(Self, Double) -> Double
+pub fn SymLogScale::invert(Self, Double) -> Double
+pub fn SymLogScale::new(Double, Double, constant? : Double, clamp? : Bool) -> Self
+pub fn SymLogScale::nice(Self, Int32) -> Self
+pub fn SymLogScale::ticks(Self, Int32) -> Array[Tick]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Tick {
+  at : Double
+  value : Double
+  label : String
+}
+
+pub(all) struct TimeScale {
+  from_ms : Double
+  to_ms : Double
+}
+pub fn TimeScale::at(Self, Double) -> Double
+pub fn TimeScale::invert(Self, Double) -> Double
+pub fn TimeScale::new(Double, Double) -> Self
+pub fn TimeScale::span(Self, Double, Double) -> Span
+pub fn TimeScale::ticks(Self, Int32) -> Array[Tick]
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,142 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitRichtext"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/colors/Colors",
+  "opraying/ui-host/UiCanvas",
+}
+
+// Values
+pub fn cut_doc(RichDoc, Int32, Int32) -> RichDoc
+
+pub fn emit_math_ops(@UiCanvas.DrawBatchBuilder, MathBox, color? : @Colors.Color, ox? : Double, oy? : Double, padding? : Double) -> Unit
+
+pub fn layout_math(MathNode, font_size? : Double, display? : Bool) -> MathBox
+
+pub fn measure_tex_text(String, Double) -> (Double, Double, Double)
+
+pub fn parse_tex_math(String) -> MathNode
+
+pub fn render_math_batch(MathBox, color? : @Colors.Color, padding? : Double) -> Bytes
+
+pub fn selected_text(RichDoc, DocumentSource, ReportedSelection, TextSelectionFormat) -> String
+
+// Errors
+
+// Types and methods
+pub(all) enum DocumentSource {
+  Markdown(String)
+  Html(String)
+  NoSource
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MathBox {
+  width : Double
+  ascent : Double
+  descent : Double
+  kind : MathBoxKind
+}
+pub fn MathBox::height(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MathBoxKind {
+  Glyph(text~ : String, font_size~ : Double, italic~ : Bool)
+  HBox(Array[PlacedBox])
+  Rule(w~ : Double, h~ : Double)
+  Radical(index~ : PlacedBox?, body~ : PlacedBox, bar_x~ : Double, bar_y~ : Double, bar_w~ : Double, thickness~ : Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MathNode {
+  Row(Array[MathNode])
+  Text(String)
+  Op(String)
+  Frac(num~ : MathNode, den~ : MathNode)
+  Sqrt(index~ : MathNode?, body~ : MathNode)
+  SupSub(base~ : MathNode, sup~ : MathNode?, sub~ : MathNode?)
+  BigOp(op~ : String, lower~ : MathNode?, upper~ : MathNode?, body~ : MathNode?)
+  Delim(left~ : String, right~ : String, body~ : MathNode)
+  Matrix(rows~ : Array[Array[MathNode]], left~ : String, right~ : String)
+  Accent(kind~ : String, body~ : MathNode)
+  Space(Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlacedBox {
+  x : Double
+  y : Double
+  box_ : MathBox
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReportedSelection {
+  text : String
+  start : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RichBlock {
+  Paragraph(Array[RichInline])
+  Heading(level~ : Int32, content~ : Array[RichInline])
+  CodeBlock(lang~ : String, code~ : String)
+  Blockquote(Array[RichBlock])
+  Callout(kind~ : String, blocks~ : Array[RichBlock])
+  List(ordered~ : Bool, start~ : Int32, items~ : Array[RichListItem])
+  Table(rows~ : Array[Array[RichTableCell]])
+  MathBlock(tex~ : String)
+  ThematicBreak
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RichDoc {
+  blocks : Array[RichBlock]
+}
+pub fn RichDoc::from_markdown(String) -> Self
+pub fn RichDoc::plain_text(Self) -> String
+pub fn RichDoc::to_html(Self) -> String
+pub fn RichDoc::to_markdown(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RichInline {
+  Text(String)
+  Strong(Array[RichInline])
+  Em(Array[RichInline])
+  Code(String)
+  Link(text~ : Array[RichInline], href~ : String)
+  Math(tex~ : String)
+  Image(alt~ : String, src~ : String)
+  HardBreak
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RichListItem {
+  checked : Bool?
+  ordered : Bool
+  number : Int32
+  blocks : Array[RichBlock]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RichTableCell {
+  header : Bool
+  content : Array[RichInline]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TextSelectionFormat {
+  Plain
+  Markdown
+  Html
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextSelectionOptions {
+  format : TextSelectionFormat
+}
+pub fn TextSelectionOptions::default() -> Self
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,10 @@
+// Pure-MoonBit rich-text document model, schema, steps, and history (`native+js`).
+import {
+  "opraying/ui-kit/UiKitMarkdown" @markdown,
+}
+
+import {
+  "opraying/ui-kit/UiKitRichtextKernel" @kernel,
+} for "test"
+
+supported_targets = "native+js"

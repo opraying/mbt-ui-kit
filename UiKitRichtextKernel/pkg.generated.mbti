@@ -1,0 +1,397 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitRichtextKernel"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn add_mark_to_set(Schema, Array[Mark], Mark) -> Array[Mark]
+
+pub fn close_history(HistoryState) -> HistoryState
+
+pub fn default_rich_schema() -> Schema
+
+pub fn doc_from_markdown(Schema, String) -> Node
+
+pub fn doc_to_markdown(Node) -> String
+
+pub fn has_mark(Array[Mark], String) -> Bool
+
+pub fn history_apply(HistoryState, Transaction, Selection) -> HistoryState
+
+pub fn mark_spec(String, inclusive? : Bool, excludes? : String, attrs? : Array[(String, AttrValue?)]) -> MarkSpec
+
+pub fn marks_eq(Array[Mark], Array[Mark]) -> Bool
+
+pub fn merge_cells(Transaction, Int32, TableRect) -> Result[Unit, StepError]
+
+pub fn node_spec(String, content? : String, marks? : String, group? : String, inline? : Bool, atom? : Bool, selectable? : Bool, isolating? : Bool, table_role? : String, attrs? : Array[(String, AttrValue?)]) -> NodeSpec
+
+pub fn redo(EditorState) -> (EditorState, Transaction)?
+
+pub fn remove_mark_from_set(Array[Mark], Mark) -> Array[Mark]
+
+pub fn split_cell(Transaction, Int32, Int32) -> Result[Unit, StepError]
+
+pub fn undo(EditorState) -> (EditorState, Transaction)?
+
+// Errors
+
+// Types and methods
+pub(all) struct AttrSpec {
+  default_val : AttrValue?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AttrValue {
+  Str(String)
+  Int(Int32)
+  Float(Double)
+  Bool(Bool)
+  IntList(Array[Int32])
+  Null
+}
+
+pub(all) struct Attrs {
+  values : Map[String, AttrValue]
+}
+pub fn Attrs::empty() -> Self
+pub fn Attrs::from_pairs(Array[(String, AttrValue)]) -> Self
+pub fn Attrs::get(Self, String) -> AttrValue?
+pub fn Attrs::get_bool(Self, String, Bool) -> Bool
+pub fn Attrs::get_int(Self, String, Int32) -> Int32
+pub fn Attrs::get_string(Self, String, String) -> String
+pub fn Attrs::set_attr(Self, String, AttrValue) -> Self
+pub impl Eq for Attrs
+
+pub(all) struct ContentMatch {
+  raw : String
+  terms : Array[ContentTerm]
+  resolved : Array[Array[String]]
+}
+pub fn ContentMatch::allows_child_at_all(Self, String) -> Bool
+pub fn ContentMatch::default_child_name(Self) -> String?
+pub fn ContentMatch::matches_sequence(Self, Array[String]) -> Bool
+
+pub(all) struct ContentTerm {
+  allowed : Array[String]
+  min_count : Int32
+  max_count : Int32
+}
+
+pub(all) struct EditorState {
+  schema : Schema
+  doc : Node
+  selection : Selection
+  stored_marks : Array[Mark]
+  history : HistoryState
+}
+pub fn EditorState::apply(Self, Transaction) -> Self
+pub fn EditorState::create(Schema, doc? : Node?, selection? : Selection?) -> Self
+pub fn EditorState::tr(Self, time? : Int64) -> Transaction
+
+pub(all) struct Fragment {
+  children : Array[Node]
+  size : Int32
+}
+pub fn Fragment::append(Self, Self) -> Self
+pub fn Fragment::child(Self, Int32) -> Node
+pub fn Fragment::child_count(Self) -> Int32
+pub fn Fragment::cut(Self, Int32, Int32) -> Self
+pub fn Fragment::empty() -> Self
+pub fn Fragment::find_index(Self, Int32) -> (Int32, Int32)
+pub fn Fragment::from_array(Array[Node]) -> Self
+pub fn Fragment::replace_child(Self, Int32, Node) -> Self
+pub impl Eq for Fragment
+
+pub(all) struct HistoryBranch {
+  items : Array[HistoryItem]
+}
+pub fn HistoryBranch::empty() -> Self
+pub fn HistoryBranch::len(Self) -> Int32
+
+pub(all) struct HistoryItem {
+  step : Step
+  map : StepMap
+  selection : Selection
+}
+
+pub(all) struct HistoryState {
+  done : HistoryBranch
+  undone : HistoryBranch
+  prev_time : Int64
+  prev_ranges : Array[Int32]
+  new_group_delay : Int64
+  max_depth : Int32
+}
+pub fn HistoryState::empty(new_group_delay? : Int64, max_depth? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MapResult {
+  pos : Int32
+  deleted : Bool
+  deleted_before : Bool
+  deleted_after : Bool
+  deleted_across : Bool
+  del_info : Int32
+  recover : (Int32, Int32)?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Mapping {
+  maps : Array[StepMap]
+  mirrors : Array[(Int32, Int32)]
+  from : Int32
+  mut to : Int32
+}
+pub fn Mapping::append_map(Self, StepMap, mirrors? : Int32) -> Unit
+pub fn Mapping::append_mapping(Self, Self) -> Unit
+pub fn Mapping::from_maps(Array[StepMap]) -> Self
+pub fn Mapping::invert(Self) -> Self
+pub fn Mapping::map(Self, Int32, assoc? : Int32) -> Int32
+pub fn Mapping::map_result(Self, Int32, assoc? : Int32) -> MapResult
+pub fn Mapping::new() -> Self
+pub fn Mapping::slice(Self, from? : Int32, to? : Int32) -> Self
+
+#derive(Eq)
+pub(all) struct Mark {
+  type_name : String
+  attrs : Attrs
+}
+pub fn Mark::new(String, attrs? : Attrs) -> Self
+
+pub(all) struct MarkSpec {
+  name : String
+  inclusive : Bool
+  excludes : String
+  attrs : Map[String, AttrSpec]
+}
+
+pub(all) struct MarkType {
+  name : String
+  spec : MarkSpec
+  excludes : Array[String]
+}
+
+pub(all) struct Node {
+  type_name : String
+  attrs : Attrs
+  content : Fragment
+  marks : Array[Mark]
+  text : String?
+}
+pub fn Node::check_valid(Self, Schema) -> Bool
+pub fn Node::child(Self, Int32) -> Self
+pub fn Node::child_count(Self) -> Int32
+pub fn Node::copy(Self, Fragment) -> Self
+pub fn Node::create(Schema, String, attrs? : Attrs, content? : Fragment, marks? : Array[Mark]) -> Self
+pub fn Node::is_inline(Self, Schema) -> Bool
+pub fn Node::is_leaf(Self, Schema) -> Bool
+pub fn Node::is_text(Self) -> Bool
+pub fn Node::node_size(Self) -> Int32
+pub fn Node::replace(Self, Int32, Int32, Slice) -> Result[Self, String]
+pub fn Node::resolve(Self, Int32) -> ResolvedPos
+pub fn Node::slice(Self, Int32, Int32) -> Slice
+pub fn Node::text(String, marks? : Array[Mark]) -> Self
+pub fn Node::text_content(Self) -> String
+pub fn Node::with_attrs(Self, Attrs) -> Self
+pub fn Node::with_marks(Self, Array[Mark]) -> Self
+pub impl Eq for Node
+
+pub(all) struct NodeRange {
+  from : ResolvedPos
+  to : ResolvedPos
+  depth : Int32
+}
+pub fn NodeRange::end(Self) -> Int32
+pub fn NodeRange::parent(Self) -> Node
+pub fn NodeRange::start(Self) -> Int32
+
+pub(all) struct NodeSpec {
+  name : String
+  content : String
+  marks : String
+  group : String
+  inline : Bool
+  atom : Bool
+  selectable : Bool
+  isolating : Bool
+  table_role : String
+  attrs : Map[String, AttrSpec]
+}
+
+pub(all) struct NodeType {
+  name : String
+  spec : NodeSpec
+  is_text : Bool
+  is_leaf : Bool
+  is_block : Bool
+  is_inline : Bool
+  groups : Array[String]
+  allowed_marks : Array[String]
+  mut content_match : ContentMatch
+}
+pub fn NodeType::allows_mark_type(Self, String) -> Bool
+pub fn NodeType::check_content_names(Self, Array[String]) -> Bool
+pub fn NodeType::default_attrs(Self) -> Attrs
+
+pub(all) struct ResolvedPos {
+  pos : Int32
+  path : Array[ResolvedStep]
+  parent_offset : Int32
+}
+pub fn ResolvedPos::after(Self, Int32) -> Int32
+pub fn ResolvedPos::before(Self, Int32) -> Int32
+pub fn ResolvedPos::block_range(Self, Self) -> NodeRange?
+pub fn ResolvedPos::depth(Self) -> Int32
+pub fn ResolvedPos::doc(Self) -> Node
+pub fn ResolvedPos::end(Self, Int32) -> Int32
+pub fn ResolvedPos::index(Self, Int32) -> Int32
+pub fn ResolvedPos::marks(Self) -> Array[Mark]
+pub fn ResolvedPos::node(Self, Int32) -> Node
+pub fn ResolvedPos::node_after(Self) -> Node?
+pub fn ResolvedPos::node_before(Self) -> Node?
+pub fn ResolvedPos::parent(Self) -> Node
+pub fn ResolvedPos::same_parent(Self, Self) -> Bool
+pub fn ResolvedPos::shared_depth(Self, Int32) -> Int32
+pub fn ResolvedPos::start(Self, Int32) -> Int32
+
+pub(all) struct ResolvedStep {
+  node : Node
+  index : Int32
+  offset : Int32
+}
+
+pub(all) struct Schema {
+  nodes : Map[String, NodeType]
+  marks : Map[String, MarkType]
+  top_node : String
+}
+pub fn Schema::mark_type(Self, String) -> MarkType?
+pub fn Schema::new(Array[NodeSpec], Array[MarkSpec], top_node? : String) -> Self
+pub fn Schema::node_type(Self, String) -> NodeType?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Selection {
+  TextSelection(anchor~ : Int32, head~ : Int32)
+  NodeSelection(pos~ : Int32)
+  AllSelection(size~ : Int32)
+}
+pub fn Selection::anchor(Self) -> Int32
+pub fn Selection::cursor(Int32) -> Self
+pub fn Selection::from(Self) -> Int32
+pub fn Selection::head(Self) -> Int32
+pub fn Selection::is_empty(Self) -> Bool
+pub fn Selection::map(Self, Node, Mapping) -> Self
+pub fn Selection::to(Self, doc? : Node?) -> Int32
+
+#derive(Eq)
+pub(all) struct Slice {
+  content : Fragment
+  open_start : Int32
+  open_end : Int32
+}
+pub fn Slice::empty() -> Self
+pub fn Slice::size(Self) -> Int32
+
+#derive(Eq)
+pub(all) enum Step {
+  ReplaceStep(from~ : Int32, to~ : Int32, slice~ : Slice, structure~ : Bool)
+  ReplaceAroundStep(from~ : Int32, to~ : Int32, gap_from~ : Int32, gap_to~ : Int32, slice~ : Slice, insert~ : Int32, structure~ : Bool)
+  AddMarkStep(from~ : Int32, to~ : Int32, mark~ : Mark)
+  RemoveMarkStep(from~ : Int32, to~ : Int32, mark~ : Mark)
+  AttrStep(pos~ : Int32, attr~ : String, value~ : AttrValue)
+}
+pub fn Step::apply(Self, Schema, Node) -> Result[Node, StepError]
+pub fn Step::get_map(Self) -> StepMap
+pub fn Step::invert(Self, Node) -> Self
+pub fn Step::map(Self, Mapping) -> Self?
+pub fn Step::merge(Self, Self) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StepError {
+  Apply(String)
+  Invalid(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StepMap {
+  ranges : Array[Int32]
+  inverted : Bool
+}
+pub fn StepMap::empty() -> Self
+pub fn StepMap::invert(Self) -> Self
+pub fn StepMap::map(Self, Int32, assoc? : Int32) -> Int32
+pub fn StepMap::map_result(Self, Int32, assoc? : Int32) -> MapResult
+pub fn StepMap::new(Array[Int32], inverted? : Bool) -> Self
+pub fn StepMap::offset(Int32) -> Self
+
+pub(all) struct TableMap {
+  width : Int32
+  height : Int32
+  map : Array[Int32]
+  problems : Array[TableProblem]
+}
+pub fn TableMap::cells_in_rect(Self, TableRect) -> Array[Int32]
+pub fn TableMap::compute(Node) -> Self
+pub fn TableMap::find_cell(Self, Int32) -> TableRect?
+pub fn TableMap::position_at(Self, Int32, Int32) -> Int32?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TableProblem {
+  Collision(row~ : Int32, pos~ : Int32, count~ : Int32)
+  Missing(row~ : Int32, count~ : Int32)
+  OverlongRowspan(pos~ : Int32, count~ : Int32)
+  ZeroSized
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TableRect {
+  left : Int32
+  top : Int32
+  right : Int32
+  bottom : Int32
+}
+
+pub(all) struct Transaction {
+  transform : Transform
+  mut selection : Selection?
+  mut stored_marks : Array[Mark]?
+  meta : Map[String, String]
+  mut time : Int64
+  mut add_to_history : Bool
+}
+pub fn Transaction::delete_selection(Self) -> Result[Unit, StepError]
+pub fn Transaction::doc(Self) -> Node
+pub fn Transaction::insert_text(Self, String, from? : Int32, to? : Int32) -> Result[Unit, StepError]
+pub fn Transaction::mapping(Self) -> Mapping
+pub fn Transaction::new(Schema, Node, Selection, time? : Int64) -> Self
+pub fn Transaction::set_add_to_history(Self, Bool) -> Self
+pub fn Transaction::set_meta(Self, String, String) -> Self
+pub fn Transaction::set_selection(Self, Selection) -> Self
+pub fn Transaction::steps(Self) -> Array[Step]
+
+pub(all) struct Transform {
+  schema : Schema
+  mut doc : Node
+  steps : Array[Step]
+  docs : Array[Node]
+  mapping : Mapping
+}
+pub fn Transform::add_mark(Self, Int32, Int32, Mark) -> Result[Unit, StepError]
+pub fn Transform::delete(Self, Int32, Int32) -> Result[Unit, StepError]
+pub fn Transform::insert(Self, Int32, Array[Node]) -> Result[Unit, StepError]
+pub fn Transform::insert_text(Self, String, Int32, to? : Int32, marks? : Array[Mark]) -> Result[Unit, StepError]
+pub fn Transform::join(Self, Int32, depth? : Int32) -> Result[Unit, StepError]
+pub fn Transform::new(Schema, Node) -> Self
+pub fn Transform::remove_mark(Self, Int32, Int32, Mark) -> Result[Unit, StepError]
+pub fn Transform::replace(Self, Int32, Int32, slice? : Slice) -> Result[Unit, StepError]
+pub fn Transform::set_block_type(Self, Int32, Int32, String, attrs? : Attrs) -> Result[Unit, StepError]
+pub fn Transform::set_node_attr(Self, Int32, String, AttrValue) -> Result[Unit, StepError]
+pub fn Transform::split(Self, Int32, depth? : Int32) -> Result[Unit, StepError]
+pub fn Transform::step(Self, Step) -> Result[Unit, StepError]
+
+// Type aliases
+
+// Traits

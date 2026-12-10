@@ -1,0 +1,343 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitEditor"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/reactive/Reactive",
+  "opraying/ui-kit/UiKitHighlight",
+  "opraying/ui-kit/UiKitRichtextKernel",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct BlockHeightIndex {
+  mut entries : Array[BlockLayoutEntry]
+  mut total_height : Double
+}
+pub fn BlockHeightIndex::block_at_pos(Self, Int32) -> BlockLayoutEntry?
+pub fn BlockHeightIndex::block_at_y(Self, Double) -> BlockLayoutEntry?
+pub fn BlockHeightIndex::build(@UiKitRichtextKernel.Node, Double, Double) -> Self
+pub fn BlockHeightIndex::compute_visible_blocks(Self, Double, Double, overscan? : Double) -> VisibleBlockRange
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BlockLayoutEntry {
+  block_index : Int32
+  start_pos : Int32
+  end_pos : Int32
+  type_name : String
+  y : Double
+  height : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CaretRect {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CursorMove {
+  Left
+  Right
+  Up
+  Down
+  LineStart
+  LineEnd
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CursorRange {
+  id : Int32
+  anchor : Int32
+  head : Int32
+  goal_col : Int32?
+}
+pub fn CursorRange::end(Self) -> Int32
+pub fn CursorRange::is_empty(Self) -> Bool
+pub fn CursorRange::is_reversed(Self) -> Bool
+pub fn CursorRange::start(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Decoration {
+  from : Int32
+  to : Int32
+  kind : String
+  css_class : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiffHunk {
+  old_start : Int32
+  old_count : Int32
+  new_start : Int32
+  new_count : Int32
+  old_lines : Array[String]
+  new_lines : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DiffLineKind {
+  Equal
+  Added
+  Deleted
+  HunkHeader
+  Spacer
+}
+
+pub(all) struct DiffModel {
+  old_lines : Array[String]
+  new_lines : Array[String]
+  hunks : Array[DiffHunk]
+}
+pub fn DiffModel::compute(String, String, context_lines? : Int32) -> Self
+pub fn DiffModel::split_rows(Self) -> Array[SplitDiffRow]
+pub fn DiffModel::unified_rows(Self) -> Array[UnifiedDiffRow]
+
+pub(all) struct DisplayMap {
+  mut line_count : Int32
+  mut wrap_mode : WrapMode
+  folds : FoldSet
+  mut extra_rows : Array[Int32]
+  mut fenwick : Array[Int32]
+}
+pub fn DisplayMap::display_row_of_line(Self, Int32) -> Int32
+pub fn DisplayMap::line_of_display_row(Self, Int32) -> (Int32, Int32)
+pub fn DisplayMap::new(TextBuffer, wrap_mode? : WrapMode) -> Self
+pub fn DisplayMap::rebuild(Self, TextBuffer) -> Unit
+pub fn DisplayMap::set_wrap_mode(Self, TextBuffer, WrapMode) -> Unit
+pub fn DisplayMap::total_rows(Self) -> Int32
+pub fn DisplayMap::visible_rows(Self, TextBuffer, Int32, Int32) -> Array[DisplayRow]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DisplayRow {
+  display_row : Int32
+  source_line : Int32
+  sub_row : Int32
+  col_start : Int32
+  col_end : Int32
+  folded_count : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FoldRange {
+  start_line : Int32
+  end_line : Int32
+}
+
+pub(all) struct FoldSet {
+  ranges : Array[FoldRange]
+}
+pub fn FoldSet::empty() -> Self
+pub fn FoldSet::fold(Self, Int32, Int32) -> Unit
+pub fn FoldSet::fold_at_header(Self, Int32) -> FoldRange?
+pub fn FoldSet::is_line_hidden(Self, Int32) -> Bool
+pub fn FoldSet::toggle(Self, Int32, Int32) -> Bool
+pub fn FoldSet::unfold(Self, Int32) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ImeComposition {
+  active : Bool
+  from : Int32
+  to : Int32
+  text : String
+  cursor_offset : Int32
+}
+pub fn ImeComposition::none() -> Self
+
+pub struct IncrDisplayIndex {
+  // private fields
+}
+pub fn IncrDisplayIndex::dispose(Self) -> Unit
+pub fn IncrDisplayIndex::edit_line(Self, Int32, String) -> Unit
+pub fn IncrDisplayIndex::new(@Reactive.Graph, Array[String], wrap_cols? : Int32, chunk_size? : Int32) -> Self
+pub fn IncrDisplayIndex::set_wrap_cols(Self, Int32) -> Unit
+pub fn IncrDisplayIndex::total_display_rows(Self) -> Int32
+pub fn IncrDisplayIndex::visible_prefix(Self, Int32) -> Array[IncrLineLayout]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IncrLineLayout {
+  source_line : Int32
+  wrapped_rows : Int32
+  text : String
+}
+
+pub(all) struct NodeViewCx {
+  get_pos : () -> Int32?
+  node : @UiKitRichtextKernel.Node
+  selected : Bool
+  decorations : Array[Decoration]
+}
+pub fn NodeViewCx::pos(Self) -> Int32?
+
+pub(all) struct NodeViewRegistry {
+  views : Map[String, NodeViewSpec]
+}
+pub fn NodeViewRegistry::has(Self, String) -> Bool
+pub fn NodeViewRegistry::new() -> Self
+pub fn NodeViewRegistry::register(Self, String, NodeViewSpec) -> Unit
+pub fn NodeViewRegistry::render_node(Self, NodeViewCx) -> NodeViewRender?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NodeViewRender {
+  part_name : String
+  label : String
+  editable_content : Bool
+  selected : Bool
+  attrs_summary : String
+}
+
+pub(all) struct NodeViewSpec {
+  create : (NodeViewCx) -> NodeViewRender
+  update : (@UiKitRichtextKernel.Node, Array[Decoration]) -> Bool
+  editable_content_slot : Bool
+}
+
+pub(all) struct RichEditorController {
+  mut state : @UiKitRichtextKernel.EditorState
+  mut editable : Bool
+  mut focused : Bool
+  mut composition : ImeComposition
+  node_views : NodeViewRegistry
+  mut decorations : Array[Decoration]
+  mut viewport_width : Double
+  mut line_height : Double
+  mut heights : BlockHeightIndex
+  mut revision : Int32
+}
+pub fn RichEditorController::apply(Self, @UiKitRichtextKernel.Transaction) -> Unit
+pub fn RichEditorController::compose_cancel(Self) -> Unit
+pub fn RichEditorController::compose_commit(Self, String, time? : Int64) -> Bool
+pub fn RichEditorController::compose_start(Self) -> Unit
+pub fn RichEditorController::compose_update(Self, String, cursor_offset? : Int32) -> Unit
+pub fn RichEditorController::compute_visible_blocks(Self, Double, Double, overscan? : Double) -> VisibleBlockRange
+pub fn RichEditorController::coords_at_pos(Self, Int32) -> CaretRect?
+pub fn RichEditorController::copy_markdown(Self) -> String
+pub fn RichEditorController::delete_selection(Self, time? : Int64) -> Bool
+pub fn RichEditorController::from_markdown(String, editable? : Bool, viewport_width? : Double, line_height? : Double) -> Self
+pub fn RichEditorController::insert_table(Self, rows? : Int32, cols? : Int32, time? : Int64) -> Bool
+pub fn RichEditorController::insert_text(Self, String, time? : Int64) -> Bool
+pub fn RichEditorController::merge_cells(Self, Int32, @UiKitRichtextKernel.TableRect, time? : Int64) -> Bool
+pub fn RichEditorController::move_block(Self, Int32, Int32, time? : Int64) -> Bool
+pub fn RichEditorController::new(schema? : @UiKitRichtextKernel.Schema, doc? : @UiKitRichtextKernel.Node?, editable? : Bool, viewport_width? : Double, line_height? : Double) -> Self
+pub fn RichEditorController::paste_markdown(Self, String, time? : Int64) -> Bool
+pub fn RichEditorController::pos_at_coords(Self, Double, Double) -> Int32
+pub fn RichEditorController::redo(Self) -> Bool
+pub fn RichEditorController::selection_rects(Self) -> Array[CaretRect]
+pub fn RichEditorController::set_block(Self, String, attrs? : @UiKitRichtextKernel.Attrs, time? : Int64) -> Bool
+pub fn RichEditorController::set_selection(Self, @UiKitRichtextKernel.Selection) -> Unit
+pub fn RichEditorController::set_viewport_width(Self, Double) -> Unit
+pub fn RichEditorController::split_block(Self, time? : Int64) -> Bool
+pub fn RichEditorController::surrounding_replacement_range(Self, before? : Int32, after? : Int32) -> (Int32, Int32, String)
+pub fn RichEditorController::toggle_mark(Self, String, attrs? : @UiKitRichtextKernel.Attrs, time? : Int64) -> Bool
+pub fn RichEditorController::undo(Self) -> Bool
+
+pub(all) struct SelectionSet {
+  mut ranges : Array[CursorRange]
+  mut primary_id : Int32
+  mut next_id : Int32
+  mut whole_word : Bool
+}
+pub fn SelectionSet::add_cursor_vertical(Self, TextBuffer, Int32) -> Bool
+pub fn SelectionSet::add_range(Self, Int32, Int32) -> Unit
+pub fn SelectionSet::backspace_all(Self, TextBuffer) -> Unit
+pub fn SelectionSet::count(Self) -> Int32
+pub fn SelectionSet::insert_all(Self, TextBuffer, String) -> Unit
+pub fn SelectionSet::move_all(Self, TextBuffer, CursorMove, expand? : Bool) -> Unit
+pub fn SelectionSet::primary(Self) -> CursorRange
+pub fn SelectionSet::select_all_occurrences(Self, TextBuffer) -> Bool
+pub fn SelectionSet::select_next_occurrence(Self, TextBuffer) -> Bool
+pub fn SelectionSet::single(Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SplitDiffRow {
+  left_line : Int32?
+  left_text : String
+  left_kind : DiffLineKind
+  right_line : Int32?
+  right_text : String
+  right_kind : DiffLineKind
+  hunk_index : Int32
+}
+
+pub(all) struct TextBuffer {
+  mut chunks : Array[TextChunk]
+  mut total_len : Int32
+  mut total_newlines : Int32
+  mut version : Int32
+  undo_stack : Array[UndoGroup]
+  redo_stack : Array[UndoGroup]
+  mut next_group_id : Int32
+  mut active_group_open : Bool
+  lang : @UiKitHighlight.LanguageId
+}
+pub fn TextBuffer::close_undo_group(Self) -> Unit
+pub fn TextBuffer::delete(Self, Int32, Int32, merge_undo? : Bool) -> TextEdit
+pub fn TextBuffer::empty() -> Self
+pub fn TextBuffer::from_string(String, lang? : @UiKitHighlight.LanguageId) -> Self
+pub fn TextBuffer::insert(Self, Int32, String, merge_undo? : Bool) -> TextEdit
+pub fn TextBuffer::len(Self) -> Int32
+pub fn TextBuffer::line_col_to_offset(Self, Int32, Int32) -> Int32
+pub fn TextBuffer::line_count(Self) -> Int32
+pub fn TextBuffer::line_end_offset(Self, Int32) -> Int32
+pub fn TextBuffer::line_start_offset(Self, Int32) -> Int32
+pub fn TextBuffer::line_text(Self, Int32) -> String
+pub fn TextBuffer::lines(Self) -> Array[String]
+pub fn TextBuffer::offset_to_line_col(Self, Int32) -> (Int32, Int32)
+pub fn TextBuffer::redo(Self) -> Bool
+pub fn TextBuffer::replace(Self, Int32, Int32, String, merge_undo? : Bool) -> TextEdit
+pub fn TextBuffer::slice(Self, Int32, Int32) -> String
+pub fn TextBuffer::to_string(Self) -> String
+pub fn TextBuffer::undo(Self) -> Bool
+pub fn TextBuffer::version(Self) -> Int32
+
+pub(all) struct TextChunk {
+  text : String
+  len : Int32
+  newlines : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextEdit {
+  offset : Int32
+  deleted : String
+  inserted : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UndoGroup {
+  edits : Array[TextEdit]
+  group_id : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UnifiedDiffRow {
+  kind : DiffLineKind
+  old_line : Int32?
+  new_line : Int32?
+  text : String
+  hunk_index : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VisibleBlockRange {
+  first_index : Int32
+  last_index : Int32
+  total_blocks : Int32
+  total_height : Double
+  entries : Array[BlockLayoutEntry]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WrapMode {
+  NoWrap
+  SoftWrap(cols~ : Int32)
+}
+
+// Type aliases
+
+// Traits

@@ -454,6 +454,7 @@ pub fn[Msg, R] comp_canvas(
   class~ : String = "",
   rgba~ : (Int32, Int32, Bytes)? = None,
   canvas2d_ops~ : String = "",
+  draw_batch~ : Bytes? = None,
   extra_props~ : Array[(String, String)] = [],
   on_click~ : (() -> Unit)? = None,
   id~ : String = "",
@@ -473,6 +474,10 @@ pub fn[Msg, R] comp_canvas(
   }
   if !canvas2d_ops.is_empty() {
     b = b.prop_str("canvas2dOps", canvas2d_ops)
+  }
+  match draw_batch {
+    Some(bs) => b = b.prop_str("drawBatchHex", bytes_to_hex(bs))
+    None => ()
   }
   match rgba {
     Some((rw, rh, bytes)) =>

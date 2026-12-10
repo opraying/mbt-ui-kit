@@ -1,0 +1,10 @@
+// Portable multi-language incremental lexer (`opraying/ui-kit`, `native+js`).
+import {
+  "opraying/colors/Colors" @color,
+}
+
+import {
+  "opraying/ui-kit/UiKitHighlight" @highlight,
+} for "test"
+
+supported_targets = "native+js"

@@ -1,0 +1,13 @@
+// Portable Markdown subset for `opraying/ui-kit` (`native+js`).
+import {
+  "opraying/colors/Colors" @color,
+  "opraying/ui-kit/UiKitMarkdown" @markdown,
+  "opraying/ui-host/UiCanvas",
+}
+
+import {
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-kit/UiKitRichtext" @richtext,
+} for "test"
+
+supported_targets = "native+js"
