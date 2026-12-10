@@ -87,3 +87,36 @@ test "with_kit_parts upgrades base defaults and recipes use no unitless bracket 
     })
   }
 }
+
+///|
+test "Shadcn and 8bit kit presets resolve geometry and font tokens cleanly" {
+  let shadcn = @UiKitRecipes.kit_design_system(Shadcn)
+  let sh_card_cls = @UiKitRecipes.part_class(shadcn, "card.root")
+  assert_true(sh_card_cls.contains("rounded-[6px]"))
+  let sh_btn_compiled = @UiKitRecipes.compile_part(
+    shadcn, "button.root.secondary.md",
+  )
+  let sh_btn = @tw_compiler.ResolvedStyle::default()
+  sh_btn_compiled.apply_with_props(
+    @tw_compiler.TwContext::default(),
+    shadcn,
+    sh_btn,
+    @tw_compiler.ClassProps::default(),
+  )
+  assert_eq(sh_btn.height, Some(@tw.CssLength::Points(32.0)))
+  assert_eq(sh_btn.border_radius, 6.0)
+  assert_eq(sh_btn.border_width, 1.0)
+
+  let eightbit = @UiKitRecipes.kit_design_system(EightBit)
+  let eb_card_compiled = @UiKitRecipes.compile_part(eightbit, "card.root")
+  let eb_card = @tw_compiler.ResolvedStyle::default()
+  eb_card_compiled.apply_with_props(
+    @tw_compiler.TwContext::default(),
+    eightbit,
+    eb_card,
+    @tw_compiler.ClassProps::default(),
+  )
+  assert_eq(eb_card.border_radius, 0.0)
+  assert_eq(eb_card.border_width, 2.0)
+  assert_eq(eb_card.font_family, Some("mono"))
+}
