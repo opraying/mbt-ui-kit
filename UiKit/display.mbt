@@ -5,7 +5,7 @@
 /// Horizontal or vertical hairline separator.
 pub fn[Msg, R] separator(
   vertical~ : Bool = false,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -23,7 +23,7 @@ pub fn[Msg, R] callout(
   children : ArrayView[@ui.ViewNode[Msg, R]],
   title~ : String = "",
   tone~ : String = "neutral",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -46,7 +46,7 @@ pub fn[Msg, R] callout(
 /// Loading Skeleton placeholder (`variant`: `"text"|"block"|"circle"`).
 pub fn[Msg, R] skeleton(
   variant~ : String = "block",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -70,7 +70,7 @@ pub fn[Msg, R] avatar(
   initials : String,
   size~ : String = "md",
   tone~ : String = "accent",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -90,7 +90,7 @@ pub fn[Msg, R] avatar(
 /// Keyboard shortcut keycap (`kbd`).
 pub fn[Msg, R] kbd(
   text : String,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   label_class~ : String = "",
   extra_class~ : String = "",
   testid? : String,

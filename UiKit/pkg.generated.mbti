@@ -37,6 +37,20 @@ pub const STATE_SELECTED : UInt32 = 8
 
 pub fn[Msg, R] accordion(ArrayView[AccordionItem[Msg, R]], design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn active_dark() -> Bool
+
+pub fn active_dark_peek() -> Bool
+
+pub fn active_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn active_design_system_peek() -> @TailwindTokens.DesignSystemSpec
+
+pub fn active_part_class(String, extra? : String, design? : @TailwindTokens.DesignSystemSpec?) -> String
+
+pub fn active_window_active() -> Bool
+
+pub fn active_window_active_peek() -> Bool
+
 pub fn all_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
 pub fn[Msg, R] avatar(String, size? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -77,6 +91,8 @@ pub fn[Msg, R] kbd(String, design? : @TailwindTokens.DesignSystemSpec, label_cla
 
 pub fn kit_all_presets() -> Array[@UiKitRecipes.KitPreset]
 
+pub fn kit_default_palette() -> @UiKitRecipes.SemanticPalette
+
 pub fn kit_default_parts() -> Map[String, String]
 
 pub fn kit_design_system(@UiKitRecipes.KitPreset) -> @TailwindTokens.DesignSystemSpec
@@ -103,9 +119,19 @@ pub fn[Msg, R] progress(value? : Double, indeterminate? : Bool, label? : String,
 
 pub fn[Msg, R] radio_group(ArrayView[(String, String)], value~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_change? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn reset_active_theme() -> Unit
+
+pub fn resolve_kit_palette(@UiKitRecipes.SemanticPalette?) -> @UiKitRecipes.SemanticPalette
+
 pub fn[Msg, R] select(ArrayView[(String, String)], value? : String, placeholder? : String, open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, on_select? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] separator(vertical? : Bool, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn set_active_dark(Bool) -> Unit
+
+pub fn set_active_design_system(@TailwindTokens.DesignSystemSpec) -> Unit
+
+pub fn set_active_window_active(Bool) -> Unit
 
 pub fn[Msg, R] sheet(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, side? : String, phase? : @UiKitBehaviors.PresencePhase, design? : @TailwindTokens.DesignSystemSpec, on_dismiss? : Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -248,6 +274,8 @@ pub using @UiKitBehaviors {type RovingItem}
 pub using @UiKitBehaviors {type RovingOrientation}
 
 pub using @UiKitBehaviors {type SelectState}
+
+pub using @UiKitRecipes {type SemanticPalette}
 
 pub using @UiKitBehaviors {type SidebarShellState}
 

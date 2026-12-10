@@ -52,7 +52,7 @@ fn holt_kit_default_parts() -> Map[String, String] {
   parts["badge.dot.neutral"] = "w-1.5 h-1.5 shrink-0 rounded-full bg-muted-foreground"
   // Surfaces (frosted glass backdrop when DesignSystemSpec enables --surface-backdrop)
   parts["card.root"] = "p-6 rounded-(--radius-card) bg-card [backdrop-filter:var(--surface-backdrop)] text-card-foreground border border-border shadow-(--shadow-card) flex flex-col gap-5 min-w-0"
-  parts["dialog.panel"] = "w-full max-w-md p-6 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex flex-col gap-4"
+  parts["dialog.panel"] = "w-full max-w-md p-6 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex flex-col gap-4 transition-all duration-200"
   // Tone surfaces & titles
   parts["tone.surface.neutral"] = "bg-card border-(length:--border-w-control) border-border"
   parts["tone.surface.info"] = "bg-card border-(length:--border-w-control) border-info"
@@ -65,7 +65,7 @@ fn holt_kit_default_parts() -> Map[String, String] {
   parts["tone.title.warning"] = "text-warning"
   parts["tone.title.danger"] = "text-destructive"
   // Buttons: all sizes (sm | md | lg | icon) x all variants with Signature-Style tokens
-  let btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+  let btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 transition-all duration-150 active:scale-[0.98]"
   let btn_sizes : Array[(String, String, String)] = [
     ("sm", "h-7 px-3", "text-xs"),
     ("md", "h-9 px-4", "text-sm"),
@@ -201,11 +201,15 @@ fn holt_kit_default_parts() -> Map[String, String] {
   parts["toast.title"] = "text-sm font-bold text-foreground"
   parts["toast.body"] = "text-xs text-muted-foreground"
   // Popover, Tooltip, Sheet
-  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card)"
+  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200"
   parts["tooltip.panel"] = "px-2.5 py-1.5 flex-row items-center rounded-(--radius-control) corner-continuous bg-elevated border-(length:--border-w-control) border-border shadow-md"
   parts["tooltip.label"] = "text-xs font-medium text-foreground"
-  parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card)"
+  parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200"
   parts["sheet.backdrop"] = "bg-[#00000066]"
+  // Switch & Tabs micro-interactions (no unitless [digits])
+  parts["switch.track"] = "w-[40px] h-[24px] p-[2px] shrink-0 flex-row items-center rounded-full bg-raised checked:bg-primary hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-80 disabled:opacity-40 transition-all duration-150"
+  parts["switch.thumb"] = "w-[20px] h-[20px] rounded-full bg-card shadow-sm transition-all duration-150"
+  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-40 transition-colors duration-150"
   // Thread, Composer, ThreadList
   parts["thread.scroll"] = "flex-1"
   parts["thread.shell"] = "w-full h-full flex-col bg-background"
@@ -302,7 +306,7 @@ fn holt_kit_default_parts() -> Map[String, String] {
   parts["tool.buttonLabel"] = "text-xs text-foreground checked:font-bold checked:text-primary disabled:text-muted-foreground"
   // SegmentedControl & SearchField
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-border-soft bg-panel"
-  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40"
+  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 transition-colors duration-150"
   parts["segment.label"] = "text-xs text-muted-foreground checked:font-bold checked:text-foreground selected:font-bold selected:text-foreground"
   parts["segment.count"] = "text-xs text-muted-foreground"
   parts["search.row"] = "flex-1 h-(--control-h-sm) flex-row items-center gap-2 min-w-0"
@@ -368,8 +372,8 @@ fn holt_kit_shadcn_parts() -> Map[String, String] {
   parts["field.single"] = "w-full h-9 px-3 justify-center rounded-(--radius-control) corner-round bg-field border-(length:--border-w-control) border-input text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-ring"
   parts["field.multi"] = "w-full h-[72px] px-3 py-2 rounded-(--radius-control) corner-round bg-field border-(length:--border-w-control) border-input text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-ring"
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-(--radius-control) corner-round border-(length:--border-w-control) border-border bg-elevated"
-  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-round bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40"
-  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md"
+  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-round bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 transition-colors duration-150"
+  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
   parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md"
   parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md"
   parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md"
@@ -453,9 +457,9 @@ fn holt_kit_eightbit_parts() -> Map[String, String] {
   parts["breadcrumb.label.idle"] = "text-xs text-muted-foreground font-mono"
   parts["stepper.control"] = "rounded-none corner-square border-2 font-mono"
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-none corner-square border-2 border-border bg-panel font-mono"
-  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-none corner-square bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 font-mono"
+  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-none corner-square bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 font-mono transition-colors duration-150"
   parts["segment.label"] = "text-xs font-mono text-muted-foreground checked:font-bold checked:text-foreground selected:font-bold selected:text-foreground"
-  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono"
+  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono transition-all duration-200"
   parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono"
   parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono"
   parts["tooltip.panel"] = "px-2.5 py-1.5 flex-row items-center rounded-none corner-square bg-elevated border-2 border-border shadow-(--shadow-control) font-mono"
@@ -469,10 +473,10 @@ fn holt_kit_eightbit_parts() -> Map[String, String] {
   parts["otp.slot"] = "w-9 h-10 items-center justify-center rounded-none corner-square bg-card border-2 border-border text-center text-sm font-mono font-bold text-foreground focus:border-primary"
   parts["calendar.root"] = "w-[264px] flex-col gap-2 p-3 rounded-none corner-square bg-card border-2 border-border shadow-(--shadow-card) font-mono"
   parts["tabs.track"] = "inline-flex flex-row items-center gap-1 p-1 rounded-none corner-square border-2 border-border-soft bg-panel font-mono"
-  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-40 rounded-none corner-square font-mono"
+  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-40 rounded-none corner-square font-mono transition-colors duration-150"
   parts["tab.label"] = "text-xs font-medium text-muted-foreground selected:font-semibold selected:text-foreground font-mono"
-  parts["dialog.panel"] = "w-full max-w-md p-6 rounded-none corner-square bg-popover text-popover-foreground border-2 border-border shadow-(--shadow-card) flex flex-col gap-4 font-mono"
-  parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card rounded-none corner-square border-2 border-border shadow-(--shadow-card) font-mono"
+  parts["dialog.panel"] = "w-full max-w-md p-6 rounded-none corner-square bg-popover text-popover-foreground border-2 border-border shadow-(--shadow-card) flex flex-col gap-4 font-mono transition-all duration-200"
+  parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card rounded-none corner-square border-2 border-border shadow-(--shadow-card) font-mono transition-all duration-200"
   parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-none corner-square bg-card border-2 border-border shadow-(--shadow-card) font-mono"
   parts["kbd.root"] = "h-6 px-2 flex-row items-center justify-center rounded-none corner-square border-2 border-border bg-panel font-mono"
   parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between rounded-none corner-square bg-elevated border-2 border-border hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring font-mono"

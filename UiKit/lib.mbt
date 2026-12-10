@@ -6,6 +6,7 @@
 ///|
 pub using @recipes {
   type KitPreset,
+  type SemanticPalette,
   kit_all_presets,
   kit_default_parts,
   kit_shadcn_parts,
@@ -14,6 +15,19 @@ pub using @recipes {
   kit_design_system_by_name,
   with_kit_parts,
   part_class,
+  active_design_system,
+  active_design_system_peek,
+  set_active_design_system,
+  active_dark,
+  active_dark_peek,
+  set_active_dark,
+  active_window_active,
+  active_window_active_peek,
+  set_active_window_active,
+  reset_active_theme,
+  active_part_class,
+  kit_default_palette,
+  resolve_kit_palette,
 }
 
 ///|
@@ -91,7 +105,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.4.11"
+  "0.5.0"
 }
 
 ///|
@@ -182,7 +196,7 @@ fn[Msg, R] styled_text(
 /// `size`: `"sm"|"md"|"lg"|"icon"`).
 pub fn[Msg, R] button(
   label : String,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   variant~ : String = "primary",
   size~ : String = "md",
   disabled~ : Bool = false,
@@ -246,7 +260,7 @@ pub fn[Msg, R] button(
 /// Portable styled Badge (`tone`: `"neutral"|"primary"|"info"|"success"|"warning"|"destructive"|"secondary"|"outline"|"success-soft"|"warning-soft"|"destructive-soft"|"info-soft"`, optional leading status dot).
 pub fn[Msg, R] badge(
   label : String,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   tone~ : String = "neutral",
   dot~ : Bool = false,
   label_class~ : String = "",
@@ -271,7 +285,7 @@ pub fn[Msg, R] badge(
 /// Portable styled Card surface with optional title and detail subtitle.
 pub fn[Msg, R] card(
   children : ArrayView[@ui.ViewNode[Msg, R]],
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   title~ : String = "",
   detail~ : String = "",
   extra_class~ : String = "",
@@ -300,7 +314,7 @@ pub fn[Msg, R] card(
 /// Portable styled Switch toggle.
 pub fn[Msg, R] switch_toggle(
   checked~ : Bool,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   disabled~ : Bool = false,
   label~ : String = "",
   on_toggle? : Msg,
@@ -343,7 +357,7 @@ pub fn[Msg, R] switch_toggle(
 pub fn[Msg, R] checkbox(
   checked~ : Bool,
   label~ : String,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   disabled~ : Bool = false,
   on_toggle? : Msg,
   label_class~ : String = "",
@@ -399,7 +413,7 @@ pub fn[Msg, R] checkbox(
 pub fn[Msg, R] tabs(
   items : ArrayView[(String, String)],
   active~ : String,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
   testid? : String,

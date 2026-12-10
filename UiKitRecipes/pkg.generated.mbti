@@ -8,9 +8,25 @@ import {
 }
 
 // Values
+pub fn active_dark() -> Bool
+
+pub fn active_dark_peek() -> Bool
+
+pub fn active_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn active_design_system_peek() -> @TailwindTokens.DesignSystemSpec
+
+pub fn active_part_class(String, extra? : String, design? : @TailwindTokens.DesignSystemSpec?) -> String
+
+pub fn active_window_active() -> Bool
+
+pub fn active_window_active_peek() -> Bool
+
 pub fn compile_part(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> @Tailwind.CompiledClassList
 
 pub fn kit_all_presets() -> Array[KitPreset]
+
+pub fn kit_default_palette() -> SemanticPalette
 
 pub fn kit_default_parts() -> Map[String, String]
 
@@ -25,6 +41,18 @@ pub fn kit_shadcn_parts() -> Map[String, String]
 pub fn kit_workbench_parts() -> Map[String, String]
 
 pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
+
+pub fn reset_active_theme() -> Unit
+
+pub fn resolve_kit_palette(SemanticPalette?) -> SemanticPalette
+
+pub fn resolve_semantic_palette_for_spec(@TailwindTokens.DesignSystemSpec, Bool) -> SemanticPalette
+
+pub fn set_active_dark(Bool) -> Unit
+
+pub fn set_active_design_system(@TailwindTokens.DesignSystemSpec) -> Unit
+
+pub fn set_active_window_active(Bool) -> Unit
 
 pub fn with_kit_parts(@TailwindTokens.DesignSystemSpec) -> @TailwindTokens.DesignSystemSpec
 
@@ -43,6 +71,22 @@ pub(all) enum KitPreset {
   WinUI3
 }
 pub fn KitPreset::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SemanticPalette {
+  canvas : UInt32
+  surface : UInt32
+  panel : UInt32
+  raised : UInt32
+  label : UInt32
+  muted : UInt32
+  accent : UInt32
+  inactive_accent : UInt32
+  on_accent : UInt32
+  border : UInt32
+  danger : UInt32
+  success : UInt32
+}
 
 // Type aliases
 

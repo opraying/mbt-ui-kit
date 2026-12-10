@@ -1,0 +1,509 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitReactive"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/fabric/Fabric",
+  "opraying/reactive/Reactive",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-kit/UiKitBehaviors",
+  "opraying/ui-kit/UiKitRecipes",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Msg, R] accordion_item(String, @Reactive.Signal[Bool], () -> @Ui.ViewNode[Msg, R], id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] alert_dialog(@Reactive.Signal[Bool], title~ : String, description? : String, confirm_label? : String, cancel_label? : String, destructive? : Bool, close_on_backdrop? : Bool, on_confirm? : (() -> Unit)?, on_cancel? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn all_emoji_categories() -> Array[EmojiCategory]
+
+pub fn append_terminal_line(Array[TerminalLine], TerminalLine, max_lines? : Int32) -> Array[TerminalLine]
+
+pub fn[Msg, R] aspect_ratio_box(ratio? : AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] avatar(String, size? : Double, bg? : UInt32?, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] avatar_group(Array[AvatarItem], max_visible? : Int32, size? : Double, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] badge(String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] breadcrumb_bar(Array[(String, () -> Unit)], id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] calendar_grid(@Reactive.Signal[@UiKitBehaviors.CalDate], palette? : @UiKitRecipes.SemanticPalette?, on_select? : ((@UiKitBehaviors.CalDate) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] callout(String, String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] card(title? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] carousel(Array[() -> @Ui.ViewNode[Msg, R]], @Reactive.Signal[Int32], looping? : Bool, show_dots? : Bool, on_change? : ((Int32) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
+
+pub fn[Msg, R] checkbox(String, @Reactive.Signal[Bool], on_change? : ((Bool) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] chip(String, selected? : Bool, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn clamp_number(Double, min? : Double?, max? : Double?) -> Double
+
+pub fn code_tone_color(CodeTone, @UiKitRecipes.SemanticPalette) -> UInt32
+
+pub fn[Msg, R] collapsible(String, @Reactive.Signal[Bool], () -> @Ui.ViewNode[Msg, R], subtitle? : String, disabled? : Bool, on_change? : ((Bool) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] collapsing_header(String, @Reactive.Signal[Double], subtitle? : String, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double, trailing? : Array[@Ui.ViewNode[Msg, R]], palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn collapsing_header_height(Double, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double) -> Double
+
+pub fn collapsing_header_progress(Double, collapse_range? : Double) -> Double
+
+pub fn[Msg, R] color_picker(@Reactive.Signal[UInt32], swatches? : Array[UInt32], palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((UInt32) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] combobox(@UiKitBehaviors.ComboboxState, placeholder? : String, palette? : @UiKitRecipes.SemanticPalette?, on_select? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] command_palette(@UiKitBehaviors.CommandPaletteState, @Reactive.Signal[Bool], on_execute? : ((@UiKitBehaviors.CommandItem) -> Unit)?, palette? : @UiKitRecipes.SemanticPalette?, placeholder? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_box(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_canvas(Int32, Int32, class? : String, rgba? : (Int32, Int32, Bytes)?, canvas2d_ops? : String, extra_props? : Array[(String, String)], on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_col(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_dyn_text(() -> String, class? : String, id? : String, color? : UInt32?, bg? : UInt32?) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_input(value? : String, placeholder? : String, class? : String, id? : String, disabled? : Bool, on_input? : ((String) -> Unit)?, on_submit? : ((String) -> Unit)?, value_fn? : (() -> String)?) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_pressable(class? : String, id? : String, testid? : String, key? : String, role? : String, disabled? : Bool, accessibility_label? : String?, bg? : UInt32?, width? : Double?, height? : Double?, on_click? : (() -> Unit)?, on_click_msg? : Msg, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_row(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_scroll(class? : String, id? : String, height? : Double?, bg? : UInt32?, on_scroll? : ((Double, Double) -> Unit)?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_text(String, class? : String, id? : String, color? : UInt32?, bg? : UInt32?) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] comp_with_click(@Ui.ViewBuilder[Msg, R], Bool, (() -> Unit)?, Msg?) -> @Ui.ViewBuilder[Msg, R]
+
+pub fn[Msg, R] comp_with_identity(@Ui.ViewBuilder[Msg, R], String, String?, String?) -> @Ui.ViewBuilder[Msg, R]
+
+pub fn compute_submenu_flip(@UiKitBehaviors.OverlayRect, submenu_w~ : Double, submenu_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, preferred? : @UiKitBehaviors.OverlaySide, offset? : Double, margin? : Double) -> SubmenuFlipResult
+
+pub fn[Msg, R] context_menu(@Reactive.Signal[Bool], anchor_rect~ : () -> @UiKitBehaviors.OverlayRect?, items~ : Array[MenuEntry], target~ : @Ui.ViewNode[Msg, R], palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] data_table(@UiKitBehaviors.TableColumns, () -> Array[DataTableRow], selection? : @UiKitBehaviors.TableSelectionState?, row_height? : Double, viewport_height? : Double, palette? : @UiKitRecipes.SemanticPalette?, on_sort? : ((String?, @UiKitBehaviors.SortDir?) -> Unit)?, on_row_click? : ((Int32, DataTableRow) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] date_picker(@Reactive.Signal[@UiKitBehaviors.CalDate], palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((@UiKitBehaviors.CalDate) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn default_emoji_catalog() -> Array[EmojiItem]
+
+pub fn[Msg, R] divider(id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn emoji_category_id(EmojiCategory) -> String
+
+pub fn emoji_category_label(EmojiCategory) -> String
+
+pub fn[Msg, R] emoji_picker(items? : Array[EmojiItem], initial_recent? : Array[String], selected? : @Reactive.Signal[String]?, placeholder? : String, on_select? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn filter_emojis(Array[EmojiItem], EmojiCategory, String) -> Array[EmojiItem]
+
+pub fn format_number_text(Double) -> String
+
+pub fn[Msg, R] glass_card(title? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] hover_card(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], title~ : String, description~ : String, placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] key_value_table(Array[(String, String)], id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn kit_bg_class(UInt32?) -> String
+
+pub fn[Msg, R] kit_button(String, variant? : ButtonVariant, size? : ButtonSize, disabled? : Bool, on_click? : (() -> Unit)?, on_press? : Msg, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn kit_default_palette() -> @UiKitRecipes.SemanticPalette
+
+pub fn kit_hex6(UInt32) -> String
+
+pub fn kit_merge_cls(String, String) -> String
+
+pub fn kit_text_color_class(UInt32?) -> String
+
+pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Reactive.Signal[Double]?, state? : LazyGridState?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] link_view(String, href? : String, kind? : LinkKind, disabled? : Bool, current? : Bool, on_press? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
+
+pub fn[Msg, R] menu_popup(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], items~ : Array[MenuEntry], placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn menu_separator() -> MenuEntry
+
+pub fn menu_submenu(String, String, Array[MenuEntry]) -> MenuEntry
+
+pub fn[Msg, R] menubar(Array[MenubarMenu], active_menu? : @Reactive.Signal[String]?, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] modal_dialog(@Reactive.Signal[Bool], title~ : String, body~ : () -> @Ui.ViewNode[Msg, R], on_close? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn normalize_role(String) -> String
+
+pub fn[Msg, R] number_input(@Reactive.Signal[Double], min? : Double?, max? : Double?, step? : Double, label? : String, disabled? : Bool, on_change? : ((Double) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] number_roller(@Reactive.Signal[Int32], prefix? : String, suffix? : String, grouping? : Bool, slot_height? : Double, font_size? : Double, ease_cls? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn number_roller_digit_offset_y(Char, Double) -> Double
+
+pub fn number_roller_format(Int32, prefix? : String, suffix? : String, grouping? : Bool) -> String
+
+pub fn number_roller_slots(String) -> Array[String]
+
+pub fn[Msg, R] object_inspector(@UiKitBehaviors.ObjectValue, @Reactive.Signal[Array[String]], query? : String, limit? : Int32, hide_root? : Bool, on_copy_path? : (String) -> Unit, on_load_lazy? : (String) -> Unit, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] otp_input(@UiKitBehaviors.OtpState, palette? : @UiKitRecipes.SemanticPalette?, on_complete? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
+
+pub fn[T : Eq] owned_signal(T) -> @Reactive.Signal[T]
+
+pub fn[T] owned_signal_with(T, same~ : (T, T) -> Bool) -> @Reactive.Signal[T]
+
+pub fn[Msg, R] pagination(@Reactive.Signal[Int32], Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((Int32) -> Unit)?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn pagination_tokens(Int32, Int32, visible_pages? : Int32) -> Array[PaginationToken]
+
+pub fn parse_ansi_terminal_line(String, default_tone? : TerminalTone) -> TerminalLine
+
+pub fn parse_number_text(String) -> Double?
+
+pub fn part_class(String, extra? : String, design? : @TailwindTokens.DesignSystemSpec?) -> String
+
+pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
+
+pub fn[Msg, R] popover(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], content~ : () -> @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, match_anchor_width? : Bool, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] progress_bar(() -> Double, max? : Double, label? : String, tone? : Tone, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] progress_ring(() -> Double, max? : Double, size? : Int32, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
+
+pub fn[Msg, R] radio_group(Array[(String, String)], @Reactive.Signal[String], direction? : String, on_change? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] reactive_dyn(() -> @Ui.ViewNode[Msg, R], key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] reactive_scoped(() -> @Ui.ViewNode[Msg, R], key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] reactive_show(() -> Bool, () -> @Ui.ViewNode[Msg, R], key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[T] reorder_array(Array[T], Int32, Int32) -> Array[T]
+
+pub fn[T, Msg, R] reorderable_list(() -> Array[T], render~ : (T, Int32, Bool) -> @Ui.ViewNode[Msg, R], on_reorder~ : (Int32, Int32) -> Unit, controller? : ReorderController?, item_height? : Double, spacing? : Double, disabled_indices? : Array[Int32], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn resolve_kit_palette(@UiKitRecipes.SemanticPalette?) -> @UiKitRecipes.SemanticPalette
+
+pub fn[Msg, R] secure_field(@Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool]?, on_change? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] segmented_control(Array[(String, String)], @Reactive.Signal[String], palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] select_dropdown(Array[@UiKitBehaviors.SelectOption], @Reactive.Signal[String], placeholder? : String, palette? : @UiKitRecipes.SemanticPalette?, open? : @Reactive.Signal[Bool]?, on_change? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] sheet_panel(@Reactive.Signal[Bool], title? : String, side? : SheetSide, body~ : () -> @Ui.ViewNode[Msg, R], close_on_backdrop? : Bool, on_close? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] shortcut_sheet(@Reactive.Signal[Bool], Array[ShortcutEntry], title? : String, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] slider_bar(String, @Reactive.Signal[Double], min? : Double, max? : Double, step? : Double, palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((Double) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] spinner(label? : String, size? : Int32, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] stat_card(String, () -> String, accent? : UInt32?, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] stepper_control(@Reactive.Signal[Int32], min? : Int32, max? : Int32, step? : Int32, label? : String, palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((Int32) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] switch_control(String, @Reactive.Signal[Bool], on_change? : ((Bool) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] tabs_bar(Array[(String, String)], @Reactive.Signal[Int32], id? : String, on_change? : ((Int32) -> Unit)?) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] terminal_view(@Reactive.Signal[Array[TerminalLine]], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : ((String) -> Unit)?, on_clear? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] text_area(@Reactive.Signal[String], label? : String, placeholder? : String, rows? : Int32, max_length? : Int32?, error_text? : () -> String?, palette? : @UiKitRecipes.SemanticPalette?, on_input? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] time_field(@Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? : Bool, palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((@UiKitBehaviors.TimeOfDay) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toast_banner(@Reactive.Signal[Bool], message~ : () -> String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toggle_group(Array[ToggleItem], @Reactive.Signal[Array[String]], multiple? : Bool, disabled? : Bool, palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((Array[String]) -> Unit)?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] token_field(@UiKitBehaviors.ComboboxState, placeholder? : String, palette? : @UiKitRecipes.SemanticPalette?, on_change? : ((Array[String]) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn tone_part_key(Tone) -> String
+
+pub fn tone_surface_class(Tone) -> String
+
+pub fn[Msg, R] tooltip(String, trigger~ : @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool]?, group? : @UiKitBehaviors.TooltipGroup?, placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[T, Msg, R] tree_view(() -> Array[@UiKitBehaviors.TreeItem[T]], @Reactive.Signal[String?], expanded_ids? : @Reactive.Signal[Array[String]]?, query? : () -> String, palette? : @UiKitRecipes.SemanticPalette?, on_select? : ((@UiKitBehaviors.TreeFlatRow[T]) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn value_kind_tone(@UiKitBehaviors.ValueKind) -> CodeTone
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AspectRatio {
+  Ratio16x9
+  Ratio4x3
+  Ratio1x1
+  Custom(Double)
+}
+pub fn AspectRatio::value(Self) -> Double
+
+pub(all) struct AvatarItem {
+  initials : String
+  bg : UInt32?
+}
+pub fn AvatarItem::new(String, bg? : UInt32?) -> Self
+
+#derive(Eq)
+pub(all) enum ButtonSize {
+  Sm
+  Md
+  Lg
+}
+
+#derive(Eq)
+pub(all) enum ButtonVariant {
+  Primary
+  Secondary
+  Outline
+  Ghost
+  Destructive
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CodeTone {
+  Plain
+  Keyword
+  Literal
+  Str
+  Num
+  Comment
+  TypeName
+  Punctuation
+}
+
+pub(all) struct DataTableRow {
+  id : String
+  cells : Array[String]
+}
+pub fn DataTableRow::new(String, Array[String]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EmojiCategory {
+  Smileys
+  Gestures
+  Objects
+  Symbols
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmojiItem {
+  glyph : String
+  name : String
+  category : EmojiCategory
+  keywords : Array[String]
+}
+pub fn EmojiItem::new(String, String, EmojiCategory, keywords? : Array[String]) -> Self
+
+pub(all) struct LazyGridConfig {
+  columns : Int32
+  min_cell_width : Double
+  col_spacing : Double
+  row_spacing : Double
+  cell_height : Double
+  overscan : Double
+  padding_start : Double
+  padding_end : Double
+}
+pub fn LazyGridConfig::new(columns? : Int32, min_cell_width? : Double, col_spacing? : Double, row_spacing? : Double, cell_height? : Double, overscan? : Double, padding_start? : Double, padding_end? : Double) -> Self
+pub fn LazyGridConfig::to_grid_geometry(Self, Double) -> @Fabric.GridGeometry
+
+pub struct LazyGridState {
+  config : LazyGridConfig
+  vlist : @Fabric.VirtualListState
+  mut container_width : Double
+}
+pub fn LazyGridState::content_height(Self) -> Double
+pub fn LazyGridState::effective_columns(Self) -> Int32
+pub fn LazyGridState::grid_row_start(Self, Int32) -> Int32
+pub fn LazyGridState::hit_index_at(Self, Double, Double) -> Int32?
+pub fn LazyGridState::item_offset(Self, Int32) -> Double
+pub fn LazyGridState::item_rect(Self, Int32) -> @Fabric.Rect
+pub fn LazyGridState::new(list_id? : Int32, count? : Int32, config? : LazyGridConfig, container_width? : Double) -> Self
+pub fn LazyGridState::set_container_width(Self, Double) -> Int32
+pub fn LazyGridState::set_count(Self, Int32) -> Unit
+pub fn LazyGridState::visible_window(Self, Double, Double) -> LazyGridWindow?
+
+pub(all) struct LazyGridWindow {
+  first : Int32
+  last : Int32
+  columns : Int32
+  cell_width : Double
+  content_height : Double
+  top_spacer : Double
+  bottom_spacer : Double
+  row_count : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LinkKind {
+  Inline
+  Route
+  External
+}
+
+pub(all) enum MenuEntry {
+  Action(id~ : String, label~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
+  Separator
+  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry])
+}
+
+pub(all) struct MenubarMenu {
+  id : String
+  label : String
+  items : Array[MenuEntry]
+}
+pub fn MenubarMenu::new(String, String, Array[MenuEntry]) -> Self
+
+pub struct OverlayStackController {
+  // private fields
+}
+pub fn OverlayStackController::depth(Self) -> Int32
+pub fn OverlayStackController::handle_escape(Self) -> Bool
+pub fn OverlayStackController::is_outside_press_armed(Self) -> Bool
+pub fn OverlayStackController::is_top(Self, String) -> Bool
+pub fn OverlayStackController::new() -> Self
+pub fn OverlayStackController::on_pointer_down_outside(Self, Bool, window_x? : Double, window_y? : Double, ctrl_click? : Bool) -> Unit
+pub fn OverlayStackController::on_pointer_up_outside(Self, Bool, window_x? : Double, window_y? : Double) -> Bool
+pub fn OverlayStackController::push(Self, String, close_on_escape? : Bool, on_close? : () -> Unit) -> Unit
+pub fn OverlayStackController::remove(Self, String) -> Unit
+pub fn OverlayStackController::top_id(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PaginationToken {
+  Page(Int32)
+  Ellipsis
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReorderCommit {
+  from_index : Int32
+  to_index : Int32
+}
+
+pub struct ReorderController {
+  mut item_count : Int32
+  item_extent : Double
+  spacing : Double
+  drag_threshold : Double
+  edge_scroll_zone : Double
+  max_edge_scroll_speed : Double
+  mut disabled_indices : Array[Int32]
+  mut bounds_lo : Int32
+  mut bounds_hi : Int32
+  mut phase : ReorderPhase
+  mut start_x : Double
+  mut start_y : Double
+  mut display_order : Array[Int32]
+  mut edge_scroll_velocity : Double
+}
+pub fn ReorderController::begin_drag(Self, Int32, start_x? : Double, start_y? : Double) -> Bool
+pub fn ReorderController::cancel(Self) -> Bool
+pub fn ReorderController::commit(Self) -> ReorderCommit?
+pub fn ReorderController::display_order(Self) -> Array[Int32]
+pub fn ReorderController::drag_offset(Self) -> (Double, Double)
+pub fn ReorderController::dragged_current(Self) -> Int32?
+pub fn ReorderController::dragged_from(Self) -> Int32?
+pub fn ReorderController::edge_scroll_velocity(Self) -> Double
+pub fn ReorderController::is_dragging(Self) -> Bool
+pub fn ReorderController::legal_bounds(Self) -> (Int32, Int32)
+pub fn ReorderController::move_by_step(Self, Int32) -> Bool
+pub fn ReorderController::new(item_count? : Int32, item_extent? : Double, spacing? : Double, drag_threshold? : Double, edge_scroll_zone? : Double, max_edge_scroll_speed? : Double, disabled_indices? : Array[Int32]) -> Self
+pub fn ReorderController::phase(Self) -> ReorderPhase
+pub fn ReorderController::set_disabled_indices(Self, Array[Int32]) -> Unit
+pub fn ReorderController::set_item_count(Self, Int32) -> Unit
+pub fn ReorderController::update_drag(Self, Double, Double, viewport_y? : Double, viewport_h? : Double) -> Bool
+pub fn ReorderController::visual_offset_for(Self, Int32) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ReorderPhase {
+  Idle
+  Armed(index~ : Int32, start_x~ : Double, start_y~ : Double)
+  Dragging(from_index~ : Int32, current_index~ : Int32, dx~ : Double, dy~ : Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SheetSide {
+  Left
+  Right
+  Bottom
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShortcutEntry {
+  keys : String
+  description : String
+  group : String
+}
+pub fn ShortcutEntry::new(String, String, group? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SubmenuFlipResult {
+  placement : @UiKitBehaviors.OverlaySide
+  x : Double
+  y : Double
+  flipped : Bool
+  growth_origin_x : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalLine {
+  text : String
+  tone : TerminalTone
+}
+pub fn TerminalLine::new(String, tone? : TerminalTone) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TerminalTone {
+  Info
+  Success
+  Warn
+  Error
+  Dim
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ToggleItem {
+  id : String
+  label : String
+  disabled : Bool
+}
+pub fn ToggleItem::new(String, String, disabled? : Bool) -> Self
+
+#derive(Eq)
+pub(all) enum Tone {
+  Neutral
+  Info
+  Success
+  Warning
+  Danger
+}
+
+// Type aliases
+pub using @UiKitBehaviors {type OverlayRect as AnchorRect}
+
+pub using @UiKitBehaviors {type OverlayAlign}
+
+pub using @UiKitBehaviors {type OverlayPlacement}
+
+pub using @UiKitBehaviors {type OverlayRect}
+
+pub using @UiKitBehaviors {type OverlaySide}
+
+pub using @UiKitRecipes {type SemanticPalette}
+
+// Traits

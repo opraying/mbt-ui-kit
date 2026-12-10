@@ -7,7 +7,7 @@
 /// Breadcrumb trail (`items`: `(id, label)` pairs; last item renders as current page).
 pub fn[Msg, R] breadcrumb(
   items : ArrayView[(String, String)],
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_navigate? : (String) -> Msg,
   separator_text~ : String = "/",
   extra_class~ : String = "",
@@ -59,7 +59,7 @@ pub fn[Msg, R] breadcrumb(
 pub fn[Msg, R] pagination(
   page~ : Int32,
   total_pages~ : Int32,
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_page? : (Int32) -> Msg,
   extra_class~ : String = "",
   key? : String,
@@ -98,7 +98,7 @@ pub fn[Msg, R] empty_state(
   title~ : String,
   detail~ : String = "",
   action? : @ui.ViewNode[Msg, R],
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
@@ -128,7 +128,7 @@ pub fn[Msg, R] combobox(
   selected~ : String = "",
   open~ : Bool = false,
   placeholder~ : String = "Search…",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_query? : (String) -> Msg,
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
@@ -205,7 +205,7 @@ pub fn[Msg, R] command_palette(
   query~ : String = "",
   highlighted~ : String = "",
   placeholder~ : String = "Type a command…",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_query? : (String) -> Msg,
   on_select? : (String) -> Msg,
   on_dismiss? : Msg,
@@ -257,7 +257,7 @@ pub fn[Msg, R] data_table(
   columns : ArrayView[DataTableColumn],
   rows : ArrayView[DataTableRow],
   selected_id~ : String = "",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_sort? : (String) -> Msg,
   on_select_row? : (String) -> Msg,
   extra_class~ : String = "",
@@ -332,7 +332,7 @@ pub(all) struct TreeViewRow {
 pub fn[Msg, R] tree_view(
   rows : ArrayView[TreeViewRow],
   selected_id~ : String = "",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_toggle? : (String) -> Msg,
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
@@ -391,7 +391,7 @@ pub fn[Msg, R] tree_view(
 pub fn[Msg, R] split_view(
   leading : @ui.ViewNode[Msg, R],
   trailing : @ui.ViewNode[Msg, R],
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   extra_class~ : String = "",
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
@@ -418,7 +418,7 @@ pub fn[Msg, R] sidebar_shell(
   sections : ArrayView[SidebarNavSection],
   main : @ui.ViewNode[Msg, R],
   active_id~ : String = "",
-  design~ : @tw.DesignSystemSpec = kit_design_system(Default),
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_select? : (String) -> Msg,
   extra_class~ : String = "",
   key? : String,
