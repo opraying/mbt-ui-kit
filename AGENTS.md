@@ -1,6 +1,6 @@
 # ui-kit (`mbt-ui-kit`)
 
-`opraying/ui-kit` (`native+js`, zero platform FFI) is headless behaviors, component specs, part recipes, and portable `@Ui.ViewNode` components. It depends on `opraying/ui`, `tailwind`, `fabric`, `reactive`, and `colors`.
+`opraying/ui-kit` (`0.5.2`, `native+js`, zero platform FFI) provides headless behaviors, component specs, 236-key design-system part recipes + ambient theme context, headless base primitives, and portable `UiKit` / `UiKitReactive` components. It depends only on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.9`, `opraying/fabric@0.5.19`, `opraying/reactive@0.1.4`, and `opraying/ui@0.5.3`.
 
 ## Layout
 
@@ -8,18 +8,20 @@
 | --- | --- |
 | `UiKitBehaviors/` | Headless interaction state machines |
 | `UiKitSpec/` | `ComponentSpec`, slots, and `AgentBridge` |
-| `UiKitRecipes/` | Design-system part recipes |
-| `UiKit/` | Public entry and portable components |
+| `UiKitRecipes/` | 236-key part recipes SSOT, ambient theme context (`theme_context.mbt`), 8 presets |
+| `UiKitBase/` | Portable headless primitives (`ui:*` tags, migrated from retired `holt/ui/base`) |
+| `UiKit/` | Public entry and stateless `@Ui.ViewNode` components |
+| `UiKitReactive/` | Full `@Reactive.Signal` portable component library |
 | `UiKitCodegen/` | Recipe helpers |
 | `examples/` | Smoke examples |
-| `staging/` | Import snapshots, excluded from the build by `.moonignore` |
 | `scripts/` | `ci.sh`, `check-fmt.sh`, `check-version.sh` |
 | `README.md`, `CHANGELOG.md` | Introduction and release notes. Design notes are in `mbt-platforms/mbt-ui-kit/DESIGN.md` |
 
 ## Invariants
 
-- **Zero platform FFI**: No `extern "C"` / `extern "js"` and no host SDK imports. Both targets must pass.
-- **Recipes stay semantic**: Part classes come from `opraying/tailwind`. Do not hardcode RGB in recipes.
+- **Zero platform FFI & clean dependencies**: No `extern "C"` / `extern "js"`, no host SDK imports, and zero dependency on `opraying/ui-host`, `opraying/ui-native`, or `holt`. Both targets (`native` and `js`) must pass.
+- **Recipes & tokens stay semantic**: Part classes come from `opraying/tailwind@0.5.9` with semantic tokens (`text-foreground`, `bg-card`, `border-border`, `bg-primary`, `text-muted-foreground`) and valid `px` units (`[12px]`). Do not hardcode RGB in recipes or default-palette components.
+- **Token-driven Signature Style physics**: `UiKitRecipes/design_parts.mbt` `btn_common` must never hardcode `active:scale-*` or `transition-all`; keep lift/press physics driven by tokens in `UiKit/lib.mbt`.
 - **Single-process checking & loop bans**: `./scripts/ci.sh` runs one native test pass and one js test pass. Do not loop `moon check` per package and do not delete `_build` first.
 - **No machine-local paths or credentials**: Resolve tools via `PATH` and `MOON_HOME`.
 

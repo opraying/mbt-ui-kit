@@ -1,19 +1,18 @@
 # opraying/ui-kit
 
-Zero-FFI, dual-target (`native + js`) headless UI behaviors, `ui-sdk.dev`-inspired Primitive Spec & Agent Bridge, 236-key `DesignSystemSpec` part recipes, and portable component kit shared by **Holt** (Native / TS / mbt-js), **`opraying/ui-native`**, and **Design System Studio**.
+Zero-FFI, dual-target (`native + js`) headless UI behaviors, `ui-sdk.dev`-inspired Primitive Spec & Agent Bridge, 236-key `DesignSystemSpec` part recipes & ambient theme context, headless `UiKitBase` primitives, and portable `UiKit` / `UiKitReactive` component kits shared by **Holt** (`verx/base`, `holt/ui/components`, `holt/core/style/theme`), **`opraying/ui-native`**, and **Design System Studio** (`opraying/design-studio`).
 
 ## Package Architecture
 
 | Package | Responsibility |
 | :--- | :--- |
-| **`UiKitBehaviors`** | Ring-0 pure headless interaction state machines (16 controllers ported from `holt/ui/base/state`: `Combobox`, `Command`, `Date`, `Dock`, `MenuAim`, `ObjectModel`, `Otp`, `Select`, `Sidebar`, `Split`, `TableAxis`, `TableColumns`, `TableSelection`, `Tooltip`, `Tree`, `ColorModel`). |
+| **`UiKitBehaviors`** | Ring-0 pure headless interaction state machines (`Combobox`, `Command`, `Date`, `Dock`, `MenuAim`, `ObjectModel`, `Otp`, `Select`, `Sidebar`, `Split`, `TableAxis`, `TableColumns`, `TableSelection`, `Tooltip`, `Tree`, `ColorModel`). |
 | **`UiKitSpec`** | Framework-agnostic `ComponentSpec`, `PropSpec`, `EventSpec`, `SlotSpec`, `ComponentMeta` (`role`, `states`, `focusable`, `native_widget`), and `ui-sdk.dev`-inspired `AgentBridge` (`snapshot()` / `act()` / `query()` with `ActionSource::{User, Agent, Programmatic}`). |
-| **`UiKitRecipes`** | 236-key component part recipes SSOT (ported from `holt/core/style/design_parts.mbt`) bound to `opraying/tailwind@0.5.0` (`default`, `shadcn`, `8bit`, 5 Signature Styles, and 4 HOLT Families) — 100% semantic Tailwind classes, zero hardcoded RGB. |
-| **`UiKit`** | Unified public entrypoint (`version()`, preset re-exports) and portable `@Ui.ViewNode` components (`button`, `badge`, `card`, `switch_toggle`, `checkbox`, `tabs`, …) emitting `data-slot`, `data-state`, ARIA roles, and `DesignSystemSpec`-resolved Tailwind classes. |
-
-## Initial Holt Source Staging
-
-`staging/holt-import/` holds the unmodified initial snapshot of `holt/core/element`, `holt/ui/base`, `holt/ui/components`, `holt/ui/icons`, and `holt/guest/ui/default/src/kit` (excluded from builds via `.moonignore`) for incremental decoupling and migration into `UiKitBehaviors` / `UiKitSpec` / `UiKitRecipes` / `UiKit`.
+| **`UiKitRecipes`** | 236-key component part recipes SSOT (`design_parts.mbt`) + `theme_context.mbt` (12-field `SemanticPalette`, ambient `active_design_system*`/`active_dark*`/`active_window_active*`, `resolve_kit_palette`) bound to `opraying/tailwind@0.5.9` (`Default`, `Shadcn`, `8-bit`, 5 Signature Styles, and 4 HOLT Families) — 100% semantic Tailwind classes, token-driven Signature Style `btn_common` physics, and valid `px` units. |
+| **`UiKitBase`** | Headless accessible primitives migrated from retired `holt/ui/base` using canonical `"ui:*"` tags (`zero` FFI, `zero` host/ui-native/Holt dependencies). |
+| **`UiKit`** | Unified public entrypoint (`version()`, preset re-exports) and stateless `@Ui.ViewNode` components (`button`, `badge`, `card`, `switch_toggle`, `checkbox`, `tabs`, …) emitting `data-slot`, `data-state`, ARIA roles, and token-driven lift/press physics (`UiKit/lib.mbt`). |
+| **`UiKitReactive`** | Full portable `@Reactive.Signal` component library (22+ component modules migrated from Holt) using semantic Tailwind tokens (`text-foreground`, `bg-card`, `border-border`, `bg-primary`, `text-muted-foreground`) and `px` lengths. |
+| **`UiKitCodegen`** | Recipe pack & codegen helpers. |
 
 ## Verification
 
