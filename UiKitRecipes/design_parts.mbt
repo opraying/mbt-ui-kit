@@ -65,7 +65,7 @@ fn holt_kit_default_parts() -> Map[String, String] {
   parts["tone.title.warning"] = "text-warning"
   parts["tone.title.danger"] = "text-destructive"
   // Buttons: all sizes (sm | md | lg | icon) x all variants with Signature-Style tokens
-  let btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 transition-all duration-150 active:scale-[0.98]"
+  let btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
   let btn_sizes : Array[(String, String, String)] = [
     ("sm", "h-7 px-3", "text-xs"),
     ("md", "h-9 px-4", "text-sm"),
