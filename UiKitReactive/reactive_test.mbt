@@ -375,3 +375,67 @@ test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero 
   assert_true(slots.contains("table-row"))
   tree.dispose()
 }
+
+///|
+test "UiKitReactive Batch 3 combobox, command_palette, and empty_state delegate to @UiKit with zero empty labels" {
+  @UiKitRecipes.reset_active_theme()
+  let combo_state = @UiKitBehaviors.ComboboxState::new(
+    [
+      @UiKitBehaviors.SelectOption::new("alpha", "Alpha"),
+      @UiKitBehaviors.SelectOption::new("beta", "Beta"),
+    ],
+    selected=["alpha"],
+  )
+  combo_state.set_open(true)
+  let cmd_state = @UiKitBehaviors.CommandPaletteState::new([
+    @UiKitBehaviors.CommandItem::new(
+      "new-file",
+      "New File",
+      group="File",
+      subtitle="Create a new MoonBit source file",
+      shortcut="⌘N",
+    ),
+    @UiKitBehaviors.CommandItem::new("open-file", "Open File", group="File"),
+  ])
+  let cmd_open = @Reactive.Signal::new(true)
+  let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "batch3-test",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _ : Unit) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitReactive.comp_col(children=[
+        @UiKitReactive.combobox(combo_state, id="b3-combo"),
+        @UiKitReactive.command_palette(cmd_state, cmd_open, id="b3-cmd"),
+        @UiKit.empty_state(
+          title="Nothing here",
+          detail="Add items to continue",
+          icon=@UiKitReactive.comp_text("★"),
+          action=@UiKitReactive.kit_button("Add Item", id="b3-empty-act"),
+          testid="b3-empty",
+          title_testid="b3-empty-title",
+          detail_testid="b3-empty-desc",
+        ),
+      ])
+    },
+  )
+  let tree = @Ui.MountedTree::mount(comp, (), @Ui.RuntimeContext::new())
+  let rendered = tree.render()
+  assert_eq(count_empty_labels_rec(rendered), 0)
+  let all_attrs : Array[(String, String)] = []
+  collect_rendered_attrs_rec(rendered, all_attrs)
+  let slots : Array[String] = all_attrs
+    .iter()
+    .filter_map(fn(a) { if a.0 == "data-slot" { Some(a.1) } else { None } })
+    .collect()
+  assert_true(slots.contains("select-panel"))
+  assert_true(slots.contains("select-option"))
+  assert_true(slots.contains("select-option-check"))
+  assert_true(slots.contains("menu-panel"))
+  assert_true(slots.contains("menu-item"))
+  assert_true(slots.contains("menu-item-subtitle"))
+  assert_true(slots.contains("kbd-root"))
+  assert_true(slots.contains("empty-root"))
+  assert_true(slots.contains("empty-title"))
+  assert_true(slots.contains("empty-detail"))
+  tree.dispose()
+}

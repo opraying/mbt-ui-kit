@@ -296,49 +296,35 @@ pub fn[Msg, R] combobox(
                 ],
               )
             }
-            let rows : Array[@Ui.ViewNode[Msg, R]] = []
+            let pairs : Array[(String, String)] = []
+            let disabled_values : Array[String] = []
             for pair in filtered {
               let opt = pair.0
-              let sel = state.selected.contains(opt.value)
-              rows.push(
-                comp_pressable(
-                  id="\{id}-opt-\{opt.value}",
-                  class=part_class(
-                    "select.option",
-                    extra=if sel {
-                      "justify-between px-2.5 bg-selection"
-                    } else {
-                      "justify-between px-2.5 bg-transparent hover:bg-hover"
-                    },
-                  ),
-                  disabled=opt.disabled,
-                  on_click=Some(fn() {
-                    ignore(state.toggle_value(opt.value))
-                    ignore(open_sig.set(state.open))
-                    ignore(rev.set(rev.peek() + 1))
-                    match on_select {
-                      Some(cb) => cb(opt.value)
-                      None => ()
-                    }
-                  }),
-                  children=[
-                    comp_text(opt.label, class="text-[12px] text-foreground"),
-                    comp_text(
-                      if sel {
-                        "✓"
-                      } else {
-                        ""
-                      },
-                      class="text-[12px] font-bold text-primary",
-                    ),
-                  ],
-                ),
-              )
+              pairs.push((opt.value, opt.label))
+              if opt.disabled {
+                disabled_values.push(opt.value)
+              }
             }
-            let panel = comp_scroll(
-              id=id + "-popup",
-              class=part_class("combobox.panel", extra="max-h-56"),
-              children=rows,
+            let panel = @UiKit.select_panel(
+              pairs[:],
+              selected_values=state.selected,
+              disabled_values~,
+              show_check=true,
+              panel_part_key="combobox.panel",
+              design=@UiKitRecipes.active_design_system(),
+              on_select_cb=fn(val) {
+                ignore(state.toggle_value(val))
+                ignore(open_sig.set(state.open))
+                ignore(rev.set(rev.peek() + 1))
+                match on_select {
+                  Some(cb) => cb(val)
+                  None => ()
+                }
+              },
+              extra_class="max-h-56",
+              option_extra_class="justify-between px-2.5",
+              option_testid_prefix="\{id}-opt-",
+              testid=id + "-popup",
             )
             build_overlay_box(
               None,

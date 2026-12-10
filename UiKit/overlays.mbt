@@ -335,9 +335,13 @@ pub fn[Msg, R] menu(
   items : ArrayView[MenuItemSpec],
   open~ : Bool = true,
   highlighted~ : String = "",
+  subtitles~ : Map[String, String] = Map([]),
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_select? : (String) -> Msg,
+  on_select_cb? : (String) -> Unit,
   extra_class~ : String = "",
+  item_extra_class~ : String = "",
+  item_testid_prefix~ : String = "",
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
@@ -345,7 +349,7 @@ pub fn[Msg, R] menu(
     return @ui.ViewNode::empty()
   }
   let panel_cls = part_class(design, "menu.panel", extra=extra_class)
-  let item_cls = part_class(design, "menu.item")
+  let item_cls = part_class(design, "menu.item", extra=item_extra_class)
   let lbl_cls = part_class(design, "menu.itemLabel")
   let rows : Array[@ui.ViewNode[Msg, R]] = []
   for item in items {
@@ -357,6 +361,11 @@ pub fn[Msg, R] menu(
     } else {
       "idle"
     }
+    let item_tid = if item_testid_prefix.is_empty() {
+      None
+    } else {
+      Some(item_testid_prefix + item.id)
+    }
     let mut row = styled_el(
       tag_row_button,
       "menu-item",
@@ -364,20 +373,24 @@ pub fn[Msg, R] menu(
       role="menuitem",
       state~,
       disabled=item.disabled,
+      testid?=item_tid,
       key=item.id,
     )
     if is_hi {
       row = row.attr("data-highlighted", "true")
     }
-    if !item.disabled {
-      match on_select {
-        Some(f) => row = row.on_click(f(item.id))
-        None => ()
-      }
+    row = with_mapped_click(row, item.disabled, item.id, on_select, on_select_cb)
+    let lead : @ui.ViewNode[Msg, R] = match subtitles.get(item.id) {
+      Some(sub) if !sub.is_empty() =>
+        styled_el(tag_vstack, "menu-item-text", "gap-0.5").children([
+          styled_text("menu-item-label", lbl_cls, item.label),
+          styled_text(
+            "menu-item-subtitle", "text-[12px] text-muted-foreground", sub,
+          ),
+        ])
+      _ => styled_text("menu-item-label", lbl_cls, item.label)
     }
-    let parts : Array[@ui.ViewNode[Msg, R]] = [
-      styled_text("menu-item-label", lbl_cls, item.label),
-    ]
+    let parts : Array[@ui.ViewNode[Msg, R]] = [lead]
     if !item.shortcut.is_empty() {
       parts.push(kbd(item.shortcut, design~))
     }
@@ -447,9 +460,11 @@ pub fn[Msg, R] select_trigger(
 pub fn[Msg, R] select_panel(
   options : ArrayView[(String, String)],
   value~ : String = "",
+  selected_values~ : Array[String] = [],
   highlighted~ : String = "",
   disabled_values~ : Array[String] = [],
   show_check~ : Bool = false,
+  panel_part_key~ : String = "select.panel",
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_select? : (String) -> Msg,
   on_select_cb? : (String) -> Unit,
@@ -459,7 +474,7 @@ pub fn[Msg, R] select_panel(
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let panel_cls = part_class(design, "select.panel", extra=extra_class)
+  let panel_cls = part_class(design, panel_part_key, extra=extra_class)
   let opt_cls = part_class(design, "select.option", extra=option_extra_class)
   let opt_text_cls = part_class(design, "select.optionText")
   let opt_sel_cls = part_class(design, "select.optionTextSelected")
@@ -467,7 +482,7 @@ pub fn[Msg, R] select_panel(
   for opt in options {
     let (id, lbl) = opt
     let is_dis = disabled_values.contains(id)
-    let is_sel = id == value
+    let is_sel = id == value || selected_values.contains(id)
     let is_hi = !highlighted.is_empty() && id == highlighted
     let state = if is_dis {
       "disabled"

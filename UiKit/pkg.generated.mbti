@@ -79,7 +79,7 @@ pub fn[Msg, R] data_table(ArrayView[DataTableColumn], ArrayView[DataTableRow], s
 
 pub fn[Msg, R] dialog(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, phase? : @UiKitBehaviors.PresencePhase, title? : String, design? : @TailwindTokens.DesignSystemSpec, close_on_backdrop? : Bool, on_dismiss? : Msg, on_dismiss_cb? : () -> Unit, on_escape_cb? : () -> Unit, extra_class? : String, backdrop_extra_class? : String, panel_testid? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] empty_state(title~ : String, detail? : String, action? : @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] empty_state(title~ : String, detail? : String, icon? : @Ui.ViewNode[Msg, R], action? : @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, title_extra_class? : String, detail_extra_class? : String, testid? : String, title_testid? : String, detail_testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] field(@Ui.ViewNode[Msg, R], label? : String, hint? : String, error? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -103,7 +103,7 @@ pub fn kit_eightbit_parts() -> Map[String, String]
 
 pub fn kit_shadcn_parts() -> Map[String, String]
 
-pub fn[Msg, R] menu(ArrayView[MenuItemSpec], open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] menu(ArrayView[MenuItemSpec], open? : Bool, highlighted? : String, subtitles? : Map[String, String], design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, on_select_cb? : (String) -> Unit, extra_class? : String, item_extra_class? : String, item_testid_prefix? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
 
@@ -125,7 +125,7 @@ pub fn resolve_kit_palette(@UiKitRecipes.SemanticPalette?) -> @UiKitRecipes.Sema
 
 pub fn[Msg, R] select(ArrayView[(String, String)], value? : String, placeholder? : String, open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, on_toggle_cb? : () -> Unit, on_select? : (String) -> Msg, on_select_cb? : (String) -> Unit, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] select_panel(ArrayView[(String, String)], value? : String, highlighted? : String, disabled_values? : Array[String], show_check? : Bool, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, on_select_cb? : (String) -> Unit, extra_class? : String, option_extra_class? : String, option_testid_prefix? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] select_panel(ArrayView[(String, String)], value? : String, selected_values? : Array[String], highlighted? : String, disabled_values? : Array[String], show_check? : Bool, panel_part_key? : String, design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, on_select_cb? : (String) -> Unit, extra_class? : String, option_extra_class? : String, option_testid_prefix? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] select_trigger(label~ : String, has_value? : Bool, open? : Bool, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, on_toggle_cb? : () -> Unit, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

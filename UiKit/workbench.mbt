@@ -248,29 +248,40 @@ pub fn[Msg, R] pagination(
 }
 
 ///|
-/// Empty state card with title, optional detail, and optional action slot.
+/// Empty state card with optional icon, title, optional detail, and optional action slot.
 pub fn[Msg, R] empty_state(
   title~ : String,
   detail~ : String = "",
+  icon? : @ui.ViewNode[Msg, R],
   action? : @ui.ViewNode[Msg, R],
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   extra_class~ : String = "",
+  title_extra_class~ : String = "",
+  detail_extra_class~ : String = "",
+  testid? : String,
+  title_testid? : String,
+  detail_testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "empty.root", extra=extra_class)
-  let title_cls = part_class(design, "empty.title")
-  let detail_cls = part_class(design, "empty.detail")
-  let items : Array[@ui.ViewNode[Msg, R]] = [
-    styled_text("empty-title", title_cls, title),
-  ]
+  let title_cls = part_class(design, "empty.title", extra=title_extra_class)
+  let detail_cls = part_class(design, "empty.detail", extra=detail_extra_class)
+  let items : Array[@ui.ViewNode[Msg, R]] = []
+  match icon {
+    Some(ic) => items.push(ic)
+    None => ()
+  }
+  items.push(styled_text("empty-title", title_cls, title, testid?=title_testid))
   if !detail.is_empty() {
-    items.push(styled_text("empty-detail", detail_cls, detail))
+    items.push(
+      styled_text("empty-detail", detail_cls, detail, testid?=detail_testid),
+    )
   }
   match action {
     Some(a) => items.push(a)
     None => ()
   }
-  styled_el(tag_vstack, "empty-root", root_cls, role="status", key?).children(
+  styled_el(tag_vstack, "empty-root", root_cls, role="status", testid?, key?).children(
     items,
   )
 }
@@ -301,50 +312,20 @@ pub fn[Msg, R] combobox(
   ]
   if open {
     let q = query.trim().to_owned().to_lower()
-    let panel_cls = part_class(design, "select.panel")
-    let opt_cls = part_class(design, "select.option")
-    let opt_lbl = part_class(design, "select.optionText")
-    let opt_sel = part_class(design, "select.optionTextSelected")
-    let rows : Array[@ui.ViewNode[Msg, R]] = []
+    let filtered : Array[(String, String)] = []
     for opt in options {
-      let (id, lbl) = opt
-      if q.is_empty() || lbl.to_lower().contains(q) {
-        let is_sel = id == selected
-        let mut r = styled_el(
-          tag_row_button,
-          "combobox-option",
-          opt_cls,
-          role="option",
-          state=if is_sel { "selected" } else { "idle" },
-          key=id,
-        ).attr("aria-selected", if is_sel { "true" } else { "false" })
-        match on_select {
-          Some(f) => r = r.on_click(f(id))
-          None => ()
-        }
-        rows.push(
-          r.children([
-            styled_text(
-              "combobox-option-text",
-              if is_sel {
-                opt_sel
-              } else {
-                opt_lbl
-              },
-              lbl,
-            ),
-          ]),
-        )
+      if q.is_empty() || opt.1.to_lower().contains(q) {
+        filtered.push(opt)
       }
     }
     children.push(
-      styled_el(
-        tag_vstack,
-        "combobox-panel",
-        panel_cls,
-        role="listbox",
-        state="open",
-      ).children(rows),
+      select_panel(
+        filtered[:],
+        value=selected,
+        panel_part_key="combobox.panel",
+        design~,
+        on_select?,
+      ),
     )
   }
   styled_el(tag_vstack, "combobox-root", "relative flex-col gap-1", key?).children(

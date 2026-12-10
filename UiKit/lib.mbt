@@ -105,7 +105,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.5.5"
+  "0.5.6"
 }
 
 ///|
@@ -237,9 +237,10 @@ fn[Msg, R] styled_text(
   text : String,
   role~ : String = "",
   state~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  styled_el(tag_label, slot, cls, role~, state~, key?)
+  styled_el(tag_label, slot, cls, role~, state~, testid?, key?)
   .prop_str("text", text)
   .text_child(text)
 }

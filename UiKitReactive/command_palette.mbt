@@ -26,56 +26,60 @@ pub fn[Msg, R] command_palette(
               class="text-[12px] p-2 text-muted-foreground",
             )
           }
-          let rows : Array[@Ui.ViewNode[Msg, R]] = []
+          let menu_items : Array[@UiKit.MenuItemSpec] = []
+          let subtitles : Map[String, String] = Map([])
+          let by_id : Map[String, @UiKitBehaviors.CommandItem] = Map([])
+          let mut highlighted_id = ""
           for i in 0..<filtered.length() {
             let it = filtered[i].item
-            let is_hi = i == state.highlighted
-            rows.push(
-              comp_pressable(
-                id="\{id}-item-\{it.id}",
-                class=if is_hi {
-                  "w-full px-3 py-2 rounded-(--radius-control) flex-row items-center justify-between bg-selection"
-                } else {
-                  "w-full px-3 py-2 rounded-(--radius-control) flex-row items-center justify-between bg-transparent hover:bg-hover"
-                },
+            menu_items.push(
+              @UiKit.MenuItemSpec::new(
+                it.id,
+                it.title,
                 disabled=it.disabled,
-                on_click=Some(fn() {
-                  state.record_recent(it.id)
-                  ignore(open.set(false))
-                  match on_execute {
-                    Some(cb) => cb(it)
-                    None => ()
-                  }
-                }),
-                children=[
-                  comp_col(class="gap-0.5", children=[
-                    comp_text(
-                      it.title,
-                      class="text-[12px] font-semibold text-foreground",
-                    ),
-                    if it.subtitle != "" {
-                      comp_text(
-                        it.subtitle,
-                        class="text-[12px] text-muted-foreground",
-                      )
-                    } else {
-                      @Ui.ViewNode::empty()
-                    },
-                  ]),
-                  if it.shortcut != "" {
-                    badge(it.shortcut, tone=Neutral)
-                  } else {
-                    @Ui.ViewNode::empty()
-                  },
-                ],
+                shortcut=it.shortcut,
               ),
             )
+            if !it.subtitle.is_empty() {
+              subtitles.set(it.id, it.subtitle)
+            }
+            by_id.set(it.id, it)
+            if i == state.highlighted {
+              highlighted_id = it.id
+            }
           }
-          comp_scroll(class="w-full max-h-72 gap-1", children=rows)
+          comp_scroll(
+            class=part_class("command.list", extra="w-full max-h-72 gap-1"),
+            children=[
+              @UiKit.menu(
+                menu_items[:],
+                open=true,
+                highlighted=highlighted_id,
+                subtitles~,
+                design=@UiKitRecipes.active_design_system(),
+                on_select_cb=fn(cmd_id) {
+                  match by_id.get(cmd_id) {
+                    Some(it) => {
+                      state.record_recent(it.id)
+                      ignore(open.set(false))
+                      match on_execute {
+                        Some(cb) => cb(it)
+                        None => ()
+                      }
+                    }
+                    None => ()
+                  }
+                },
+                extra_class="w-full border-0 shadow-none p-0 bg-transparent",
+                item_extra_class="w-full justify-between px-3 py-2",
+                item_testid_prefix="\{id}-item-",
+              ),
+            ],
+          )
         })
         comp_col(
           id~,
-          class="w-96 rounded-(--radius-card) p-3 gap-2 bg-card border-(length:--border-w-card) border-border shadow-(--shadow-card)",
+          class=part_class("command.panel", extra="w-96"),
           role="dialog",
           children=[
             comp_input(
