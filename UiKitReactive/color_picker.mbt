@@ -71,7 +71,7 @@ pub fn[Msg, R] color_picker(
       comp_row(class="items-center justify-start gap-2.5 shrink-0", children=[
         comp_text(
           lbl,
-          class="text-[12] font-semibold text-muted w-4 shrink-0 text-center",
+          class="text-[12px] font-semibold text-muted-foreground w-4 shrink-0 text-center",
         ),
         comp_row(
           class="items-center gap-1 rounded-(--radius-control) border border-input bg-field px-1 py-0.5",
@@ -88,7 +88,7 @@ pub fn[Msg, R] color_picker(
             ),
             comp_dyn_text(
               fn() { "\{sig.get().round().to_int()}" },
-              class="text-[12] font-mono font-semibold tabular-nums min-w-[2.75rem] text-center text-label",
+              class="text-[12px] font-mono font-semibold tabular-nums min-w-[2.75rem] text-center text-foreground",
             ),
             kit_button(
               "+",
@@ -111,7 +111,7 @@ pub fn[Msg, R] color_picker(
         None,
       )
       .dyn_attr("ui_prop:class", fn() {
-        "w-8 h-8 rounded-(--radius-control) border border-line shrink-0 " +
+        "w-8 h-8 rounded-(--radius-control) border border-border shrink-0 " +
         kit_bg_class(Some(color.get()))
       })
       .to_node()
@@ -121,7 +121,7 @@ pub fn[Msg, R] color_picker(
           preview,
           comp_dyn_text(
             fn() { @UiKitBehaviors.Rgb::from_u32(color.get()).to_hex() },
-            class="text-[13] font-mono font-semibold text-label",
+            class="text-[13px] font-mono font-semibold text-foreground",
           ),
         ]),
         comp_dyn_text(
@@ -131,20 +131,20 @@ pub fn[Msg, R] color_picker(
             let c3 = (ok.c * 1000.0).round() / 1000.0
             "oklch(\{ok.l.round().to_int()}% \{c3})"
           },
-          class="text-[11] font-mono text-muted shrink-0",
+          class="text-[11px] font-mono text-muted-foreground shrink-0",
         ),
       ]),
       comp_col(class="gap-1.5 self-start items-start", children=[
         comp_text(
           "Swatches",
-          class="text-[11] font-semibold text-muted tracking-wide uppercase",
+          class="text-[11px] font-semibold text-muted-foreground tracking-wide uppercase",
         ),
         comp_row(class="flex-wrap gap-1.5", children=swatch_nodes),
       ]),
       comp_col(class="gap-1.5 self-start items-start", children=[
         comp_text(
           "HSV",
-          class="text-[11] font-semibold text-muted tracking-wide uppercase",
+          class="text-[11px] font-semibold text-muted-foreground tracking-wide uppercase",
         ),
         channel_row("H", hue_sig, 360.0, 15.0, id + "-h"),
         channel_row("S", sat_sig, 100.0, 10.0, id + "-s"),

@@ -131,13 +131,13 @@ pub fn[Msg, R] object_inspector(
                 comp_box(width=Some(indent)),
                 comp_text(
                   chevron,
-                  class="text-[12] font-mono",
+                  class="text-[12px] font-mono",
                   color=Some(pal.muted),
                 ),
                 if r.key != "" {
                   comp_text(
                     r.key + ": ",
-                    class="text-[12] font-mono font-bold",
+                    class="text-[12px] font-mono font-bold",
                     color=Some(pal.accent),
                   )
                 } else {
@@ -145,7 +145,7 @@ pub fn[Msg, R] object_inspector(
                 },
                 comp_text(
                   r.preview,
-                  class="text-[12] font-mono truncate",
+                  class="text-[12px] font-mono truncate",
                   color=Some(val_color),
                 ),
               ],

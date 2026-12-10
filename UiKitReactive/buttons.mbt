@@ -127,7 +127,7 @@ pub fn[Msg, R] chip(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let cls = if selected {
-    part_class("chip.root", extra="self-start bg-accent border-accent")
+    part_class("chip.root", extra="self-start bg-primary border-primary")
   } else {
     part_class("chip.root", extra="self-start")
   }
@@ -159,17 +159,31 @@ pub fn[Msg, R] avatar(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let label = if initials == "" { "?" } else { initials }
-  let pal = resolve_kit_palette(palette)
-  let fill = bg.unwrap_or(pal.accent)
   let sz = size.round().to_int().max(16)
+  let (fill_cls, text_cls, text_color) : (String, String, UInt32?) = match
+    (bg, palette) {
+    (Some(c), _) => {
+      let fg : UInt32? = match palette {
+        Some(p) => Some(p.on_accent)
+        None => None
+      }
+      let cls = match fg {
+        Some(_) => "text-[12px] font-bold"
+        None => "text-[12px] font-bold text-primary-foreground"
+      }
+      (kit_bg_class(Some(c)), cls, fg)
+    }
+    (None, Some(p)) =>
+      (kit_bg_class(Some(p.accent)), "text-[12px] font-bold", Some(p.on_accent))
+    (None, None) =>
+      ("bg-primary", "text-[12px] font-bold text-primary-foreground", None)
+  }
   @headless.avatar(
     name=label,
     show_initials=false,
-    fallback=[
-      comp_text(label, class="text-[12] font-bold", color=Some(pal.on_accent)),
-    ],
+    fallback=[comp_text(label, class=text_cls, color=text_color)],
     class="w-[\{sz}px] h-[\{sz}px] items-center justify-center rounded-full shrink-0 " +
-      kit_bg_class(Some(fill)),
+      fill_cls,
     id~,
   )
 }

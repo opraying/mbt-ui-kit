@@ -367,7 +367,7 @@ pub fn[T, Msg, R] lazy_grid(
       comp_col(id=id + "-content", class="w-full", children~)
     })
     let root_cls = if class == "" {
-      "w-full rounded-[8] border border-border bg-surface"
+      "w-full rounded-[8px] border border-border bg-card"
     } else {
       "w-full \{class}"
     }

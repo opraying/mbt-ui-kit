@@ -263,14 +263,14 @@ pub fn[Msg, R] emoji_picker(
         let cid = emoji_category_id(cat)
         let lbl = emoji_category_label(cat)
         let btn_cls = if is_active {
-          part_class("button.root.primary.sm", extra="px-2.5 h-[28] shrink-0")
+          part_class("button.root.primary.sm", extra="px-2.5 h-[28px] shrink-0")
         } else {
-          part_class("button.root.ghost.sm", extra="px-2.5 h-[28] shrink-0")
+          part_class("button.root.ghost.sm", extra="px-2.5 h-[28px] shrink-0")
         }
         let txt_cls = if is_active {
-          part_class("button.label.primary", extra="text-[12] font-semibold")
+          part_class("button.label.primary", extra="text-[12px] font-semibold")
         } else {
-          part_class("button.label.ghost", extra="text-[12] font-medium")
+          part_class("button.label.ghost", extra="text-[12px] font-medium")
         }
         tab_nodes.push(
           comp_pressable(
@@ -296,7 +296,7 @@ pub fn[Msg, R] emoji_picker(
       let pills : Array[@Ui.ViewNode[Msg, R]] = [
         comp_text(
           "Recent",
-          class="text-[11px] font-semibold text-muted shrink-0",
+          class="text-[11px] font-semibold text-muted-foreground shrink-0",
         ),
       ]
       for i in 0..<rec.length() {
@@ -304,16 +304,16 @@ pub fn[Msg, R] emoji_picker(
         pills.push(
           comp_pressable(
             id="\{id}-recent-\{i}",
-            class="w-[30] h-[28] rounded-(--radius-control) bg-elevated border border-line items-center justify-center shrink-0",
+            class="w-[30px] h-[28px] rounded-(--radius-control) bg-elevated border border-border items-center justify-center shrink-0",
             accessibility_label=Some("Recent emoji " + glyph),
             on_click=Some(fn() { handle_pick(glyph) }),
-            children=[comp_text(glyph, class="text-sm text-label")],
+            children=[comp_text(glyph, class="text-sm text-foreground")],
           ),
         )
       }
       comp_row(
         id=id + "-recent-bar",
-        class="w-full flex-wrap items-center gap-1.5 pt-1 border-t border-line",
+        class="w-full flex-wrap items-center gap-1.5 pt-1 border-t border-border",
         children=pills,
       )
     })
@@ -326,7 +326,10 @@ pub fn[Msg, R] emoji_picker(
           id=id + "-empty",
           class="w-full py-4 items-center justify-center",
           children=[
-            comp_text("No matching emoji", class="text-[12] text-muted"),
+            comp_text(
+              "No matching emoji",
+              class="text-[12px] text-muted-foreground",
+            ),
           ],
         )
       }
@@ -335,9 +338,9 @@ pub fn[Msg, R] emoji_picker(
         let glyph = item.glyph
         let is_sel = sel == glyph
         let cell_cls = if is_sel {
-          "w-[36] h-[34] rounded-(--radius-control) bg-accent items-center justify-center shrink-0"
+          "w-[36px] h-[34px] rounded-(--radius-control) bg-primary items-center justify-center shrink-0"
         } else {
-          "w-[36] h-[34] rounded-(--radius-control) bg-elevated border border-line items-center justify-center shrink-0"
+          "w-[36px] h-[34px] rounded-(--radius-control) bg-elevated border border-border items-center justify-center shrink-0"
         }
         cells.push(
           comp_pressable(

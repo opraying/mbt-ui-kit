@@ -1,7 +1,0 @@
-import {
-  "holt/core",
-  "opraying/colors/Colors" @color,
-  "moonbitlang/core/math",
-}
-
-supported_targets = "native+js"

@@ -93,11 +93,11 @@ pub fn append_terminal_line(
 ///|
 fn terminal_tone_class(tone : TerminalTone) -> String {
   match tone {
-    Info => "text-[12] font-mono text-info"
-    Success => "text-[12] font-mono text-success"
-    Warn => "text-[12] font-mono text-warning"
-    Error => "text-[12] font-mono text-danger"
-    Dim => "text-[12] font-mono text-muted"
+    Info => "text-[12px] font-mono text-info"
+    Success => "text-[12px] font-mono text-success"
+    Warn => "text-[12px] font-mono text-warning"
+    Error => "text-[12px] font-mono text-destructive"
+    Dim => "text-[12px] font-mono text-muted-foreground"
   }
 }
 
@@ -171,14 +171,17 @@ pub fn[Msg, R] terminal_view(
     }
 
     let header = comp_row(
-      class="w-full items-center justify-between gap-2 pb-1.5 border-b border-line",
+      class="w-full items-center justify-between gap-2 pb-1.5 border-b border-border",
       children=[
         comp_row(class="items-center gap-2", children=[
-          comp_text(title, class="text-[12] font-mono font-bold text-label"),
+          comp_text(
+            title,
+            class="text-[12px] font-mono font-bold text-foreground",
+          ),
           comp_dyn_text(
             fn() { "\{lines.get().length()} lines" },
             id=id + "-count",
-            class="text-[11px] font-mono text-muted",
+            class="text-[11px] font-mono text-muted-foreground",
           ),
         ]),
         kit_button(
@@ -196,11 +199,11 @@ pub fn[Msg, R] terminal_view(
       if buf.is_empty() {
         return comp_row(
           id=id + "-empty",
-          class="w-full py-3 px-2 rounded-(--radius-control) bg-canvas border border-line",
+          class="w-full py-3 px-2 rounded-(--radius-control) bg-background border border-border",
           children=[
             comp_text(
               "Buffer cleared. Enter a command below.",
-              class="text-[12] font-mono text-muted",
+              class="text-[12px] font-mono text-muted-foreground",
             ),
           ],
         )
@@ -212,7 +215,7 @@ pub fn[Msg, R] terminal_view(
           comp_row(id="\{id}-line-\{i}", class="w-full items-start gap-2", children=[
             comp_text(
               terminal_tone_prefix(line.tone),
-              class="text-[10px] font-mono font-bold text-muted shrink-0",
+              class="text-[10px] font-mono font-bold text-muted-foreground shrink-0",
             ),
             comp_text(
               line.text,
@@ -223,7 +226,7 @@ pub fn[Msg, R] terminal_view(
       }
       comp_col(
         id=id + "-buffer",
-        class="w-full p-2.5 gap-1 rounded-(--radius-control) bg-canvas border border-line",
+        class="w-full p-2.5 gap-1 rounded-(--radius-control) bg-background border border-border",
         children=rows,
       )
     })
@@ -231,14 +234,14 @@ pub fn[Msg, R] terminal_view(
     let prompt_row = comp_row(class="w-full items-center gap-2 pt-1", children=[
       comp_text(
         prompt,
-        class="text-[12] font-mono font-bold text-info shrink-0",
+        class="text-[12px] font-mono font-bold text-info shrink-0",
       ),
       comp_input(
         value="",
         placeholder~,
         class=part_class(
           "input.root",
-          extra="flex-1 min-w-0 font-mono text-[12]",
+          extra="flex-1 min-w-0 font-mono text-[12px]",
         ),
         on_input=Some(fn(v) { ignore(draft.set(v)) }),
         on_submit=Some(fn(v) { run_command(v) }),

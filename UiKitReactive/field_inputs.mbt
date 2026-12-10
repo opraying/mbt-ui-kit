@@ -132,7 +132,7 @@ pub fn[Msg, R] secure_field(
       id=id + "-toggle",
       class=part_class(
         "button.root.secondary.sm",
-        extra="h-[32] px-2.5 shrink-0",
+        extra="h-[32px] px-2.5 shrink-0",
       ),
       disabled~,
       accessibility_label=Some("Toggle password visibility"),
@@ -140,7 +140,7 @@ pub fn[Msg, R] secure_field(
       children=[
         comp_dyn_text(
           fn() { if rev_sig.get() { "Hide" } else { "Show" } },
-          class="text-[12] font-semibold text-label",
+          class="text-[12px] font-semibold text-foreground",
         ),
       ],
     )
@@ -154,10 +154,10 @@ pub fn[Msg, R] secure_field(
       toggle_btn,
     ])
     if label == "" {
-      comp_col(id~, class="w-full max-w-[320] gap-1", children=[field_row])
+      comp_col(id~, class="w-full max-w-[320px] gap-1", children=[field_row])
     } else {
-      comp_col(id~, class="w-full max-w-[320] gap-1", children=[
-        comp_text(label, class="text-[12] font-semibold text-label"),
+      comp_col(id~, class="w-full max-w-[320px] gap-1", children=[
+        comp_text(label, class="text-[12px] font-semibold text-foreground"),
         field_row,
       ])
     }
@@ -198,9 +198,9 @@ pub fn[Msg, R] number_input(
   let control_cls = part_class(
     "stepper.control",
     extra=if disabled {
-      "flex-row items-center w-[148] min-w-[148] h-[32] rounded-(--radius-control) border border-input bg-field self-start shrink-0 opacity-40 shadow-(--shadow-raised)"
+      "flex-row items-center w-[148px] min-w-[148px] h-[32px] rounded-(--radius-control) border border-input bg-field self-start shrink-0 opacity-40 shadow-(--shadow-raised)"
     } else {
-      "flex-row items-center w-[148] min-w-[148] h-[32] rounded-(--radius-control) border border-input bg-field self-start shrink-0 shadow-(--shadow-raised)"
+      "flex-row items-center w-[148px] min-w-[148px] h-[32px] rounded-(--radius-control) border border-input bg-field self-start shrink-0 shadow-(--shadow-raised)"
     },
   )
   let control = comp_row(class=control_cls, role="spinbutton", children=[
@@ -208,18 +208,18 @@ pub fn[Msg, R] number_input(
       id=id + "-dec",
       class=part_class(
         "stepper.button",
-        extra="w-[32] h-[32] shrink-0 bg-surface hover:bg-hover items-center justify-center",
+        extra="w-[32px] h-[32px] shrink-0 bg-card hover:bg-hover items-center justify-center",
       ),
       disabled~,
       accessibility_label=Some("Decrement"),
       on_click=Some(dec),
-      children=[comp_text("-", class="text-[12] font-bold text-label")],
+      children=[comp_text("-", class="text-[12px] font-bold text-foreground")],
     ),
-    comp_box(class="w-[1] h-[32] shrink-0 bg-line"),
+    comp_box(class="w-[1px] h-[32px] shrink-0 bg-border"),
     comp_input(
       value=format_number_text(value.peek()),
       placeholder="0",
-      class="w-[80] h-[32] shrink-0 px-2 bg-field text-[13] font-mono font-semibold text-label text-center",
+      class="w-[80px] h-[32px] shrink-0 px-2 bg-field text-[13px] font-mono font-semibold text-foreground text-center",
       disabled~,
       on_input=Some(fn(txt) {
         match parse_number_text(txt) {
@@ -230,24 +230,24 @@ pub fn[Msg, R] number_input(
       value_fn=Some(fn() { format_number_text(value.get()) }),
       id=id + "-input",
     ),
-    comp_box(class="w-[1] h-[32] shrink-0 bg-line"),
+    comp_box(class="w-[1px] h-[32px] shrink-0 bg-border"),
     comp_pressable(
       id=id + "-inc",
       class=part_class(
         "stepper.button",
-        extra="w-[32] h-[32] shrink-0 bg-surface hover:bg-hover items-center justify-center",
+        extra="w-[32px] h-[32px] shrink-0 bg-card hover:bg-hover items-center justify-center",
       ),
       disabled~,
       accessibility_label=Some("Increment"),
       on_click=Some(inc),
-      children=[comp_text("+", class="text-[12] font-bold text-label")],
+      children=[comp_text("+", class="text-[12px] font-bold text-foreground")],
     ),
   ])
   if label == "" {
     comp_row(id~, class="items-center self-start shrink-0", children=[control])
   } else {
     comp_col(id~, class="gap-1.5 self-start min-w-0", children=[
-      comp_text(label, class="text-[12] font-semibold text-label"),
+      comp_text(label, class="text-[12px] font-semibold text-foreground"),
       comp_row(class="items-center shrink-0", children=[control]),
     ])
   }

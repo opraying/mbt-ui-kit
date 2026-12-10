@@ -95,3 +95,51 @@ test "UiKitReactive ambient theme + core/pro components construct cleanly" {
   }
   @UiKitRecipes.reset_active_theme()
 }
+
+///|
+fn collect_classes_rec(vnode : @Ui.VNode[Unit], out : Array[String]) -> Unit {
+  match vnode {
+    Element(props~, children~, ..) => {
+      for pair in props {
+        if pair.0 == "class" {
+          match pair.1 {
+            Str(s) => out.push(s)
+            _ => ()
+          }
+        }
+      }
+      for c in children {
+        collect_classes_rec(c, out)
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
+test "UiKitReactive avatar, progress_bar, and checkbox emit semantic tokens without legacy aliases" {
+  @UiKitRecipes.reset_active_theme()
+  let chk = @UiKitReactive.owned_signal(true)
+  let av : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.avatar("MK", id="av")
+  let pb : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.progress_bar(
+    fn() { 60.0 },
+    label="Build",
+    id="pb",
+  )
+  let cb : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.checkbox(
+    "Enable",
+    chk,
+    id="cb",
+  )
+  let classes : Array[String] = []
+  for node in [av, pb, cb] {
+    collect_classes_rec(node.to_vnode(), classes)
+  }
+  let joined = classes.join(" ")
+  assert_true(joined.contains("bg-primary"))
+  assert_true(joined.contains("text-foreground"))
+  assert_false(joined.contains("text-label"))
+  assert_false(joined.contains("bg-surface"))
+  assert_false(joined.contains("border-line"))
+  assert_false(joined.contains("bg-accent"))
+}

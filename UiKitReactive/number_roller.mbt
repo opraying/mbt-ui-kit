@@ -105,7 +105,7 @@ fn[Msg, R] number_roller_digit_reel(
         children=[
           comp_text(
             idx.to_string(),
-            class="text-[\{fs_i}] font-mono font-bold text-label",
+            class="text-[\{fs_i}] font-mono font-bold text-foreground",
           ),
         ],
       ),
@@ -179,7 +179,7 @@ pub fn[Msg, R] number_roller(
               children=[
                 comp_text(
                   s,
-                  class="text-[\{fs_i}] font-mono font-bold text-label",
+                  class="text-[\{fs_i}] font-mono font-bold text-foreground",
                 ),
               ],
             ),

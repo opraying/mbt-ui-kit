@@ -4,7 +4,7 @@
 
 name = "opraying/ui-kit"
 
-version = "0.5.0"
+version = "0.5.1"
 
 repository = "https://github.com/opraying/mbt-ui-kit"
 
@@ -34,6 +34,6 @@ import {
   "opraying/colors@0.4.2",
   "opraying/tailwind@0.5.9",
   "opraying/fabric@0.5.19",
-  "opraying/reactive@0.1.3",
+  "opraying/reactive@0.1.4",
   "opraying/ui@0.5.3",
 }

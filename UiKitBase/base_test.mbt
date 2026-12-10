@@ -15,20 +15,20 @@ test "UiKitBase headless primitives construct ViewNodes with canonical ui:* tags
   }
   let tree : @Ui.ViewNode[Unit, Unit] = @Ui.ViewBuilder::make("ui:vstack").children([
       @UiKitBase.button(
-        class="px-3 py-1 bg-accent",
+        class="px-3 py-1 bg-primary",
         children=[lbl("Press")],
         id="b-btn",
       ),
       @UiKitBase.checkbox(
         fn() { checked.get() },
-        indicator_class="w-[16] h-[16]",
+        indicator_class="w-[16px] h-[16px]",
         indicator=[lbl("✓")],
         id="b-chk",
       ),
       @UiKitBase.switch_toggle(
         fn() { checked.get() },
-        track_class="w-[36] h-[20]",
-        thumb_class="w-[14] h-[14]",
+        track_class="w-[36px] h-[20px]",
+        thumb_class="w-[14px] h-[14px]",
         id="b-sw",
       ),
       @UiKitBase.slider(

@@ -50,9 +50,9 @@ pub fn[Msg, R] otp_input(
         .dyn_attr("ui_prop:class", fn() {
           let _ = rev.get()
           let extra = if state.focused_idx == idx {
-            "border-accent bg-surface"
+            "border-primary bg-card"
           } else {
-            "border-line bg-canvas"
+            "border-border bg-background"
           }
           part_class("otp.slot", extra~)
         })
@@ -98,11 +98,11 @@ pub fn[Msg, R] stepper_control(
         id=id + "-dec",
         class=part_class("stepper.button"),
         on_click=Some(dec),
-        children=[comp_text("-", class="text-[12] font-bold text-label")],
+        children=[comp_text("-", class="text-[12px] font-bold text-foreground")],
       ),
-      comp_box(class="w-[1] h-[28] bg-line"),
+      comp_box(class="w-[1px] h-[28px] bg-border"),
       comp_box(
-        class=part_class("stepper.valueBox", extra="min-w-[36] shrink-0"),
+        class=part_class("stepper.valueBox", extra="min-w-[36px] shrink-0"),
         children=[
           comp_dyn_text(
             fn() { "\{value.get()}" },
@@ -110,12 +110,12 @@ pub fn[Msg, R] stepper_control(
           ),
         ],
       ),
-      comp_box(class="w-[1] h-[28] bg-line"),
+      comp_box(class="w-[1px] h-[28px] bg-border"),
       comp_pressable(
         id=id + "-inc",
         class=part_class("stepper.button"),
         on_click=Some(inc),
-        children=[comp_text("+", class="text-[12] font-bold text-label")],
+        children=[comp_text("+", class="text-[12px] font-bold text-foreground")],
       ),
     ],
   )
@@ -123,7 +123,7 @@ pub fn[Msg, R] stepper_control(
     comp_row(id~, class="items-center self-start", children=[segmented])
   } else {
     comp_row(id~, class="items-center gap-3 self-start", children=[
-      comp_text(label, class="text-[12] font-semibold text-label"),
+      comp_text(label, class="text-[12px] font-semibold text-foreground"),
       segmented,
     ])
   }
@@ -156,13 +156,16 @@ pub fn[Msg, R] select_dropdown(
       id=id + "-trigger",
       class=part_class(
         "select.trigger",
-        extra="h-[32] px-3 justify-between self-start",
+        extra="h-[32px] px-3 justify-between self-start",
       ),
       role="combobox",
       on_click=Some(fn() { ignore(open_sig.set(!open_sig.peek())) }),
       children=[
-        comp_dyn_text(display_label, class="text-[12] font-medium text-label"),
-        comp_text("▾", class="text-[12] text-muted"),
+        comp_dyn_text(
+          display_label,
+          class="text-[12px] font-medium text-foreground",
+        ),
+        comp_text("▾", class="text-[12px] text-muted-foreground"),
       ],
     )
     comp_col(children=[
@@ -176,14 +179,14 @@ pub fn[Msg, R] select_dropdown(
             let opt_lbl = comp_text(
               opt.label,
               class=if opt.disabled {
-                "text-[12] text-muted"
+                "text-[12px] text-muted-foreground"
               } else {
-                "text-[12] text-label"
+                "text-[12px] text-foreground"
               },
             )
             let check_lbl = comp_dyn_text(
               fn() { if selected.get() == val { "✓" } else { "" } },
-              class="text-[12] font-bold text-accent",
+              class="text-[12px] font-bold text-primary",
             )
             let mut b = comp_with_identity(
                 @Ui.ViewBuilder::make("ui:row_button"),
@@ -217,7 +220,7 @@ pub fn[Msg, R] select_dropdown(
           }
           let panel = comp_col(
             id=id + "-menu",
-            class=part_class("select.panel", extra="w-full min-w-[160]"),
+            class=part_class("select.panel", extra="w-full min-w-[160px]"),
             role="listbox",
             children=rows,
           )
@@ -260,13 +263,13 @@ pub fn[Msg, R] combobox(
       id=id + "-box",
       class=part_class(
         "combobox.field",
-        extra="h-[32] min-w-[200] px-2.5 gap-2 self-start",
+        extra="h-[32px] min-w-[200px] px-2.5 gap-2 self-start",
       ),
       children=[
         comp_input(
           value=state.query,
           placeholder~,
-          class="flex-1 h-[24] text-[12] text-label",
+          class="flex-1 h-[24px] text-[12px] text-foreground",
           on_input=Some(fn(v) {
             state.set_query(v)
             ignore(open_sig.set(true))
@@ -293,13 +296,13 @@ pub fn[Msg, R] combobox(
         ),
         comp_pressable(
           id=id + "-toggle",
-          class="px-1.5 py-0.5 rounded-[4] hover:bg-hover",
+          class="px-1.5 py-0.5 rounded-[4px] hover:bg-hover",
           on_click=Some(fn() {
             let next = !open_sig.peek()
             state.set_open(next)
             ignore(open_sig.set(next))
           }),
-          children=[comp_text("▾", class="text-[12] text-muted")],
+          children=[comp_text("▾", class="text-[12px] text-muted-foreground")],
         ),
       ],
     )
@@ -316,7 +319,10 @@ pub fn[Msg, R] combobox(
                 id=id + "-popup",
                 class=part_class("combobox.panel", extra="max-h-56"),
                 children=[
-                  comp_text("No matches.", class="text-[12] p-2 text-muted"),
+                  comp_text(
+                    "No matches.",
+                    class="text-[12px] p-2 text-muted-foreground",
+                  ),
                 ],
               )
             }
@@ -346,14 +352,14 @@ pub fn[Msg, R] combobox(
                     }
                   }),
                   children=[
-                    comp_text(opt.label, class="text-[12] text-label"),
+                    comp_text(opt.label, class="text-[12px] text-foreground"),
                     comp_text(
                       if sel {
                         "✓"
                       } else {
                         ""
                       },
-                      class="text-[12] font-bold text-accent",
+                      class="text-[12px] font-bold text-primary",
                     ),
                   ],
                 ),
@@ -422,7 +428,7 @@ pub fn[Msg, R] token_field(
     })
     comp_col(
       id~,
-      class="w-full p-2 rounded-[8] border border-line bg-surface gap-2",
+      class="w-full p-2 rounded-[8px] border border-border bg-card gap-2",
       children=[
         chips_row,
         combobox(
@@ -455,7 +461,11 @@ pub fn[Msg, R] segmented_control(
         let on = selected.get() == key
         part_class(
           "segment.label",
-          extra=if on { "font-bold text-on-accent" } else { "text-label" },
+          extra=if on {
+            "font-bold text-primary-foreground"
+          } else {
+            "text-foreground"
+          },
         )
       })
       .text_child(label)
@@ -471,7 +481,7 @@ pub fn[Msg, R] segmented_control(
         let on = selected.get() == key
         part_class(
           "segment.root",
-          extra=if on { "bg-accent shadow-sm" } else { "" },
+          extra=if on { "bg-primary shadow-sm" } else { "" },
         )
       })
       .on_ex("click", fn(_) {
@@ -532,7 +542,7 @@ pub fn[Msg, R] calendar_grid(
           children=[
             comp_text(
               wd,
-              class="w-[40px] text-[11] font-semibold text-muted text-center",
+              class="w-[40px] text-[11px] font-semibold text-muted-foreground text-center",
             ),
           ],
         ),
@@ -552,9 +562,9 @@ pub fn[Msg, R] calendar_grid(
                 .prop_str("text", "\{d.day}")
                 .dyn_attr("ui_prop:class", fn() {
                   if selected.get() == d {
-                    "w-[40px] text-[12] text-center font-bold text-on-accent"
+                    "w-[40px] text-[12px] text-center font-bold text-primary-foreground"
                   } else {
-                    "w-[40px] text-[12] text-center font-medium text-label"
+                    "w-[40px] text-[12px] text-center font-medium text-foreground"
                   }
                 })
                 .text_child("\{d.day}")
@@ -567,9 +577,9 @@ pub fn[Msg, R] calendar_grid(
                 )
                 .attr("role", "gridcell")
                 .dyn_attr("ui_prop:class", fn() {
-                  let base = "flex-1 min-w-[40px] h-[32px] shrink-0 rounded-[6] items-center justify-center "
+                  let base = "flex-1 min-w-[40px] h-[32px] shrink-0 rounded-[6px] items-center justify-center "
                   if selected.get() == d {
-                    base + "bg-accent"
+                    base + "bg-primary"
                   } else {
                     base + "bg-transparent hover:bg-hover"
                   }
@@ -617,7 +627,7 @@ pub fn[Msg, R] calendar_grid(
               let vm = view_month.get()
               "\{month_name(vm.month)} \{vm.year}"
             },
-            class="text-[13] font-semibold tracking-tight text-label",
+            class="text-[13px] font-semibold tracking-tight text-foreground",
           ),
           kit_button(
             "›",
@@ -656,9 +666,9 @@ pub fn[Msg, R] date_picker(
       children=[
         comp_dyn_text(
           fn() { selected.get().format_iso() },
-          class="text-[12] font-mono font-semibold text-label",
+          class="text-[12px] font-mono font-semibold text-foreground",
         ),
-        comp_text("📅", class="text-[12]"),
+        comp_text("📅", class="text-[12px]"),
       ],
     )
     comp_col(children=[
@@ -740,7 +750,7 @@ pub fn[Msg, R] time_field(
               "\{h12}"
             }
           },
-          class="text-[13] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-label",
+          class="text-[13px] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-foreground",
         ),
         kit_button(
           "+",
@@ -750,7 +760,7 @@ pub fn[Msg, R] time_field(
           id=id + "-h-inc",
         ),
       ]),
-      comp_text(":", class="text-[13] font-semibold text-muted"),
+      comp_text(":", class="text-[13px] font-semibold text-muted-foreground"),
       comp_row(class="items-center gap-1", children=[
         kit_button(
           "-",
@@ -768,7 +778,7 @@ pub fn[Msg, R] time_field(
               "\{m}"
             }
           },
-          class="text-[13] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-label",
+          class="text-[13px] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-foreground",
         ),
         kit_button(
           "+",
@@ -783,7 +793,7 @@ pub fn[Msg, R] time_field(
       } else {
         comp_dyn_text(
           fn() { if time.get().hour < 12 { "AM" } else { "PM" } },
-          class="text-[11] font-semibold text-muted pl-1",
+          class="text-[11px] font-semibold text-muted-foreground pl-1",
         )
       },
     ],
@@ -807,7 +817,7 @@ pub fn[Msg, R] text_area(
   let header_nodes : Array[@Ui.ViewNode[Msg, R]] = []
   if label != "" {
     header_nodes.push(
-      comp_text(label, class="text-[12] font-semibold text-label"),
+      comp_text(label, class="text-[12px] font-semibold text-foreground"),
     )
   }
   match max_length {
@@ -815,7 +825,7 @@ pub fn[Msg, R] text_area(
       header_nodes.push(
         comp_dyn_text(
           fn() { "\{value.get().length()}/\{max_len}" },
-          class="text-[12] font-mono text-muted",
+          class="text-[12px] font-mono text-muted-foreground",
         ),
       )
     None => ()

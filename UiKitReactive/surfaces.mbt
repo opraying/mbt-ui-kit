@@ -92,19 +92,32 @@ pub fn[Msg, R] progress_bar(
   palette~ : @UiKitRecipes.SemanticPalette? = None,
   id~ : String = "kit-progress",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
-  let fill_color : UInt32 = match tone {
-    Success => pal.success
-    Danger => pal.danger
-    Warning => 0xf59e0bU
-    Info | Neutral => pal.accent
+  let (fill_cls, track_cls) : (String, String) = match palette {
+    Some(pal) => {
+      let fill_color : UInt32 = match tone {
+        Success => pal.success
+        Danger => pal.danger
+        Warning => 0xf59e0bU
+        Info | Neutral => pal.accent
+      }
+      (kit_bg_class(Some(fill_color)), kit_bg_class(Some(pal.border)))
+    }
+    None => {
+      let f = match tone {
+        Success => "bg-success"
+        Danger => "bg-destructive"
+        Warning => "bg-warning"
+        Info | Neutral => "bg-primary"
+      }
+      (f, "bg-border")
+    }
   }
   let ratio = fn() -> Double {
     let denom = if max > 0.0 { max } else { 100.0 }
     (value() / denom).max(0.0).min(1.0)
   }
   let fill_bar = @Ui.ViewBuilder::make("ui:vstack")
-    .prop_str("class", "h-full rounded-full " + kit_bg_class(Some(fill_color)))
+    .prop_str("class", "h-full rounded-full " + fill_cls)
     .dyn_attr("ui_prop:flex_grow", fn() { ratio().to_string() })
     .to_node()
   let rest_bar = @Ui.ViewBuilder::make("ui:vstack")
@@ -112,20 +125,19 @@ pub fn[Msg, R] progress_bar(
     .dyn_attr("ui_prop:flex_grow", fn() { (1.0 - ratio()).max(0.0).to_string() })
     .to_node()
   let track = comp_row(
-    class="w-full h-2 rounded-full overflow-hidden " +
-      kit_bg_class(Some(pal.border)),
+    class="w-full h-2 rounded-full overflow-hidden " + track_cls,
     role="progressbar",
     children=[fill_bar, rest_bar],
   )
   if label == "" {
-    comp_box(id~, class="w-[280] max-w-full self-start", children=[track])
+    comp_box(id~, class="w-[280px] max-w-full self-start", children=[track])
   } else {
-    comp_col(id~, class="w-[280] max-w-full gap-1.5 self-start", children=[
+    comp_col(id~, class="w-[280px] max-w-full gap-1.5 self-start", children=[
       comp_row(class="w-full items-center justify-between gap-2", children=[
-        comp_text(label, class="text-[13] font-medium text-label"),
+        comp_text(label, class="text-[13px] font-medium text-foreground"),
         comp_dyn_text(
           fn() { "\{(ratio() * 100.0).round().to_int()}%" },
-          class="text-[12] font-mono tabular-nums text-muted",
+          class="text-[12px] font-mono tabular-nums text-muted-foreground",
         ),
       ]),
       track,
@@ -144,17 +156,17 @@ pub fn[Msg, R] glass_card(
 ) -> @Ui.ViewNode[Msg, R] {
   let body : Array[@Ui.ViewNode[Msg, R]] = []
   if title != "" {
-    body.push(comp_text(title, class="text-sm font-bold text-label"))
+    body.push(comp_text(title, class="text-sm font-bold text-foreground"))
   }
   if subtitle != "" {
-    body.push(comp_text(subtitle, class="text-[12] text-muted"))
+    body.push(comp_text(subtitle, class="text-[12px] text-muted-foreground"))
   }
   for c in children {
     body.push(c)
   }
   @headless.glass(
     id~,
-    class="rounded-[16] p-4 gap-3 border border-line/50 \{class}",
+    class="rounded-[16px] p-4 gap-3 border border-border/50 \{class}",
     children=body,
   )
 }
@@ -245,7 +257,7 @@ pub fn[Msg, R] spinner(
   } else {
     comp_row(id~, class=part_class("spinner.row"), children=[
       ring,
-      comp_text(label, class="text-[12] text-muted"),
+      comp_text(label, class="text-[12px] text-muted-foreground"),
     ])
   }
 }
@@ -267,7 +279,7 @@ pub fn[Msg, R] stat_card(
     ),
     comp_dyn_text(
       value_fn,
-      class="text-2xl font-bold text-label",
+      class="text-2xl font-bold text-foreground",
       color=Some(val_color),
     ),
   ])
@@ -282,10 +294,13 @@ pub fn[Msg, R] key_value_table(
   for r in rows {
     row_nodes.push(
       comp_row(
-        class="w-full items-center justify-between px-3 py-2 bg-surface border border-line rounded-[6]",
+        class="w-full items-center justify-between px-3 py-2 bg-card border border-border rounded-[6px]",
         children=[
-          comp_text(r.0, class="text-[12] text-muted font-semibold"),
-          comp_text(r.1, class="text-[12] text-label font-mono"),
+          comp_text(
+            r.0,
+            class="text-[12px] text-muted-foreground font-semibold",
+          ),
+          comp_text(r.1, class="text-[12px] text-foreground font-mono"),
         ],
       ),
     )

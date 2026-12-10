@@ -26,11 +26,11 @@ fn sheet_backdrop_layout(side : SheetSide) -> String {
 fn sheet_panel_layout(side : SheetSide) -> String {
   match side {
     Left =>
-      "w-[320] max-w-full h-full p-5 gap-4 bg-surface border-r border-line shadow-lg"
+      "w-[320px] max-w-full h-full p-5 gap-4 bg-card border-r border-border shadow-lg"
     Right =>
-      "w-[320] max-w-full h-full p-5 gap-4 bg-surface border-l border-line shadow-lg"
+      "w-[320px] max-w-full h-full p-5 gap-4 bg-card border-l border-border shadow-lg"
     Bottom =>
-      "w-full min-h-[220] max-h-[420] p-5 gap-4 bg-surface border-t border-line rounded-t-[14] shadow-lg"
+      "w-full min-h-[220px] max-h-[420px] p-5 gap-4 bg-card border-t border-border rounded-t-[14] shadow-lg"
   }
 }
 
@@ -68,7 +68,7 @@ pub fn[Msg, R] sheet_panel(
       let header_children : Array[@Ui.ViewNode[Msg, R]] = []
       if title != "" {
         header_children.push(
-          comp_text(title, class="text-base font-bold text-label"),
+          comp_text(title, class="text-base font-bold text-foreground"),
         )
       }
       header_children.push(
@@ -151,23 +151,26 @@ pub fn[Msg, R] alert_dialog(
         None => ()
       }
       let panel_extra = if destructive {
-        "w-[400] max-w-full p-5 gap-3 border-danger"
+        "w-[400px] max-w-full p-5 gap-3 border-destructive"
       } else {
-        "w-[400] max-w-full p-5 gap-3"
+        "w-[400px] max-w-full p-5 gap-3"
       }
       let body_nodes : Array[@Ui.ViewNode[Msg, R]] = [
         comp_text(
           title,
           class=if destructive {
-            "text-base font-bold text-danger"
+            "text-base font-bold text-destructive"
           } else {
-            "text-base font-bold text-label"
+            "text-base font-bold text-foreground"
           },
         ),
       ]
       if description != "" {
         body_nodes.push(
-          comp_text(description, class="text-[12] text-muted leading-5"),
+          comp_text(
+            description,
+            class="text-[12px] text-muted-foreground leading-5",
+          ),
         )
       }
       body_nodes.push(

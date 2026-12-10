@@ -92,16 +92,16 @@ pub fn[Msg, R] pagination(
     target_p : Int32,
   ) -> @Ui.ViewNode[Msg, R] {
     let root_extra = if is_sel {
-      "bg-accent"
+      "bg-primary"
     } else if is_dis {
       "opacity-40"
     } else {
       ""
     }
     let lbl_extra = if is_sel {
-      "font-bold text-on-accent"
+      "font-bold text-primary-foreground"
     } else if is_dis {
-      "text-muted"
+      "text-muted-foreground"
     } else {
       ""
     }
@@ -143,7 +143,7 @@ pub fn[Msg, R] pagination(
             comp_box(
               class=part_class(
                 "pagination.gap",
-                extra="min-w-[20] h-(--control-h-sm)",
+                extra="min-w-[20px] h-(--control-h-sm)",
               ),
               children=[
                 comp_text("…", class=part_class("pagination.gapLabel")),

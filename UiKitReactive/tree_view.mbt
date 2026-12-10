@@ -91,13 +91,16 @@ pub fn[T, Msg, R] tree_view(
         nodes.push(
           b.children([
             comp_box(width=Some(indent)),
-            comp_text(chevron, class="text-[12] font-mono text-muted"),
+            comp_text(
+              chevron,
+              class="text-[12px] font-mono text-muted-foreground",
+            ),
             comp_text(
               row.label,
               class=if row.disabled {
-                "text-[12] text-muted truncate"
+                "text-[12px] text-muted-foreground truncate"
               } else {
-                "text-[12] text-label truncate"
+                "text-[12px] text-foreground truncate"
               },
             ),
           ]),
@@ -107,7 +110,7 @@ pub fn[T, Msg, R] tree_view(
     })
     comp_scroll(
       id~,
-      class="w-full gap-0.5 p-1 rounded-(--radius-card) border border-line bg-surface",
+      class="w-full gap-0.5 p-1 rounded-(--radius-card) border border-border bg-card",
       children=[list_node],
     )
   }

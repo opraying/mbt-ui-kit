@@ -492,11 +492,11 @@ pub fn[T, Msg, R] reorderable_list(
         let handle = comp_pressable(
           id="\{id}-handle-\{idx}",
           class=if is_disabled {
-            "shrink-0 px-2 py-1 rounded-[4] bg-elevated text-muted"
+            "shrink-0 px-2 py-1 rounded-[4px] bg-elevated text-muted-foreground"
           } else if is_dragged {
-            "shrink-0 px-2 py-1 rounded-[4] bg-accent text-on-accent"
+            "shrink-0 px-2 py-1 rounded-[4px] bg-primary text-primary-foreground"
           } else {
-            "shrink-0 px-2 py-1 rounded-[4] bg-elevated hover:bg-hover text-muted"
+            "shrink-0 px-2 py-1 rounded-[4px] bg-elevated hover:bg-hover text-muted-foreground"
           },
           disabled=is_disabled,
           on_click=Some(fn() {
@@ -521,16 +521,16 @@ pub fn[T, Msg, R] reorderable_list(
               } else {
                 "::"
               },
-              class="text-[12] font-mono font-semibold",
+              class="text-[12px] font-mono font-semibold",
             ),
           ],
         )
         let move_up_btn = comp_pressable(
           id="\{id}-up-\{idx}",
           class=if can_up {
-            "px-2 py-1 rounded-[4] border border-border bg-surface hover:bg-hover"
+            "px-2 py-1 rounded-[4px] border border-border bg-card hover:bg-hover"
           } else {
-            "px-2 py-1 rounded-[4] border border-border bg-elevated opacity-50"
+            "px-2 py-1 rounded-[4px] border border-border bg-elevated opacity-50"
           },
           disabled=!can_up,
           on_click=Some(fn() {
@@ -538,14 +538,14 @@ pub fn[T, Msg, R] reorderable_list(
             on_reorder(idx, idx - 1)
             ignore(rev.set(rev.peek() + 1))
           }),
-          children=[comp_text("↑", class="text-[12] text-label")],
+          children=[comp_text("↑", class="text-[12px] text-foreground")],
         )
         let move_down_btn = comp_pressable(
           id="\{id}-down-\{idx}",
           class=if can_down {
-            "px-2 py-1 rounded-[4] border border-border bg-surface hover:bg-hover"
+            "px-2 py-1 rounded-[4px] border border-border bg-card hover:bg-hover"
           } else {
-            "px-2 py-1 rounded-[4] border border-border bg-elevated opacity-50"
+            "px-2 py-1 rounded-[4px] border border-border bg-elevated opacity-50"
           },
           disabled=!can_down,
           on_click=Some(fn() {
@@ -553,12 +553,12 @@ pub fn[T, Msg, R] reorderable_list(
             on_reorder(idx, idx + 1)
             ignore(rev.set(rev.peek() + 1))
           }),
-          children=[comp_text("↓", class="text-[12] text-label")],
+          children=[comp_text("↓", class="text-[12px] text-foreground")],
         )
         let row_cls = if is_dragged {
-          "w-full flex-row items-center justify-between gap-2 px-3 rounded-[8] border border-accent bg-elevated shadow-md z-50"
+          "w-full flex-row items-center justify-between gap-2 px-3 rounded-[8px] border border-primary bg-elevated shadow-md z-50"
         } else {
-          "w-full flex-row items-center justify-between gap-2 px-3 rounded-[8] border border-border bg-surface"
+          "w-full flex-row items-center justify-between gap-2 px-3 rounded-[8px] border border-border bg-card"
         }
         let row_node = comp_with_identity(
             @Ui.ViewBuilder::make("ui:hstack"),

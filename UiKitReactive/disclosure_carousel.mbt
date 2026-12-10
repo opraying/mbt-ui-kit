@@ -28,7 +28,9 @@ pub fn[Msg, R] collapsible(
     comp_text(title, class=part_class("accordion.title")),
   ]
   if subtitle != "" {
-    title_nodes.push(comp_text(subtitle, class="text-[12] text-muted"))
+    title_nodes.push(
+      comp_text(subtitle, class="text-[12px] text-muted-foreground"),
+    )
   }
   let mut trigger_extra = if disabled {
     "w-full items-center justify-between px-3 py-2 rounded-(--radius-control) opacity-40"
@@ -54,7 +56,7 @@ pub fn[Msg, R] collapsible(
   )
   comp_col(
     id~,
-    class="w-full rounded-(--radius-control) border border-line bg-surface overflow-hidden",
+    class="w-full rounded-(--radius-control) border border-border bg-card overflow-hidden",
     children=[
       trigger,
       reactive_show(
@@ -62,7 +64,7 @@ pub fn[Msg, R] collapsible(
         fn() {
           comp_box(
             id=id + "-content",
-            class="w-full px-3 py-2.5 border-t border-line bg-canvas",
+            class="w-full px-3 py-2.5 border-t border-border bg-background",
             children=[content()],
           )
         },
@@ -138,7 +140,7 @@ pub fn[Msg, R] carousel(
   }
   let viewport = reactive_dyn(key="carousel-slide-" + id, fn() {
     if count == 0 {
-      comp_text("No slides", class="text-[12] text-muted")
+      comp_text("No slides", class="text-[12px] text-muted-foreground")
     } else {
       let idx = active_index.get()
       let safe = if idx < 0 {
@@ -175,9 +177,9 @@ pub fn[Msg, R] carousel(
         .attr("aria-label", "Slide \{idx + 1}")
         .dyn_attr("ui_prop:class", fn() {
           if active_index.get() == idx {
-            "w-[10] h-[10] rounded-full bg-accent"
+            "w-[10px] h-[10px] rounded-full bg-primary"
           } else {
-            "w-[10] h-[10] rounded-full bg-line hover:bg-muted"
+            "w-[10px] h-[10px] rounded-full bg-border hover:bg-muted"
           }
         })
         .on_ex("click", fn(_) {
@@ -198,7 +200,7 @@ pub fn[Msg, R] carousel(
             "\{active_index.get() + 1} / \{count}"
           }
         },
-        class="text-[12] font-mono text-muted",
+        class="text-[12px] font-mono text-muted-foreground",
       ),
     )
   }
@@ -213,11 +215,11 @@ pub fn[Msg, R] carousel(
   )
   comp_col(
     id~,
-    class="w-full rounded-(--radius-control) border border-line bg-surface p-3 gap-3",
+    class="w-full rounded-(--radius-control) border border-border bg-card p-3 gap-3",
     children=[
       comp_box(
         id=id + "-viewport",
-        class="w-full min-h-[96] rounded-(--radius-control) bg-canvas border border-line p-3 justify-center",
+        class="w-full min-h-[96px] rounded-(--radius-control) bg-background border border-border p-3 justify-center",
         children=[viewport],
       ),
       comp_row(

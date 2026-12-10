@@ -321,7 +321,7 @@ pub fn[Msg, R] modal_dialog(
         })
         .children([
           comp_row(class="w-full items-center justify-between gap-4", children=[
-            comp_text(title, class="text-base font-bold text-label"),
+            comp_text(title, class="text-base font-bold text-foreground"),
             kit_button(
               "Close",
               size=Sm,
@@ -446,8 +446,8 @@ pub fn[Msg, R] hover_card(
   let pal = resolve_kit_palette(palette)
   popover(open, trigger~, placement~, palette=Some(pal), id~, content=fn() {
     comp_col(class="w-60 gap-1", children=[
-      comp_text(title, class="text-[12] font-bold text-label"),
-      comp_text(description, class="text-[12] text-muted"),
+      comp_text(title, class="text-[12px] font-bold text-foreground"),
+      comp_text(description, class="text-[12px] text-muted-foreground"),
     ])
   })
 }
@@ -553,19 +553,22 @@ fn[Msg, R] render_menu_list(
                     } else {
                       " "
                     },
-                    class="text-[12] font-bold w-3 text-accent",
+                    class="text-[12px] font-bold w-3 text-primary",
                   ),
                   comp_text(
                     label,
                     class=if disabled {
-                      "text-[12] text-muted"
+                      "text-[12px] text-muted-foreground"
                     } else {
-                      "text-[12] text-label"
+                      "text-[12px] text-foreground"
                     },
                   ),
                 ]),
                 if shortcut != "" {
-                  comp_text(shortcut, class="text-[12] font-mono text-muted")
+                  comp_text(
+                    shortcut,
+                    class="text-[12px] font-mono text-muted-foreground",
+                  )
                 } else {
                   @Ui.ViewNode::empty()
                 },
@@ -592,13 +595,13 @@ fn[Msg, R] render_menu_list(
               ignore(open_sub.set(if cur == sub_id { "" } else { sub_id }))
             }),
             children=[
-              comp_text("  " + label, class="text-[12] text-label"),
+              comp_text("  " + label, class="text-[12px] text-foreground"),
               comp_text(
                 match sub_placement {
                   Left => "◂"
                   _ => "▸"
                 },
-                class="text-[12] text-muted",
+                class="text-[12px] text-muted-foreground",
               ),
             ],
           )

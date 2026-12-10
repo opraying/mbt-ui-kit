@@ -53,7 +53,7 @@ pub fn[Msg, R] collapsing_header(
   let title_row = comp_row(
     class="w-full items-center justify-between gap-2 px-3 shrink-0",
     children=[
-      comp_text(title, class="text-base font-semibold text-label"),
+      comp_text(title, class="text-base font-semibold text-foreground"),
       comp_row(class="items-center gap-1.5 shrink-0", children=trailing),
     ],
   )
@@ -67,7 +67,7 @@ pub fn[Msg, R] collapsing_header(
         fn() {
           comp_text(
             subtitle,
-            class="px-3 text-[12] text-muted leading-snug shrink-0",
+            class="px-3 text-[12px] text-muted-foreground leading-snug shrink-0",
           )
         },
         key=id + "-sub",
@@ -85,12 +85,12 @@ pub fn[Msg, R] collapsing_header(
         )
         "\{h.round().to_int()} pt · scroll \{scroll_y.get().round().to_int()}"
       },
-      class="px-3 pb-2 text-[11] font-mono text-muted shrink-0",
+      class="px-3 pb-2 text-[11px] font-mono text-muted-foreground shrink-0",
     ),
   )
   comp_with_identity(@Ui.ViewBuilder::make("ui:vstack"), id, None, None)
   .prop_str(
-    "class", "w-full overflow-hidden border-b border-line bg-elevated justify-end gap-1",
+    "class", "w-full overflow-hidden border-b border-border bg-elevated justify-end gap-1",
   )
   .dyn_attr("ui_prop:height", fn() {
     collapsing_header_height(

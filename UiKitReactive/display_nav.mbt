@@ -57,7 +57,10 @@ pub fn[Msg, R] avatar_group(
         width=Some(size),
         height=Some(size),
         children=[
-          comp_text("+\{overflow}", class="text-[12] font-bold text-label"),
+          comp_text(
+            "+\{overflow}",
+            class="text-[12px] font-bold text-foreground",
+          ),
         ],
       ),
     )
@@ -92,14 +95,14 @@ pub fn[Msg, R] link_view(
   id~ : String = "kit-link",
 ) -> @Ui.ViewNode[Msg, R] {
   let text_cls = if disabled {
-    "text-[12] text-muted opacity-40"
+    "text-[12px] text-muted-foreground opacity-40"
   } else if current {
-    "text-[12] font-bold text-label"
+    "text-[12px] font-bold text-foreground"
   } else {
     match kind {
-      Inline => "text-[12] font-medium text-accent underline"
-      Route => "text-[12] font-semibold text-accent"
-      External => "text-[12] font-semibold text-accent underline"
+      Inline => "text-[12px] font-medium text-primary underline"
+      Route => "text-[12px] font-semibold text-primary"
+      External => "text-[12px] font-semibold text-primary underline"
     }
   }
   let suffix = match kind {
@@ -109,9 +112,9 @@ pub fn[Msg, R] link_view(
   }
   let display = label + suffix
   let root_cls = if disabled {
-    "flex-row items-center gap-1 px-1.5 py-0.5 rounded-[4] self-start opacity-40"
+    "flex-row items-center gap-1 px-1.5 py-0.5 rounded-[4px] self-start opacity-40"
   } else {
-    "flex-row items-center gap-1 px-1.5 py-0.5 rounded-[4] hover:bg-hover self-start"
+    "flex-row items-center gap-1 px-1.5 py-0.5 rounded-[4px] hover:bg-hover self-start"
   }
   let b = comp_with_identity(
       @Ui.ViewBuilder::make("ui:row_button"),
@@ -165,7 +168,7 @@ pub fn[Msg, R] aspect_ratio_box(
   let hi = h.round().to_int()
   @headless.aspect_ratio(
     id~,
-    class="w-[\{wi}px] h-[\{hi}px] rounded-(--radius-control) border border-line bg-surface overflow-hidden items-center justify-center shrink-0 \{class}",
+    class="w-[\{wi}px] h-[\{hi}px] rounded-(--radius-control) border border-border bg-card overflow-hidden items-center justify-center shrink-0 \{class}",
     children~,
   )
 }
@@ -210,7 +213,7 @@ pub fn[Msg, R] menubar(
         )
         .attr("role", "menuitem")
         .dyn_attr("ui_prop:class", fn() {
-          let base = "h-[26] px-2.5 rounded-[5] items-center justify-center hover:bg-hover shrink-0 "
+          let base = "h-[26px] px-2.5 rounded-[5px] items-center justify-center hover:bg-hover shrink-0 "
           if active_sig.get() == mid {
             base + "bg-selection"
           } else {
@@ -223,7 +226,10 @@ pub fn[Msg, R] menubar(
           None
         })
         .children([
-          comp_text(menu.label, class="text-[12] font-semibold text-label"),
+          comp_text(
+            menu.label,
+            class="text-[12px] font-semibold text-foreground",
+          ),
         ])
       nodes.push(
         comp_col(children=[
@@ -252,7 +258,7 @@ pub fn[Msg, R] menubar(
     }
     @headless.menubar(
       id~,
-      class="h-[34] px-2 gap-1 items-center rounded-(--radius-control) border border-line bg-surface self-start",
+      class="h-[34px] px-2 gap-1 items-center rounded-(--radius-control) border border-border bg-card self-start",
       children=nodes,
     )
   }

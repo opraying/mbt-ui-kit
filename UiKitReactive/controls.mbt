@@ -19,7 +19,7 @@ pub fn[Msg, R] checkbox(
         key="cb-mark-" + id,
       ),
     ],
-    children=[comp_text(label, class="text-sm text-label")],
+    children=[comp_text(label, class="text-sm text-foreground")],
     accessibility_label=Some(label),
     on_change=Some(fn(next) {
       ignore(checked.set(next))
@@ -47,7 +47,7 @@ pub fn[Msg, R] switch_control(
     fn() { on.get() },
     track_class=part_class("switch.track"),
     thumb_class=part_class("switch.thumb"),
-    children=[comp_text(label, class="text-sm text-label")],
+    children=[comp_text(label, class="text-sm text-foreground")],
     accessibility_label=Some(label),
     on_change=Some(fn(next) {
       ignore(on.set(next))
@@ -98,13 +98,13 @@ pub fn[Msg, R] slider_bar(
   )
   comp_row(
     id~,
-    class="w-[300] max-w-full items-center gap-3 px-2.5 py-2 rounded-(--radius-control) border border-input bg-field self-start",
+    class="w-[300px] max-w-full items-center gap-3 px-2.5 py-2 rounded-(--radius-control) border border-input bg-field self-start",
     children=[
-      comp_text(label, class="text-[13] font-medium text-label shrink-0"),
+      comp_text(label, class="text-[13px] font-medium text-foreground shrink-0"),
       slider_node,
       comp_dyn_text(
         fn() { "\{value.get().round().to_int()}" },
-        class="text-[13] font-mono font-semibold tabular-nums text-label min-w-[2rem] text-right shrink-0",
+        class="text-[13px] font-mono font-semibold tabular-nums text-foreground min-w-[2rem] text-right shrink-0",
       ),
     ],
   )
@@ -133,7 +133,7 @@ pub fn[Msg, R] tabs_bar(
       .prop_str("text", label)
       .dyn_attr("ui_prop:class", fn() {
         if active_index.get() == idx {
-          part_class("tab.label", extra="font-bold text-on-accent")
+          part_class("tab.label", extra="font-bold text-primary-foreground")
         } else {
           part_class("tab.label")
         }
@@ -219,16 +219,16 @@ pub fn[Msg, R] radio_group(
     let dot = @Ui.ViewBuilder::make("ui:vstack")
       .dyn_attr("ui_prop:class", fn() {
         if selected.get() == val {
-          "w-[8] h-[8] rounded-full bg-accent"
+          "w-[8px] h-[8px] rounded-full bg-primary"
         } else {
-          "w-[8] h-[8] rounded-full bg-accent hidden"
+          "w-[8px] h-[8px] rounded-full bg-primary hidden"
         }
       })
       .to_node()
     let circle = @Ui.ViewBuilder::make("ui:vstack")
       .dyn_attr("ui_prop:class", fn() {
         if selected.get() == val {
-          part_class("radio.control", extra="border-accent")
+          part_class("radio.control", extra="border-primary")
         } else {
           part_class("radio.control")
         }
@@ -242,7 +242,7 @@ pub fn[Msg, R] radio_group(
           "radio.option",
           extra="px-2 py-1 rounded-(--radius-control) hover:bg-hover",
         ),
-        children=[circle, comp_text(label, class="text-sm text-label")],
+        children=[circle, comp_text(label, class="text-sm text-foreground")],
       ),
     )
   }

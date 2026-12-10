@@ -44,20 +44,24 @@ pub fn[Msg, R] data_table(
           let key = spec.key
           let label = spec.label
           let cell_children : Array[@Ui.ViewNode[Msg, R]] = [
-            comp_text(label, class="text-[12] font-bold text-label"),
+            comp_text(label, class="text-[12px] font-bold text-foreground"),
           ]
           match (columns.sort_key, columns.sort_dir) {
             (Some(sk), Some(@UiKitBehaviors.Asc)) if sk == key =>
-              cell_children.push(comp_text("▲", class="text-[12] text-muted"))
+              cell_children.push(
+                comp_text("▲", class="text-[12px] text-muted-foreground"),
+              )
             (Some(sk), Some(@UiKitBehaviors.Desc)) if sk == key =>
-              cell_children.push(comp_text("▼", class="text-[12] text-muted"))
+              cell_children.push(
+                comp_text("▼", class="text-[12px] text-muted-foreground"),
+              )
             _ => ()
           }
           header_cells.push(
             comp_pressable(
               id=if id != "" { "\{id}-col-\{key}" } else { "" },
               key~,
-              class="flex-1 min-w-[70] px-3 py-2 flex-row items-center justify-between bg-elevated hover:bg-hover",
+              class="flex-1 min-w-[70px] px-3 py-2 flex-row items-center justify-between bg-elevated hover:bg-hover",
               height=Some(row_height),
               on_click=if spec.sortable {
                 Some(fn() {
@@ -125,9 +129,11 @@ pub fn[Msg, R] data_table(
             }
             cell_views.push(
               comp_box(
-                class="flex-1 min-w-[70] px-3 justify-center",
+                class="flex-1 min-w-[70px] px-3 justify-center",
                 height=Some(row_height),
-                children=[comp_text(txt, class="text-[12] text-label truncate")],
+                children=[
+                  comp_text(txt, class="text-[12px] text-foreground truncate"),
+                ],
               ),
             )
           }
@@ -152,7 +158,7 @@ pub fn[Msg, R] data_table(
               } else if r_idx % 2 == 1 {
                 base + "bg-elevated hover:bg-hover"
               } else {
-                base + "bg-surface hover:bg-hover"
+                base + "bg-card hover:bg-hover"
               }
             })
             .on_ex("click", fn(_) {
@@ -175,7 +181,7 @@ pub fn[Msg, R] data_table(
       })
       comp_col(
         id~,
-        class="w-full rounded-(--radius-card) border border-line bg-surface overflow-hidden",
+        class="w-full rounded-(--radius-card) border border-border bg-card overflow-hidden",
         children=[header, divider(), body],
       )
     },

@@ -23,7 +23,7 @@ pub fn[Msg, R] command_palette(
           if filtered.is_empty() {
             return comp_text(
               "No matching commands.",
-              class="text-[12] p-2 text-muted",
+              class="text-[12px] p-2 text-muted-foreground",
             )
           }
           let rows : Array[@Ui.ViewNode[Msg, R]] = []
@@ -51,10 +51,13 @@ pub fn[Msg, R] command_palette(
                   comp_col(class="gap-0.5", children=[
                     comp_text(
                       it.title,
-                      class="text-[12] font-semibold text-label",
+                      class="text-[12px] font-semibold text-foreground",
                     ),
                     if it.subtitle != "" {
-                      comp_text(it.subtitle, class="text-[12] text-muted")
+                      comp_text(
+                        it.subtitle,
+                        class="text-[12px] text-muted-foreground",
+                      )
                     } else {
                       @Ui.ViewNode::empty()
                     },
@@ -72,7 +75,7 @@ pub fn[Msg, R] command_palette(
         })
         comp_col(
           id~,
-          class="w-96 rounded-(--radius-card) p-3 gap-2 bg-surface border-(length:--border-w-card) border-line shadow-(--shadow-card)",
+          class="w-96 rounded-(--radius-card) p-3 gap-2 bg-card border-(length:--border-w-card) border-border shadow-(--shadow-card)",
           role="dialog",
           children=[
             comp_input(
@@ -130,19 +133,35 @@ pub fn[Msg, R] shortcut_sheet(
   palette~ : @UiKitRecipes.SemanticPalette? = None,
   id~ : String = "kit-shortcut-sheet",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
   modal_dialog(open, title~, id~, body=fn() {
     let rows : Array[@Ui.ViewNode[Msg, R]] = []
     for e in entries {
+      let (row_cls, row_bg, desc_cls, desc_color) : (
+        String,
+        UInt32?,
+        String,
+        UInt32?,
+      ) = match palette {
+        Some(pal) =>
+          (
+            "w-full px-3 py-1.5 rounded-md items-center justify-between gap-4",
+            Some(pal.surface),
+            "text-[12px]",
+            Some(pal.label),
+          )
+        None =>
+          (
+            "w-full px-3 py-1.5 rounded-md items-center justify-between gap-4 bg-card",
+            None,
+            "text-[12px] text-foreground",
+            None,
+          )
+      }
       rows.push(
-        comp_row(
-          class="w-full px-3 py-1.5 rounded-md items-center justify-between gap-4",
-          bg=Some(pal.surface),
-          children=[
-            comp_text(e.description, class="text-[12]", color=Some(pal.label)),
-            badge(e.keys, tone=Info),
-          ],
-        ),
+        comp_row(class=row_cls, bg=row_bg, children=[
+          comp_text(e.description, class=desc_cls, color=desc_color),
+          badge(e.keys, tone=Info),
+        ]),
       )
     }
     comp_col(class="w-80 gap-1", children=rows)
