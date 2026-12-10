@@ -51,6 +51,8 @@ pub fn active_window_active() -> Bool
 
 pub fn active_window_active_peek() -> Bool
 
+pub fn all_canonical_actions() -> Array[String]
+
 pub fn all_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
 pub fn[Msg, R] avatar(String, size? : String, tone? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -216,6 +218,8 @@ pub(all) struct TreeViewRow {
 
 // Type aliases
 pub using @UiKitSpec {type ActionSource}
+
+pub using @UiKitSpec {type ActionSpec}
 
 pub using @UiKitSpec {type AgentActionResult}
 

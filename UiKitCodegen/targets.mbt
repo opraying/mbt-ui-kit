@@ -77,13 +77,86 @@ fn effect_ui_event_payload(ty : @spec.ValueType) -> String {
 }
 
 ///|
-fn action_method_decl(action : String) -> (String, String, String) {
-  let method_name = @spec.to_camel_case(action)
-  match action {
-    "select" | "setChecked" | "setValue" | "set_value" | "toggle" =>
-      (method_name, "arg: string | number | boolean", "String(arg)")
-    _ => (method_name, "", "\"\"")
+fn action_method_decl(action : @spec.ActionSpec) -> (String, String, String) {
+  let method_name = @spec.to_camel_case(action.name)
+  match action.arg {
+    Void => (method_name, "", "\"\"")
+    Text => (method_name, "value: string", "value")
+    Bool => (method_name, "value: boolean", "String(value)")
+    Int | Float => (method_name, "value: number", "String(value)")
+    Json | Structured(_) =>
+      (
+        method_name,
+        "value: \{action.arg.ts_type()}",
+        "typeof value === \"string\" ? value : JSON.stringify(value)",
+      )
   }
+}
+
+///|
+fn collect_wire_metadata(
+  s : @spec.ComponentSpec,
+) -> (Array[(String, String)], Array[String]) {
+  let seen : Array[String] = []
+  let wire_pairs : Array[(String, String)] = []
+  let json_wire_keys : Array[String] = []
+  for p in s.props {
+    if !p.is_slot {
+      let ts_prop = p.ts_name()
+      let wire_key = p.wire_key()
+      if !seen.contains(ts_prop) {
+        seen.push(ts_prop)
+        if ts_prop != wire_key {
+          wire_pairs.push((ts_prop, wire_key))
+        }
+      }
+      if p.ty.is_json_wire() && !json_wire_keys.contains(wire_key) {
+        json_wire_keys.push(wire_key)
+      }
+    }
+  }
+  (wire_pairs, json_wire_keys)
+}
+
+///|
+fn write_wire_map_const(
+  sb : StringBuilder,
+  js_name : String,
+  wire_pairs : Array[(String, String)],
+) -> Unit {
+  if wire_pairs.is_empty() {
+    return
+  }
+  sb.write_string(
+    "const WIRE_MAP_\{js_name}: Readonly<Record<string, string>> = {",
+  )
+  for i in 0..<wire_pairs.length() {
+    let (ts_prop, wire_key) = wire_pairs[i]
+    if i > 0 {
+      sb.write_string(", ")
+    }
+    sb.write_string("\"\{ts_prop}\": \"\{wire_key}\"")
+  }
+  sb.write_string("};\n\n")
+}
+
+///|
+fn write_json_wire_const(
+  sb : StringBuilder,
+  js_name : String,
+  json_wire_keys : Array[String],
+) -> Unit {
+  if json_wire_keys.is_empty() {
+    return
+  }
+  sb.write_string("const JSON_WIRE_\{js_name}: ReadonlySet<string> = new Set([")
+  for i in 0..<json_wire_keys.length() {
+    if i > 0 {
+      sb.write_string(", ")
+    }
+    sb.write_string("\"\{json_wire_keys[i]}\"")
+  }
+  sb.write_string("]);\n\n")
 }
 
 ///|
@@ -106,28 +179,58 @@ pub fn generate_ts_jsx_ui() -> String {
   sb.write_string(
     (
       #|const EMPTY_WIRE_MAP: Readonly<Record<string, string>> = {};
+      #|const EMPTY_JSON_WIRE: ReadonlySet<string> = new Set();
       #|
-      #|function mapKitProps(
+      #|function encodeJsonWireValue(value: unknown): unknown {
+      #|  if (value === undefined || value === null || typeof value === "string") {
+      #|    return value;
+      #|  }
+      #|  return JSON.stringify(value);
+      #|}
+      #|
+      #|function serializeKitProps(
       #|  props: Record<string, unknown>,
       #|  wireKeyMap: Readonly<Record<string, string>>,
+      #|  jsonWireKeys: ReadonlySet<string>,
       #|): Record<string, unknown> {
       #|  const keys = Object.keys(props);
-      #|  let needsMap = false;
+      #|  let needsTransform = false;
       #|  for (let i = 0; i < keys.length; i++) {
       #|    const key = keys[i];
-      #|    if (key === "handleRef" || wireKeyMap[key] !== undefined) {
-      #|      needsMap = true;
+      #|    if (key === undefined) continue;
+      #|    const wireKey = wireKeyMap[key] ?? key;
+      #|    if (key === "handleRef" || wireKey !== key || jsonWireKeys.has(wireKey)) {
+      #|      needsTransform = true;
       #|      break;
       #|    }
       #|  }
-      #|  if (!needsMap) return props;
+      #|  if (!needsTransform) return props;
       #|  const out: Record<string, unknown> = {};
       #|  for (let i = 0; i < keys.length; i++) {
       #|    const key = keys[i];
-      #|    if (key === "handleRef") continue;
+      #|    if (key === undefined || key === "handleRef") continue;
       #|    const wireKey = wireKeyMap[key] ?? key;
       #|    const desc = Object.getOwnPropertyDescriptor(props, key);
-      #|    if (desc !== undefined) {
+      #|    if (desc === undefined) continue;
+      #|    if (jsonWireKeys.has(wireKey)) {
+      #|      if (typeof desc.get === "function") {
+      #|        const getter = desc.get;
+      #|        Object.defineProperty(out, wireKey, {
+      #|          enumerable: desc.enumerable ?? true,
+      #|          configurable: true,
+      #|          get() {
+      #|            return encodeJsonWireValue(getter.call(props));
+      #|          },
+      #|        });
+      #|      } else {
+      #|        Object.defineProperty(out, wireKey, {
+      #|          enumerable: desc.enumerable ?? true,
+      #|          configurable: true,
+      #|          writable: true,
+      #|          value: encodeJsonWireValue(desc.value),
+      #|        });
+      #|      }
+      #|    } else {
       #|      Object.defineProperty(out, wireKey, desc);
       #|    }
       #|  }
@@ -143,6 +246,8 @@ pub fn generate_ts_jsx_ui() -> String {
   }
   sb.write_string("] as const;\n\n")
   for s in specs {
+    let action_specs = s.action_specs()
+    let (wire_pairs, json_wire_keys) = collect_wire_metadata(s)
     sb.write_string("export interface \{s.js_name}Props {\n")
     sb.write_string("  class?: string;\n")
     sb.write_string("  className?: string;\n")
@@ -150,13 +255,12 @@ pub fn generate_ts_jsx_ui() -> String {
     sb.write_string("  slot?: string;\n")
     sb.write_string("  children?: unknown;\n")
     sb.write_string("  ref?: (node: UiNode) => void;\n")
-    if !s.actions.is_empty() {
+    if !action_specs.is_empty() {
       sb.write_string("  handleRef?: (handle: \{s.js_name}Handle) => void;\n")
     }
     let seen : Array[String] = [
       "class", "className", "testID", "slot", "children", "ref", "handleRef",
     ]
-    let wire_pairs : Array[(String, String)] = []
     for p in s.props {
       if p.is_slot {
         if !seen.contains(p.name) {
@@ -164,13 +268,9 @@ pub fn generate_ts_jsx_ui() -> String {
           sb.write_string("  \{p.name}?: unknown;\n")
         }
       } else {
-        let ts_prop = @spec.to_camel_case(p.name)
-        let wire_key = @spec.to_snake_case(p.name)
+        let ts_prop = p.ts_name()
         if !seen.contains(ts_prop) {
           seen.push(ts_prop)
-          if ts_prop != wire_key {
-            wire_pairs.push((ts_prop, wire_key))
-          }
           sb.write_string("  \{ts_prop}?: \{p.ty.ts_type()};\n")
         }
       }
@@ -183,59 +283,58 @@ pub fn generate_ts_jsx_ui() -> String {
       }
     }
     sb.write_string("}\n\n")
-    if !s.actions.is_empty() {
+    if !action_specs.is_empty() {
       sb.write_string("export interface \{s.js_name}Handle {\n")
-      for action in s.actions {
+      for action in action_specs {
         let (m, param_sig, _) = action_method_decl(action)
         sb.write_string("  \{m}(\{param_sig}): void;\n")
       }
       sb.write_string("}\n\n")
     }
-    if !wire_pairs.is_empty() {
-      sb.write_string(
-        "const WIRE_MAP_\{s.js_name}: Readonly<Record<string, string>> = {",
-      )
-      for i = 0; i < wire_pairs.length(); i = i + 1 {
-        let (ts_prop, wire_key) = wire_pairs[i]
-        if i > 0 {
-          sb.write_string(", ")
-        }
-        sb.write_string("\"\{ts_prop}\": \"\{wire_key}\"")
-      }
-      sb.write_string("};\n\n")
-    }
+    write_wire_map_const(sb, s.js_name, wire_pairs)
+    write_json_wire_const(sb, s.js_name, json_wire_keys)
     sb.write_string(
       "export function \{s.js_name}(props: \{s.js_name}Props): UiNode {\n",
     )
     sb.write_string("  const node = createElement(\"\{s.host_tag()}\");\n")
-    if !s.actions.is_empty() {
+    if !action_specs.is_empty() {
       sb.write_string("  const handleRef = props.handleRef;\n")
       sb.write_string("  if (typeof handleRef === \"function\") {\n")
       sb.write_string("    handleRef(bind\{s.js_name}Handle(node));\n")
       sb.write_string("  }\n")
     }
-    if !wire_pairs.is_empty() {
+    if !wire_pairs.is_empty() ||
+      !json_wire_keys.is_empty() ||
+      !action_specs.is_empty() {
+      let wire_arg = if wire_pairs.is_empty() {
+        "EMPTY_WIRE_MAP"
+      } else {
+        "WIRE_MAP_\{s.js_name}"
+      }
+      let json_arg = if json_wire_keys.is_empty() {
+        "EMPTY_JSON_WIRE"
+      } else {
+        "JSON_WIRE_\{s.js_name}"
+      }
       sb.write_string(
-        "  spread(node, mapKitProps(props as Record<string, unknown>, WIRE_MAP_\{s.js_name}), false);\n",
-      )
-    } else if !s.actions.is_empty() {
-      sb.write_string(
-        "  spread(node, mapKitProps(props as Record<string, unknown>, EMPTY_WIRE_MAP), false);\n",
+        "  spread(node, serializeKitProps(props as Record<string, unknown>, \{wire_arg}, \{json_arg}), false);\n",
       )
     } else {
-      sb.write_string("  spread(node, props as Record<string, unknown>, false);\n")
+      sb.write_string(
+        "  spread(node, props as Record<string, unknown>, false);\n",
+      )
     }
     sb.write_string("  return node;\n")
     sb.write_string("}\n\n")
-    if !s.actions.is_empty() {
+    if !action_specs.is_empty() {
       sb.write_string(
         "export function bind\{s.js_name}Handle(node: UiNode): \{s.js_name}Handle {\n",
       )
       sb.write_string("  return {\n")
-      for action in s.actions {
+      for action in action_specs {
         let (m, param_sig, arg_expr) = action_method_decl(action)
         sb.write_string(
-          "    \{m}: (\{param_sig}) => { command(\"\{action}\", node, \{arg_expr}); },\n",
+          "    \{m}: (\{param_sig}) => { command(\"\{action.name}\", node, \{arg_expr}); },\n",
         )
       }
       sb.write_string("  };\n")
@@ -257,6 +356,59 @@ pub fn generate_ts_effect_ui() -> String {
       #|
       #|import * as Component from "effect/ui/Component";
       #|import * as View from "effect/ui/View";
+      #|
+      #|
+    ),
+  )
+  write_shared_ts_types(sb)
+  let wired_tags : Array[(String, String)] = []
+  let json_tags : Array[(String, String)] = []
+  for s in specs {
+    let (wire_pairs, json_wire_keys) = collect_wire_metadata(s)
+    if !wire_pairs.is_empty() {
+      write_wire_map_const(sb, s.js_name, wire_pairs)
+      wired_tags.push((s.host_tag(), "WIRE_MAP_\{s.js_name}"))
+    }
+    if !json_wire_keys.is_empty() {
+      write_json_wire_const(sb, s.js_name, json_wire_keys)
+      json_tags.push((s.host_tag(), "JSON_WIRE_\{s.js_name}"))
+    }
+  }
+  sb.write_string(
+    "const WIRE_MAPS_BY_TAG: Readonly<Record<string, Readonly<Record<string, string>>>> = {\n",
+  )
+  for pair in wired_tags {
+    sb.write_string("  \"\{pair.0}\": \{pair.1},\n")
+  }
+  sb.write_string("};\n\n")
+  sb.write_string(
+    "const JSON_WIRE_BY_TAG: Readonly<Record<string, ReadonlySet<string>>> = {\n",
+  )
+  for pair in json_tags {
+    sb.write_string("  \"\{pair.0}\": \{pair.1},\n")
+  }
+  sb.write_string("};\n\n")
+  sb.write_string(
+    (
+      #|function encodeKitProp(
+      #|  tag: string,
+      #|  name: string,
+      #|  value: unknown,
+      #|): readonly [string, unknown] {
+      #|  const wireMap = WIRE_MAPS_BY_TAG[tag];
+      #|  const wireKey = wireMap !== undefined ? (wireMap[name] ?? name) : name;
+      #|  const jsonKeys = JSON_WIRE_BY_TAG[tag];
+      #|  if (
+      #|    jsonKeys !== undefined &&
+      #|    jsonKeys.has(wireKey) &&
+      #|    value !== undefined &&
+      #|    value !== null &&
+      #|    typeof value !== "string"
+      #|  ) {
+      #|    return [wireKey, JSON.stringify(value)];
+      #|  }
+      #|  return [wireKey, value];
+      #|}
       #|
       #|export class KitElement<
       #|  out Msg,
@@ -281,13 +433,15 @@ pub fn generate_ts_effect_ui() -> String {
       #|  }
       #|
       #|  set<K extends keyof Props & string>(name: K, value: Props[K]): this {
-      #|    return this.prop(name, value);
+      #|    const [wireKey, wireValue] = encodeKitProp(this.tag, name, value);
+      #|    return this.prop(wireKey, wireValue);
       #|  }
       #|
       #|  withProps(next: Partial<Props>): this {
       #|    let out: this = this;
       #|    for (const [k, v] of Object.entries(next)) {
-      #|      out = out.prop(k, v);
+      #|      const [wireKey, wireValue] = encodeKitProp(this.tag, k, v);
+      #|      out = out.prop(wireKey, wireValue);
       #|    }
       #|    return out;
       #|  }
@@ -296,7 +450,6 @@ pub fn generate_ts_effect_ui() -> String {
       #|
     ),
   )
-  write_shared_ts_types(sb)
   for s in specs {
     sb.write_string("export interface \{s.js_name}Props {\n")
     sb.write_string("  class?: string | undefined;\n")
@@ -305,7 +458,7 @@ pub fn generate_ts_effect_ui() -> String {
     let seen : Array[String] = ["class", "testid", "slot"]
     for p in s.props {
       if !p.is_slot {
-        let ts_prop = @spec.to_camel_case(p.name)
+        let ts_prop = p.ts_name()
         if !seen.contains(ts_prop) {
           seen.push(ts_prop)
           sb.write_string("  \{ts_prop}?: \{p.ty.ts_type()} | undefined;\n")

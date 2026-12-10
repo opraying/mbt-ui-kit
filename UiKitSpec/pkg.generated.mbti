@@ -33,6 +33,8 @@ pub const STATE_SELECTED : UInt32 = 8
 
 pub fn accordion_spec() -> ComponentSpec
 
+pub fn all_canonical_actions() -> Array[String]
+
 pub fn all_component_specs() -> Array[ComponentSpec]
 
 pub fn avatar_spec() -> ComponentSpec
@@ -133,6 +135,15 @@ pub(all) enum ActionSource {
 pub fn ActionSource::name(Self) -> String
 
 #derive(Eq, @debug.Debug)
+pub(all) struct ActionSpec {
+  name : String
+  arg : ValueType
+  ret : ValueType
+}
+pub fn ActionSpec::new(String, arg? : ValueType, ret? : ValueType) -> Self
+pub fn ActionSpec::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
 pub(all) enum AgentActionResult {
   Ok(@json.Json)
   Denied(String)
@@ -188,8 +199,13 @@ pub(all) struct ComponentSpec {
   events : Array[EventSpec]
   actions : Array[String]
 }
+pub fn ComponentSpec::action_spec(Self, String) -> ActionSpec
+pub fn ComponentSpec::action_specs(Self) -> Array[ActionSpec]
+pub fn ComponentSpec::guest_slot_names(Self) -> Array[String]
 pub fn ComponentSpec::host_tag(Self) -> String
+pub fn ComponentSpec::json_wire_prop_keys(Self) -> Array[String]
 pub fn ComponentSpec::to_json(Self) -> @json.Json
+pub fn ComponentSpec::wire_prop_keys(Self) -> Array[String]
 
 #derive(Eq, @debug.Debug)
 pub(all) struct EventSpec {
@@ -230,7 +246,9 @@ pub(all) struct PropSpec {
   is_slot : Bool
 }
 pub fn PropSpec::slot(String) -> Self
+pub fn PropSpec::ts_name(Self) -> String
 pub fn PropSpec::value(String, ty? : ValueType, optional? : Bool) -> Self
+pub fn PropSpec::wire_key(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SlotSpec {

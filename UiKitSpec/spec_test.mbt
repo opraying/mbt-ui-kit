@@ -67,3 +67,77 @@ test "AgentRegistry snapshot, query, and audited act" {
   assert_eq(reg.snapshot()[0].state.get("checked"), Some(Json::boolean(true)))
   assert_true(reg.act("missing", "toggle") is NotFound(_))
 }
+
+///|
+test "B-P0-08 all 42 actions across 37 specs are canonical snake_case ActionSpecs" {
+  let specs = @UiKitSpec.all_component_specs()
+  let mut total_actions = 0
+  for s in specs {
+    let typed = s.action_specs()
+    assert_eq(typed.length(), s.actions.length())
+    for i in 0..<s.actions.length() {
+      let raw = s.actions[i]
+      assert_eq(raw, @UiKitSpec.to_snake_case(raw))
+      assert_eq(typed[i].name, raw)
+      assert_true(raw != "setValue" && raw != "setChecked")
+      total_actions += 1
+    }
+  }
+  assert_eq(total_actions, 42)
+  let canonical = @UiKitSpec.all_canonical_actions()
+  assert_eq(canonical.length(), 15)
+  let expected_canonical = [
+    "open", "close", "toggle", "select", "set_value", "pop", "pop_to_root", "toggle_sidebar",
+    "toggle_trailing", "press", "set_checked", "clear", "increment", "decrement",
+    "dismiss",
+  ]
+  for act in expected_canonical {
+    assert_true(canonical.contains(act))
+  }
+  assert_eq(@UiKitSpec.switch_spec().action_specs(), [
+    @UiKitSpec.ActionSpec::new("toggle", arg=Void, ret=Bool),
+    @UiKitSpec.ActionSpec::new("set_checked", arg=Bool, ret=Bool),
+  ])
+  assert_eq(@UiKitSpec.input_spec().action_specs(), [
+    @UiKitSpec.ActionSpec::new("set_value", arg=Text, ret=Text),
+    @UiKitSpec.ActionSpec::new("clear", arg=Void, ret=Void),
+  ])
+  assert_eq(@UiKitSpec.slider_spec().action_specs(), [
+    @UiKitSpec.ActionSpec::new("set_value", arg=Float, ret=Float),
+    @UiKitSpec.ActionSpec::new("increment", arg=Void, ret=Float),
+    @UiKitSpec.ActionSpec::new("decrement", arg=Void, ret=Float),
+  ])
+  assert_eq(@UiKitSpec.accordion_spec().action_specs(), [
+    @UiKitSpec.ActionSpec::new("toggle", arg=Text, ret=Bool),
+  ])
+  assert_eq(@UiKitSpec.tree_view_spec().action_specs(), [
+    @UiKitSpec.ActionSpec::new("select", arg=Text, ret=Text),
+    @UiKitSpec.ActionSpec::new("toggle", arg=Text, ret=Bool),
+  ])
+  let catalog_str = @UiKitSpec.component_catalog_json().stringify()
+  assert_false(catalog_str.contains("\"setValue\""))
+  assert_false(catalog_str.contains("\"setChecked\""))
+  assert_true(catalog_str.contains("\"actionSpecs\""))
+  assert_true(catalog_str.contains("\"wireKey\""))
+  assert_true(catalog_str.contains("\"jsonWire\":true"))
+}
+
+///|
+test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structured props" {
+  assert_eq(@UiKitSpec.accordion_spec().json_wire_prop_keys(), ["open_ids"])
+  assert_eq(@UiKitSpec.breadcrumb_spec().json_wire_prop_keys(), ["items"])
+  assert_eq(@UiKitSpec.combobox_spec().json_wire_prop_keys(), ["options"])
+  assert_eq(@UiKitSpec.command_palette_spec().json_wire_prop_keys(), [
+    "commands",
+  ])
+  assert_eq(@UiKitSpec.data_table_spec().json_wire_prop_keys(), [
+    "columns", "rows",
+  ])
+  assert_eq(@UiKitSpec.nav_tabs_spec().json_wire_prop_keys(), ["items"])
+  assert_eq(@UiKitSpec.tree_view_spec().json_wire_prop_keys(), ["rows"])
+  let mut json_wire_count = 0
+  for s in @UiKitSpec.all_component_specs() {
+    json_wire_count += s.json_wire_prop_keys().length()
+  }
+  assert_eq(json_wire_count, 8)
+}

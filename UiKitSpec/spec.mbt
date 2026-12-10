@@ -73,6 +73,50 @@ pub fn PropSpec::slot(name : String) -> PropSpec {
 }
 
 ///|
+/// Canonical `GuestUi` snake_case wire key for `self` (e.g. `"openIds"` -> `"open_ids"`).
+pub fn PropSpec::wire_key(self : PropSpec) -> String {
+  to_snake_case(self.name)
+}
+
+///|
+/// Canonical TypeScript camelCase prop name for `self` (e.g. `"total_pages"` -> `"totalPages"`).
+pub fn PropSpec::ts_name(self : PropSpec) -> String {
+  to_camel_case(self.name)
+}
+
+///|
+/// Structured command/action contract for a component instance (`GuestUi::command`).
+#derive(Eq, Debug)
+pub(all) struct ActionSpec {
+  /// Canonical snake_case command name (e.g. `"open"`, `"set_value"`, `"set_checked"`).
+  name : String
+  /// Input argument type (`Void` when the command takes no argument).
+  arg : ValueType
+  /// Return value type (`Void`, `Bool`, `Text`, `Float`, `Json`, ...).
+  ret : ValueType
+}
+
+///|
+pub fn ActionSpec::new(
+  name : String,
+  arg~ : ValueType = Void,
+  ret~ : ValueType = Void,
+) -> ActionSpec {
+  { name, arg, ret, }
+}
+
+///|
+pub fn ActionSpec::to_json(self : ActionSpec) -> Json {
+  Json::object(
+    Map([
+      ("name", Json::string(self.name)),
+      ("arg", Json::string(self.arg.name())),
+      ("ret", Json::string(self.ret.name())),
+    ]),
+  )
+}
+
+///|
 #derive(Eq, Debug)
 pub(all) struct EventSpec {
   name : String
@@ -140,6 +184,108 @@ pub(all) struct ComponentSpec {
 }
 
 ///|
+/// Resolve the canonical typed `ActionSpec` for a command name on `self`.
+pub fn ComponentSpec::action_spec(
+  self : ComponentSpec,
+  action : String,
+) -> ActionSpec {
+  let canonical = to_snake_case(action)
+  match canonical {
+    "open" | "close" | "dismiss" | "press" | "clear" | "pop" | "pop_to_root" =>
+      ActionSpec::new(canonical)
+    "set_checked" => ActionSpec::new(canonical, arg=Bool, ret=Bool)
+    "select" => ActionSpec::new(canonical, arg=Text, ret=Text)
+    "set_value" => {
+      let mut value_ty : ValueType = Text
+      for p in self.props {
+        if !p.is_slot && p.wire_key() == "value" {
+          value_ty = p.ty
+          break
+        }
+      }
+      ActionSpec::new(canonical, arg=value_ty, ret=value_ty)
+    }
+    "toggle" => {
+      let mut has_bool_state = false
+      for p in self.props {
+        if !p.is_slot && (p.wire_key() == "checked" || p.wire_key() == "open") {
+          has_bool_state = true
+          break
+        }
+      }
+      if has_bool_state {
+        ActionSpec::new(canonical, arg=Void, ret=Bool)
+      } else {
+        ActionSpec::new(canonical, arg=Text, ret=Bool)
+      }
+    }
+    "increment" | "decrement" => {
+      let mut value_ty : ValueType = Float
+      for p in self.props {
+        if !p.is_slot && p.wire_key() == "value" {
+          value_ty = p.ty
+          break
+        }
+      }
+      ActionSpec::new(canonical, arg=Void, ret=value_ty)
+    }
+    "toggle_sidebar" | "toggle_trailing" =>
+      ActionSpec::new(canonical, arg=Void, ret=Bool)
+    _ => ActionSpec::new(canonical)
+  }
+}
+
+///|
+/// Return typed `ActionSpec` entries for every command declared on `self`.
+pub fn ComponentSpec::action_specs(self : ComponentSpec) -> Array[ActionSpec] {
+  self.actions.map(fn(a) { self.action_spec(a) })
+}
+
+///|
+/// Canonical snake_case wire keys for all non-slot value props on `self`.
+pub fn ComponentSpec::wire_prop_keys(self : ComponentSpec) -> Array[String] {
+  let out : Array[String] = []
+  for p in self.props {
+    if !p.is_slot {
+      let key = p.wire_key()
+      if !out.contains(key) {
+        out.push(key)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Canonical snake_case wire keys for props crossing `GuestUi` JSON-encoded as strings.
+pub fn ComponentSpec::json_wire_prop_keys(
+  self : ComponentSpec,
+) -> Array[String] {
+  let out : Array[String] = []
+  for p in self.props {
+    if !p.is_slot && p.ty.is_json_wire() {
+      let key = p.wire_key()
+      if !out.contains(key) {
+        out.push(key)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// Guest child slot names declared via `PropSpec::slot(...)` on `self`.
+pub fn ComponentSpec::guest_slot_names(self : ComponentSpec) -> Array[String] {
+  let out : Array[String] = []
+  for p in self.props {
+    if p.is_slot && !out.contains(p.name) {
+      out.push(p.name)
+    }
+  }
+  out
+}
+
+///|
 pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
   let slots = self.slots.map(fn(s) {
     Json::object(
@@ -154,7 +300,9 @@ pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
     Json::object(
       Map([
         ("name", Json::string(p.name)),
+        ("wireKey", Json::string(p.wire_key())),
         ("type", Json::string(p.ty.name())),
+        ("jsonWire", Json::boolean(p.ty.is_json_wire())),
         ("optional", Json::boolean(p.optional)),
         ("slot", Json::boolean(p.is_slot)),
       ]),
@@ -170,6 +318,7 @@ pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
   })
   let states = self.meta.states.map(Json::string)
   let actions = self.actions.map(Json::string)
+  let action_specs = self.action_specs().map(fn(a) { a.to_json() })
   Json::object(
     Map([
       ("name", Json::string(self.name)),
@@ -190,6 +339,7 @@ pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
       ("props", Json::array(props)),
       ("events", Json::array(events)),
       ("actions", Json::array(actions)),
+      ("actionSpecs", Json::array(action_specs)),
     ]),
   )
 }
@@ -281,7 +431,7 @@ pub fn switch_spec() -> ComponentSpec {
       PropSpec::value("label", ty=Text),
     ],
     events: [EventSpec::new("change", payload=Bool)],
-    actions: ["toggle", "setChecked"],
+    actions: ["toggle", "set_checked"],
   }
 }
 
@@ -309,7 +459,7 @@ pub fn checkbox_spec() -> ComponentSpec {
       PropSpec::value("label", ty=Text),
     ],
     events: [EventSpec::new("change", payload=Bool)],
-    actions: ["toggle", "setChecked"],
+    actions: ["toggle", "set_checked"],
   }
 }
 
@@ -343,7 +493,7 @@ pub fn ComponentSpec::host_tag(self : ComponentSpec) -> String {
 ///|
 fn ascii_lower(c : Char) -> Char {
   if c >= 'A' && c <= 'Z' {
-    Int::unsafe_to_char(c.to_int() + 32)
+    Int32::unsafe_to_char(c.to_int() + 32)
   } else {
     c
   }
@@ -352,7 +502,7 @@ fn ascii_lower(c : Char) -> Char {
 ///|
 fn ascii_upper(c : Char) -> Char {
   if c >= 'a' && c <= 'z' {
-    Int::unsafe_to_char(c.to_int() - 32)
+    Int32::unsafe_to_char(c.to_int() - 32)
   } else {
     c
   }

@@ -35,6 +35,7 @@ pub using @spec {
   type ValueType,
   type PropSpec,
   type EventSpec,
+  type ActionSpec,
   type SlotSpec,
   type ComponentMeta,
   type ComponentSpec,
@@ -59,6 +60,7 @@ pub using @spec {
   state_mask_to_data_attrs,
   core_component_specs,
   all_component_specs,
+  all_canonical_actions,
   find_component_spec,
   component_catalog_json,
 }
@@ -105,7 +107,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.5.9"
+  "0.5.10"
 }
 
 ///|

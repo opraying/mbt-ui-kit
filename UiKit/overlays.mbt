@@ -379,7 +379,13 @@ pub fn[Msg, R] menu(
     if is_hi {
       row = row.attr("data-highlighted", "true")
     }
-    row = with_mapped_click(row, item.disabled, item.id, on_select, on_select_cb)
+    row = with_mapped_click(
+      row,
+      item.disabled,
+      item.id,
+      on_select,
+      on_select_cb,
+    )
     let lead : @ui.ViewNode[Msg, R] = match subtitles.get(item.id) {
       Some(sub) if !sub.is_empty() =>
         styled_el(tag_vstack, "menu-item-text", "gap-0.5").children([

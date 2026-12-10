@@ -33,13 +33,19 @@ pub fn generate_agent_skill_md() -> String {
       }
       sb.write_string("\n")
     }
-    if !s.actions.is_empty() {
+    let action_specs = s.action_specs()
+    if !action_specs.is_empty() {
       sb.write_string("- **Agent Actions**: ")
-      for i = 0; i < s.actions.length(); i = i + 1 {
+      for i in 0..<action_specs.length() {
         if i > 0 {
           sb.write_string(", ")
         }
-        sb.write_string("`\{s.actions[i]}`")
+        let a = action_specs[i]
+        if a.arg == Void {
+          sb.write_string("`\{a.name}()`")
+        } else {
+          sb.write_string("`\{a.name}(\{a.arg.name()})`")
+        }
       }
       sb.write_string("\n")
     }

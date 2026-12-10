@@ -21,7 +21,7 @@ pub fn input_spec() -> ComponentSpec {
       PropSpec::value("kind", ty=Text),
     ],
     events: [EventSpec::new("input", payload=Text)],
-    actions: ["setValue", "clear"],
+    actions: ["set_value", "clear"],
   }
 }
 
@@ -45,7 +45,7 @@ pub fn textarea_spec() -> ComponentSpec {
       PropSpec::value("disabled", ty=Bool),
     ],
     events: [EventSpec::new("input", payload=Text)],
-    actions: ["setValue"],
+    actions: ["set_value"],
   }
 }
 
@@ -97,7 +97,7 @@ pub fn slider_spec() -> ComponentSpec {
       PropSpec::value("disabled", ty=Bool),
     ],
     events: [EventSpec::new("change", payload=Float)],
-    actions: ["setValue", "increment", "decrement"],
+    actions: ["set_value", "increment", "decrement"],
   }
 }
 
@@ -541,11 +541,7 @@ pub fn combobox_spec() -> ComponentSpec {
     ),
     slots: [
       SlotSpec::new("combobox-input", part_key="input.root", role="combobox"),
-      SlotSpec::new(
-        "combobox-panel",
-        part_key="combobox.panel",
-        role="listbox",
-      ),
+      SlotSpec::new("combobox-panel", part_key="combobox.panel", role="listbox"),
     ],
     props: [
       PropSpec::value("options", ty=Structured("SelectOption[]")),
@@ -673,10 +669,7 @@ pub fn nav_stack_spec() -> ComponentSpec {
       PropSpec::value("large_title", ty=Bool),
       PropSpec::value("active_key", ty=Text),
     ],
-    events: [
-      EventSpec::new("back"),
-      EventSpec::new("pop_to_root"),
-    ],
+    events: [EventSpec::new("back"), EventSpec::new("pop_to_root")],
     actions: ["pop", "pop_to_root"],
   }
 }
@@ -686,11 +679,7 @@ pub fn nav_screen_spec() -> ComponentSpec {
   {
     name: "ui-kit::NavScreen",
     js_name: "NavScreen",
-    meta: ComponentMeta::new(
-      role="region",
-      states=["active"],
-      focusable=false,
-    ),
+    meta: ComponentMeta::new(role="region", states=["active"], focusable=false),
     slots: [
       SlotSpec::new("nav-screen-body", part_key="nav.screen", role="region"),
     ],
@@ -812,6 +801,22 @@ pub fn find_component_spec(js_name : String) -> ComponentSpec? {
     }
   }
   None
+}
+
+///|
+/// Return the deduplicated, deterministically sorted list of all canonical
+/// snake_case action names declared across all 37 `ComponentSpec` definitions.
+pub fn all_canonical_actions() -> Array[String] {
+  let out : Array[String] = []
+  for s in all_component_specs() {
+    for a in s.action_specs() {
+      if !out.contains(a.name) {
+        out.push(a.name)
+      }
+    }
+  }
+  out.sort()
+  out
 }
 
 ///|
