@@ -10,17 +10,15 @@ pub fn[Msg, R] card(
   class~ : String = "",
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let body : Array[@Ui.ViewNode[Msg, R]] = []
-  if title != "" {
-    body.push(comp_text(title, class=part_class("card.title")))
-  }
-  if subtitle != "" {
-    body.push(comp_text(subtitle, class=part_class("card.description")))
-  }
-  for c in children {
-    body.push(c)
-  }
-  @headless.card(id~, class=part_class("card.root", extra=class), children=body)
+  let tid = if id.is_empty() { None } else { Some(id) }
+  @UiKit.card(
+    children[:],
+    design=@UiKitRecipes.active_design_system(),
+    title~,
+    detail=subtitle,
+    extra_class=class,
+    testid?=tid,
+  )
 }
 
 ///|
@@ -31,15 +29,24 @@ pub fn[Msg, R] callout(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let tkey = tone_part_key(tone)
-  @headless.alert(id~, class=part_class("callout.\{tkey}"), children=[
-    comp_text(title, class=part_class("callout.title.\{tkey}")),
-    comp_text(body, class=part_class("callout.detail")),
-  ])
+  let tid = if id.is_empty() { None } else { Some(id) }
+  @UiKit.callout(
+    [comp_text(body, class=part_class("callout.detail"))],
+    title~,
+    tone=tkey,
+    design=@UiKitRecipes.active_design_system(),
+    testid?=tid,
+  )
 }
 
 ///|
 pub fn[Msg, R] divider(id~ : String = "") -> @Ui.ViewNode[Msg, R] {
-  @headless.separator(id~, class=part_class("separator.root", extra="shrink-0"))
+  let tid = if id.is_empty() { None } else { Some(id) }
+  @UiKit.separator(
+    design=@UiKitRecipes.active_design_system(),
+    extra_class="shrink-0",
+    testid?=tid,
+  )
 }
 
 ///|
@@ -47,40 +54,24 @@ pub fn[Msg, R] breadcrumb_bar(
   segments : Array[(String, () -> Unit)],
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let items : Array[@Ui.ViewNode[Msg, R]] = []
+  let items : Array[(String, String)] = []
   for i in 0..<segments.length() {
-    let (label, cb) = segments[i]
-    if i > 0 {
-      items.push(comp_text("/", class=part_class("breadcrumb.sep")))
-    }
-    let is_last = i == segments.length() - 1
-    items.push(
-      comp_pressable(
-        id="crumb-\{i}",
-        class=part_class(
-          if is_last {
-            "breadcrumb.item.current"
-          } else {
-            "breadcrumb.item.idle"
-          },
-        ),
-        on_click=Some(cb),
-        children=[
-          comp_text(
-            label,
-            class=part_class(
-              if is_last {
-                "breadcrumb.label.current"
-              } else {
-                "breadcrumb.label.idle"
-              },
-            ),
-          ),
-        ],
-      ),
-    )
+    items.push(("\{i}", segments[i].0))
   }
-  comp_row(id~, class=part_class("breadcrumb.row"), children=items)
+  let tid = if id.is_empty() { None } else { Some(id) }
+  @UiKit.breadcrumb(
+    items[:],
+    design=@UiKitRecipes.active_design_system(),
+    on_navigate_cb=fn(k) {
+      for i in 0..<segments.length() {
+        if "\{i}" == k {
+          (segments[i].1)()
+          break
+        }
+      }
+    },
+    testid?=tid,
+  )
 }
 
 ///|

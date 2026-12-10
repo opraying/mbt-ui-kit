@@ -32,6 +32,7 @@ pub fn[Msg, R] accordion(
   items : ArrayView[AccordionItem[Msg, R]],
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_toggle? : (String) -> Msg,
+  on_toggle_cb? : (String) -> Unit,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -46,17 +47,19 @@ pub fn[Msg, R] accordion(
   let nodes : Array[@ui.ViewNode[Msg, R]] = []
   for item in items {
     let state = if item.open { "open" } else { "closed" }
-    let mut trig = styled_el(
-      tag_row_button,
-      "accordion-trigger",
-      trig_cls,
-      role="button",
-      state~,
-    ).attr("aria-expanded", if item.open { "true" } else { "false" })
-    match on_toggle {
-      Some(f) => trig = trig.on_click(f(item.id))
-      None => ()
-    }
+    let trig = with_mapped_click(
+      styled_el(
+        tag_row_button,
+        "accordion-trigger",
+        trig_cls,
+        role="button",
+        state~,
+      ).attr("aria-expanded", if item.open { "true" } else { "false" }),
+      false,
+      item.id,
+      on_toggle,
+      on_toggle_cb,
+    )
     let children : Array[@ui.ViewNode[Msg, R]] = [
       trig.children([
         styled_text("accordion-title", title_cls, item.title),
@@ -105,8 +108,13 @@ pub fn[Msg, R] dialog(
   phase? : @behaviors.PresencePhase,
   title~ : String = "",
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
+  close_on_backdrop~ : Bool = true,
   on_dismiss? : Msg,
+  on_dismiss_cb? : () -> Unit,
+  on_escape_cb? : () -> Unit,
   extra_class~ : String = "",
+  backdrop_extra_class~ : String = "",
+  panel_testid? : String,
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
@@ -121,7 +129,11 @@ pub fn[Msg, R] dialog(
     Starting | Open => "open"
     Ending | Closed => "closed"
   }
-  let backdrop_cls = part_class(design, "dialog.backdrop")
+  let backdrop_cls = part_class(
+    design,
+    "dialog.backdrop",
+    extra=backdrop_extra_class,
+  )
   let panel_cls = part_class(design, "dialog.panel", extra=extra_class)
   let mut backdrop = apply_presence_attrs(
     styled_el(
@@ -134,9 +146,8 @@ pub fn[Msg, R] dialog(
     ),
     eff_phase,
   )
-  match on_dismiss {
-    Some(msg) => backdrop = backdrop.on_click(msg)
-    None => ()
+  if close_on_backdrop {
+    backdrop = with_click(backdrop, false, on_dismiss, on_dismiss_cb)
   }
   let body : Array[@ui.ViewNode[Msg, R]] = []
   if !title.is_empty() {
@@ -146,13 +157,28 @@ pub fn[Msg, R] dialog(
   for child in children {
     body.push(child)
   }
-  let panel = apply_presence_attrs(
-    styled_el(tag_vstack, "dialog-panel", panel_cls, role="dialog", state~).attr(
-      "aria-modal", "true",
-    ),
+  let mut panel = apply_presence_attrs(
+    styled_el(
+      tag_vstack,
+      "dialog-panel",
+      panel_cls,
+      role="dialog",
+      state~,
+      testid?=panel_testid,
+    ).attr("aria-modal", "true"),
     eff_phase,
-  ).children(body)
-  backdrop.children([panel])
+  ).on_ex("click", fn(_) { None })
+  match on_escape_cb {
+    Some(cb) =>
+      panel = panel.on_ex("keydown", fn(ev) {
+        if ev.key() == "Escape" {
+          cb()
+        }
+        None
+      })
+    None => ()
+  }
+  backdrop.children([panel.children(body)])
 }
 
 ///|
@@ -163,8 +189,12 @@ pub fn[Msg, R] sheet(
   side~ : String = "right",
   phase? : @behaviors.PresencePhase,
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
+  close_on_backdrop~ : Bool = true,
   on_dismiss? : Msg,
+  on_dismiss_cb? : () -> Unit,
   extra_class~ : String = "",
+  backdrop_extra_class~ : String = "",
+  panel_testid? : String,
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
@@ -179,7 +209,11 @@ pub fn[Msg, R] sheet(
     Starting | Open => "open"
     Ending | Closed => "closed"
   }
-  let backdrop_cls = part_class(design, "sheet.backdrop")
+  let backdrop_cls = part_class(
+    design,
+    "sheet.backdrop",
+    extra=backdrop_extra_class,
+  )
   let panel_cls = part_class(design, "sheet.panel", extra=extra_class)
   let mut backdrop = apply_presence_attrs(
     styled_el(
@@ -192,16 +226,24 @@ pub fn[Msg, R] sheet(
     ),
     eff_phase,
   )
-  match on_dismiss {
-    Some(msg) => backdrop = backdrop.on_click(msg)
-    None => ()
+  if close_on_backdrop {
+    backdrop = with_click(backdrop, false, on_dismiss, on_dismiss_cb)
   }
   let panel = apply_presence_attrs(
-    styled_el(tag_vstack, "sheet-panel", panel_cls, role="dialog", state~)
-    .attr("aria-modal", "true")
-    .attr("data-side", side),
-    eff_phase,
-  ).children(children)
+      styled_el(
+        tag_vstack,
+        "sheet-panel",
+        panel_cls,
+        role="dialog",
+        state~,
+        testid?=panel_testid,
+      )
+      .attr("aria-modal", "true")
+      .attr("data-side", side),
+      eff_phase,
+    )
+    .on_ex("click", fn(_) { None })
+    .children(children)
   backdrop.children([panel])
 }
 

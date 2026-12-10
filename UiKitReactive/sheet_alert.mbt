@@ -30,7 +30,7 @@ fn sheet_panel_layout(side : SheetSide) -> String {
     Right =>
       "w-[320px] max-w-full h-full p-5 gap-4 bg-card border-l border-border shadow-lg"
     Bottom =>
-      "w-full min-h-[220px] max-h-[420px] p-5 gap-4 bg-card border-t border-border rounded-t-[14] shadow-lg"
+      "w-full min-h-[220px] max-h-[420px] p-5 gap-4 bg-card border-t border-border rounded-t-[14px] shadow-lg"
   }
 }
 
@@ -80,25 +80,28 @@ pub fn[Msg, R] sheet_panel(
           id=id + "-close",
         ),
       )
-      let panel = comp_pressable(
-        id~,
-        class=part_class("sheet.panel", extra=sheet_panel_layout(side)),
-        role="dialog",
-        on_click=Some(fn() { () }),
-        children=[
+      let side_name = match side {
+        Left => "left"
+        Right => "right"
+        Bottom => "bottom"
+      }
+      @UiKit.sheet(
+        [
           comp_row(
             class="w-full items-center justify-between gap-4",
             children=header_children,
           ),
           body(),
         ],
-      )
-      comp_pressable(
-        id=id + "-backdrop",
-        class=part_class("sheet.backdrop", extra=sheet_backdrop_layout(side)),
-        role="presentation",
-        on_click=if close_on_backdrop { Some(close_cb) } else { None },
-        children=[panel],
+        open=true,
+        side=side_name,
+        design=@UiKitRecipes.active_design_system(),
+        close_on_backdrop~,
+        on_dismiss_cb=close_cb,
+        extra_class=sheet_panel_layout(side),
+        backdrop_extra_class=sheet_backdrop_layout(side),
+        panel_testid=id,
+        testid=id + "-backdrop",
       )
     },
     key="sheet-" + id,

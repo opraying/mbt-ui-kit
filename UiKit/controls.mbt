@@ -286,6 +286,8 @@ pub fn[Msg, R] radio_group(
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   disabled~ : Bool = false,
   on_change? : (String) -> Msg,
+  on_change_cb? : (String) -> Unit,
+  item_testid_prefix? : String,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -300,22 +302,27 @@ pub fn[Msg, R] radio_group(
     let (id, label) = item
     let checked = id == value
     let state = if checked { "checked" } else { "unchecked" }
-    let mut row = styled_el(
-      tag_row_button,
-      "radio-option",
-      opt_cls,
-      role="radio",
-      state~,
-      disabled~,
-      checked~,
-      key=id,
-    ).attr("aria-checked", if checked { "true" } else { "false" })
-    if !disabled {
-      match on_change {
-        Some(f) => row = row.on_click(f(id))
-        None => ()
-      }
+    let item_tid = match item_testid_prefix {
+      Some(p) if !p.is_empty() => Some("\{p}-\{id}")
+      _ => None
     }
+    let row = with_mapped_click(
+      styled_el(
+        tag_row_button,
+        "radio-option",
+        opt_cls,
+        role="radio",
+        state~,
+        disabled~,
+        checked~,
+        testid?=item_tid,
+        key=id,
+      ).attr("aria-checked", if checked { "true" } else { "false" }),
+      disabled,
+      id,
+      on_change,
+      on_change_cb,
+    )
     let ctrl = styled_el(
       tag_hstack,
       "radio-control",
@@ -348,10 +355,14 @@ pub fn[Msg, R] radio_group(
 pub fn[Msg, R] toggle_group(
   items : ArrayView[(String, String)],
   active~ : String,
+  selected_ids? : ArrayView[String],
+  disabled_ids? : ArrayView[String],
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   disabled~ : Bool = false,
   fill~ : Bool = false,
   on_toggle? : (String) -> Msg,
+  on_toggle_cb? : (String) -> Unit,
+  item_testid_prefix? : String,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -366,7 +377,15 @@ pub fn[Msg, R] toggle_group(
   let children : Array[@ui.ViewNode[Msg, R]] = []
   for item in items {
     let (id, label) = item
-    let selected = id == active
+    let selected = match selected_ids {
+      Some(ids) => ids.contains(id)
+      None => id == active
+    }
+    let item_disabled = disabled ||
+      (match disabled_ids {
+        Some(dids) => dids.contains(id)
+        None => false
+      })
     let variant = if selected { "primary" } else { "secondary" }
     let root_cls = part_class(
       design,
@@ -374,23 +393,28 @@ pub fn[Msg, R] toggle_group(
       extra=item_extra,
     )
     let lbl_cls = part_class(design, "button.label.\{variant}")
-    let mut b = styled_el(
+    let item_tid = match item_testid_prefix {
+      Some(p) if !p.is_empty() => Some("\{p}-\{id}")
+      _ => None
+    }
+    let b = with_mapped_click(
+      styled_el(
         tag_row_button,
         "toggle-item",
         root_cls,
         role="button",
         state=if selected { "selected" } else { "idle" },
-        disabled~,
+        disabled=item_disabled,
+        testid?=item_tid,
         key=id,
       )
       .attr("aria-pressed", if selected { "true" } else { "false" })
-      .prop_str("selected", if selected { id } else { "" })
-    if !disabled {
-      match on_toggle {
-        Some(f) => b = b.on_click(f(id))
-        None => ()
-      }
-    }
+      .prop_str("selected", if selected { id } else { "" }),
+      item_disabled,
+      id,
+      on_toggle,
+      on_toggle_cb,
+    )
     children.push(b.children([styled_text("toggle-label", lbl_cls, label)]))
   }
   styled_el(tag_hstack, "toggle-row", row_cls, role="group", testid?, key?).children(

@@ -34,21 +34,6 @@ fn same_str_array(a : Array[String], b : Array[String]) -> Bool {
 }
 
 ///|
-fn split_toggle_csv(csv : String) -> Array[String] {
-  let out : Array[String] = []
-  if csv == "" {
-    return out
-  }
-  for part in csv.split(",") {
-    let trimmed = part.trim().to_owned()
-    if trimmed != "" {
-      out.push(trimmed)
-    }
-  }
-  out
-}
-
-///|
 fn toggle_item_next(
   cur : Array[String],
   item_id : String,
@@ -91,46 +76,33 @@ pub fn[Msg, R] toggle_group(
       None => ()
     }
   }
-  let children : Array[@Ui.ViewNode[Msg, R]] = []
+  let pairs : Array[(String, String)] = []
+  let disabled_ids : Array[String] = []
   for item in items {
-    let item_id = item.id
-    let item_label = item.label
-    let item_dis = disabled || item.disabled
-    let tid = if id != "" { "\{id}-\{item_id}" } else { "toggle-\{item_id}" }
-    let lbl_node = @Ui.ViewBuilder::make("ui:label")
-      .prop_str("text", item_label)
-      .dyn_attr("ui_prop:class", fn() {
-        if selected.get().contains(item_id) {
-          part_class("chip.labelOn")
-        } else {
-          part_class("chip.label")
-        }
-      })
-      .text_child(item_label)
-    children.push(
-      @headless.toggle(
-        fn() { selected.get().contains(item_id) },
-        value=item_id,
-        disabled=item_dis,
-        accessibility_label=Some(item_label),
-        class=part_class("chip.root"),
-        id=tid,
-        on_change=Some(fn(_) {
-          if !item_dis {
-            apply_next(toggle_item_next(selected.peek(), item_id, multiple))
-          }
-        }),
-        children=[lbl_node],
-      ),
-    )
+    pairs.push((item.id, item.label))
+    if item.disabled {
+      disabled_ids.push(item.id)
+    }
   }
-  @headless.toggle_group(
-    fn() { selected.get().join(",") },
-    multiple~,
-    disabled~,
-    class=part_class("toggle.row", extra=class),
-    id~,
-    on_change=Some(fn(csv) { apply_next(split_toggle_csv(csv)) }),
-    children~,
-  )
+  let tid = if id.is_empty() { None } else { Some(id) }
+  let prefix = if id.is_empty() { None } else { Some(id) }
+  reactive_dyn(key="tg-" + id, fn() {
+    let cur = selected.get()
+    @UiKit.toggle_group(
+      pairs[:],
+      active="",
+      selected_ids=cur[:],
+      disabled_ids=disabled_ids[:],
+      design=@UiKitRecipes.active_design_system(),
+      disabled~,
+      on_toggle_cb=fn(item_id) {
+        if !disabled && !disabled_ids.contains(item_id) {
+          apply_next(toggle_item_next(selected.peek(), item_id, multiple))
+        }
+      },
+      item_testid_prefix?=prefix,
+      extra_class=class,
+      testid?=tid,
+    )
+  })
 }

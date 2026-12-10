@@ -143,3 +143,111 @@ test "UiKitReactive avatar, progress_bar, and checkbox emit semantic tokens with
   assert_false(joined.contains("border-line"))
   assert_false(joined.contains("bg-accent"))
 }
+
+///|
+fn collect_rendered_attrs_rec(
+  node : @Ui.RenderedNode,
+  out : Array[(String, String)],
+) -> Unit {
+  match node {
+    RElement(attrs~, children~, ..) => {
+      for a in attrs {
+        out.push(a)
+      }
+      for c in children {
+        collect_rendered_attrs_rec(c, out)
+      }
+    }
+    RFragment(children) =>
+      for c in children {
+        collect_rendered_attrs_rec(c, out)
+      }
+    _ => ()
+  }
+}
+
+///|
+test "UiKitReactive converged controls delegate to @UiKit with data-slot and lift/press tokens" {
+  @UiKitRecipes.reset_active_theme()
+  let clicked = Ref(0)
+  let chk = @UiKitReactive.owned_signal(true)
+  let sw = @UiKitReactive.owned_signal(false)
+  let tab = @UiKitReactive.owned_signal(0)
+  let acc = @UiKitReactive.owned_signal(false)
+  let rg = @UiKitReactive.owned_signal("a")
+  let tg = @UiKitReactive.owned_signal(["a"])
+  let pg = @UiKitReactive.owned_signal(1)
+
+  let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.kit_button(
+    "Click",
+    on_click=Some(fn() { clicked.val += 1 }),
+    id="conv-btn",
+  )
+  let btn_classes : Array[String] = []
+  collect_classes_rec(btn.to_vnode(), btn_classes)
+  let btn_cls = btn_classes.join(" ")
+  assert_true(btn_cls.contains("var(--lift-x)"))
+  assert_true(btn_cls.contains("var(--press-scale)"))
+
+  let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "conv-test",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _ : Unit) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitReactive.comp_col(children=[
+        @UiKitReactive.kit_button(
+          "Click",
+          on_click=Some(fn() { clicked.val += 1 }),
+          id="conv-btn",
+        ),
+        @UiKitReactive.card(title="Card", children=[], id="conv-card"),
+        @UiKitReactive.callout("Heads up", "Body", id="conv-callout"),
+        @UiKitReactive.divider(id="conv-div"),
+        @UiKitReactive.breadcrumb_bar(
+          [("Home", fn() { () }), ("Sub", fn() { () })],
+          id="conv-bc",
+        ),
+        @UiKitReactive.checkbox("Chk", chk, id="conv-chk"),
+        @UiKitReactive.switch_control("Sw", sw, id="conv-sw"),
+        @UiKitReactive.tabs_bar(
+          [("one", "One"), ("two", "Two")],
+          tab,
+          id="conv-tabs",
+        ),
+        @UiKitReactive.accordion_item(
+          "Acc",
+          acc,
+          fn() { @UiKitReactive.comp_text("Body") },
+          id="conv-acc",
+        ),
+        @UiKitReactive.radio_group([("a", "A"), ("b", "B")], rg, id="conv-rg"),
+        @UiKitReactive.toggle_group(
+          [@UiKitReactive.ToggleItem::new("a", "A")],
+          tg,
+          id="conv-tg",
+        ),
+        @UiKitReactive.pagination(pg, 5, id="conv-pg"),
+      ])
+    },
+  )
+  let tree = @Ui.MountedTree::mount(comp, (), @Ui.RuntimeContext::new())
+  let all_attrs : Array[(String, String)] = []
+  collect_rendered_attrs_rec(tree.render(), all_attrs)
+  let slots : Array[String] = all_attrs
+    .iter()
+    .filter_map(fn(a) { if a.0 == "data-slot" { Some(a.1) } else { None } })
+    .collect()
+  assert_true(slots.contains("button-root"))
+  assert_true(slots.contains("card-root"))
+  assert_true(slots.contains("callout-root"))
+  assert_true(slots.contains("separator-root"))
+  assert_true(slots.contains("breadcrumb-row"))
+  assert_true(slots.contains("checkbox-root"))
+  assert_true(slots.contains("switch-track"))
+  assert_true(slots.contains("tabs-track"))
+  assert_true(slots.contains("accordion-root"))
+  assert_true(slots.contains("radio-root"))
+  assert_true(slots.contains("toggle-row"))
+  assert_true(slots.contains("pagination-row"))
+  tree.dispose()
+}

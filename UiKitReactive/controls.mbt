@@ -9,31 +9,25 @@ pub fn[Msg, R] checkbox(
   on_change~ : ((Bool) -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @headless.checkbox(
-    fn() { checked.get() },
-    indicator_class=part_class("checkbox.indicator"),
-    indicator=[
-      reactive_show(
-        fn() { checked.get() },
-        fn() { comp_text("✓", class=part_class("checkbox.mark")) },
-        key="cb-mark-" + id,
-      ),
-    ],
-    children=[comp_text(label, class="text-sm text-foreground")],
-    accessibility_label=Some(label),
-    on_change=Some(fn(next) {
-      ignore(checked.set(next))
-      match on_change {
-        Some(cb) => cb(next)
-        None => ()
-      }
-    }),
-    class=part_class(
-      "checkbox.root",
-      extra="py-1 px-1 rounded-(--radius-control) hover:bg-hover self-start",
-    ),
-    id~,
-  )
+  reactive_dyn(key="cb-" + id, fn() {
+    let cur = checked.get()
+    let tid = if id.is_empty() { None } else { Some(id) }
+    @UiKit.checkbox(
+      checked=cur,
+      label~,
+      design=@UiKitRecipes.active_design_system(),
+      on_toggle_cb=fn() {
+        let next = !checked.peek()
+        ignore(checked.set(next))
+        match on_change {
+          Some(cb) => cb(next)
+          None => ()
+        }
+      },
+      extra_class="py-1 px-1 rounded-(--radius-control) hover:bg-hover self-start",
+      testid?=tid,
+    )
+  })
 }
 
 ///|
@@ -43,25 +37,33 @@ pub fn[Msg, R] switch_control(
   on_change~ : ((Bool) -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @headless.switch_toggle(
-    fn() { on.get() },
-    track_class=part_class("switch.track"),
-    thumb_class=part_class("switch.thumb"),
-    children=[comp_text(label, class="text-sm text-foreground")],
-    accessibility_label=Some(label),
-    on_change=Some(fn(next) {
-      ignore(on.set(next))
-      match on_change {
-        Some(cb) => cb(next)
-        None => ()
-      }
-    }),
-    class=part_class(
-      "switch.root",
-      extra="px-2 py-1 rounded-(--radius-control) hover:bg-hover self-start",
-    ),
-    id~,
-  )
+  reactive_dyn(key="sw-" + id, fn() {
+    let cur = on.get()
+    let tid = if id.is_empty() { None } else { Some(id) }
+    comp_row(
+      class=part_class(
+        "switch.root",
+        extra="items-center gap-2.5 px-2 py-1 rounded-(--radius-control) hover:bg-hover self-start",
+      ),
+      children=[
+        @UiKit.switch_toggle(
+          checked=cur,
+          design=@UiKitRecipes.active_design_system(),
+          label~,
+          on_toggle_cb=fn() {
+            let next = !on.peek()
+            ignore(on.set(next))
+            match on_change {
+              Some(cb) => cb(next)
+              None => ()
+            }
+          },
+          testid?=tid,
+        ),
+        comp_text(label, class="text-sm text-foreground"),
+      ],
+    )
+  })
 }
 
 ///|
@@ -125,52 +127,30 @@ pub fn[Msg, R] tabs_bar(
     }
   }
 
-  let tab_nodes : Array[@Ui.ViewNode[Msg, R]] = []
-  for i in 0..<tabs.length() {
-    let idx = i
-    let (tab_key, label) = tabs[i]
-    let tab_lbl = @Ui.ViewBuilder::make("ui:label")
-      .prop_str("text", label)
-      .dyn_attr("ui_prop:class", fn() {
-        if active_index.get() == idx {
-          part_class("tab.label", extra="font-bold text-primary-foreground")
-        } else {
-          part_class("tab.label")
+  reactive_dyn(key="tabs-" + id, fn() {
+    let idx = active_index.get()
+    let active_key = if idx >= 0 && idx < tabs.length() {
+      tabs[idx].0
+    } else {
+      ""
+    }
+    let tid = if id.is_empty() { None } else { Some(id) }
+    @UiKit.tabs(
+      tabs[:],
+      active=active_key,
+      design=@UiKitRecipes.active_design_system(),
+      on_select_cb=fn(key) {
+        for i in 0..<tabs.length() {
+          if tabs[i].0 == key {
+            apply_tab(i)
+            break
+          }
         }
-      })
-      .text_child(label)
-    tab_nodes.push(
-      @headless.tab(
-        tab_key,
-        selected=None,
-        class=part_class("tab.root"),
-        id="tabs-\{tab_key}",
-        on_press=Some(fn() { apply_tab(idx) }),
-        children=[tab_lbl],
-      ),
+      },
+      extra_class="self-start",
+      testid?=tid,
     )
-  }
-  @headless.tabs(
-    fn() {
-      let idx = active_index.get()
-      if idx >= 0 && idx < tabs.length() {
-        tabs[idx].0
-      } else {
-        ""
-      }
-    },
-    on_change=Some(fn(key) {
-      for i in 0..<tabs.length() {
-        if tabs[i].0 == key {
-          apply_tab(i)
-          break
-        }
-      }
-    }),
-    class=part_class("tabs.track", extra="self-start"),
-    id~,
-    children=tab_nodes,
-  )
+  })
 }
 
 ///|
@@ -182,24 +162,25 @@ pub fn[Msg, R] accordion_item(
 ) -> @Ui.ViewNode[Msg, R] {
   reactive_dyn(key="acc-" + id, fn() {
     let is_open = open.get()
-    @headless.collapsible(
-      fn() { is_open },
-      trigger_class=part_class("accordion.trigger"),
-      trigger=[
-        comp_text(title, class=part_class("accordion.title")),
-        comp_text(
-          if is_open {
-            "−"
+    let item_id = if id.is_empty() { "item" } else { id }
+    let tid = if id.is_empty() { None } else { Some(id) }
+    @UiKit.accordion(
+      [
+        {
+          id: item_id,
+          title,
+          open: is_open,
+          body: if is_open {
+            content()
           } else {
-            "+"
+            @Ui.ViewNode::empty()
           },
-          class=part_class("accordion.mark"),
-        ),
+        },
       ],
-      children=if is_open { [content()] } else { [] },
-      on_change=Some(fn(next) { ignore(open.set(next)) }),
-      class="w-full gap-2",
-      id~,
+      design=@UiKitRecipes.active_design_system(),
+      on_toggle_cb=fn(_) { ignore(open.set(!open.peek())) },
+      extra_class="w-full",
+      testid?=tid,
     )
   })
 }
@@ -212,59 +193,28 @@ pub fn[Msg, R] radio_group(
   on_change~ : ((String) -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let item_nodes : Array[@Ui.ViewNode[Msg, R]] = []
-  for i in 0..<options.length() {
-    let (val, label) = options[i]
-    let item_id = if id != "" { "\{id}-\{val}" } else { "radio-\{i}-\{val}" }
-    let dot = @Ui.ViewBuilder::make("ui:vstack")
-      .dyn_attr("ui_prop:class", fn() {
-        if selected.get() == val {
-          "w-[8px] h-[8px] rounded-full bg-primary"
-        } else {
-          "w-[8px] h-[8px] rounded-full bg-primary hidden"
-        }
-      })
-      .to_node()
-    let circle = @Ui.ViewBuilder::make("ui:vstack")
-      .dyn_attr("ui_prop:class", fn() {
-        if selected.get() == val {
-          part_class("radio.control", extra="border-primary")
-        } else {
-          part_class("radio.control")
-        }
-      })
-      .children([dot])
-    item_nodes.push(
-      @headless.radio_item(
-        val,
-        id=item_id,
-        class=part_class(
-          "radio.option",
-          extra="px-2 py-1 rounded-(--radius-control) hover:bg-hover",
-        ),
-        children=[circle, comp_text(label, class="text-sm text-foreground")],
-      ),
-    )
+  let dir_extra = if direction == "horizontal" || direction == "row" {
+    "flex-row flex-wrap"
+  } else {
+    ""
   }
-  let layout_cls = part_class(
-    "radio.root",
-    extra=if direction == "horizontal" || direction == "row" {
-      "flex-row flex-wrap"
-    } else {
-      ""
-    },
-  )
-  @headless.radio_group(
-    fn() { selected.get() },
-    on_change=Some(fn(val) {
-      ignore(selected.set(val))
-      match on_change {
-        Some(cb) => cb(val)
-        None => ()
-      }
-    }),
-    class=layout_cls,
-    id~,
-    children=item_nodes,
-  )
+  let tid = if id.is_empty() { None } else { Some(id) }
+  let prefix = if id.is_empty() { None } else { Some(id) }
+  reactive_dyn(key="rg-" + id, fn() {
+    @UiKit.radio_group(
+      options[:],
+      value=selected.get(),
+      design=@UiKitRecipes.active_design_system(),
+      on_change_cb=fn(val) {
+        ignore(selected.set(val))
+        match on_change {
+          Some(cb) => cb(val)
+          None => ()
+        }
+      },
+      item_testid_prefix?=prefix,
+      extra_class=dir_extra,
+      testid?=tid,
+    )
+  })
 }

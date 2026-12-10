@@ -304,53 +304,30 @@ pub fn[Msg, R] modal_dialog(
         Some(st) => st.push(id, close_on_escape=true, on_close=close_cb)
         None => ()
       }
-      let panel = comp_with_identity(
-          @Ui.ViewBuilder::make("ui:row_button"),
-          id,
-          None,
-          None,
-        )
-        .attr("role", normalize_role("dialog"))
-        .attr("aria-modal", "true")
-        .prop_str("class", part_class("dialog.panel"))
-        .on_ex("keydown", fn(ev) {
-          if ev.key() == "Escape" {
-            close_cb()
-          }
-          None
-        })
-        .children([
-          comp_row(class="w-full items-center justify-between gap-4", children=[
-            comp_text(title, class="text-base font-bold text-foreground"),
-            kit_button(
-              "Close",
-              size=Sm,
-              variant=Ghost,
-              on_click=Some(close_cb),
-              id=id + "-close",
-            ),
-          ]),
-          body(),
-        ])
-      comp_with_identity(
-        @Ui.ViewBuilder::make("ui:row_button"),
-        id + "-backdrop",
-        None,
-        None,
+      let header_row = comp_row(
+        class="w-full items-center justify-between gap-4",
+        children=[
+          comp_text(title, class="text-base font-bold text-foreground"),
+          kit_button(
+            "Close",
+            size=Sm,
+            variant=Ghost,
+            on_click=Some(close_cb),
+            id=id + "-close",
+          ),
+        ],
       )
-      .attr("role", "presentation")
-      .prop_str(
-        "class",
-        part_class(
-          "dialog.backdrop",
-          extra="fixed inset-0 z-50 w-full h-full items-center justify-center p-6",
-        ),
+      @UiKit.dialog(
+        [header_row, body()],
+        open=true,
+        design=@UiKitRecipes.active_design_system(),
+        close_on_backdrop=true,
+        on_dismiss_cb=close_cb,
+        on_escape_cb=close_cb,
+        backdrop_extra_class="fixed inset-0 z-50 w-full h-full items-center justify-center p-6",
+        panel_testid=id,
+        testid=id + "-backdrop",
       )
-      .on_ex("click", fn(_) {
-        close_cb()
-        None
-      })
-      .children([panel])
     },
     key="modal-" + id,
   )

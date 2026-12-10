@@ -105,7 +105,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.5.2"
+  "0.5.3"
 }
 
 ///|
@@ -167,7 +167,7 @@ fn[Msg, R] styled_el(
   }
   match testid {
     Some(id) if !id.is_empty() =>
-      b = b.attr("data-testid", id).prop_str("testid", id)
+      b = b.attr("id", id).attr("data-testid", id).prop_str("testid", id)
     _ => ()
   }
   match key {
@@ -175,6 +175,59 @@ fn[Msg, R] styled_el(
     None => ()
   }
   b
+}
+
+///|
+fn[Msg, R] with_click(
+  b : @ui.ViewBuilder[Msg, R],
+  disabled : Bool,
+  on_msg : Msg?,
+  on_cb : (() -> Unit)?,
+) -> @ui.ViewBuilder[Msg, R] {
+  if disabled {
+    return b
+  }
+  let mut out = b
+  match on_msg {
+    Some(msg) => out = out.on_click(msg)
+    None => ()
+  }
+  match on_cb {
+    Some(cb) =>
+      out = out.on_ex("click", fn(_) {
+        cb()
+        None
+      })
+    None => ()
+  }
+  out
+}
+
+///|
+fn[Msg, R, T] with_mapped_click(
+  b : @ui.ViewBuilder[Msg, R],
+  disabled : Bool,
+  val : T,
+  on_msg : ((T) -> Msg)?,
+  on_cb : ((T) -> Unit)?,
+) -> @ui.ViewBuilder[Msg, R] {
+  if disabled {
+    return b
+  }
+  let mut out = b
+  match on_msg {
+    Some(f) => out = out.on_click(f(val))
+    None => ()
+  }
+  match on_cb {
+    Some(cb) =>
+      out = out.on_ex("click", fn(_) {
+        cb(val)
+        None
+      })
+    None => ()
+  }
+  out
 }
 
 ///|
@@ -201,6 +254,7 @@ pub fn[Msg, R] button(
   size~ : String = "md",
   disabled~ : Bool = false,
   on_press? : Msg,
+  on_press_cb? : () -> Unit,
   label_class~ : String = "",
   trailing~ : String = "",
   extra_class~ : String = "",
@@ -231,22 +285,21 @@ pub fn[Msg, R] button(
     _ => "button.label.\{variant}"
   }
   let label_cls = part_class(design, label_key, extra=label_class)
-  let mut b = styled_el(
-    tag_row_button,
-    "button-root",
-    root_cls,
-    role="button",
-    state=if disabled { "disabled" } else { "idle" },
-    disabled~,
-    testid?,
-    key?,
+  let b = with_click(
+    styled_el(
+      tag_row_button,
+      "button-root",
+      root_cls,
+      role="button",
+      state=if disabled { "disabled" } else { "idle" },
+      disabled~,
+      testid?,
+      key?,
+    ),
+    disabled,
+    on_press,
+    on_press_cb,
   )
-  if !disabled {
-    match on_press {
-      Some(msg) => b = b.on_click(msg)
-      None => ()
-    }
-  }
   let children : Array[@ui.ViewNode[Msg, R]] = [
     styled_text("button-label", label_cls, label),
   ]
@@ -318,6 +371,7 @@ pub fn[Msg, R] switch_toggle(
   disabled~ : Bool = false,
   label~ : String = "",
   on_toggle? : Msg,
+  on_toggle_cb? : () -> Unit,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -341,12 +395,7 @@ pub fn[Msg, R] switch_toggle(
   if !label.is_empty() {
     b = b.attr("aria-label", label)
   }
-  if !disabled {
-    match on_toggle {
-      Some(msg) => b = b.on_click(msg)
-      None => ()
-    }
-  }
+  b = with_click(b, disabled, on_toggle, on_toggle_cb)
   b.children([
     styled_el(tag_vstack, "switch-thumb", thumb_cls, state~, checked~).to_node(),
   ])
@@ -360,6 +409,7 @@ pub fn[Msg, R] checkbox(
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   disabled~ : Bool = false,
   on_toggle? : Msg,
+  on_toggle_cb? : () -> Unit,
   label_class~ : String = "",
   extra_class~ : String = "",
   testid? : String,
@@ -374,23 +424,22 @@ pub fn[Msg, R] checkbox(
     extra=label_class,
   )
   let state = if checked { "checked" } else { "unchecked" }
-  let mut b = styled_el(
-    tag_row_button,
-    "checkbox-root",
-    root_cls,
-    role="checkbox",
-    state~,
-    disabled~,
-    checked~,
-    testid?,
-    key?,
-  ).attr("aria-checked", if checked { "true" } else { "false" })
-  if !disabled {
-    match on_toggle {
-      Some(msg) => b = b.on_click(msg)
-      None => ()
-    }
-  }
+  let b = with_click(
+    styled_el(
+      tag_row_button,
+      "checkbox-root",
+      root_cls,
+      role="checkbox",
+      state~,
+      disabled~,
+      checked~,
+      testid?,
+      key?,
+    ).attr("aria-checked", if checked { "true" } else { "false" }),
+    disabled,
+    on_toggle,
+    on_toggle_cb,
+  )
   let ind = styled_el(
     tag_hstack,
     "checkbox-indicator",
@@ -415,6 +464,7 @@ pub fn[Msg, R] tabs(
   active~ : String,
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_select? : (String) -> Msg,
+  on_select_cb? : (String) -> Unit,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -427,20 +477,23 @@ pub fn[Msg, R] tabs(
     let (id, label) = item
     let selected = id == active
     let state = if selected { "selected" } else { "idle" }
-    let mut t = styled_el(
+    let t = with_mapped_click(
+      styled_el(
         tag_row_button,
         "tab-trigger",
         tab_cls,
         role="tab",
         state~,
+        testid="tabs-\{id}",
         key=id,
       )
       .attr("aria-selected", if selected { "true" } else { "false" })
-      .prop_str("selected", if selected { id } else { "" })
-    match on_select {
-      Some(f) => t = t.on_click(f(id))
-      None => ()
-    }
+      .prop_str("selected", if selected { id } else { "" }),
+      false,
+      id,
+      on_select,
+      on_select_cb,
+    )
     triggers.push(
       t.children([styled_text("tab-label", label_cls, label, state~)]),
     )

@@ -84,80 +84,21 @@ pub fn[Msg, R] pagination(
       None => ()
     }
   }
-  let make_page_btn = fn(
-    btn_id : String,
-    lbl : String,
-    is_sel : Bool,
-    is_dis : Bool,
-    target_p : Int32,
-  ) -> @Ui.ViewNode[Msg, R] {
-    let root_extra = if is_sel {
-      "bg-primary"
-    } else if is_dis {
-      "opacity-40"
-    } else {
-      ""
-    }
-    let lbl_extra = if is_sel {
-      "font-bold text-primary-foreground"
-    } else if is_dis {
-      "text-muted-foreground"
-    } else {
-      ""
-    }
-    @headless.button(
-      id=btn_id,
-      selected=is_sel,
-      disabled=is_dis,
-      accessibility_label=Some(lbl),
-      class=part_class("pagination.root", extra=root_extra),
-      on_press=if is_dis { None } else { Some(fn() { go(target_p) }) },
-      children=[
-        comp_text(lbl, class=part_class("pagination.label", extra=lbl_extra)),
-      ],
-    )
-  }
+  let tid = if id.is_empty() { None } else { Some(id) }
   reactive_dyn(key="pagination-" + id, fn() {
     let total = total_pages.max(1)
     let cur = page.get().max(1).min(total)
-    let prev_dis = disabled || cur <= 1
-    let next_dis = disabled || cur >= total
-    let prev_id = if id != "" { id + "-prev" } else { "pagination-prev" }
-    let next_id = if id != "" { id + "-next" } else { "pagination-next" }
-    let nodes : Array[@Ui.ViewNode[Msg, R]] = [
-      make_page_btn(prev_id, prev_label, false, prev_dis, cur - 1),
-    ]
-    let tokens = pagination_tokens(cur, total_pages, visible_pages~)
-    for tok in tokens {
-      match tok {
-        Page(p) => {
-          let pid = if id != "" {
-            "\{id}-page-\{p}"
-          } else {
-            "pagination-page-\{p}"
-          }
-          nodes.push(make_page_btn(pid, "\{p}", p == cur, disabled, p))
-        }
-        Ellipsis =>
-          nodes.push(
-            comp_box(
-              class=part_class(
-                "pagination.gap",
-                extra="min-w-[20px] h-(--control-h-sm)",
-              ),
-              children=[
-                comp_text("…", class=part_class("pagination.gapLabel")),
-              ],
-            ),
-          )
-      }
-    }
-    nodes.push(make_page_btn(next_id, next_label, false, next_dis, cur + 1))
-    comp_row(
-      id~,
-      class=part_class("pagination.row", extra=class),
-      role="navigation",
-      children=nodes,
+    @UiKit.pagination(
+      page=cur,
+      total_pages=total,
+      visible_pages~,
+      disabled~,
+      prev_label~,
+      next_label~,
+      design=@UiKitRecipes.active_design_system(),
+      on_page_cb=go,
+      extra_class=class,
+      testid?=tid,
     )
   })
 }

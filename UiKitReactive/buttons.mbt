@@ -1,6 +1,6 @@
 ///|
 /// Portable semantic buttons, badges, chips, and avatars (`holt/ui/components`)
-/// delegating recipes to `@UiKit` / `@UiKitRecipes` over `@Ui.ViewNode[Msg, R]`.
+/// delegating rendering directly to `@UiKit` + `@UiKitRecipes` over `@Ui.ViewNode[Msg, R]`.
 
 ///|
 #derive(Eq)
@@ -53,52 +53,27 @@ pub fn[Msg, R] kit_button(
 ) -> @Ui.ViewNode[Msg, R] {
   let vkey = variant_part_key(variant)
   let skey = size_part_key(size)
-  match (on_click, on_press) {
-    (None, Some(msg)) => {
-      let extra = if disabled && !class.is_empty() {
-        "opacity-40 \{class}"
-      } else if disabled {
-        "opacity-40"
-      } else {
-        class
-      }
-      let tid = if id.is_empty() { None } else { Some(id) }
-      @UiKit.button(
-        label,
-        design=@UiKitRecipes.active_design_system(),
-        variant=vkey,
-        size=skey,
-        disabled~,
-        on_press=msg,
-        extra_class=extra,
-        testid?=tid,
-      )
-    }
-    _ => {
-      let root_extra = match (disabled, class != "") {
-        (true, true) => "opacity-40 \{class}"
-        (true, false) => "opacity-40"
-        (false, true) => class
-        (false, false) => ""
-      }
-      let root_cls = part_class("button.root.\{vkey}.\{skey}", extra=root_extra)
-      let label_key = match size {
-        Lg => "button.label.\{vkey}.lg"
-        _ => "button.label.\{vkey}"
-      }
-      let label_cls = part_class(label_key)
-      let cb = if disabled { None } else { on_click }
-      @headless.button(
-        id~,
-        class=root_cls,
-        disabled~,
-        accessibility_label=Some(label),
-        on_press=cb,
-        on_press_msg?=if disabled { None } else { on_press },
-        children=[comp_text(label, class=label_cls)],
-      )
-    }
+  let extra = if disabled && !class.is_empty() {
+    "opacity-40 \{class}"
+  } else if disabled {
+    "opacity-40"
+  } else {
+    class
   }
+  let tid = if id.is_empty() { None } else { Some(id) }
+  let press_msg = if disabled { None } else { on_press }
+  let press_cb = if disabled { None } else { on_click }
+  @UiKit.button(
+    label,
+    design=@UiKitRecipes.active_design_system(),
+    variant=vkey,
+    size=skey,
+    disabled~,
+    on_press?=press_msg,
+    on_press_cb?=press_cb,
+    extra_class=extra,
+    testid?=tid,
+  )
 }
 
 ///|
@@ -160,30 +135,47 @@ pub fn[Msg, R] avatar(
 ) -> @Ui.ViewNode[Msg, R] {
   let label = if initials == "" { "?" } else { initials }
   let sz = size.round().to_int().max(16)
-  let (fill_cls, text_cls, text_color) : (String, String, UInt32?) = match
-    (bg, palette) {
-    (Some(c), _) => {
-      let fg : UInt32? = match palette {
-        Some(p) => Some(p.on_accent)
-        None => None
-      }
-      let cls = match fg {
-        Some(_) => "text-[12px] font-bold"
-        None => "text-[12px] font-bold text-primary-foreground"
-      }
-      (kit_bg_class(Some(c)), cls, fg)
+  match (bg, palette) {
+    (None, None) => {
+      let tid = if id.is_empty() { None } else { Some(id) }
+      @UiKit.avatar(
+        label,
+        design=@UiKitRecipes.active_design_system(),
+        extra_class="w-[\{sz}px] h-[\{sz}px] shrink-0",
+        testid?=tid,
+      )
     }
-    (None, Some(p)) =>
-      (kit_bg_class(Some(p.accent)), "text-[12px] font-bold", Some(p.on_accent))
-    (None, None) =>
-      ("bg-primary", "text-[12px] font-bold text-primary-foreground", None)
+    _ => {
+      let (fill_cls, text_cls, text_color) : (String, String, UInt32?) = match
+        (bg, palette) {
+        (Some(c), _) => {
+          let fg : UInt32? = match palette {
+            Some(p) => Some(p.on_accent)
+            None => None
+          }
+          let cls = match fg {
+            Some(_) => "text-[12px] font-bold"
+            None => "text-[12px] font-bold text-primary-foreground"
+          }
+          (kit_bg_class(Some(c)), cls, fg)
+        }
+        (None, Some(p)) =>
+          (
+            kit_bg_class(Some(p.accent)),
+            "text-[12px] font-bold",
+            Some(p.on_accent),
+          )
+        (None, None) =>
+          ("bg-primary", "text-[12px] font-bold text-primary-foreground", None)
+      }
+      @headless.avatar(
+        name=label,
+        show_initials=false,
+        fallback=[comp_text(label, class=text_cls, color=text_color)],
+        class="w-[\{sz}px] h-[\{sz}px] items-center justify-center rounded-full shrink-0 " +
+          fill_cls,
+        id~,
+      )
+    }
   }
-  @headless.avatar(
-    name=label,
-    show_initials=false,
-    fallback=[comp_text(label, class=text_cls, color=text_color)],
-    class="w-[\{sz}px] h-[\{sz}px] items-center justify-center rounded-full shrink-0 " +
-      fill_cls,
-    id~,
-  )
 }

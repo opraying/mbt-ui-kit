@@ -9,8 +9,10 @@ pub fn[Msg, R] breadcrumb(
   items : ArrayView[(String, String)],
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_navigate? : (String) -> Msg,
+  on_navigate_cb? : (String) -> Unit,
   separator_text~ : String = "/",
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let row_cls = part_class(design, "breadcrumb.row", extra=extra_class)
@@ -33,61 +35,214 @@ pub fn[Msg, R] breadcrumb(
         .children([styled_text("breadcrumb-label", cur_lbl, label)]),
       )
     } else {
-      let mut btn = styled_el(
-        tag_row_button,
-        "breadcrumb-item",
-        idle_cls,
-        role="link",
-        key=id,
+      let btn = with_mapped_click(
+        styled_el(
+          tag_row_button,
+          "breadcrumb-item",
+          idle_cls,
+          role="link",
+          key=id,
+        ),
+        false,
+        id,
+        on_navigate,
+        on_navigate_cb,
       )
-      match on_navigate {
-        Some(f) => btn = btn.on_click(f(id))
-        None => ()
-      }
       nodes.push(
         btn.children([styled_text("breadcrumb-label", idle_lbl, label)]),
       )
     }
   }
-  styled_el(tag_hstack, "breadcrumb-row", row_cls, role="navigation", key?)
+  styled_el(
+    tag_hstack,
+    "breadcrumb-row",
+    row_cls,
+    role="navigation",
+    testid?,
+    key?,
+  )
   .attr("aria-label", "Breadcrumb")
   .children(nodes)
 }
 
 ///|
-/// Page switcher (`page` is 1-based, `total_pages >= 1`).
+fn pagination_window(
+  page : Int32,
+  total_pages : Int32,
+  visible_pages : Int32,
+) -> Array[Int32] {
+  if total_pages <= 0 {
+    return []
+  }
+  let vis = if visible_pages < 5 { 5 } else { visible_pages }
+  let cur = if page < 1 {
+    1
+  } else if page > total_pages {
+    total_pages
+  } else {
+    page
+  }
+  if total_pages <= vis {
+    let out : Array[Int32] = []
+    for p = 1; p <= total_pages; p = p + 1 {
+      out.push(p)
+    }
+    return out
+  }
+  let side = (vis - 3) / 2
+  let start = if cur <= side + 1 {
+    2
+  } else if cur > total_pages - side - 1 {
+    total_pages - side - 1
+  } else {
+    cur - side
+  }
+  let end = if cur >= total_pages - side {
+    total_pages - 1
+  } else if cur <= side + 1 {
+    side + 2
+  } else {
+    cur + side
+  }
+  let out : Array[Int32] = [1]
+  if start > 2 {
+    out.push(-1)
+  }
+  for p = start; p <= end; p = p + 1 {
+    out.push(p)
+  }
+  if end < total_pages - 1 {
+    out.push(-1)
+  }
+  out.push(total_pages)
+  out
+}
+
+///|
+/// Page switcher (`page` is 1-based, `total_pages >= 1`) with Prev/Next and ellipsis gaps.
 pub fn[Msg, R] pagination(
   page~ : Int32,
   total_pages~ : Int32,
+  visible_pages~ : Int32 = 5,
+  disabled~ : Bool = false,
+  prev_label~ : String = "Prev",
+  next_label~ : String = "Next",
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_page? : (Int32) -> Msg,
+  on_page_cb? : (Int32) -> Unit,
   extra_class~ : String = "",
+  testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let row_cls = part_class(design, "pagination.row", extra=extra_class)
-  let item_cls = part_class(design, "pagination.root")
-  let lbl_cls = part_class(design, "pagination.label")
+  let gap_cls = part_class(
+    design,
+    "pagination.gap",
+    extra="min-w-[20px] h-(--control-h-sm)",
+  )
+  let gap_lbl_cls = part_class(design, "pagination.gapLabel")
   let total = if total_pages < 1 { 1 } else { total_pages }
-  let nodes : Array[@ui.ViewNode[Msg, R]] = []
-  for p = 1; p <= total; p = p + 1 {
-    let selected = p == page
-    let mut b = styled_el(
-      tag_row_button,
-      "pagination-item",
-      item_cls,
-      role="button",
-      state=if selected { "selected" } else { "idle" },
-      key="p-\{p}",
-    ).attr("aria-current", if selected { "page" } else { "false" })
-    match on_page {
-      Some(f) => b = b.on_click(f(p))
-      None => ()
-    }
-    nodes.push(
-      b.children([styled_text("pagination-label", lbl_cls, p.to_string())]),
-    )
+  let cur = if page < 1 { 1 } else if page > total { total } else { page }
+  let prefix = match testid {
+    Some(t) if !t.is_empty() => t
+    _ => "pagination"
   }
-  styled_el(tag_hstack, "pagination-row", row_cls, role="navigation", key?)
+  let make_btn = fn(
+    btn_id : String,
+    lbl : String,
+    selected : Bool,
+    is_dis : Bool,
+    target_p : Int32,
+    btn_key : String,
+  ) -> @ui.ViewNode[Msg, R] {
+    let root_extra = if selected {
+      "bg-primary"
+    } else if is_dis {
+      "opacity-40"
+    } else {
+      ""
+    }
+    let lbl_extra = if selected {
+      "font-bold text-primary-foreground"
+    } else if is_dis {
+      "text-muted-foreground"
+    } else {
+      ""
+    }
+    let item_cls = part_class(design, "pagination.root", extra=root_extra)
+    let lbl_cls = part_class(design, "pagination.label", extra=lbl_extra)
+    let b = with_mapped_click(
+      styled_el(
+        tag_row_button,
+        "pagination-item",
+        item_cls,
+        role="button",
+        state=if is_dis {
+          "disabled"
+        } else if selected {
+          "selected"
+        } else {
+          "idle"
+        },
+        disabled=is_dis,
+        testid=btn_id,
+        key=btn_key,
+      ).attr("aria-current", if selected { "page" } else { "false" }),
+      is_dis,
+      target_p,
+      on_page,
+      on_page_cb,
+    )
+    b.children([styled_text("pagination-label", lbl_cls, lbl)])
+  }
+  let nodes : Array[@ui.ViewNode[Msg, R]] = [
+    make_btn(
+      "\{prefix}-prev",
+      prev_label,
+      false,
+      disabled || cur <= 1,
+      cur - 1,
+      "prev",
+    ),
+  ]
+  for tok in pagination_window(cur, total, visible_pages) {
+    if tok < 0 {
+      nodes.push(
+        styled_el(tag_hstack, "pagination-gap", gap_cls).children([
+          styled_text("pagination-gap-label", gap_lbl_cls, "…"),
+        ]),
+      )
+    } else {
+      nodes.push(
+        make_btn(
+          "\{prefix}-page-\{tok}",
+          tok.to_string(),
+          tok == cur,
+          disabled,
+          tok,
+          "p-\{tok}",
+        ),
+      )
+    }
+  }
+  nodes.push(
+    make_btn(
+      "\{prefix}-next",
+      next_label,
+      false,
+      disabled || cur >= total,
+      cur + 1,
+      "next",
+    ),
+  )
+  styled_el(
+    tag_hstack,
+    "pagination-row",
+    row_cls,
+    role="navigation",
+    testid?,
+    key?,
+  )
   .attr("aria-label", "Pagination")
   .children(nodes)
 }
