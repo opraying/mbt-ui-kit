@@ -395,33 +395,23 @@ pub fn[Msg, R] menu(
 }
 
 ///|
-/// Portable Select trigger + optional dropdown listbox (`options`: `(value, label)` pairs).
-pub fn[Msg, R] select(
-  options : ArrayView[(String, String)],
-  value~ : String = "",
-  placeholder~ : String = "Select…",
+/// Portable Select trigger button (`role="combobox"`).
+pub fn[Msg, R] select_trigger(
+  label~ : String,
+  has_value~ : Bool = true,
   open~ : Bool = false,
-  highlighted~ : String = "",
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   disabled~ : Bool = false,
   on_toggle? : Msg,
-  on_select? : (String) -> Msg,
+  on_toggle_cb? : () -> Unit,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let mut selected_label = ""
-  for opt in options {
-    if opt.0 == value {
-      selected_label = opt.1
-      break
-    }
-  }
-  let has_val = !selected_label.is_empty()
   let trig_cls = part_class(design, "select.trigger", extra=extra_class)
   let text_cls = part_class(
     design,
-    if has_val {
+    if has_value {
       "select.triggerText"
     } else {
       "select.triggerTextPlaceholder"
@@ -434,23 +424,12 @@ pub fn[Msg, R] select(
     role="combobox",
     state=if open { "open" } else { "closed" },
     disabled~,
+    testid?,
+    key?,
   ).attr("aria-expanded", if open { "true" } else { "false" })
-  if !disabled {
-    match on_toggle {
-      Some(msg) => trig = trig.on_click(msg)
-      None => ()
-    }
-  }
-  let trig_node = trig.children([
-    styled_text(
-      "select-trigger-text",
-      text_cls,
-      if has_val {
-        selected_label
-      } else {
-        placeholder
-      },
-    ),
+  trig = with_click(trig, disabled, on_toggle, on_toggle_cb)
+  trig.children([
+    styled_text("select-trigger-text", text_cls, label),
     styled_text(
       "select-chevron",
       "text-[11px] text-muted-foreground shrink-0",
@@ -461,61 +440,141 @@ pub fn[Msg, R] select(
       },
     ),
   ])
-  let wrapper_children : Array[@ui.ViewNode[Msg, R]] = [trig_node]
-  if open {
-    let panel_cls = part_class(design, "select.panel")
-    let opt_cls = part_class(design, "select.option")
-    let opt_text_cls = part_class(design, "select.optionText")
-    let opt_sel_cls = part_class(design, "select.optionTextSelected")
-    let opt_nodes : Array[@ui.ViewNode[Msg, R]] = []
-    for opt in options {
-      let (id, lbl) = opt
-      let is_sel = id == value
-      let is_hi = !highlighted.is_empty() && id == highlighted
-      let state = if is_sel {
-        "selected"
-      } else if is_hi {
-        "highlighted"
-      } else {
-        "idle"
-      }
-      let mut row = styled_el(
-        tag_row_button,
-        "select-option",
-        opt_cls,
-        role="option",
-        state~,
-        key=id,
-      ).attr("aria-selected", if is_sel { "true" } else { "false" })
-      if is_hi {
-        row = row.attr("data-highlighted", "true")
-      }
-      match on_select {
-        Some(f) => row = row.on_click(f(id))
-        None => ()
-      }
-      opt_nodes.push(
-        row.children([
-          styled_text(
-            "select-option-text",
-            if is_sel {
-              opt_sel_cls
-            } else {
-              opt_text_cls
-            },
-            lbl,
-          ),
-        ]),
+}
+
+///|
+/// Portable Select listbox panel (`role="listbox"`).
+pub fn[Msg, R] select_panel(
+  options : ArrayView[(String, String)],
+  value~ : String = "",
+  highlighted~ : String = "",
+  disabled_values~ : Array[String] = [],
+  show_check~ : Bool = false,
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
+  on_select? : (String) -> Msg,
+  on_select_cb? : (String) -> Unit,
+  extra_class~ : String = "",
+  option_extra_class~ : String = "",
+  option_testid_prefix~ : String = "",
+  testid? : String,
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let panel_cls = part_class(design, "select.panel", extra=extra_class)
+  let opt_cls = part_class(design, "select.option", extra=option_extra_class)
+  let opt_text_cls = part_class(design, "select.optionText")
+  let opt_sel_cls = part_class(design, "select.optionTextSelected")
+  let opt_nodes : Array[@ui.ViewNode[Msg, R]] = []
+  for opt in options {
+    let (id, lbl) = opt
+    let is_dis = disabled_values.contains(id)
+    let is_sel = id == value
+    let is_hi = !highlighted.is_empty() && id == highlighted
+    let state = if is_dis {
+      "disabled"
+    } else if is_sel {
+      "selected"
+    } else if is_hi {
+      "highlighted"
+    } else {
+      "idle"
+    }
+    let opt_tid = if option_testid_prefix.is_empty() {
+      None
+    } else {
+      Some(option_testid_prefix + id)
+    }
+    let mut row = styled_el(
+      tag_row_button,
+      "select-option",
+      opt_cls,
+      role="option",
+      state~,
+      disabled=is_dis,
+      testid?=opt_tid,
+      key=id,
+    ).attr("aria-selected", if is_sel { "true" } else { "false" })
+    if is_hi {
+      row = row.attr("data-highlighted", "true")
+    }
+    row = with_mapped_click(row, is_dis, id, on_select, on_select_cb)
+    let row_children : Array[@ui.ViewNode[Msg, R]] = [
+      styled_text(
+        "select-option-text",
+        if is_sel {
+          opt_sel_cls
+        } else {
+          opt_text_cls
+        },
+        lbl,
+      ),
+    ]
+    if show_check && is_sel {
+      row_children.push(
+        styled_text(
+          "select-option-check", "text-[12px] font-bold text-primary", "✓",
+        ),
       )
     }
+    opt_nodes.push(row.children(row_children))
+  }
+  styled_el(
+    tag_vstack,
+    "select-panel",
+    panel_cls,
+    role="listbox",
+    state="open",
+    testid?,
+    key?,
+  ).children(opt_nodes)
+}
+
+///|
+/// Portable Select trigger + optional dropdown listbox (`options`: `(value, label)` pairs).
+pub fn[Msg, R] select(
+  options : ArrayView[(String, String)],
+  value~ : String = "",
+  placeholder~ : String = "Select…",
+  open~ : Bool = false,
+  highlighted~ : String = "",
+  design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
+  disabled~ : Bool = false,
+  on_toggle? : Msg,
+  on_toggle_cb? : () -> Unit,
+  on_select? : (String) -> Msg,
+  on_select_cb? : (String) -> Unit,
+  extra_class~ : String = "",
+  testid? : String,
+  key? : String,
+) -> @ui.ViewNode[Msg, R] {
+  let mut selected_label = ""
+  for opt in options {
+    if opt.0 == value {
+      selected_label = opt.1
+      break
+    }
+  }
+  let has_val = !selected_label.is_empty()
+  let trig_node : @ui.ViewNode[Msg, R] = select_trigger(
+    label=if has_val { selected_label } else { placeholder },
+    has_value=has_val,
+    open~,
+    design~,
+    disabled~,
+    on_toggle?,
+    on_toggle_cb?,
+    extra_class~,
+  )
+  let wrapper_children : Array[@ui.ViewNode[Msg, R]] = [trig_node]
+  if open {
     wrapper_children.push(
-      styled_el(
-        tag_vstack,
-        "select-panel",
-        panel_cls,
-        role="listbox",
-        state="open",
-      ).children(opt_nodes),
+      select_panel(
+        options,
+        value~,
+        highlighted~,
+        design~,
+        on_select?,
+        on_select_cb?,
+      ),
     )
   }
   styled_el(tag_vstack, "select-root", "relative", testid?, key?).children(
@@ -529,13 +588,16 @@ pub fn[Msg, R] toast(
   title~ : String,
   body~ : String = "",
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
+  action? : @ui.ViewNode[Msg, R],
   on_dismiss? : Msg,
+  on_dismiss_cb? : () -> Unit,
+  title_extra_class~ : String = "",
   extra_class~ : String = "",
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "toast.root", extra=extra_class)
-  let title_cls = part_class(design, "toast.title")
+  let title_cls = part_class(design, "toast.title", extra=title_extra_class)
   let body_cls = part_class(design, "toast.body")
   let parts : Array[@ui.ViewNode[Msg, R]] = [
     styled_text("toast-title", title_cls, title),
@@ -543,19 +605,31 @@ pub fn[Msg, R] toast(
   if !body.is_empty() {
     parts.push(styled_text("toast-body", body_cls, body))
   }
-  let mut root = styled_el(
-    tag_row_button,
-    "toast-root",
-    root_cls,
-    role="status",
-    testid?,
-    key?,
-  )
-  match on_dismiss {
-    Some(msg) => root = root.on_click(msg)
-    None => ()
+  match action {
+    Some(act) => {
+      parts.push(act)
+      styled_el(
+        tag_hstack,
+        "toast-root",
+        root_cls,
+        role="status",
+        testid?,
+        key?,
+      ).children(parts)
+    }
+    None => {
+      let mut root = styled_el(
+        tag_row_button,
+        "toast-root",
+        root_cls,
+        role="status",
+        testid?,
+        key?,
+      )
+      root = with_click(root, false, on_dismiss, on_dismiss_cb)
+      root.children(parts)
+    }
   }
-  root.children(parts)
 }
 
 ///|

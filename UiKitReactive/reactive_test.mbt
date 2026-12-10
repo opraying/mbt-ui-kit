@@ -251,3 +251,127 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
   assert_true(slots.contains("pagination-row"))
   tree.dispose()
 }
+
+///|
+fn count_empty_labels_rec(node : @Ui.RenderedNode) -> Int32 {
+  match node {
+    RElement(tag~, props~, children~, ..) => {
+      let mut n = 0
+      if tag == "ui:label" {
+        for p in props {
+          if p.0 == "text" {
+            match p.1 {
+              Str(s) if s.is_empty() => n += 1
+              _ => ()
+            }
+          }
+        }
+      }
+      for c in children {
+        n += count_empty_labels_rec(c)
+      }
+      n
+    }
+    RFragment(children) => {
+      let mut n = 0
+      for c in children {
+        n += count_empty_labels_rec(c)
+      }
+      n
+    }
+    _ => 0
+  }
+}
+
+///|
+test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero empty labels" {
+  @UiKitRecipes.reset_active_theme()
+  let pop_open = @UiKitReactive.owned_signal(true)
+  let tip_open = @UiKitReactive.owned_signal(true)
+  let toast_open = @UiKitReactive.owned_signal(true)
+  let sel_open = @UiKitReactive.owned_signal(true)
+  let sel_val = @UiKitReactive.owned_signal("a")
+  let tree_sel = @UiKitReactive.owned_signal(Some("root"))
+  let cols = @UiKitBehaviors.TableColumns::new([
+    @UiKitBehaviors.ColumnSpec::new("name", "Name"),
+    @UiKitBehaviors.ColumnSpec::new("role", "Role"),
+  ])
+
+  let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "batch2-test",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _ : Unit) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitReactive.comp_col(children=[
+        @UiKitReactive.popover(
+          pop_open,
+          trigger=@UiKitReactive.comp_text("Trig"),
+          content=fn() { @UiKitReactive.comp_text("Pop") },
+          id="b2-pop",
+        ),
+        @UiKitReactive.tooltip(
+          "Hint",
+          trigger=@UiKitReactive.comp_text("TipTrig"),
+          open=Some(tip_open),
+          id="b2-tip",
+        ),
+        @UiKitReactive.toast_banner(
+          toast_open,
+          message=fn() { "Saved" },
+          id="b2-toast",
+        ),
+        @UiKitReactive.select_dropdown(
+          [
+            @UiKitBehaviors.SelectOption::new("a", "Alpha"),
+            @UiKitBehaviors.SelectOption::new("b", "Beta"),
+          ],
+          sel_val,
+          open=Some(sel_open),
+          id="b2-sel",
+        ),
+        @UiKitReactive.tree_view(
+          fn() {
+            [
+              @UiKitBehaviors.TreeItem::new("root", "Root", "root", children=[
+                @UiKitBehaviors.TreeItem::new("leaf", "Leaf", "leaf"),
+              ]),
+            ]
+          },
+          tree_sel,
+          id="b2-tree",
+        ),
+        @UiKitReactive.data_table(
+          cols,
+          fn() {
+            [
+              @UiKitReactive.DataTableRow::new("r1", ["Ada", "Engineer"]),
+              @UiKitReactive.DataTableRow::new("r2", ["Grace", "Architect"]),
+            ]
+          },
+          id="b2-table",
+        ),
+      ])
+    },
+  )
+  let tree = @Ui.MountedTree::mount(comp, (), @Ui.RuntimeContext::new())
+  let rendered = tree.render()
+  assert_eq(count_empty_labels_rec(rendered), 0)
+  let all_attrs : Array[(String, String)] = []
+  collect_rendered_attrs_rec(rendered, all_attrs)
+  let slots : Array[String] = all_attrs
+    .iter()
+    .filter_map(fn(a) { if a.0 == "data-slot" { Some(a.1) } else { None } })
+    .collect()
+  assert_true(slots.contains("popover-panel"))
+  assert_true(slots.contains("tooltip-panel"))
+  assert_true(slots.contains("toast-root"))
+  assert_true(slots.contains("select-trigger"))
+  assert_true(slots.contains("select-panel"))
+  assert_true(slots.contains("select-option"))
+  assert_true(slots.contains("tree-root"))
+  assert_true(slots.contains("tree-row"))
+  assert_true(slots.contains("table-root"))
+  assert_true(slots.contains("table-header"))
+  assert_true(slots.contains("table-row"))
+  tree.dispose()
+}

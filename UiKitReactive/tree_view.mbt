@@ -41,72 +41,43 @@ pub fn[T, Msg, R] tree_view(
           exp_map,
           filter_pred=pred,
         ).rows
-      let nodes : Array[@Ui.ViewNode[Msg, R]] = []
+      let rows : Array[@UiKit.TreeViewRow] = []
+      let disabled_ids : Array[String] = []
       for row in flat_rows {
-        let indent = (row.depth * 16).to_double()
-        let chevron = if row.expandable {
-          if row.expanded {
-            "▾ "
-          } else {
-            "▸ "
-          }
-        } else {
-          "  "
-        }
-        let rid = row.id
-        let mut b = comp_with_identity(
-            @Ui.ViewBuilder::make("ui:row_button"),
-            if id != "" {
-              "\{id}-node-\{rid}"
-            } else {
-              ""
-            },
-            None,
-            Some(rid),
-          )
-          .attr("role", "treeitem")
-          .dyn_attr("ui_prop:class", fn() {
-            let base = "w-full h-7 flex-row items-center rounded-(--radius-control) px-2 gap-1 "
-            if selected_id.get() == Some(rid) {
-              base + "bg-selection"
-            } else {
-              base + "bg-transparent hover:bg-hover"
-            }
-          })
+        rows.push(@UiKit.TreeViewRow::{
+          id: row.id,
+          label: row.label,
+          depth: row.depth,
+          has_children: row.expandable,
+          expanded: row.expanded,
+        })
         if row.disabled {
-          b = b.prop_bool("disabled", true).attr("aria-disabled", "true")
-        } else {
-          b = b.on_ex("click", fn(_) {
-            ignore(selected_id.set(Some(rid)))
-            if row.expandable {
-              toggle_expand(rid)
-            }
-            match on_select {
-              Some(cb) => cb(row)
-              None => ()
-            }
-            None
-          })
+          disabled_ids.push(row.id)
         }
-        nodes.push(
-          b.children([
-            comp_box(width=Some(indent)),
-            comp_text(
-              chevron,
-              class="text-[12px] font-mono text-muted-foreground",
-            ),
-            comp_text(
-              row.label,
-              class=if row.disabled {
-                "text-[12px] text-muted-foreground truncate"
-              } else {
-                "text-[12px] text-foreground truncate"
-              },
-            ),
-          ]),
-        )
       }
-      comp_col(class="w-full gap-0.5", children=nodes)
+      @UiKit.tree_view(
+        rows[:],
+        selected_id=selected_id.get().unwrap_or(""),
+        disabled_ids~,
+        design=@UiKitRecipes.active_design_system(),
+        row_testid_prefix=if id != "" { "\{id}-node-" } else { "" },
+        on_toggle_cb=fn(rid) { toggle_expand(rid) },
+        on_select_cb=fn(rid) {
+          ignore(selected_id.set(Some(rid)))
+          for r in flat_rows {
+            if r.id == rid {
+              if r.expandable {
+                toggle_expand(rid)
+              }
+              match on_select {
+                Some(cb) => cb(r)
+                None => ()
+              }
+              break
+            }
+          }
+        },
+      )
     })
     comp_scroll(
       id~,

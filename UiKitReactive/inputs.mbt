@@ -140,90 +140,60 @@ pub fn[Msg, R] select_dropdown(
   id~ : String = "kit-select",
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette
+  let pairs : Array[(String, String)] = []
+  let disabled_values : Array[String] = []
+  for opt in options {
+    pairs.push((opt.value, opt.label))
+    if opt.disabled {
+      disabled_values.push(opt.value)
+    }
+  }
   let build_select = fn(
     open_sig : @Reactive.Signal[Bool],
   ) -> @Ui.ViewNode[Msg, R] {
-    let display_label = fn() {
+    reactive_dyn(key="select-dyn-" + id, fn() {
       let cur = selected.get()
+      let is_open = open_sig.get()
+      let ds = @UiKitRecipes.active_design_system()
+      let mut sel_label = ""
       for opt in options {
         if opt.value == cur {
-          return opt.label
+          sel_label = opt.label
+          break
         }
       }
-      placeholder
-    }
-    let trigger = comp_pressable(
-      id=id + "-trigger",
-      class=part_class(
-        "select.trigger",
-        extra="h-[32px] px-3 justify-between self-start",
-      ),
-      role="combobox",
-      on_click=Some(fn() { ignore(open_sig.set(!open_sig.peek())) }),
-      children=[
-        comp_dyn_text(
-          display_label,
-          class="text-[12px] font-medium text-foreground",
-        ),
-        comp_text("▾", class="text-[12px] text-muted-foreground"),
-      ],
-    )
-    comp_col(children=[
-      trigger,
-      reactive_show(
-        fn() { open_sig.get() },
-        fn() {
-          let rows : Array[@Ui.ViewNode[Msg, R]] = []
-          for opt in options {
-            let val = opt.value
-            let opt_lbl = comp_text(
-              opt.label,
-              class=if opt.disabled {
-                "text-[12px] text-muted-foreground"
-              } else {
-                "text-[12px] text-foreground"
-              },
-            )
-            let check_lbl = comp_dyn_text(
-              fn() { if selected.get() == val { "✓" } else { "" } },
-              class="text-[12px] font-bold text-primary",
-            )
-            let mut b = comp_with_identity(
-                @Ui.ViewBuilder::make("ui:row_button"),
-                "\{id}-opt-\{val}",
-                None,
-                None,
-              )
-              .attr("role", "option")
-              .dyn_attr("ui_prop:class", fn() {
-                let extra = if selected.get() == val {
-                  "justify-between px-2.5 bg-selection"
-                } else {
-                  "justify-between px-2.5 bg-transparent hover:bg-hover"
-                }
-                part_class("select.option", extra~)
-              })
-            if opt.disabled {
-              b = b.prop_bool("disabled", true).attr("aria-disabled", "true")
-            } else {
-              b = b.on_ex("click", fn(_) {
-                ignore(selected.set(val))
-                ignore(open_sig.set(false))
-                match on_change {
-                  Some(cb) => cb(val)
-                  None => ()
-                }
-                None
-              })
+      let has_val = !sel_label.is_empty()
+      let trigger = @UiKit.select_trigger(
+        label=if has_val { sel_label } else { placeholder },
+        has_value=has_val,
+        open=is_open,
+        design=ds,
+        on_toggle_cb=fn() { ignore(open_sig.set(!open_sig.peek())) },
+        extra_class="h-[32px] px-3 justify-between self-start",
+        testid=id + "-trigger",
+      )
+      let children : Array[@Ui.ViewNode[Msg, R]] = [trigger]
+      if is_open {
+        let panel = @UiKit.select_panel(
+          pairs[:],
+          value=cur,
+          disabled_values~,
+          show_check=true,
+          design=ds,
+          on_select_cb=fn(val) {
+            ignore(selected.set(val))
+            ignore(open_sig.set(false))
+            match on_change {
+              Some(cb) => cb(val)
+              None => ()
             }
-            rows.push(b.children([opt_lbl, check_lbl]))
-          }
-          let panel = comp_col(
-            id=id + "-menu",
-            class=part_class("select.panel", extra="w-full min-w-[160px]"),
-            role="listbox",
-            children=rows,
-          )
+          },
+          extra_class="w-full min-w-[160px]",
+          option_extra_class="justify-between px-2.5",
+          option_testid_prefix="\{id}-opt-",
+          testid=id + "-menu",
+        )
+        children.push(
           build_overlay_box(
             None,
             panel,
@@ -232,11 +202,11 @@ pub fn[Msg, R] select_dropdown(
             4.0,
             fn() { ignore(open_sig.set(false)) },
             id,
-          )
-        },
-        key="select-" + id,
-      ),
-    ])
+          ),
+        )
+      }
+      comp_col(children~)
+    })
   }
   match open {
     Some(s) => build_select(s)

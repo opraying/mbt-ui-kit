@@ -341,30 +341,26 @@ pub fn[Msg, R] toast_banner(
   id~ : String = "kit-toast",
 ) -> @Ui.ViewNode[Msg, R] {
   let box_cls = tone_surface_class(tone)
+  let tid = if id.is_empty() { None } else { Some(id) }
   reactive_show(
     fn() { visible.get() },
     fn() {
-      comp_row(
-        id~,
-        class=part_class(
-          "toast.root",
-          extra="w-auto max-w-none flex-row items-center justify-between gap-3 px-4 \{box_cls}",
-        ),
-        role="status",
-        children=[
-          comp_dyn_text(
-            message,
-            class=part_class("toast.title", extra="text-xs font-semibold"),
-          ),
-          kit_button(
+      reactive_dyn(key="toast-body-" + id, fn() {
+        @UiKit.toast(
+          title=message(),
+          design=@UiKitRecipes.active_design_system(),
+          action=kit_button(
             "Dismiss",
             size=Sm,
             variant=Ghost,
             on_click=Some(fn() { ignore(visible.set(false)) }),
             id=id + "-dismiss",
           ),
-        ],
-      )
+          title_extra_class="text-xs font-semibold",
+          extra_class="w-auto max-w-none flex-row items-center justify-between gap-3 px-4 \{box_cls}",
+          testid?=tid,
+        )
+      })
     },
     key="toast-" + id,
   )
@@ -384,16 +380,17 @@ pub fn[Msg, R] popover(
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette
   let _ = match_anchor_width
+  let tid = if id.is_empty() { None } else { Some(id) }
   comp_col(children=[
     trigger,
     reactive_show(
       fn() { open.get() },
       fn() {
-        let panel = comp_col(
-          id~,
-          class=part_class("popover.panel"),
-          role="dialog",
-          children=[content()],
+        let panel = @UiKit.popover(
+          [content()],
+          open=true,
+          design=@UiKitRecipes.active_design_system(),
+          testid?=tid,
         )
         build_overlay_box(
           None,
@@ -445,6 +442,7 @@ pub fn[Msg, R] tooltip(
     None => @UiKitBehaviors.TooltipGroup::new()
   }
   let state = @UiKitBehaviors.TooltipState::new(id)
+  let tid = if id.is_empty() { None } else { Some(id) }
   let build_tooltip = fn(
     open_sig : @Reactive.Signal[Bool],
   ) -> @Ui.ViewNode[Msg, R] {
@@ -463,11 +461,11 @@ pub fn[Msg, R] tooltip(
       reactive_show(
         fn() { open_sig.get() },
         fn() {
-          let panel = comp_box(
-            id~,
-            class=part_class("tooltip.panel"),
-            role="tooltip",
-            children=[comp_text(text, class=part_class("tooltip.label"))],
+          let panel = @UiKit.tooltip(
+            text,
+            open=true,
+            design=@UiKitRecipes.active_design_system(),
+            testid?=tid,
           )
           build_overlay_box(
             None,

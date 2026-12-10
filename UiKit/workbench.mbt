@@ -412,63 +412,118 @@ pub fn[Msg, R] data_table(
   columns : ArrayView[DataTableColumn],
   rows : ArrayView[DataTableRow],
   selected_id~ : String = "",
+  selected_ids~ : Array[String] = [],
+  sort_column~ : String = "",
+  sort_dir~ : String = "",
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_sort? : (String) -> Msg,
+  on_sort_cb? : (String) -> Unit,
   on_select_row? : (String) -> Msg,
+  on_select_row_cb? : (String) -> Unit,
+  col_testid_prefix~ : String = "",
+  row_testid_prefix~ : String = "",
+  row_height? : Double,
+  viewport_height? : Double,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
   let root_cls = part_class(design, "table.root", extra=extra_class)
   let header_cls = part_class(design, "table.header")
-  let head_cell_cls = part_class(design, "table.headCell")
+  let head_cell_cls = part_class(
+    design,
+    "table.headCell",
+    extra="flex-row items-center justify-between",
+  )
   let row_cls = part_class(design, "table.row")
   let cell_cls = part_class(design, "table.cell")
 
   let head_cells : Array[@ui.ViewNode[Msg, R]] = []
   for col in columns {
+    let col_tid = if col_testid_prefix.is_empty() {
+      None
+    } else {
+      Some(col_testid_prefix + col.id)
+    }
     let mut hc = styled_el(
       tag_row_button,
       "table-head-cell",
       head_cell_cls,
       role="columnheader",
+      testid?=col_tid,
       key=col.id,
     )
-    match on_sort {
-      Some(f) => hc = hc.on_click(f(col.id))
-      None => ()
+    hc = with_mapped_click(hc, false, col.id, on_sort, on_sort_cb)
+    let hc_children : Array[@ui.ViewNode[Msg, R]] = [
+      styled_text("table-head-label", "text-inherit", col.label),
+    ]
+    if sort_column == col.id {
+      if sort_dir == "asc" {
+        hc_children.push(
+          styled_text(
+            "table-sort-indicator", "text-[12px] text-muted-foreground", "▲",
+          ),
+        )
+      } else if sort_dir == "desc" {
+        hc_children.push(
+          styled_text(
+            "table-sort-indicator", "text-[12px] text-muted-foreground", "▼",
+          ),
+        )
+      }
     }
-    head_cells.push(
-      hc.children([styled_text("table-head-label", "text-inherit", col.label)]),
-    )
+    head_cells.push(hc.children(hc_children))
   }
-  let body_nodes : Array[@ui.ViewNode[Msg, R]] = [
-    styled_el(tag_hstack, "table-header", header_cls, role="row").children(
-      head_cells,
-    ),
-  ]
+  let header_node = styled_el(
+    tag_hstack,
+    "table-header",
+    header_cls,
+    role="row",
+  ).children(head_cells)
+  let row_nodes : Array[@ui.ViewNode[Msg, R]] = []
   for row in rows {
-    let is_sel = !selected_id.is_empty() && row.id == selected_id
+    let is_sel = (!selected_id.is_empty() && row.id == selected_id) ||
+      selected_ids.contains(row.id)
+    let row_tid = if row_testid_prefix.is_empty() {
+      None
+    } else {
+      Some(row_testid_prefix + row.id)
+    }
     let mut r = styled_el(
       tag_row_button,
       "table-row",
       row_cls,
       role="row",
       state=if is_sel { "selected" } else { "idle" },
+      testid?=row_tid,
       key=row.id,
     ).attr("aria-selected", if is_sel { "true" } else { "false" })
-    match on_select_row {
-      Some(f) => r = r.on_click(f(row.id))
+    match row_height {
+      Some(rh) => r = r.prop_num("height", rh)
       None => ()
     }
+    r = with_mapped_click(r, false, row.id, on_select_row, on_select_row_cb)
     let cells : Array[@ui.ViewNode[Msg, R]] = []
     for c in row.cells {
       cells.push(styled_text("table-cell", cell_cls, c, role="cell"))
     }
-    body_nodes.push(r.children(cells))
+    row_nodes.push(r.children(cells))
+  }
+  let root_children : Array[@ui.ViewNode[Msg, R]] = [header_node]
+  match viewport_height {
+    Some(vh) =>
+      root_children.push(
+        styled_el(tag_scroll, "table-body", "w-full")
+        .prop_num("height", vh)
+        .children(row_nodes),
+      )
+    None =>
+      for rn in row_nodes {
+        root_children.push(rn)
+      }
   }
   styled_el(tag_vstack, "table-root", root_cls, role="table", testid?, key?).children(
-    body_nodes,
+    root_children,
   )
 }
 
@@ -487,9 +542,13 @@ pub(all) struct TreeViewRow {
 pub fn[Msg, R] tree_view(
   rows : ArrayView[TreeViewRow],
   selected_id~ : String = "",
+  disabled_ids~ : Array[String] = [],
   design~ : @tw.DesignSystemSpec = @recipes.active_design_system(),
   on_toggle? : (String) -> Msg,
+  on_toggle_cb? : (String) -> Unit,
   on_select? : (String) -> Msg,
+  on_select_cb? : (String) -> Unit,
+  row_testid_prefix~ : String = "",
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -500,21 +559,33 @@ pub fn[Msg, R] tree_view(
   let chev_cls = part_class(design, "tree.chevron")
   let nodes : Array[@ui.ViewNode[Msg, R]] = []
   for row in rows {
+    let is_dis = disabled_ids.contains(row.id)
     let is_sel = !selected_id.is_empty() && row.id == selected_id
     let pad = row.depth * 14 + 8
     let row_pad_cls = "\{row_cls} pl-[\{pad}px]"
+    let row_tid = if row_testid_prefix.is_empty() {
+      None
+    } else {
+      Some(row_testid_prefix + row.id)
+    }
+    let state = if is_dis {
+      "disabled"
+    } else if is_sel {
+      "selected"
+    } else {
+      "idle"
+    }
     let mut r = styled_el(
       tag_row_button,
       "tree-row",
       row_pad_cls,
       role="treeitem",
-      state=if is_sel { "selected" } else { "idle" },
+      state~,
+      disabled=is_dis,
+      testid?=row_tid,
       key=row.id,
     ).attr("aria-expanded", if row.expanded { "true" } else { "false" })
-    match on_select {
-      Some(f) => r = r.on_click(f(row.id))
-      None => ()
-    }
+    r = with_mapped_click(r, is_dis, row.id, on_select, on_select_cb)
     let glyph = if !row.has_children {
       " "
     } else if row.expanded {
@@ -522,12 +593,14 @@ pub fn[Msg, R] tree_view(
     } else {
       "▸"
     }
-    let mut chev = styled_el(tag_row_button, "tree-chevron", chev_cls)
+    let mut chev = styled_el(
+      tag_row_button,
+      "tree-chevron",
+      chev_cls,
+      disabled=is_dis,
+    )
     if row.has_children {
-      match on_toggle {
-        Some(f) => chev = chev.on_click(f(row.id))
-        None => ()
-      }
+      chev = with_mapped_click(chev, is_dis, row.id, on_toggle, on_toggle_cb)
     }
     nodes.push(
       r.children([
