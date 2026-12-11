@@ -177,7 +177,9 @@ fn alert_dialog_setup(
           "ui:label",
           "alertdialog-cancel-label",
           @skin.part_class(design, "button.label.secondary.sm"),
-        ).text_child(p.cancel_label),
+        )
+        .prop_str("text", p.cancel_label)
+        .text_child(p.cancel_label),
       ])
     let confirm_variant = if p.destructive { "destructive" } else { "primary" }
     let confirm_btn = slot_el(
@@ -198,7 +200,9 @@ fn alert_dialog_setup(
           "ui:label",
           "alertdialog-confirm-label",
           @skin.part_class(design, "button.label.\{confirm_variant}.sm"),
-        ).text_child(p.confirm_label),
+        )
+        .prop_str("text", p.confirm_label)
+        .text_child(p.confirm_label),
       ])
     body.push(
       plain_row(class="w-full items-center justify-end gap-2 pt-2", children=[

@@ -1004,6 +1004,7 @@ fn render_avatar_group(c : BagCtx) -> KitNode {
       .children([
         @Ui.ViewBuilder::make("ui:label")
         .prop_str("class", "text-[12px] font-bold text-foreground")
+        .prop_str("text", "+\{overflow}")
         .text_child("+\{overflow}"),
       ]),
     )
@@ -1135,6 +1136,7 @@ fn render_shortcut_sheet(c : BagCtx) -> KitNode {
               .children([
                 @Ui.ViewBuilder::make("ui:label")
                 .prop_str("class", "text-[12px] text-foreground")
+                .prop_str("text", desc)
                 .text_child(desc),
                 @UiKit.badge(keys, design=c.design, tone="info"),
               ]),
@@ -1152,6 +1154,7 @@ fn render_shortcut_sheet(c : BagCtx) -> KitNode {
     .children([
       @Ui.ViewBuilder::make("ui:label")
       .prop_str("class", "text-base font-bold text-foreground")
+      .prop_str("text", title)
       .text_child(title),
       @Ui.ViewBuilder::make("ui:vstack")
       .prop_str("class", "w-full gap-1")

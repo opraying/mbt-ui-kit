@@ -53,7 +53,9 @@ fn ghost_button(
       "ui:label",
       "button-label",
       @skin.part_class(design, "button.label.ghost"),
-    ).text_child(label),
+    )
+    .prop_str("text", label)
+    .text_child(label),
   ])
 }
 
@@ -621,7 +623,9 @@ fn time_field_setup(
     ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
       plain_row(class="items-center gap-1", children=[
         ghost_button(design, "-", dec_id, on_dec),
-        slot_el("ui:label", "time-value", value_cls).text_child(text),
+        slot_el("ui:label", "time-value", value_cls)
+        .prop_str("text", text)
+        .text_child(text),
         ghost_button(design, "+", inc_id, on_inc),
       ])
     }

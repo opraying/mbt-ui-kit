@@ -256,7 +256,9 @@ fn terminal_view_setup(
           "ui:label",
           "terminal-run-label",
           @skin.part_class(design, "button.label.primary.sm"),
-        ).text_child("Run"),
+        )
+        .prop_str("text", "Run")
+        .text_child("Run"),
       ])
     let prompt_row = plain_row(class="w-full items-center gap-2 pt-1", children=[
       text_el(
@@ -490,7 +492,9 @@ fn carousel_setup(
           "ui:label",
           "carousel-prev-label",
           @skin.part_class(design, "button.label.secondary.sm"),
-        ).text_child("‹ Prev"),
+        )
+        .prop_str("text", "‹ Prev")
+        .text_child("‹ Prev"),
       ]),
     ]
     if p.show_dots && count > 0 {
@@ -548,7 +552,9 @@ fn carousel_setup(
           "ui:label",
           "carousel-next-label",
           @skin.part_class(design, "button.label.secondary.sm"),
-        ).text_child("Next ›"),
+        )
+        .prop_str("text", "Next ›")
+        .text_child("Next ›"),
       ]),
     )
     slot_el(

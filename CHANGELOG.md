@@ -4,6 +4,10 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Fixed (0.7.21)
+- Emit `.prop_str("text", ...)` alongside `.text_child(...)` on native `ui:label` nodes inside `alert_dialog`, `ghost_button`/`time_field`, `terminal_view`/`carousel`, `avatar_group`, and `shortcut_sheet` so native hosts render label text identically to web.
+- Emit `data-state="selected"` (`state=if on { "selected" } else { "idle" }`) and `aria-selected` on active `SegmentedControl` segments.
+
 ### Changed (0.7.20 — P6b ratchet shrink)
 - Fix `object_inspector_props_eq` in `UiKitAuthoring` to compare `ObjectValue` structurally (`object_value_eq`) instead of `physical_equal`, preventing infinite render/flush loops when `ObjectValue` is built per render.
 - Delete 27 migrated component functions from `UiKitReactive` (`segmented_control`, `stepper_control`, `number_input`, `secure_field`, `otp_input`, `calendar_grid`, `date_picker`, `time_field`, `color_picker`, `emoji_picker`, `alert_dialog`, `terminal_view`, `carousel`, `collapsing_header`, `hover_card`, `menubar`, `object_inspector`, `collapsible`, `number_roller`, `chip`, `spinner`, `stat_card`, `key_value_table`, `link_view`, `avatar_group`, `glass_card`, `shortcut_sheet`), shrinking `scripts/single-definition/legacy-duplicates.txt` from `111` to `85` while retaining `@UiKitBehaviors` type/helper re-exports and generic `lazy_grid[T]` / `reorderable_list[T]` exceptions.

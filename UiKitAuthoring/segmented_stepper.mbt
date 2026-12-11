@@ -241,8 +241,10 @@ fn segmented_control_setup(
           "segment-root",
           btn_cls,
           role="tab",
+          state=if on { "selected" } else { "idle" },
           testid="\{p.id}-\{key}",
         )
+        .attr("aria-selected", if on { "true" } else { "false" })
         .on_ex("click", fn(_) {
           ignore(
             segmented_apply(
