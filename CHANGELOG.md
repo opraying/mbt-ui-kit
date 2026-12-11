@@ -4,6 +4,10 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (0.7.15)
+- Add `UiKitBehaviors` model checker (`explore_bfs`), `HoverIntent`, `OverlayStack`, and `FocusRecovery` (`e1ab8ad`).
+- Bump `opraying/ui-host` dependency from `0.1.24` to `0.1.28`.
+
 ### Changed (0.7.14)
 - Bump `opraying/ui-host` dependency from `0.1.16` to `0.1.24` (aligned across `ui-host`/`ui-native`/`design-studio`); update `AGENTS.md` dependency boundary notes to match `scripts/check-core-imports.sh`.
 
