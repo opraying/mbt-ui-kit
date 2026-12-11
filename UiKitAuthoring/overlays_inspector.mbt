@@ -522,6 +522,64 @@ pub(all) struct ObjectInspectorProps {
 pub let object_inspector_props_key : @Ui.SlotKey[ObjectInspectorProps] = @Ui.SlotKey::new()
 
 ///|
+fn object_pairs_eq(
+  xs : Array[(String, @behaviors.ObjectValue)],
+  ys : Array[(String, @behaviors.ObjectValue)],
+) -> Bool {
+  if xs.length() != ys.length() {
+    return false
+  }
+  for i in 0..<xs.length() {
+    if xs[i].0 != ys[i].0 || !object_value_eq(xs[i].1, ys[i].1) {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn object_value_eq(
+  a : @behaviors.ObjectValue,
+  b : @behaviors.ObjectValue,
+) -> Bool {
+  if physical_equal(a, b) {
+    return true
+  }
+  match (a, b) {
+    (VStr(x), VStr(y)) => x == y
+    (VNum(x), VNum(y)) => x == y
+    (VBool(x), VBool(y)) => x == y
+    (VNull, VNull) => true
+    (VArr(xs), VArr(ys)) => {
+      if xs.length() != ys.length() {
+        return false
+      }
+      for i in 0..<xs.length() {
+        if !object_value_eq(xs[i], ys[i]) {
+          return false
+        }
+      }
+      true
+    }
+    (VObj(xs), VObj(ys)) => object_pairs_eq(xs, ys)
+    (
+      VLazy(id=id_a, kind=k_a, preview=p_a, children=c_a),
+      VLazy(id=id_b, kind=k_b, preview=p_b, children=c_b),
+    ) => {
+      if id_a != id_b || k_a != k_b || p_a != p_b {
+        return false
+      }
+      match (c_a, c_b) {
+        (Some(xs), Some(ys)) => object_pairs_eq(xs, ys)
+        (None, None) => true
+        _ => false
+      }
+    }
+    _ => false
+  }
+}
+
+///|
 fn object_inspector_props_eq(
   a : ObjectInspectorProps,
   b : ObjectInspectorProps,
@@ -532,7 +590,7 @@ fn object_inspector_props_eq(
     _ => false
   }
   exp_eq &&
-  physical_equal(a.value, b.value) &&
+  object_value_eq(a.value, b.value) &&
   a.query == b.query &&
   a.limit == b.limit &&
   a.hide_root == b.hide_root &&

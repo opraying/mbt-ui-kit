@@ -63,15 +63,6 @@ test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
     render=fn(item, _idx) { @UiKitReactive.comp_text(item) },
     id="rx-grid",
   )
-  let insp_root = @UiKitBehaviors.ObjectValue::VObj([
-    ("version", @UiKitBehaviors.ObjectValue::VStr("0.5.0")),
-  ])
-  let exp = @Reactive.Signal::new(["root"])
-  let insp : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.object_inspector(
-    insp_root,
-    exp,
-    id="rx-insp",
-  )
   let tg : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.toggle_group(
     [
       @UiKitReactive.ToggleItem::new("a", "A"),
@@ -80,7 +71,7 @@ test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
     sel,
     id="rx-tg",
   )
-  for n in [dt, cp, grid_view, insp, tg] {
+  for n in [dt, cp, grid_view, tg] {
     let _ = n.to_vnode()
   }
 }

@@ -376,25 +376,6 @@ pub fn[Msg, R] popover(
 }
 
 ///|
-pub fn[Msg, R] hover_card(
-  open : @Reactive.Signal[Bool],
-  trigger~ : @Ui.ViewNode[Msg, R],
-  title~ : String,
-  description~ : String,
-  placement~ : OverlaySide = Bottom,
-  palette~ : @UiKitSkinCore.SemanticPalette? = None,
-  id~ : String = "kit-hover-card",
-) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_palette(palette)
-  popover(open, trigger~, placement~, palette=Some(pal), id~, content=fn() {
-    comp_col(class="w-60 gap-1", children=[
-      comp_text(title, class="text-[12px] font-bold text-foreground"),
-      comp_text(description, class="text-[12px] text-muted-foreground"),
-    ])
-  })
-}
-
-///|
 pub fn[Msg, R] tooltip(
   text : String,
   trigger~ : @Ui.ViewNode[Msg, R],

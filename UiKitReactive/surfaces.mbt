@@ -137,32 +137,6 @@ pub fn[Msg, R] progress_bar(
 }
 
 ///|
-/// macOS 26 Liquid Glass container card (`NSGlassEffectView` when available).
-pub fn[Msg, R] glass_card(
-  title~ : String = "",
-  subtitle~ : String = "",
-  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
-  class~ : String = "",
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let body : Array[@Ui.ViewNode[Msg, R]] = []
-  if title != "" {
-    body.push(comp_text(title, class="text-sm font-bold text-foreground"))
-  }
-  if subtitle != "" {
-    body.push(comp_text(subtitle, class="text-[12px] text-muted-foreground"))
-  }
-  for c in children {
-    body.push(c)
-  }
-  @headless.glass(
-    id~,
-    class="rounded-[16px] p-4 gap-3 border border-border/50 \{class}",
-    children=body,
-  )
-}
-
-///|
 fn render_ring_rgba(
   size : Int32,
   fraction : Double,
@@ -225,76 +199,4 @@ pub fn[Msg, R] progress_ring(
     let rgba = render_ring_rgba(size, frac, pal.accent, pal.border)
     comp_canvas(size, size, rgba=Some((size, size, rgba)), id~)
   })
-}
-
-///|
-pub fn[Msg, R] spinner(
-  label~ : String = "",
-  size~ : Int32 = 24,
-  palette~ : @UiKitSkinCore.SemanticPalette? = None,
-  id~ : String = "kit-spinner",
-) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_palette(palette)
-  let ring = comp_canvas(
-    size,
-    size,
-    rgba=Some(
-      (size, size, render_ring_rgba(size, 0.35, pal.accent, pal.border)),
-    ),
-    id=id + "-ring",
-  )
-  if label == "" {
-    comp_box(id~, children=[ring])
-  } else {
-    comp_row(id~, class=part_class("spinner.row"), children=[
-      ring,
-      comp_text(label, class="text-[12px] text-muted-foreground"),
-    ])
-  }
-}
-
-///|
-pub fn[Msg, R] stat_card(
-  title : String,
-  value_fn : () -> String,
-  accent~ : UInt32? = None,
-  palette~ : @UiKitSkinCore.SemanticPalette? = None,
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_palette(palette)
-  let val_color = accent.unwrap_or(pal.label)
-  comp_col(id~, class=part_class("card.root", extra="flex-1 w-auto gap-1"), children=[
-    comp_text(
-      title,
-      class=part_class("card.description", extra="font-semibold"),
-    ),
-    comp_dyn_text(
-      value_fn,
-      class="text-2xl font-bold text-foreground",
-      color=Some(val_color),
-    ),
-  ])
-}
-
-///|
-pub fn[Msg, R] key_value_table(
-  rows : Array[(String, String)],
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let row_nodes : Array[@Ui.ViewNode[Msg, R]] = []
-  for r in rows {
-    row_nodes.push(
-      comp_row(
-        class="w-full items-center justify-between px-3 py-2 bg-card border border-border rounded-[6px]",
-        children=[
-          comp_text(
-            r.0,
-            class="text-[12px] text-muted-foreground font-semibold",
-          ),
-          comp_text(r.1, class="text-[12px] text-foreground font-mono"),
-        ],
-      ),
-    )
-  }
-  comp_col(id~, class="w-full gap-1", children=row_nodes)
 }

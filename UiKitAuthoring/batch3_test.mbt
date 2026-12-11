@@ -275,3 +275,44 @@ async test "batch3: user events & agent actions across all 9 typed entries" {
   assert_eq(model.roller_val.peek(), 123)
   root.dispose()
 }
+
+///|
+async test "object_inspector settles without looping when passed freshly allocated VObj per view" {
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+  let renders = Ref(0)
+  let comp : @Ui.UiComp[Unit, Int32, Int32, @Ui.NoEnv] = @Ui.UiComp::make(
+    "fresh-obj-insp",
+    shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+    init=fn(ctx) { ctx.set(0) },
+    update=fn(ctx, n) { ctx.set(ctx.model() + n) },
+    view=fn(h, m) {
+      renders.val += 1
+      @Ui.ViewBuilder::make("ui:vstack").children([
+        @UiKitAuthoring.button(
+          h,
+          "Bump:\{m}",
+          on_press_msg=1,
+          testid="fresh-insp-bump",
+        ),
+        @UiKitAuthoring.object_inspector(
+          h,
+          @UiKitBehaviors.ObjectValue::VObj([
+            ("version", @UiKitBehaviors.ObjectValue::VStr("0.7.20")),
+          ]),
+          id="fresh-insp",
+        ),
+      ])
+    },
+  )
+  let root = @UiTesting.mount_test_root(comp, ())
+  root.settle()
+  assert_true(root.text().contains("0.7.20"))
+  let after_mount = renders.val
+  assert_true(after_mount <= 6)
+  root.fire(@UiTesting.Locator::test_id("fresh-insp-bump"), "click")
+  root.settle()
+  assert_true(root.text().contains("Bump:1"))
+  assert_true(renders.val - after_mount <= 6)
+  root.dispose()
+}

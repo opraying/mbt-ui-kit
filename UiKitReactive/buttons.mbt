@@ -95,37 +95,6 @@ pub fn[Msg, R] badge(
 }
 
 ///|
-pub fn[Msg, R] chip(
-  label : String,
-  selected~ : Bool = false,
-  on_click~ : (() -> Unit)? = None,
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let cls = if selected {
-    part_class("chip.root", extra="self-start bg-primary border-primary")
-  } else {
-    part_class("chip.root", extra="self-start")
-  }
-  let txt = if selected {
-    part_class("chip.labelOn")
-  } else {
-    part_class("chip.label")
-  }
-  @headless.toggle(
-    fn() { selected },
-    value=label,
-    on_change=match on_click {
-      Some(cb) => Some(fn(_) { cb() })
-      None => None
-    },
-    accessibility_label=Some(label),
-    class=cls,
-    id~,
-    children=[comp_text(label, class=txt)],
-  )
-}
-
-///|
 pub fn[Msg, R] avatar(
   initials : String,
   size~ : Double = 36.0,

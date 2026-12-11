@@ -4,6 +4,10 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (0.7.20 — P6b ratchet shrink)
+- Fix `object_inspector_props_eq` in `UiKitAuthoring` to compare `ObjectValue` structurally (`object_value_eq`) instead of `physical_equal`, preventing infinite render/flush loops when `ObjectValue` is built per render.
+- Delete 27 migrated component functions from `UiKitReactive` (`segmented_control`, `stepper_control`, `number_input`, `secure_field`, `otp_input`, `calendar_grid`, `date_picker`, `time_field`, `color_picker`, `emoji_picker`, `alert_dialog`, `terminal_view`, `carousel`, `collapsing_header`, `hover_card`, `menubar`, `object_inspector`, `collapsible`, `number_roller`, `chip`, `spinner`, `stat_card`, `key_value_table`, `link_view`, `avatar_group`, `glass_card`, `shortcut_sheet`), shrinking `scripts/single-definition/legacy-duplicates.txt` from `111` to `85` while retaining `@UiKitBehaviors` type/helper re-exports and generic `lazy_grid[T]` / `reorderable_list[T]` exceptions.
+
 ### Changed (0.7.19 — P6a batch 3)
 - Migrate 9 remaining stateful/content composites (`AlertDialog`, `TerminalView`, `Carousel`, `CollapsingHeader`, `HoverCard`, `MenuBar`, `ObjectInspector`, `Collapsible`, `NumberRoller`) to typed `UiKitAuthoring` registry entries; sink shared data models (`TerminalLine`/`MenuEntry`/`MenubarMenu`/`AvatarItem`/`LinkKind`/`AspectRatio`/`ShortcutEntry`/`CodeTone` & helpers) to `UiKitBehaviors`. Document generic `lazy_grid[T]` / `reorderable_list[T]` as explicit `UiKitReactive` exceptions.
 - Add pure-Msg view facade bridge `with_kit_ctx` (`UiKitAuthoring/ctx_bridge.mbt` + `UiKitComponents.with_kit_ctx`) and extend `button` with `on_press_msg?`, `msg_key?`, `class~`.
