@@ -1,6 +1,6 @@
 # ui-kit (`mbt-ui-kit`)
 
-`opraying/ui-kit` (`0.7.24`, `native+js`, zero platform FFI) provides headless behaviors, component specs, the skin contract (`UiKitSkinCore` / `UiKitSkinBuiltin` / `UiKitSkinTesting`; no ambient theme globals), headless base primitives, and portable `UiKitComponents` / `UiKit` / `UiKitReactive` components. It depends on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.11`, `opraying/fabric@0.5.23`, `opraying/reactive@0.1.6`, `opraying/ui@0.5.9`, and (for peripheral system/widget/canvas packages only) `opraying/ui-host@0.1.35`.
+`opraying/ui-kit` (`0.7.25`, `native+js`, zero platform FFI) provides headless behaviors, component specs, the skin contract (`UiKitSkinCore` / `UiKitSkinBuiltin` / `UiKitSkinTesting`; no ambient theme globals), headless base primitives, and portable `UiKitComponents` / `UiKit` / `UiKitReactive` components. It depends on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.11`, `opraying/fabric@0.5.23`, `opraying/reactive@0.1.6`, `opraying/ui@0.5.9`, and (for peripheral system/widget/canvas packages only) `opraying/ui-host@0.1.35`.
 
 ## Layout
 

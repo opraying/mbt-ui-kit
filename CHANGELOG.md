@@ -4,6 +4,9 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Fixed (0.7.25)
+- Guard `UiKitAuthoring/host.mbt` against deferred `create_effect` `Tick` re-emission under synchronous `on_dirty -> do_flush()` hosts (`suppress_rev` + `latest_host_dyn` fast path for `cache_view=false` components).
+
 ### Changed / Phase B (0.7.24 — zero UiKitReactive duplicates)
 - Promote 13 stateful/slot components (`Card`, `AspectRatioBox`, `Popover`, `Tooltip`, `Checkbox`, `RadioGroup`, `TextArea`, `ToggleGroup`, `Pagination`, `Combobox`, `CommandPalette`, `DataTable`, `TreeView`) to typed `UiKitAuthoring` registry entries (`cache_view=true` on the pure-data entries; `cache_view=false` on content-slot and closure-backed entries).
 - Enrich pure-display `UiKitComponents` bag entries `Callout` (`body~`) and `Avatar` (`size_px?`, `bg?`), sink shared types (`Tone`, `ToggleItem`, `DataTableRow`, `TreeViewRow`, `tone_part_key`) to `UiKitBehaviors`, and add generic `tree_view_items` wrapper in `UiKitComponents`.

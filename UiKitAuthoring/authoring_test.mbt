@@ -1736,3 +1736,56 @@ async test "0.7.23: cache_view typed component renders 1x on mount, 0x on equal 
   assert_true(root.text().contains("custom-shadcn:B:9"))
   root.dispose()
 }
+
+///|
+test "0.7.25: cache_view=false Dialog under synchronous on_dirty flush does not loop infinitely" {
+  let open_sig = @Reactive.Signal::new(false)
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+  let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "SyncDirtyDialogHost",
+    shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _ : Unit) { ctx.set(()) },
+    view=fn(h, _) {
+      h
+      .el("ui:vstack")
+      .children([
+        @UiKitAuthoring.dialog(
+          h,
+          h.text("Hello"),
+          open=open_sig,
+          testid="sync-dlg",
+        ),
+      ])
+    },
+  )
+  let rt = @Ui.RuntimeContext::new()
+  let renders = Ref(0)
+  let flushing = Ref(false)
+  let tree_box : Ref[@Ui.MountedTree[Unit, Unit]?] = Ref(None)
+  rt.set_on_dirty(fn() {
+    if flushing.val {
+      return
+    }
+    flushing.val = true
+    match tree_box.val {
+      Some(t) => {
+        renders.val += 1
+        if renders.val >= 20 {
+          abort("render loop detected")
+        }
+        ignore(t.render())
+      }
+      None => ()
+    }
+    flushing.val = false
+  })
+  let tree = @Ui.MountedTree::mount(comp, (), rt)
+  tree_box.val = Some(tree)
+  ignore(tree.render())
+  ignore(open_sig.set(true))
+  ignore(open_sig.set(false))
+  assert_true(renders.val <= 6)
+  tree.dispose()
+}

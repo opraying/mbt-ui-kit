@@ -4,7 +4,7 @@
 
 name = "opraying/ui-kit"
 
-version = "0.7.24"
+version = "0.7.25"
 
 repository = "https://github.com/opraying/mbt-ui-kit"
 

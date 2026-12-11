@@ -128,6 +128,8 @@ pub struct HostModel {
   /// it instead of re-running the render.
   priv cached_view : Ref[(Int32, @Ui.ViewNode[HostMsg, @Ui.NoEnv])?]
   priv in_view_sync : Ref[Bool]
+  priv suppress_rev : Ref[Int32]
+  priv latest_host_dyn : Ref[@Ui.Dyn]
   priv effect_node : Ref[@Ui.ViewNode[Silent, @Ui.NoEnv]?]
 }
 
@@ -633,6 +635,8 @@ fn[Props] make_host(
         latest_env: Ref(env),
         cached_view: Ref(None),
         in_view_sync: Ref(false),
+        suppress_rev: Ref(-1),
+        latest_host_dyn: Ref(hp.props_dyn),
         effect_node: Ref(None),
       }
       ctx.set(model)
@@ -659,13 +663,18 @@ fn[Props] make_host(
         @Ui.SubItem::make_sync("kit-host-effect", fn(emit) {
           let effect_owner = @Reactive.create_effect(fn() {
             ignore(model.props_sig.get())
-            ignore(model.rev_sig.get())
+            let r = model.rev_sig.get()
             match model.latest_h.val {
               Some(h) => {
                 let env = model.latest_env.val
                 let rendered = (model.render_fn)(h, env, model.latest_props.val)
                 model.effect_node.val = Some(rendered)
-                if !model.in_view_sync.val {
+                let suppressed = model.in_view_sync.val ||
+                  r == model.suppress_rev.val
+                if r == model.suppress_rev.val {
+                  model.suppress_rev.val = -1
+                }
+                if !suppressed {
                   @Reactive.Graph::default_graph().unowned(fn() {
                     emit(HostMsg::Tick)
                   })
@@ -707,15 +716,19 @@ fn[Props] make_host(
       let agents_changed = !physical_equal(old_env.agents, hp.env.agents)
       let props_same = cache_view &&
         erased_eq(model.latest_props.val, hp.props_dyn)
+      let same_host_dyn = physical_equal(model.latest_host_dyn.val, h.props())
       model.latest_h.val = Some(h)
       model.latest_env.val = hp.env
+      model.latest_host_dyn.val = h.props()
       // Always keep the latest props: callbacks are excluded from props_eq
       // and must be the newest ones (N7).
       model.latest_props.val = hp.props_dyn
-      if !first_view && !env_changed && props_same {
-        match model.cached_view.val {
-          Some((t, node)) if t == model.tick => return node
-          _ => ()
+      if !first_view && !env_changed && (props_same || same_host_dyn) {
+        if props_same {
+          match model.cached_view.val {
+            Some((t, node)) if t == model.tick => return node
+            _ => ()
+          }
         }
         let node = match model.effect_node.val {
           Some(n) => {
@@ -761,11 +774,13 @@ fn[Props] make_host(
           }
         }
       }
+      let next_rev = model.rev_sig.peek() + 1
       model.effect_node.val = None
+      model.suppress_rev.val = next_rev
       model.in_view_sync.val = true
       @Reactive.batch(fn() {
         ignore(model.props_sig.set(hp.props_dyn))
-        ignore(model.rev_sig.set(model.rev_sig.peek() + 1))
+        ignore(model.rev_sig.set(next_rev))
       })
       model.in_view_sync.val = false
       let node = match model.effect_node.val {
