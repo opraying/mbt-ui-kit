@@ -90,9 +90,9 @@ pub fn default_kit_env() -> KitEnv
 
 pub fn define_bag_component(@UiKitSpec.ComponentSpec, (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv], system? : (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv], command? : (String, @UiKitSpec.PropBag, String, String) -> Result[BagOutcome, BagCommandError]) -> ComponentDef[BagProps]
 
-pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
+pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], cache_view? : Bool) -> ComponentDef[Props]
 
-pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
+pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], cache_view? : Bool) -> ComponentDef[Props]
 
 pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 

@@ -355,6 +355,7 @@ pub fn number_input_def() -> ComponentDef[NumberInputProps] {
     number_input_setup,
     number_input_props_key,
     props_eq=number_input_props_eq,
+    cache_view=true,
   )
 }
 
@@ -601,6 +602,7 @@ pub fn secure_field_def() -> ComponentDef[SecureFieldProps] {
     secure_field_setup,
     secure_field_props_key,
     props_eq=secure_field_props_eq,
+    cache_view=true,
   )
 }
 
@@ -731,6 +733,7 @@ pub fn otp_input_def() -> ComponentDef[OtpInputProps] {
     otp_input_setup,
     otp_input_props_key,
     props_eq=otp_input_props_eq,
+    cache_view=true,
   )
 }
 

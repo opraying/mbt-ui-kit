@@ -263,7 +263,7 @@ fn render_menubar_entries(
   for entry in entries {
     match entry {
       Separator => rows.push(plain_col(class="w-full h-px bg-border my-0.5"))
-      Action(id~, label~, shortcut~, checked~, disabled~, on_select~) => {
+      Action(id~, label~, shortcut~, checked~, disabled~, ..) => {
         let mut btn = with_identity(
             @Ui.ViewBuilder::make("ui:row_button"),
             "\{prefix}-\{id}",
@@ -278,7 +278,6 @@ fn render_menubar_entries(
         } else {
           btn = btn.on_ex("click", fn(_) {
             close_menu()
-            on_select()
             on_item(id)
             None
           })
@@ -426,10 +425,14 @@ fn menu_bar_setup(
           menu.items,
           fn() { ignore(sig.set("")) },
           fn(item_id) {
-            match props_of().on_select {
-              Some(cb) => cb(item_id, @spec.ActionSource::User)
-              None => ()
-            }
+            ignore(
+              menubar_select_item(
+                props_of,
+                internal,
+                item_id,
+                @spec.ActionSource::User,
+              ),
+            )
           },
           "\{eff_id}-\{mid}",
         )
@@ -459,6 +462,7 @@ pub fn menu_bar_def() -> ComponentDef[MenuBarProps] {
     menu_bar_props_key,
     impls=[Styled],
     props_eq=menu_bar_props_eq,
+    cache_view=true,
   )
 }
 
@@ -776,6 +780,7 @@ pub fn object_inspector_def() -> ComponentDef[ObjectInspectorProps] {
     object_inspector_props_key,
     impls=[Styled],
     props_eq=object_inspector_props_eq,
+    cache_view=true,
   )
 }
 

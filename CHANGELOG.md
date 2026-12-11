@@ -4,6 +4,14 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed / Perf (0.7.23)
+- Eliminate 3× render amplification and mount double-flush in `UiKitAuthoring/host.mbt` (`in_view_sync` + `effect_node` single-render handoff and early `cached_view` short-circuit: 50 instances drop from 150 to 50 mount renders and 3 to 1 changed-props render).
+- Expose opt-in `cache_view~ : Bool = false` on `define_component` / `define_component_with_key` and enable `cache_view=true` across the 17 pure-data typed entries (`Button`, `Switch`, `SegmentedControl`, `StepperControl`, `NumberInput`, `SecureField`, `OtpInput`, `CalendarGrid`, `DatePicker`, `TimeField`, `ColorPicker`, `EmojiPicker`, `AlertDialog`, `TerminalView`, `MenuBar`, `ObjectInspector`, `NumberRoller`).
+- Align `moon.mod` deps (`opraying/fabric@0.5.23`, `opraying/reactive@0.1.6`, `opraying/ui@0.5.9`, `opraying/ui-host@0.1.35`).
+
+### Added (0.7.22)
+- `UiKitBehaviors` & `UiKitEditor`: add `ExclusiveAction`, `SwipeActions`, `DwellTracker`, `Shortcut`, `NavStackModel`, `UndoStack`, and `SelectionHandleDrag` (`c025e94`), plus Wave 3 `explore_bfs` fixes for `ScrollbarModel` and `CommandPaletteState` (`b75b677`).
+
 ### Fixed (0.7.21)
 - Emit `.prop_str("text", ...)` alongside `.text_child(...)` on native `ui:label` nodes inside `alert_dialog`, `ghost_button`/`time_field`, `terminal_view`/`carousel`, `avatar_group`, and `shortcut_sheet` so native hosts render label text identically to web.
 - Emit `data-state="selected"` (`state=if on { "selected" } else { "idle" }`) and `aria-selected` on active `SegmentedControl` segments.

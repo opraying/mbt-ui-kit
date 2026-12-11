@@ -286,6 +286,7 @@ pub fn terminal_view_def() -> ComponentDef[TerminalViewProps] {
     terminal_view_props_key,
     impls=[Styled],
     props_eq=terminal_view_props_eq,
+    cache_view=true,
   )
 }
 

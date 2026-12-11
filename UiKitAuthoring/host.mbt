@@ -127,6 +127,8 @@ pub struct HostModel {
   /// re-render with equal props, the same env and no pending Tick reuses
   /// it instead of re-running the render.
   priv cached_view : Ref[(Int32, @Ui.ViewNode[HostMsg, @Ui.NoEnv])?]
+  priv in_view_sync : Ref[Bool]
+  priv effect_node : Ref[@Ui.ViewNode[Silent, @Ui.NoEnv]?]
 }
 
 ///|
@@ -252,6 +254,7 @@ pub fn[Props] define_component(
   impls~ : Array[Realization] = [Styled],
   props_eq~ : (Props, Props) -> Bool = fn(_, _) { false },
   system_setup? : SetupFn[Props],
+  cache_view~ : Bool = false,
 ) -> ComponentDef[Props] {
   {
     spec,
@@ -260,7 +263,7 @@ pub fn[Props] define_component(
     impls_declared: impls.copy(),
     props_eq,
     props_key: @Ui.SlotKey::new(),
-    cache_view: false,
+    cache_view,
   }
 }
 
@@ -277,6 +280,7 @@ pub fn[Props] define_component_with_key(
   impls~ : Array[Realization] = [Styled],
   props_eq~ : (Props, Props) -> Bool = fn(_, _) { false },
   system_setup? : SetupFn[Props],
+  cache_view~ : Bool = false,
 ) -> ComponentDef[Props] {
   {
     spec,
@@ -285,7 +289,7 @@ pub fn[Props] define_component_with_key(
     impls_declared: impls.copy(),
     props_eq,
     props_key,
-    cache_view: false,
+    cache_view,
   }
 }
 
@@ -628,6 +632,8 @@ fn[Props] make_host(
         agent_hooks,
         latest_env: Ref(env),
         cached_view: Ref(None),
+        in_view_sync: Ref(false),
+        effect_node: Ref(None),
       }
       ctx.set(model)
     },
@@ -657,11 +663,13 @@ fn[Props] make_host(
             match model.latest_h.val {
               Some(h) => {
                 let env = model.latest_env.val
-                let _tracked = (model.render_fn)(h, env, model.latest_props.val)
-                let _ = _tracked
-                @Reactive.Graph::default_graph().unowned(fn() {
-                  emit(HostMsg::Tick)
-                })
+                let rendered = (model.render_fn)(h, env, model.latest_props.val)
+                model.effect_node.val = Some(rendered)
+                if !model.in_view_sync.val {
+                  @Reactive.Graph::default_graph().unowned(fn() {
+                    emit(HostMsg::Tick)
+                  })
+                }
               }
               None => ()
             }
@@ -690,7 +698,6 @@ fn[Props] make_host(
     },
     view=fn(h, model) {
       let first_view = model.latest_h.val is None
-      model.latest_h.val = Some(h)
       let hp = match host_props_key.unpack(h.props()) {
         Some(v) => v
         None => abort("UiKitAuthoring: HostProps unpack failed in view")
@@ -700,16 +707,31 @@ fn[Props] make_host(
       let agents_changed = !physical_equal(old_env.agents, hp.env.agents)
       let props_same = cache_view &&
         erased_eq(model.latest_props.val, hp.props_dyn)
+      model.latest_h.val = Some(h)
       model.latest_env.val = hp.env
       // Always keep the latest props: callbacks are excluded from props_eq
       // and must be the newest ones (N7).
       model.latest_props.val = hp.props_dyn
-      ignore(model.props_sig.set(hp.props_dyn))
       if !first_view && !env_changed && props_same {
         match model.cached_view.val {
           Some((t, node)) if t == model.tick => return node
           _ => ()
         }
+        let node = match model.effect_node.val {
+          Some(n) => {
+            model.effect_node.val = None
+            n
+          }
+          None => (model.render_fn)(h, hp.env, model.latest_props.val)
+        }
+        let mapped = node.map(fn(s : Silent) -> HostMsg {
+          match s.fwd {
+            Some(d) => Forward(d)
+            None => Tick
+          }
+        })
+        model.cached_view.val = Some((model.tick, mapped))
+        return mapped
       }
       if first_view {
         let agent_id = derive_agent_id(h, hp.env.registry)
@@ -718,36 +740,41 @@ fn[Props] make_host(
         model.agent_target.val = Some(target)
         model.agent_registered.val = true
         hp.env.agents.register(agent_id, target)
-        ignore(model.rev_sig.set(1))
-      } else if env_changed {
-        // Physical env swap on a live instance: re-run the tracking
-        // effect so it re-subscribes to the new env's Signals (the old
-        // env's Signals become inert for this instance), and move the
-        // agent registration if the agents registry itself changed.
-        ignore(model.rev_sig.set(model.rev_sig.peek() + 1))
-        if model.agent_registered.val && agents_changed {
-          // Route through unregister_if with the exact recorded target
-          // (re-registering that same target in the new registry), so
-          // migration cannot delete a newer registration under this id.
-          match model.agent_target.val {
-            Some(t) => {
-              old_env.agents.unregister_if(model.agent_id.val, t)
-              hp.env.agents.register(model.agent_id.val, t)
-            }
-            None => {
-              let t = make_agent_target(
-                host_spec,
-                model.agent_id.val,
-                model.agent_hooks,
-              )
-              model.agent_target.val = Some(t)
-              old_env.agents.unregister(model.agent_id.val)
-              hp.env.agents.register(model.agent_id.val, t)
-            }
+      } else if env_changed && model.agent_registered.val && agents_changed {
+        // Route through unregister_if with the exact recorded target
+        // (re-registering that same target in the new registry), so
+        // migration cannot delete a newer registration under this id.
+        match model.agent_target.val {
+          Some(t) => {
+            old_env.agents.unregister_if(model.agent_id.val, t)
+            hp.env.agents.register(model.agent_id.val, t)
+          }
+          None => {
+            let t = make_agent_target(
+              host_spec,
+              model.agent_id.val,
+              model.agent_hooks,
+            )
+            model.agent_target.val = Some(t)
+            old_env.agents.unregister(model.agent_id.val)
+            hp.env.agents.register(model.agent_id.val, t)
           }
         }
       }
-      let node = (model.render_fn)(h, hp.env, model.latest_props.val)
+      model.effect_node.val = None
+      model.in_view_sync.val = true
+      @Reactive.batch(fn() {
+        ignore(model.props_sig.set(hp.props_dyn))
+        ignore(model.rev_sig.set(model.rev_sig.peek() + 1))
+      })
+      model.in_view_sync.val = false
+      let node = match model.effect_node.val {
+        Some(n) => {
+          model.effect_node.val = None
+          n
+        }
+        None => (model.render_fn)(h, hp.env, model.latest_props.val)
+      }
       let mapped = node.map(fn(s : Silent) -> HostMsg {
         match s.fwd {
           Some(d) => Forward(d)

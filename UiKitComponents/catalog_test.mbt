@@ -246,20 +246,20 @@ async test "P5 perf baseline: one setup per instance; a props change re-renders 
   let r0 = @UiKitAuthoring.bag_render_count()
   let root = @UiTesting.mount_test_root(perf_app(n), ())
   root.settle()
-  // Baseline (P5): one setup per instance; three entry renders per
-  // instance at mount (view, tracking effect, first-view Tick).
+  // Baseline (0.7.23): one setup per instance; single render per
+  // instance at mount (sync via in_view_sync, no redundant Tick).
   assert_eq(@UiKitAuthoring.bag_setup_count() - s0, n)
-  assert_eq(@UiKitAuthoring.bag_render_count() - r0, 3 * n)
+  assert_eq(@UiKitAuthoring.bag_render_count() - r0, n)
   // An idle settle renders nothing.
   let rr = @UiKitAuthoring.bag_render_count()
   root.settle()
   assert_eq(@UiKitAuthoring.bag_render_count() - rr, 0)
-  // One instance's props change: only that instance renders (view +
-  // effect + Tick), no new setups.
+  // One instance's props change: only that instance renders once,
+  // no new setups.
   let r1 = @UiKitAuthoring.bag_render_count()
   root.send((7, true))
   root.settle()
-  assert_eq(@UiKitAuthoring.bag_render_count() - r1, 3)
+  assert_eq(@UiKitAuthoring.bag_render_count() - r1, 1)
   assert_eq(@UiKitAuthoring.bag_setup_count() - s0, n)
   // Parent re-render with equal props: zero entry renders (props_eq short-circuit).
   let r2 = @UiKitAuthoring.bag_render_count()

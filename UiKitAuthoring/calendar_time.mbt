@@ -308,6 +308,7 @@ pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps] {
     calendar_grid_setup,
     calendar_grid_props_key,
     props_eq=calendar_grid_props_eq,
+    cache_view=true,
   )
 }
 
@@ -484,6 +485,7 @@ pub fn date_picker_def() -> ComponentDef[DatePickerProps] {
     date_picker_setup,
     date_picker_props_key,
     props_eq=date_picker_props_eq,
+    cache_view=true,
   )
 }
 
@@ -702,6 +704,7 @@ pub fn time_field_def() -> ComponentDef[TimeFieldProps] {
     time_field_setup,
     time_field_props_key,
     props_eq=time_field_props_eq,
+    cache_view=true,
   )
 }
 

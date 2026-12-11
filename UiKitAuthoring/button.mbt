@@ -222,6 +222,7 @@ pub fn button_def() -> ComponentDef[ButtonProps] {
     impls=[Styled, System],
     props_eq=button_props_eq,
     system_setup=button_system_setup,
+    cache_view=true,
   )
 }
 

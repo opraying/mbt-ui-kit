@@ -258,6 +258,7 @@ pub fn switch_def() -> ComponentDef[SwitchProps] {
     impls=[Styled, System],
     props_eq=switch_props_eq,
     system_setup=switch_system_setup,
+    cache_view=true,
   )
 }
 

@@ -299,6 +299,7 @@ pub fn color_picker_def() -> ComponentDef[ColorPickerProps] {
     color_picker_setup,
     color_picker_props_key,
     props_eq=color_picker_props_eq,
+    cache_view=true,
   )
 }
 
@@ -648,6 +649,7 @@ pub fn emoji_picker_def() -> ComponentDef[EmojiPickerProps] {
     emoji_picker_setup,
     emoji_picker_props_key,
     props_eq=emoji_picker_props_eq,
+    cache_view=true,
   )
 }
 

@@ -1630,3 +1630,81 @@ async test "P2.5: a minimal app constructs at most the Default skin (no ambient,
   assert_true(@skin.skins_constructed_count() - skins_before <= 1)
   assert_true(@skin.designs_composed_count() - designs_before <= 1)
 }
+
+///|
+async test "0.7.23: cache_view typed component renders 1x on mount, 0x on equal props, 1x on changed props, and updates on Signal/skin" {
+  let renders = Ref(0)
+  let count_sig = @Reactive.Signal::new(0)
+  let props_key : @Ui.SlotKey[String] = @Ui.SlotKey::new()
+  let def = @UiKitAuthoring.define_component_with_key(
+    @spec.badge_spec(),
+    fn(_env, props_of, _reg) {
+      fn(_h, env2, _props) {
+        renders.val += 1
+        let p = props_of()
+        let v = count_sig.get()
+        @Ui.ViewBuilder::make("ui:label").text_child(
+          "\{env2.skin.get().name}:\{p}:\{v}",
+        )
+      }
+    },
+    props_key,
+    props_eq=fn(a, b) { a == b },
+    cache_view=true,
+  )
+  let reg = @UiKitAuthoring.ComponentRegistry::new()
+  ignore(reg.add(def))
+  let env_ref = @UiKitAuthoring.KitEnvRef::new(
+    @UiKitAuthoring.KitEnv::new(
+      @skin.default_skin(),
+      reg,
+      @spec.AgentRegistry::new(),
+    ),
+  )
+  let comp : @Ui.UiComp[Unit, (String, Int32), (String, Int32), @Ui.NoEnv] = @Ui.UiComp::make(
+    "TypedCacheHostApp",
+    shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+    init=fn(ctx) { ctx.set(("A", 0)) },
+    update=fn(ctx, msg) { ctx.set(msg) },
+    view=fn(h, st) {
+      @Ui.ViewBuilder::make("ui:vstack").children([
+        h.text("parent:\{st.1}"),
+        @UiKitAuthoring.mount_component(
+          h,
+          reg.get("Badge").unwrap(),
+          props_key,
+          st.0,
+          key="b",
+        ),
+      ])
+    },
+  )
+  let root = @UiTesting.mount_test_root(comp, ())
+  root.settle()
+  assert_eq(renders.val, 1)
+  assert_true(root.text().contains(":A:0"))
+  // Parent re-render with equal prop "A": 0 renders of typed entry.
+  root.send(("A", 1))
+  root.settle()
+  assert_eq(renders.val, 1)
+  // Parent re-render with changed prop "B": 1 render of typed entry.
+  root.send(("B", 2))
+  root.settle()
+  assert_eq(renders.val, 2)
+  assert_true(root.text().contains(":B:0"))
+  // Internal Signal update: 1 render of typed entry, reflects latest value.
+  ignore(count_sig.set(9))
+  root.settle()
+  assert_eq(renders.val, 3)
+  assert_true(root.text().contains(":B:9"))
+  // Skin update: 1 render of typed entry.
+  ignore(
+    env_ref.env().unwrap().skin.set(
+      custom_design("custom-shadcn", "shadcn-marker"),
+    ),
+  )
+  root.settle()
+  assert_eq(renders.val, 4)
+  assert_true(root.text().contains("custom-shadcn:B:9"))
+  root.dispose()
+}

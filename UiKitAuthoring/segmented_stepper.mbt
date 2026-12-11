@@ -276,6 +276,7 @@ pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps] {
     segmented_control_setup,
     segmented_control_props_key,
     props_eq=segmented_control_props_eq,
+    cache_view=true,
   )
 }
 
@@ -529,6 +530,7 @@ pub fn stepper_control_def() -> ComponentDef[StepperControlProps] {
     stepper_control_setup,
     stepper_control_props_key,
     props_eq=stepper_control_props_eq,
+    cache_view=true,
   )
 }
 

@@ -441,6 +441,7 @@ pub fn number_roller_def() -> ComponentDef[NumberRollerProps] {
     number_roller_props_key,
     impls=[Styled],
     props_eq=number_roller_props_eq,
+    cache_view=true,
   )
 }
 
