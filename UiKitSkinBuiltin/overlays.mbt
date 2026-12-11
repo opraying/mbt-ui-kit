@@ -59,9 +59,9 @@ fn shadcn_parts() -> Map[String, String] {
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-(--radius-control) corner-round border-(length:--border-w-control) border-border bg-elevated"
   parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-round bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 transition-colors duration-150"
   parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
-  parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md"
-  parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md"
-  parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md"
+  parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
+  parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
+  parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
   parts
 }
 
@@ -145,8 +145,8 @@ fn eightbit_parts() -> Map[String, String] {
   parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-none corner-square bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 font-mono transition-colors duration-150"
   parts["segment.label"] = "text-xs font-mono text-muted-foreground checked:font-bold checked:text-foreground selected:font-bold selected:text-foreground"
   parts["popover.panel"] = "flex-col gap-2 p-3 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono transition-all duration-200"
-  parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono"
-  parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono"
+  parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono transition-all duration-200"
+  parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono transition-all duration-200"
   parts["tooltip.panel"] = "px-2.5 py-1.5 flex-row items-center rounded-none corner-square bg-elevated border-2 border-border shadow-(--shadow-control) font-mono"
   parts["callout.neutral"] = "w-full flex-col gap-1 rounded-none corner-square border-2 border-border bg-card px-3.5 py-2.5 font-mono"
   parts["callout.info"] = "w-full flex-col gap-1 rounded-none corner-square border-2 border-info bg-info-soft px-3.5 py-2.5 font-mono"
@@ -162,8 +162,8 @@ fn eightbit_parts() -> Map[String, String] {
   parts["tab.label"] = "text-xs font-medium text-muted-foreground selected:font-semibold selected:text-foreground font-mono"
   parts["dialog.panel"] = "w-full max-w-md p-6 rounded-none corner-square bg-popover text-popover-foreground border-2 border-border shadow-(--shadow-card) flex flex-col gap-4 font-mono transition-all duration-200"
   parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card rounded-none corner-square border-2 border-border shadow-(--shadow-card) font-mono transition-all duration-200"
-  parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-none corner-square bg-card border-2 border-border shadow-(--shadow-card) font-mono"
+  parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-none corner-square bg-card border-2 border-border shadow-(--shadow-card) font-mono transition-all duration-200"
   parts["kbd.root"] = "h-6 px-2 flex-row items-center justify-center rounded-none corner-square border-2 border-border bg-panel font-mono"
-  parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between rounded-none corner-square bg-elevated border-2 border-border hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring font-mono"
+  parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between rounded-none corner-square bg-elevated border-2 border-border hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring font-mono transition-colors duration-150"
   parts
 }

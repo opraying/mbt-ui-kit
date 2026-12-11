@@ -4,6 +4,10 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (0.7.28 — align fabric@0.5.24 + ui-host@0.1.42 & harmonize overlay/row transitions)
+- Bump `opraying/fabric` to `0.5.24` and `opraying/ui-host` to `0.1.42`.
+- Harmonize `transition-all duration-200` on `menu.panel`, `combobox.panel`, `toast.root`, `alertdialog.panel`, `hovercard.panel`, `command.panel` and `transition-colors duration-150` on `menu.item`, `accordion.trigger`, `tool.button`, `table.row`, `tree.row`, `sidebar.item` across `UiKitSkinCore` and `UiKitSkinBuiltin`.
+
 ### Changed (0.7.27 — align ui-host@0.1.38)
 - Bump `opraying/ui-host` dependency from `0.1.37` to `0.1.38` (`Custom` view `mark_dirty` layout cache parity fix).
 
