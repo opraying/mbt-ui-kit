@@ -218,10 +218,15 @@ pub fn KitEnvRef::env(self : KitEnvRef) -> KitEnv? {
 }
 
 ///|
-/// Replace the wrapped env in place (same `KitEnvRef` identity, so slot
-/// `same=physical_equal` still prunes — prefer deriving a new env value
-/// inside the provider's `update` instead).
-pub fn KitEnvRef::set_env(self : KitEnvRef, env : KitEnv?) -> Unit {
+/// Replace the wrapped env in place (same `KitEnvRef` identity).
+///
+/// **Must be called before mount.** After mount, mutating the wrapped env
+/// is invisible to descendants: the slot's `same=physical_equal` prunes
+/// propagation because the `KitEnvRef` identity did not change. To change
+/// the env of a mounted tree, derive a new env instead (e.g. store a new
+/// `KitEnvRef` in the provider's model via `update`, or a derived
+/// `KitEnv` via `KitEnv::with_binding` wrapped in a fresh `KitEnvRef`).
+pub fn KitEnvRef::set_env_before_mount(self : KitEnvRef, env : KitEnv?) -> Unit {
   self.inner.val = env
 }
 

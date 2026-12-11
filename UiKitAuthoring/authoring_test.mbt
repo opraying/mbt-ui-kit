@@ -286,6 +286,78 @@ async test "gate 3: kit_env_share propagation — model env swap and design Sign
 }
 
 ///|
+async test "gate 3 (no settle): env swap retracks effect to new design Signal; agent moves to new registry only" {
+  let sig = @Reactive.Signal::new(false)
+  let env_old = builtin_env(custom_design("authoring-old", "track-old"))
+  let model = app_model(KitEnvRef::new(env_old), sig, sig)
+  let root = @UiTesting.mount_test_root(make_app_comp(model), ())
+  root.settle()
+  assert_true(root.html().contains("track-old"))
+  let id_before = env_old.agents.snapshot()[0].id
+  // Derived env: new design Signal + NEW agents registry, same component
+  // registry/host (so this is the same host instance, not a remount).
+  let new_design = @Reactive.Signal::new_with(
+    custom_design("authoring-new0", "track-new0"),
+    same=fn(a, b) { a.name == b.name },
+  )
+  let env_new = {
+    ..env_old,
+    design: new_design,
+    agents: @spec.AgentRegistry::new(),
+  }
+  root.send(AppMsg::SetEnv(KitEnvRef::new(env_new)))
+  // No settle from here: `send` rendered once with the new env, but the
+  // checks below mutate Signals only — a stale effect subscription to
+  // the OLD env would show up immediately (settle would mask it by
+  // re-rendering the parent, re-passing the new env through view).
+  assert_true(root.html().contains("track-new0"))
+  assert_eq(env_old.agents.snapshot().length(), 0)
+  assert_eq(env_new.agents.snapshot().length(), 1)
+  assert_eq(env_new.agents.snapshot()[0].id, id_before)
+  // Mutating the OLD design Signal must have no effect on this instance.
+  ignore(env_old.design.set(custom_design("authoring-old2", "track-old2")))
+  assert_false(root.html().contains("track-old2"))
+  assert_true(root.html().contains("track-new0"))
+  // Mutating the NEW design Signal re-renders via the retracked effect.
+  ignore(new_design.set(custom_design("authoring-new1", "track-new1")))
+  assert_true(root.html().contains("track-new1"))
+  root.dispose()
+  assert_eq(env_new.agents.snapshot().length(), 0)
+}
+
+///|
+async test "fresh-registry env swap remounts host via host_seq mount key; new design visible (no silent prop drop)" {
+  let sig = @Reactive.Signal::new(false)
+  let env1 = builtin_env(custom_design("authoring-fresh1", "track-fresh1"))
+  let model = app_model(KitEnvRef::new(env1), sig, sig)
+  let root = @UiTesting.mount_test_root(make_app_comp(model), ())
+  root.settle()
+  assert_true(root.html().contains("track-fresh1"))
+  assert_eq(env1.agents.snapshot().length(), 1)
+  // A whole fresh env (fresh builtin registry + agents + design): its
+  // host has a different props_slot/props_key identity, so the mount
+  // key's host_seq segment must force a remount instead of reusing the
+  // old instance and silently dropping the new props.
+  let env2 = builtin_env(custom_design("authoring-fresh2", "track-fresh2"))
+  root.send(AppMsg::SetEnv(KitEnvRef::new(env2)))
+  root.settle()
+  assert_true(root.html().contains("track-fresh2"))
+  assert_false(root.html().contains("track-fresh1"))
+  assert_eq(env1.agents.snapshot().length(), 0)
+  assert_eq(env2.agents.snapshot().length(), 1)
+  // The remounted instance is live: agent act drives the app callback.
+  let snap2 = env2.agents.snapshot()[0]
+  assert_eq(
+    env2.agents.act(snap2.id, "set_checked", payload=Json::boolean(true)),
+    Ok(Json::boolean(true)),
+  )
+  root.settle()
+  assert_eq(model.last_change.val, Some(true))
+  root.dispose()
+  assert_eq(env2.agents.snapshot().length(), 0)
+}
+
+///|
 async test "gate 3: subtree kit_env_share override shadows the root env" {
   let root_sig = @Reactive.Signal::new(false)
   let panel_sig = @Reactive.Signal::new(true)
@@ -322,6 +394,80 @@ async test "agent: snapshot present on first view, id without realization segmen
   assert_false(snaps[0].id.contains("Styled"))
   assert_false(snaps[0].id.contains("System"))
   assert_true(snaps[0].actions.contains("toggle"))
+  root.dispose()
+  assert_eq(env.agents.snapshot().length(), 0)
+}
+
+///|
+pub enum TwoSwitchMsg {
+  HideSecond
+}
+
+///|
+pub struct TwoSwitchModel {
+  env_ref : KitEnvRef
+  show_second : Bool
+}
+
+///|
+fn make_two_switch_app(
+  model : TwoSwitchModel,
+) -> @Ui.UiComp[Unit, TwoSwitchModel, TwoSwitchMsg, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "TwoSwitchApp",
+    init=fn(ctx) { ctx.set(model) },
+    update=fn(ctx, msg) {
+      match msg {
+        HideSecond => ctx.set({ ..ctx.model(), show_second: false, })
+      }
+    },
+    shares=[kit_env_share(fn(m : TwoSwitchModel) { Some(m.env_ref) })],
+    view=fn(h, model) {
+      // Both Switches are unkeyed: reconciliation appends "#2" to the
+      // second sibling's mount key.
+      let kids : Array[@Ui.ViewNode[TwoSwitchMsg, @Ui.NoEnv]] = [
+        switch(h, default_checked=false, testid="sw-first"),
+      ]
+      if model.show_second {
+        kids.push(switch(h, default_checked=true, testid="sw-second"))
+      }
+      h.el("ui:vstack").children(kids)
+    },
+  )
+}
+
+///|
+async test "agent ids: two unkeyed Switches get distinct ids (#2 preserved); disposing one leaves the other registered" {
+  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let model : TwoSwitchModel = {
+    env_ref: KitEnvRef::new(env),
+    show_second: true,
+  }
+  let root = @UiTesting.mount_test_root(make_two_switch_app(model), ())
+  root.settle()
+  let snap_ids = env.agents.snapshot().map(fn(s) { s.id })
+  assert_eq(snap_ids.length(), 2)
+  assert_false(snap_ids[0] == snap_ids[1])
+  for id in snap_ids {
+    assert_true(id.contains("Switch["))
+    assert_false(id.contains("Styled"))
+    assert_false(id.contains("@h"))
+  }
+  // The positional "#2" suffix survived exact-segment stripping on the
+  // second duplicate (and only the second).
+  assert_false(snap_ids[0].contains("#2"))
+  assert_true(snap_ids[1].contains("#2"))
+  let first_id = snap_ids[0]
+  // Dispose the second instance only: the first stays registered (with
+  // the old buggy derivation both shared one id, so disposing either
+  // unregistered the survivor too).
+  root.send(TwoSwitchMsg::HideSecond)
+  root.settle()
+  let remaining = env.agents.snapshot()
+  assert_eq(remaining.length(), 1)
+  assert_eq(remaining[0].id, first_id)
+  // And the survivor is still actionable (default false -> toggle true).
+  assert_eq(env.agents.act(first_id, "toggle"), Ok(Json::boolean(true)))
   root.dispose()
   assert_eq(env.agents.snapshot().length(), 0)
 }
@@ -394,15 +540,35 @@ async test "gate 4: Switch snapshot identical across Styled/System bindings; ele
   assert_eq(snap_m.state, snap_s2.state)
   assert_eq(snap_m.actions, snap_s2.actions)
   assert_eq(snap_m.state.get("checked"), Some(Json::boolean(false)))
-  // Agent act works identically under the System realization.
-  assert_eq(
-    env_m.agents.act(snap_m.id, "set_checked", payload=Json::boolean(true)),
-    Ok(Json::boolean(true)),
+  // System realization reports the new value on the single "change"
+  // channel (payload), not a click-toggle derivation: a change event
+  // carrying checked=true drives on_change(true, user) even though the
+  // current value is also the payload's to decide.
+  root_m.fire_payload(
+    @UiTesting.Locator::test_id("sw"),
+    "change",
+    @Ui.DomEventPayload::make(checked=true),
   )
   root_m.settle()
   assert_eq(model_m.last_change.val, Some(true))
-  assert_eq(model_m.last_source.val, Some("agent"))
+  assert_eq(model_m.last_source.val, Some("user"))
   assert_true(sig_m.peek())
+  // A click carries no handler under the System realization: the native
+  // element owns the gesture and reports via "change" only.
+  root_m.fire_payload(
+    @UiTesting.Locator::test_id("sw"),
+    "click",
+    @Ui.DomEventPayload::make(checked=false),
+  )
+  root_m.settle()
+  assert_true(sig_m.peek())
+  assert_eq(model_m.last_change.val, Some(true))
+  // Agent act works identically under the System realization.
+  assert_eq(env_m.agents.act(snap_m.id, "toggle"), Ok(Json::boolean(false)))
+  root_m.settle()
+  assert_eq(model_m.last_change.val, Some(false))
+  assert_eq(model_m.last_source.val, Some("agent"))
+  assert_false(sig_m.peek())
   root_m.dispose()
 }
 
@@ -421,9 +587,43 @@ pub struct DialogTestModel {
 }
 
 ///|
+
+///|
+/// Capability feature for gate ⑤: `CapReader` (below) is a real
+/// subcomponent whose rendering depends on resolving this feature from
+/// the runtime layer provided at the app root. If `forget_env` erasure +
+/// static-host nesting broke runtime capability resolution, the reader
+/// would fall back to NO_BANNER inside the Dialog content.
+pub let dialog_banner_feat : @Ui.Feature[String, Unit] = @Ui.Feature::make(
+  "DialogBanner",
+)
+
+///|
+fn make_prod_banner() -> @Ui.UiComp[String, Unit, Unit, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "ProdBanner",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(h, _) { h.text("PROD:" + h.props()) },
+  )
+}
+
+///|
+fn make_cap_reader() -> @Ui.UiComp[Unit, Unit, DialogTestMsg, String] {
+  @Ui.UiComp::make(
+    "CapReader",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(h, _) {
+      h.feature(dialog_banner_feat, "cap-ok", fallback=() => h.text("NO_BANNER"))
+    },
+  )
+}
+
+///|
 fn make_dialog_app(
   model : DialogTestModel,
-) -> @Ui.UiComp[Unit, DialogTestModel, DialogTestMsg, @Ui.NoEnv] {
+) -> @Ui.UiComp[Unit, DialogTestModel, DialogTestMsg, String] {
   @Ui.UiComp::make(
     "DialogTestApp",
     init=fn(ctx) { ctx.set(model) },
@@ -440,10 +640,13 @@ fn make_dialog_app(
     view=fn(h, model) {
       // Content button captures the render-time count; after bumps the
       // freshly packed content must deliver the LATEST tag (on_emit
-      // coordination refresh in opraying/ui@0.5.5). Typed with a
-      // non-NoEnv phantom capability (String) to prove forget_env
-      // erasure end-to-end (nesting a query/command subcomponent here
-      // remains future work — the harness has no such fixture).
+      // coordination refresh in opraying/ui@0.5.5). The whole app view is
+      // typed R=String and the content embeds CapReader, a real
+      // capability-dependent subcomponent (feature resolution from the
+      // root layer): it proves the capability still resolves after
+      // Authoring's internal pack_content forget_env erasure + static
+      // host nesting. The app layer must NOT call forget_env itself —
+      // only pack_content (Authoring-internal) may.
       let tag = "clicked-at-\{model.count}"
       let btn_inner : @Ui.ViewNode[DialogTestMsg, @Ui.NoEnv] = slot_el(
           "ui:row_button",
@@ -459,9 +662,11 @@ fn make_dialog_app(
         on_change=fn(next, _) { model.clicks.val.push("nested:\{next}") },
         testid="nested-sw",
       )
+      let cap = h.child(make_cap_reader(), ())
       let content : @Ui.ViewNode[DialogTestMsg, String] = @Ui.ViewNode::fragment([
           btn_inner.relax(),
           nested.relax(),
+          cap,
         ],
       )
       let dlg : @Ui.ViewNode[DialogTestMsg, String] = dialog(
@@ -471,14 +676,9 @@ fn make_dialog_app(
         on_close=fn(src) { model.clicks.val.push("closed:\{src.name()}") },
         testid="dlg",
       )
-      h
-      .el("ui:vstack")
-      .children([
-        h.text("count=\{model.count}"),
-        // dlg carries the content's phantom R (String); erase it at this
-        // embed point (the relax direction only lifts NoEnv upward).
-        dlg.forget_env(),
-      ])
+      // No forget_env at the app layer: dlg's R=String matches this
+      // view's R directly (the root discharges it via provide(layer)).
+      h.el("ui:vstack").children([h.text("count=\{model.count}"), dlg])
     },
   )
 }
@@ -492,17 +692,28 @@ async test "gate 5: Dialog content slot survives multiple parent re-renders; lat
     count: 0,
     clicks: Ref([]),
   }
-  let root = @UiTesting.mount_test_root(make_dialog_app(model), ())
+  let banner_layer : @Ui.Layer[String] = dialog_banner_feat.to_layer(
+    make_prod_banner(),
+  )
+  let root = @UiTesting.mount_test_root(
+    make_dialog_app(model).provide(banner_layer),
+    (),
+  )
   root.settle()
   let html0 = root.html()
   assert_true(html0.contains("content-btn"))
   assert_true(html0.contains("dialog-panel"))
   assert_true(html0.contains("data-testid=\"dlg\""))
+  // The capability-dependent CapReader inside the erased Dialog content
+  // resolved the root-provided feature implementation at runtime.
+  assert_true(html0.contains("PROD:cap-ok"))
+  assert_false(html0.contains("NO_BANNER"))
   // Multiple parent re-renders (fresh SlotKey + closures each time).
   root.send(DialogTestMsg::DBump)
   root.send(DialogTestMsg::DBump)
   root.settle()
   assert_true(root.text().contains("count=2"))
+  assert_true(root.html().contains("PROD:cap-ok"))
   root.fire(@UiTesting.Locator::test_id("content-btn"), "click")
   root.settle()
   assert_eq(model.clicks.val, ["clicked-at-2"])

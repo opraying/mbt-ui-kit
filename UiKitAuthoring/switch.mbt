@@ -181,8 +181,12 @@ fn switch_setup(
 /// `ui:custom:switch` (the macOS `NSSwitch` registration behind
 /// `Custom("switch")` lives in `opraying/ui-native` — a later integration
 /// step; here the System impl is the element-emitting setup). Checked /
-/// disabled travel as explicit bool props, and the click and agent paths
-/// share `switch_apply` with the Styled impl.
+/// disabled travel as explicit bool props, and the change and agent paths
+/// share `switch_apply` with the Styled impl. The native element reports
+/// its new value on the single `"change"` channel (payload `checked`),
+/// rather than a click-toggle derivation — required for the ui-native
+/// single-channel convergence, where the native control owns the gesture
+/// and reports the resulting value.
 fn switch_system_setup(
   _env : KitEnv,
   props_of : () -> SwitchProps,
@@ -215,9 +219,15 @@ fn switch_system_setup(
       .prop_bool("checked", cur)
       .prop_bool("disabled", p.disabled)
     if !p.disabled {
-      b = b.on_ex("click", fn(_) {
-        let next = !switch_current(props_of, internal)
-        ignore(switch_apply(props_of, internal, next, @spec.ActionSource::User))
+      b = b.on_ex("change", fn(payload) {
+        ignore(
+          switch_apply(
+            props_of,
+            internal,
+            payload.checked(),
+            @spec.ActionSource::User,
+          ),
+        )
         None
       })
     }

@@ -7,10 +7,11 @@
 /// Host `Props` is erased to `@Ui.Dyn` carrying a `HostProps` box (via the
 /// module-level `host_props_key` below), which is what makes the render
 /// function receive the real runtime `h : ViewCtx[@Ui.Dyn]` exactly as spec'd.
-/// HostModel carries three fields beyond the spec's five (`latest_props`,
-/// `rev_sig`, `agent_id`/`agent_registered`): the spec fields are all
-/// present; the extras provide latest-callback reads (props_eq excludes
-/// callbacks), first-view effect tracking, and agent unregistration.
+/// HostModel carries fields beyond the spec's five (`latest_props`,
+/// `rev_sig`, `agent_id`/`agent_registered`, `latest_env`): the spec fields
+/// are all present; the extras provide latest-callback reads (props_eq
+/// excludes callbacks), first-view effect tracking, agent unregistration,
+/// and re-tracking onto a swapped env's Signals.
 
 ///|
 /// Agent-facing behavior of one component instance, registered by the
@@ -95,6 +96,16 @@ pub(all) struct HostProps {
 let host_props_key : @Ui.SlotKey[HostProps] = @Ui.SlotKey::new()
 
 ///|
+/// Global host sequence counter. Every `make_host` call (one per
+/// `ComponentRegistry::add`) allocates the next number; the number is
+/// embedded in the mount key (`"@h<seq>"`) so a host created by a different
+/// registry is a different reconciliation instance — its
+/// `UiEmitComp` props slot and the component `props_key` differ from the
+/// old host's, and reusing the old instance would silently drop prop
+/// updates (the packed `@Ui.Dyn` cannot unpack in the old instance).
+let host_seq_counter : Ref[Int32] = Ref(0)
+
+///|
 /// Host messages: `Tick` requests a re-render (Signal effect fired);
 /// `Forward(dyn)` re-emits a content-slot payload to the parent (§4 N11).
 pub enum HostMsg {
@@ -118,6 +129,7 @@ pub struct HostModel {
   priv agent_id : Ref[String]
   priv agent_registered : Ref[Bool]
   priv agent_hooks : Ref[AgentHooks?]
+  priv latest_env : Ref[KitEnv]
 }
 
 ///|
@@ -181,6 +193,7 @@ pub(all) struct RegistryEntry {
   spec : @spec.ComponentSpec
   host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
   impls : ImplSet
+  host_seq : Int32
 }
 
 ///|
@@ -228,7 +241,11 @@ pub fn[Props] ComponentDef::declared_impls(
 /// declared realizations + props equality. `props_eq` should compare
 /// config fields with `==`, `Signal` fields with `physical_equal`, and
 /// exclude callback fields (closures cannot derive `Eq`); the default is
-/// "never equal" (re-render on every props push).
+/// "never equal" (re-render on every props push). That default is a safe
+/// fallback for hand-written pilots only: production components must have
+/// codegen supply a real `props_eq` (config `Eq`, `Signal` fields
+/// `physical_equal`, callbacks excluded) — a never-equal `props_eq` in a
+/// shipped component re-renders the host on every parent push.
 pub fn[Props] define_component(
   spec : @spec.ComponentSpec,
   setup : SetupFn[Props],
@@ -249,7 +266,9 @@ pub fn[Props] define_component(
 ///|
 /// Declare a component with a caller-supplied `props_key` (module-level
 /// `pub let` per component, the codegen shape). The thin mount function
-/// must pack props with this same key.
+/// must pack props with this same key. The `props_eq` default is
+/// "never equal" (see `define_component`): production components must
+/// have codegen supply a real `props_eq`.
 pub fn[Props] define_component_with_key(
   spec : @spec.ComponentSpec,
   setup : SetupFn[Props],
@@ -296,51 +315,146 @@ fn[Props] erase_setup(
 }
 
 ///|
-/// Derive the agent instance id from the host's instance path (`h.id("")`),
-/// dropping the trailing `-` separator and the `|Realization` mount-key
-/// segment so the id is stable across binding switches (§4 duty 4).
-fn derive_agent_id(h : @Ui.ViewCtx[@Ui.Dyn]) -> String {
-  let raw = h.id("")
-  let chars = raw.to_array()
-  let mut end = chars.length()
-  if end > 0 && chars[end - 1] == '-' {
-    end -= 1
-  }
-  let mut pipe = -1
-  for i in 0..<end {
-    if chars[i] == '|' {
-      pipe = i
-    }
-  }
-  let mut close = -1
-  if pipe >= 0 {
-    for j in (pipe + 1)..<end {
-      if chars[j] == ']' {
-        close = j
-        break
-      }
-    }
+/// Remove every occurrence of the exact substring `segment` from `input`.
+/// Only the exact mount-key segments this package itself inserted
+/// (`"|<Realization>"` and `"@h<seq>"`) are ever passed here, so a trailing
+/// positional `#n` suffix on a duplicate sibling's key survives intact.
+fn strip_exact_segment(input : String, segment : String) -> String {
+  let chars = input.to_array()
+  let needle = segment.to_array()
+  if needle.is_empty() || chars.length() < needle.length() {
+    return input
   }
   let sb = StringBuilder()
-  for i in 0..<end {
-    let drop = pipe >= 0 && close > pipe && i >= pipe && i < close
-    if !drop {
+  let mut i = 0
+  while i < chars.length() {
+    let mut matches = i + needle.length() <= chars.length()
+    if matches {
+      for j in 0..<needle.length() {
+        if chars[i + j] != needle[j] {
+          matches = false
+          break
+        }
+      }
+    }
+    if matches {
+      i += needle.length()
+    } else {
       sb.write_char(chars[i])
+      i += 1
     }
   }
   sb.to_string()
 }
 
 ///|
+/// Derive the agent instance id from the host's instance path (`h.id("")`),
+/// dropping the trailing `-` separator and exactly the two mount-key
+/// segments this package inserted — `|<Realization>` (so the id is stable
+/// across binding switches, §4 duty 4) and `@h<host_seq>` (so the id does
+/// not change when the same component is re-registered in a fresh
+/// registry). Everything else is preserved verbatim, in particular the
+/// `#n` positional suffix reconciliation appends to duplicate unkeyed
+/// siblings: two unkeyed `Switch`es derive `…/Switch[]` and
+/// `…/Switch[#2]`, never the same id.
+fn derive_agent_id(
+  h : @Ui.ViewCtx[@Ui.Dyn],
+  realization_name : String,
+  host_seq : Int32,
+) -> String {
+  let raw = h.id("")
+  let chars = raw.to_array()
+  let mut end = chars.length()
+  if end > 0 && chars[end - 1] == '-' {
+    end -= 1
+  }
+  let sb = StringBuilder()
+  for i in 0..<end {
+    sb.write_char(chars[i])
+  }
+  let trimmed = sb.to_string()
+  let no_realization = strip_exact_segment(trimmed, "|" + realization_name)
+  strip_exact_segment(no_realization, "@h" + host_seq.to_string())
+}
+
+///|
+/// Whether `new_env` differs physically from `old_env` in any way the
+/// host's Signal effect or agent registration cares about: the `design` /
+/// `dark` / `window_active` Signals (render reads them), the agents
+/// registry (registration target), or the component registry. Field-wise
+/// `physical_equal` is used (not whole-struct identity) so a derived env
+/// that only swaps one Signal is detected, while re-reading the same env
+/// through the slot is not a change. A binding-policy change needs no
+/// detection here: it changes the mount key's realization segment and
+/// remounts the instance (§3.5).
+fn kit_env_changed(old_env : KitEnv, new_env : KitEnv) -> Bool {
+  !physical_equal(old_env.design, new_env.design) ||
+  !physical_equal(old_env.dark, new_env.dark) ||
+  !physical_equal(old_env.window_active, new_env.window_active) ||
+  !physical_equal(old_env.agents, new_env.agents) ||
+  !physical_equal(old_env.registry, new_env.registry)
+}
+
+///|
+/// Build the `AgentTarget` registered for one host instance: `state` feeds
+/// the snapshot state map, `invoke` delegates to the instance's registered
+/// hooks after validating the action name against the spec (the host
+/// validates; the setup owns behavior).
+fn make_agent_target(
+  spec : @spec.ComponentSpec,
+  agent_id : String,
+  hooks_ref : Ref[AgentHooks?],
+) -> @spec.AgentTarget {
+  @spec.AgentTarget::new(
+    snapshot=fn() {
+      let state = match hooks_ref.val {
+        Some(hooks) => (hooks.state)()
+        None => Map([])
+      }
+      {
+        id: agent_id,
+        component: spec.js_name,
+        role: spec.meta.role,
+        label: "",
+        disabled: match state.get("disabled") {
+          Some(true) => true
+          _ => false
+        },
+        state,
+        actions: spec.actions.copy(),
+      }
+    },
+    invoke=fn(action, payload, source) {
+      if !spec.actions.contains(action) {
+        @spec.AgentActionResult::InvalidAction(
+          "unknown action " + action + " for " + spec.js_name,
+        )
+      } else {
+        match hooks_ref.val {
+          Some(hooks) => (hooks.invoke)(action, payload, source)
+          None =>
+            @spec.AgentActionResult::InvalidAction(
+              spec.js_name + " registers no agent hooks for action " + action,
+            )
+        }
+      }
+    },
+  )
+}
+
+///|
 /// Create the one static host component for a def. Called once per
 /// `ComponentRegistry::add`; every instance of the component mounts this
-/// same host value.
+/// same host value. Returns the host plus its globally unique
+/// `host_seq` (embedded in mount keys by `mount_component`).
 fn[Props] make_host(
   spec : @spec.ComponentSpec,
   impls : ImplSet,
   props_key : @Ui.SlotKey[Props],
   props_eq : (Props, Props) -> Bool,
-) -> @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv] {
+) -> (@Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv], Int32) {
+  host_seq_counter.val += 1
+  let host_seq = host_seq_counter.val
   let erased_eq = fn(a : @Ui.Dyn, b : @Ui.Dyn) -> Bool {
     match (props_key.unpack(a), props_key.unpack(b)) {
       (Some(x), Some(y)) => props_eq(x, y)
@@ -349,7 +463,7 @@ fn[Props] make_host(
   }
   let host_spec = spec
   let host_impls = impls
-  @Ui.UiEmitComp::make(
+  let host = @Ui.UiEmitComp::make(
     spec.js_name,
     init=fn(ctx) {
       let hp = match host_props_key.unpack(ctx.props()) {
@@ -397,6 +511,7 @@ fn[Props] make_host(
         agent_id: Ref(""),
         agent_registered: Ref(false),
         agent_hooks,
+        latest_env: Ref(env),
       }
       ctx.set(model)
     },
@@ -409,12 +524,15 @@ fn[Props] make_host(
         Forward(d) => ctx.emit(d)
       }
     },
-    subscriptions=fn(model, props_dyn) {
-      let env = match host_props_key.unpack(props_dyn) {
-        Some(hp) => hp.env
-        None =>
-          abort("UiKitAuthoring: HostProps unpack failed in subscriptions")
-      }
+    subscriptions=fn(model, _props_dyn) {
+      // The effect and its cleanup must read the CURRENT env from the
+      // model cell, never a value captured from the props at subscription
+      // creation time: reconciliation keeps this subscription by key
+      // across prop updates, so a captured env would keep tracking (and
+      // unregistering from) the first env forever after an env swap.
+      // `view` keeps `latest_env` current and bumps `rev_sig` on a
+      // physical env change, which re-runs this effect and re-tracks
+      // dependencies against the new env's Signals.
       [
         @Ui.SubItem::make_sync("kit-host-effect", fn(emit) {
           let effect_owner = @Reactive.create_effect(fn() {
@@ -422,6 +540,7 @@ fn[Props] make_host(
             ignore(model.rev_sig.get())
             match model.latest_h.val {
               Some(h) => {
+                let env = model.latest_env.val
                 let _tracked = (model.render_fn)(h, env, model.latest_props.val)
                 let _ = _tracked
                 @Reactive.Graph::default_graph().unowned(fn() {
@@ -434,7 +553,7 @@ fn[Props] make_host(
           fn() {
             effect_owner.dispose()
             if model.agent_registered.val {
-              env.agents.unregister(model.agent_id.val)
+              model.latest_env.val.agents.unregister(model.agent_id.val)
               model.agent_registered.val = false
             }
             model.owner.dispose()
@@ -449,55 +568,35 @@ fn[Props] make_host(
         Some(v) => v
         None => abort("UiKitAuthoring: HostProps unpack failed in view")
       }
+      let old_env = model.latest_env.val
+      let env_changed = kit_env_changed(old_env, hp.env)
+      let agents_changed = !physical_equal(old_env.agents, hp.env.agents)
+      model.latest_env.val = hp.env
       model.latest_props.val = hp.props_dyn
       ignore(model.props_sig.set(hp.props_dyn))
       if first_view {
-        let agent_id = derive_agent_id(h)
+        let realization_name = hp.env.binding_of(host_spec.js_name).name()
+        let agent_id = derive_agent_id(h, realization_name, host_seq)
         model.agent_id.val = agent_id
         model.agent_registered.val = true
-        let snapshot_spec = host_spec
-        let hooks_ref = model.agent_hooks
         hp.env.agents.register(
           agent_id,
-          @spec.AgentTarget::new(
-            snapshot=fn() {
-              let state = match hooks_ref.val {
-                Some(hooks) => (hooks.state)()
-                None => Map([])
-              }
-              {
-                id: agent_id,
-                component: snapshot_spec.js_name,
-                role: snapshot_spec.meta.role,
-                label: "",
-                disabled: match state.get("disabled") {
-                  Some(True) => true
-                  _ => false
-                },
-                state,
-                actions: snapshot_spec.actions.copy(),
-              }
-            },
-            invoke=fn(action, payload, source) {
-              if !snapshot_spec.actions.contains(action) {
-                @spec.AgentActionResult::InvalidAction(
-                  "unknown action " + action + " for " + snapshot_spec.js_name,
-                )
-              } else {
-                match hooks_ref.val {
-                  Some(hooks) => (hooks.invoke)(action, payload, source)
-                  None =>
-                    @spec.AgentActionResult::InvalidAction(
-                      snapshot_spec.js_name +
-                      " registers no agent hooks for action " +
-                      action,
-                    )
-                }
-              }
-            },
-          ),
+          make_agent_target(host_spec, agent_id, model.agent_hooks),
         )
         ignore(model.rev_sig.set(1))
+      } else if env_changed {
+        // Physical env swap on a live instance: re-run the tracking
+        // effect so it re-subscribes to the new env's Signals (the old
+        // env's Signals become inert for this instance), and move the
+        // agent registration if the agents registry itself changed.
+        ignore(model.rev_sig.set(model.rev_sig.peek() + 1))
+        if model.agent_registered.val && agents_changed {
+          old_env.agents.unregister(model.agent_id.val)
+          hp.env.agents.register(
+            model.agent_id.val,
+            make_agent_target(host_spec, model.agent_id.val, model.agent_hooks),
+          )
+        }
       }
       let node = (model.render_fn)(h, hp.env, hp.props_dyn)
       node.map(fn(s : Silent) -> HostMsg {
@@ -508,6 +607,7 @@ fn[Props] make_host(
       })
     },
   )
+  (host, host_seq)
 }
 
 ///|
@@ -562,8 +662,8 @@ pub fn[Props] ComponentRegistry::add(
       _ => None
     },
   )
-  let host = make_host(def.spec, impls, def.props_key, def.props_eq)
-  self.entries[name] = { spec: def.spec, host, impls, }
+  let (host, host_seq) = make_host(def.spec, impls, def.props_key, def.props_eq)
+  self.entries[name] = { spec: def.spec, host, impls, host_seq, }
   self.order.push(name)
   Ok(())
 }
@@ -637,13 +737,23 @@ fn[PProps, Msg, R] diagnostic_node(
 /// Thin mount function (§4): reads the `KitEnv` from `h`, selects the
 /// realization by binding policy, and mounts the entry's static host via
 /// `child_on(...).relax()` so any application `Msg`/`R` works. The mount
-/// key carries the realization (`"<key>|<Realization>"`); switching the
-/// binding therefore remounts (instance state is lost — spec §3.5).
+/// key carries the realization and the entry's host sequence
+/// (`"<key>@h<seq>|<Realization>"`); switching the binding therefore
+/// remounts (instance state is lost — spec §3.5), and mounting through a
+/// different registry's entry (different `host_seq`, different host
+/// `props_slot`) also remounts instead of silently dropping prop updates
+/// that cannot unpack in the old host instance.
 /// Without a content slot, emitted host events are dropped
 /// (`on_emit` defaults to `fn(_) { None }`); content components pass
 /// `content_on_emit(key)` for the same per-call key used to pack content.
 /// Relies on `opraying/ui@0.5.5` refreshing `on_emit` on update (latest
 /// wins) — see `pack_content`.
+///
+/// Codegen/internal use: generated thin mount functions are the intended
+/// callers. `props_key` and `entry` must come from the same
+/// `ComponentDef` (the key the def was registered with and the registry
+/// entry created from that def); mixing them makes props unpack fail and
+/// the host `init` aborts.
 pub fn[PProps, Props, Msg, R] mount_component(
   h : @Ui.ViewCtx[PProps],
   entry : RegistryEntry,
@@ -664,7 +774,11 @@ pub fn[PProps, Props, Msg, R] mount_component(
               "UiKitAuthoring: no " + realization.name() + " impl for " + name,
             )
           } else {
-            let mount_key = key.unwrap_or("") + "|" + realization.name()
+            let mount_key = key.unwrap_or("") +
+              "@h" +
+              entry.host_seq.to_string() +
+              "|" +
+              realization.name()
             let emit_fn = on_emit.unwrap_or(fn(_) { None })
             h
             .child_on(

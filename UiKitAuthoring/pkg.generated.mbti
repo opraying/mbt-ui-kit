@@ -135,7 +135,7 @@ pub struct KitEnvRef {
 pub fn KitEnvRef::empty() -> Self
 pub fn KitEnvRef::env(Self) -> KitEnv?
 pub fn KitEnvRef::new(KitEnv) -> Self
-pub fn KitEnvRef::set_env(Self, KitEnv?) -> Unit
+pub fn KitEnvRef::set_env_before_mount(Self, KitEnv?) -> Unit
 pub impl Eq for KitEnvRef
 pub impl Show for KitEnvRef
 
@@ -165,6 +165,7 @@ pub(all) struct RegistryEntry {
   spec : @UiKitSpec.ComponentSpec
   host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
   impls : ImplSet
+  host_seq : Int32
 }
 
 pub struct Silent {

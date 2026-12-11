@@ -2,8 +2,10 @@
 /// Public slot rendering primitive (spec §4 item 1): promoted from the
 /// private `styled_el` in `opraying/ui-kit/UiKit` (`UiKit/lib.mbt:184`,
 /// semantics copied verbatim; `UiKit` itself is not modified). `chrome` is
-/// deliberately not exposed: the realization is chosen by the binding
-/// layer, never by the component author (spec §3.5).
+/// deliberately not exposed — and not stamped here either: the host /
+/// realization decides how an element is chromed (the ui-host default is
+/// already Styled), and the realization is chosen by the binding layer,
+/// never by the component author (spec §3.5).
 
 ///|
 pub fn[Msg, R] slot_el(
@@ -21,7 +23,6 @@ pub fn[Msg, R] slot_el(
     .attr("data-slot", slot)
     .class_name(cls)
     .prop_str("class", cls)
-    .prop_str("chrome", "styled")
   if !role.is_empty() {
     b = b.attr("role", role)
   }
