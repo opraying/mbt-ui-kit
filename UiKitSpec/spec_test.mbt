@@ -4,7 +4,7 @@ test "core_component_specs serialize to structured JSON" {
   assert_eq(specs.length(), 6)
   let sw = @UiKitSpec.switch_spec().to_json().stringify()
   assert_true(sw.contains("\"jsName\":\"Switch\""))
-  assert_true(sw.contains("\"hostTag\":\"kit:Switch\""))
+  assert_true(sw.contains("\"hostTag\":\"Switch\""))
   assert_true(sw.contains("\"role\":\"switch\""))
   assert_true(sw.contains("\"switch-track\""))
   assert_true(sw.contains("\"toggle\""))
@@ -31,7 +31,7 @@ test "all_component_specs covers all 50 UiKitHost specs across Core, Navigation,
   ]
   for name in expected {
     let spec = @UiKitSpec.find_component_spec(name).unwrap()
-    assert_eq(spec.host_tag(), "kit:\{name}")
+    assert_eq(spec.host_tag(), name)
   }
   let dt = @UiKitSpec.data_table_spec()
   assert_eq(dt.props[0].ty.ts_type(), "DataTableColumn[]")

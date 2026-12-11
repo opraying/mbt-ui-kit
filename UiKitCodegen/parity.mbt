@@ -2,18 +2,18 @@
 /// Target-A MoonBit `UiKitHostRegistry` contract parity helpers & generator.
 ///
 /// Keeps `UiKitHostRegistry` 1:1 aligned with `@UiKitSpec.all_component_specs()`
-/// across host tags (`kit:<Name>`), canonical snake_case prop wire keys,
+/// across host tags (`<Name>`), canonical snake_case prop wire keys,
 /// JSON-wire props, guest slots, events, and typed `ActionSpec` commands.
 
 ///|
-/// Structured Target-A parity contract for a single `kit:<Name>` component.
+/// Structured Target-A parity contract for a single `<Name>` component.
 #derive(Eq, Debug)
 pub(all) struct HostSpecParityEntry {
   /// Component TypeScript/canonical name (e.g. `"DataTable"`).
   js_name : String
   /// Architectural layer (`"core"`, `"navigation"`, `"widget"`, `"system"`).
   layer : String
-  /// Canonical `UiKitHostRegistry` tag (e.g. `"kit:DataTable"`).
+  /// Canonical `UiKitHostRegistry` tag (e.g. `"DataTable"`).
   host_tag : String
   /// Canonical snake_case wire keys for all non-slot value props.
   wire_props : Array[String]

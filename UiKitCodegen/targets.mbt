@@ -2,7 +2,7 @@
 /// Deterministic multi-target TypeScript emitters generated directly from
 /// `@UiKitSpec.all_component_specs()` (sorted by `js_name` code-point order):
 /// - `generate_ts_jsx_ui()` -> `@holt/ui` over `@holt/jsx/ui-host`
-/// - `generate_ts_effect_ui()` -> `effect/ui` `View.Vocabulary` over `ui:*`/`kit:*`
+/// - `generate_ts_effect_ui()` -> `effect/ui` `View.Vocabulary` over `ui:*` elements and bare component names
 
 ///|
 fn sorted_specs() -> Array[@spec.ComponentSpec] {
@@ -174,7 +174,7 @@ fn write_json_wire_const(
 
 ///|
 /// Generate TypeScript JSX components (`@holt/ui`) targeting `@holt/jsx/ui-host`
-/// (`createElement("kit:<Name>")` + `spread` + typed `ComponentHandle`).
+/// (`createElement("<Name>")` + `spread` + typed `ComponentHandle`).
 pub fn generate_ts_jsx_ui() -> String {
   let specs = sorted_specs()
   let sb = StringBuilder()
@@ -359,7 +359,7 @@ pub fn generate_ts_jsx_ui() -> String {
 
 ///|
 /// Generate a typed `effect/ui` `View.Vocabulary` module directly over `ui:*`
-/// and `kit:<Name>` kernel tags without depending on `@holt/core/host-tree`.
+/// and `<Name>` kernel tags without depending on `@holt/core/host-tree`.
 pub fn generate_ts_effect_ui() -> String {
   let specs = sorted_specs()
   let sb = StringBuilder()

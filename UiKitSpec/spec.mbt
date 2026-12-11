@@ -490,9 +490,10 @@ pub fn tabs_spec() -> ComponentSpec {
 }
 
 ///|
-/// Canonical `UiKitHostRegistry` node tag for `self` (e.g. `"kit:Button"`).
+/// Canonical guest wire tag for `self`: the bare component name (e.g.
+/// `"Button"`). The retired `kit:` prefix has no alias (§3.5 rule 1, §5.3).
 pub fn ComponentSpec::host_tag(self : ComponentSpec) -> String {
-  "kit:\{self.js_name}"
+  self.js_name
 }
 
 ///|

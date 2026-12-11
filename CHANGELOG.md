@@ -5,6 +5,7 @@
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
 ### Breaking
+- Guest wire protocol uses bare component names: `ComponentSpec::host_tag()` is now the bare `js_name` (`"Button"`, not `"kit:Button"`); codegen (TS JSX / effect-ui vocabulary / parity tables) emits bare tags. No `kit:` alias (spec §3.5 rule 1, §5.3).
 - `UiKitSpec.ComponentSpec.actions` is now `Array[ActionSpec]` (typed, declared per spec). The prop-name heuristic is gone: `ComponentSpec::action_spec(name)` now returns `ActionSpec?` (a declared lookup), `action_specs()` returns the declared list, and the new `action_names()` gives the snapshot/wire form.
 - `UiKitAuthoring.ComponentRegistry::add` enforces the naming rules: bare PascalCase names are reserved for the built-in catalog; third-party components must be `<ns>:<Name>` (`kit:` / `ui:` are rejected). A second name mapping to the same thin-function name in a namespace is a `DuplicateName`.
 

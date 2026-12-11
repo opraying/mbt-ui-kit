@@ -1,6 +1,6 @@
 ///|
 /// Kernel navigation chrome bars (`nav_header_bar`, `nav_tabs_bar`) rendered
-/// inside `kit:NavStack` and `kit:NavTabs` and exported by `opraying/ui-kit`.
+/// inside `NavStack` and `NavTabs` and exported by `opraying/ui-kit`.
 
 ///|
 /// Stack navigation bar with optional back trigger, title, and subtitle.
