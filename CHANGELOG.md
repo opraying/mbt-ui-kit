@@ -4,6 +4,13 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (0.7.16)
+- Fix `MenuAimState` stale `aim_until_ms` across submenu close and cross-panel switching (`UiKitBehaviors/menu_aim.mbt`), caught by `explore_bfs`.
+- Fix `ComboboxState` highlight initialization/normalization skipping disabled and empty filtered options (`UiKitBehaviors/combobox.mbt`), caught by `explore_bfs`.
+- Fix `TableSelectionState::set_dimensions` pruning/clamping stale out-of-bounds selections & anchors (`UiKitBehaviors/table_selection.mbt`), caught by Wave 2 `explore_bfs`.
+- Fix `CalendarModel` clearing off-page stale `cursor` across `show`/`select_month`/`select_year`/`prev_page`/`next_page` and guarding `stop()` (`UiKitBehaviors/calendar.mbt`), caught by Wave 2 `explore_bfs`.
+- Add Wave 1 & Wave 2 exhaustive `explore_bfs` audits across 9 existing production state-machine suites (`existing_behaviors_bfs_test.mbt`, `wave2_behaviors_bfs_test.mbt`).
+
 ### Changed (0.7.15)
 - Add `UiKitBehaviors` model checker (`explore_bfs`), `HoverIntent`, `OverlayStack`, and `FocusRecovery` (`e1ab8ad`).
 - Bump `opraying/ui-host` dependency from `0.1.24` to `0.1.28`.

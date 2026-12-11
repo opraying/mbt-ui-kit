@@ -70,6 +70,68 @@ pub fn TableSelectionState::new(
 }
 
 ///|
+fn TableSelectionState::reconcile_bounds(self : TableSelectionState) -> Unit {
+  if self.rows == 0 ||
+    self.mode == SelNone ||
+    ((self.mode == Cell || self.mode == RectRange) && self.cols == 0) {
+    self.selection = Empty
+    self.anchor = None
+    return
+  }
+  let max_r = self.rows - 1
+  let max_c = self.cols - 1
+  self.selection = match self.selection {
+    Empty => Empty
+    SingleRow(r) => if r >= 0 && r <= max_r { SingleRow(r) } else { Empty }
+    MultiRows(rs) => {
+      let kept : Array[Int32] = []
+      for r in rs {
+        if r >= 0 && r <= max_r {
+          kept.push(r)
+        }
+      }
+      if kept.length() == 0 {
+        Empty
+      } else {
+        MultiRows(kept)
+      }
+    }
+    SingleCell(c) =>
+      if c.row >= 0 && c.row <= max_r && c.col >= 0 && c.col <= max_c {
+        SingleCell(c)
+      } else {
+        Empty
+      }
+    Range(a, b) => {
+      let r_lo = a.row.min(b.row)
+      let r_hi = a.row.max(b.row)
+      let c_lo = a.col.min(b.col)
+      let c_hi = a.col.max(b.col)
+      if self.cols == 0 || r_hi < 0 || r_lo > max_r || c_hi < 0 || c_lo > max_c {
+        Empty
+      } else {
+        Range({ row: a.row.max(0).min(max_r), col: a.col.max(0).min(max_c), }, {
+          row: b.row.max(0).min(max_r),
+          col: b.col.max(0).min(max_c),
+        })
+      }
+    }
+  }
+  self.anchor = match (self.selection, self.anchor) {
+    (Empty, _) | (_, None) => None
+    (_, Some(a)) =>
+      Some({
+        row: a.row.max(0).min(max_r),
+        col: if self.cols > 0 {
+          a.col.max(0).min(max_c)
+        } else {
+          0
+        },
+      })
+  }
+}
+
+///|
 pub fn TableSelectionState::set_dimensions(
   self : TableSelectionState,
   rows : Int32,
@@ -77,6 +139,7 @@ pub fn TableSelectionState::set_dimensions(
 ) -> Unit {
   self.rows = rows.max(0)
   self.cols = cols.max(0)
+  self.reconcile_bounds()
 }
 
 ///|

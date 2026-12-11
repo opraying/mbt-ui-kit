@@ -95,10 +95,21 @@ pub fn CalendarModel::year_page(self : CalendarModel) -> Int32 {
 }
 
 ///|
+fn CalendarModel::sync_cursor_to_page(self : CalendarModel) -> Unit {
+  match self.cursor {
+    Some(d) if !self.shows(d) => self.cursor = None
+    _ => ()
+  }
+}
+
+///|
 pub fn CalendarModel::show(self : CalendarModel, value : CalendarDate) -> Unit {
   self.shown = value.shaped(self.config.range)
   match self.shown.start() {
-    Some(start) => self.page = start.first_of_month()
+    Some(start) => {
+      self.page = start.first_of_month()
+      self.sync_cursor_to_page()
+    }
     None => ()
   }
 }
@@ -153,19 +164,24 @@ pub fn CalendarModel::set_mode(
 pub fn CalendarModel::select_month(self : CalendarModel, month : Int32) -> Unit {
   let m = month.max(1).min(12)
   self.page = { year: self.page.year, month: m, day: 1, }
+  self.sync_cursor_to_page()
   self.mode = Days
 }
 
 ///|
 pub fn CalendarModel::select_year(self : CalendarModel, year : Int32) -> Unit {
   self.page = { year, month: self.page.month, day: 1, }
+  self.sync_cursor_to_page()
   self.mode = Days
 }
 
 ///|
 pub fn CalendarModel::prev_page(self : CalendarModel) -> Unit {
   match self.mode {
-    Days => self.page = self.page.add_months(-1)
+    Days => {
+      self.page = self.page.add_months(-1)
+      self.sync_cursor_to_page()
+    }
     Months => ()
     Years => {
       let (start, _) = self.years_range()
@@ -179,7 +195,10 @@ pub fn CalendarModel::prev_page(self : CalendarModel) -> Unit {
 ///|
 pub fn CalendarModel::next_page(self : CalendarModel) -> Unit {
   match self.mode {
-    Days => self.page = self.page.add_months(1)
+    Days => {
+      self.page = self.page.add_months(1)
+      self.sync_cursor_to_page()
+    }
     Months => ()
     Years => {
       let (_, end) = self.years_range()
@@ -231,8 +250,8 @@ pub fn CalendarModel::shows(self : CalendarModel, day : CalDate) -> Bool {
 ///|
 pub fn CalendarModel::stop(self : CalendarModel) -> CalDate {
   match self.cursor {
-    Some(d) => return d
-    None => ()
+    Some(d) if self.shows(d) => return d
+    _ => ()
   }
   let page = self.page
   let last = page.add_months(self.months_count())
