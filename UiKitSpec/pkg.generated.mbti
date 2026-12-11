@@ -240,9 +240,10 @@ pub(all) struct ComponentSpec {
   slots : Array[SlotSpec]
   props : Array[PropSpec]
   events : Array[EventSpec]
-  actions : Array[String]
+  actions : Array[ActionSpec]
 }
-pub fn ComponentSpec::action_spec(Self, String) -> ActionSpec
+pub fn ComponentSpec::action_names(Self) -> Array[String]
+pub fn ComponentSpec::action_spec(Self, String) -> ActionSpec?
 pub fn ComponentSpec::action_specs(Self) -> Array[ActionSpec]
 pub fn ComponentSpec::guest_slot_names(Self) -> Array[String]
 pub fn ComponentSpec::host_tag(Self) -> String

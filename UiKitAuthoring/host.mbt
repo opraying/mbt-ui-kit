@@ -519,11 +519,11 @@ fn make_agent_target(
           _ => false
         },
         state,
-        actions: spec.actions.copy(),
+        actions: spec.action_names(),
       }
     },
     invoke=fn(action, payload, source) {
-      if !spec.actions.contains(action) {
+      if spec.action_spec(action) is None {
         @spec.AgentActionResult::InvalidAction(
           "unknown action " + action + " for " + spec.js_name,
         )
@@ -738,6 +738,81 @@ fn[Props] make_host(
 }
 
 ///|
+fn is_pascal_ident(s : StringView) -> Bool {
+  if s.length() == 0 || !(s[0] >= 'A' && s[0] <= 'Z') {
+    return false
+  }
+  for c in s {
+    if !((c >= 'A' && c <= 'Z') ||
+      (c >= 'a' && c <= 'z') ||
+      (c >= '0' && c <= '9')) {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn is_namespace_ident(s : StringView) -> Bool {
+  if s.length() == 0 || !(s[0] >= 'a' && s[0] <= 'z') {
+    return false
+  }
+  for c in s {
+    if !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Split a component name into `(namespace, local PascalCase name)`;
+/// built-in bare names have namespace `""`.
+fn split_component_name(name : String) -> (String, String) {
+  match name.find(":") {
+    Some(i) =>
+      (
+        name.clamped_view(end=i).to_owned(),
+        name.clamped_view(start=i + 1).to_owned(),
+      )
+    None => ("", name)
+  }
+}
+
+///|
+/// Naming rules (§3.5 rule 4). Bare PascalCase names are reserved for the
+/// built-in catalog (`@UiKitSpec.find_component_spec`); every other
+/// component must be namespaced `<ns>:<Name>` (`ns` lowercase
+/// `[a-z][a-z0-9-]*`, `Name` PascalCase). `kit:` is rejected: it is the
+/// retired wire prefix, not a namespace (§3.5 rule 1).
+pub fn validate_component_name(name : String) -> Result[Unit, RegisterError] {
+  let (ns, base) = split_component_name(name)
+  if !is_pascal_ident(base) {
+    return Err(InvalidName(name))
+  }
+  if ns.is_empty() {
+    if @spec.find_component_spec(base) is None {
+      return Err(InvalidName(name))
+    }
+  } else if ns == "kit" || ns == "ui" || !is_namespace_ident(ns) {
+    return Err(InvalidName(name))
+  }
+  Ok(())
+}
+
+///|
+/// The MoonBit thin-function name of component `name` (§3.5 naming map):
+/// `(namespace, snake_case(local))`, e.g. `"DatePicker"` -> `("",
+/// "date_picker")`, `"acme:CounterCard"` -> `("acme", "counter_card")`.
+/// The function lives in the namespace owner's package; the registry
+/// guarantees the map is injective per namespace (`add` rejects a second
+/// name mapping to the same function).
+pub fn component_fn_name(name : String) -> (String, String) {
+  let (ns, base) = split_component_name(name)
+  (ns, @spec.to_snake_case(base))
+}
+
+///|
 /// Instance-level component registry (§5.1): an explicit value created by
 /// the application and carried inside `KitEnv` — never a global.
 pub struct ComponentRegistry {
@@ -763,11 +838,17 @@ pub fn[Props] ComponentRegistry::add(
   def : ComponentDef[Props],
 ) -> Result[Unit, RegisterError] {
   let name = def.spec.js_name
-  if name.is_empty() {
-    return Err(InvalidName(name))
+  if validate_component_name(name) is Err(e) {
+    return Err(e)
   }
   if self.entries.contains(name) {
     return Err(DuplicateName(name))
+  }
+  let (ns, fn_name) = component_fn_name(name)
+  for other in self.order {
+    if component_fn_name(other) == (ns, fn_name) {
+      return Err(DuplicateName(name + " (function name " + fn_name + ")"))
+    }
   }
   if def.impls_declared.is_empty() {
     return Err(NoImplsDeclared(name))
@@ -793,6 +874,22 @@ pub fn[Props] ComponentRegistry::add(
   self.entries[name] = { spec: def.spec, host, impls, }
   self.order.push(name)
   Ok(())
+}
+
+///|
+/// Reverse naming map: the registered component whose thin function is
+/// `fn_name` in namespace `ns` (`""` for built-ins).
+pub fn ComponentRegistry::find_by_fn_name(
+  self : ComponentRegistry,
+  fn_name : String,
+  ns~ : String = "",
+) -> RegistryEntry? {
+  for name in self.order {
+    if component_fn_name(name) == (ns, fn_name) {
+      return self.entries.get(name)
+    }
+  }
+  None
 }
 
 ///|

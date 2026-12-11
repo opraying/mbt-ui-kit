@@ -89,10 +89,9 @@ fn switch_apply(
 }
 
 ///|
-/// Agent hooks for `Switch` (spec actions `toggle` / `set_checked`; the
-/// spec's `actions` field is still `Array[String]` in `UiKitSpec`, with
-/// typed `ActionSpec`s derived via `ComponentSpec::action_spec` — the
-/// host validates the action name against that list before delegating).
+/// Agent hooks for `Switch` (spec actions `toggle` / `set_checked`, declared
+/// as typed `ActionSpec`s on the spec; the host validates the action name
+/// via `ComponentSpec::action_spec` before delegating).
 fn switch_agent_hooks(
   props_of : () -> SwitchProps,
   internal : @Reactive.Signal[Bool],

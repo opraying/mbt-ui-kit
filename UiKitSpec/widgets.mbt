@@ -19,7 +19,7 @@ pub fn icon_spec() -> ComponentSpec {
       PropSpec::value("prefer_native_symbol", ty=Bool),
     ],
     events: [EventSpec::new("press")],
-    actions: ["press"],
+    actions: [ActionSpec::new("press")],
   }
 }
 
@@ -44,7 +44,7 @@ pub fn metric_card_spec() -> ComponentSpec {
       PropSpec::slot("children"),
     ],
     events: [EventSpec::new("press")],
-    actions: ["press"],
+    actions: [ActionSpec::new("press")],
   }
 }
 

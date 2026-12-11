@@ -183,6 +183,41 @@ pub fn KitEnv::validate_bindings(self : KitEnv) -> Result[Unit, RegisterError] {
 }
 
 ///|
+/// Validate every registered slot's part key against this env's current
+/// design system (§3.6): each `SlotSpec.part_key` must resolve to a
+/// non-empty class list (the design's own parts map, falling back to the
+/// Default base table exactly as rendering does). A misspelt key fails
+/// here with `UnknownPartKey("<Component>.<slot>=<key>")` instead of
+/// rendering silently unstyled. Pure check; reads the design untracked.
+pub fn KitEnv::validate_parts(self : KitEnv) -> Result[Unit, RegisterError] {
+  let design = self.design.peek()
+  for entry in self.registry.entries() {
+    for slot in entry.spec.slots {
+      if @recipes.part_class(design, slot.part_key).is_empty() {
+        return Err(
+          UnknownPartKey(
+            entry.spec.js_name + "." + slot.name + "=" + slot.part_key,
+          ),
+        )
+      }
+    }
+  }
+  Ok(())
+}
+
+///|
+/// Root-env construction check (§3.5/§3.6/§4): `validate_bindings` then
+/// `validate_parts`. Call once on the root env (and on any env derived
+/// with a different design or registry); all failures are `Err`, never a
+/// render-time panic.
+pub fn KitEnv::validate(self : KitEnv) -> Result[Unit, RegisterError] {
+  match self.validate_bindings() {
+    Ok(_) => self.validate_parts()
+    Err(e) => Err(e)
+  }
+}
+
+///|
 /// Upward message type of `kit_env_slot`. The kit env is read-only for
 /// descendants in P1; the variant exists so the slot type is concrete.
 #derive(Eq, Debug)

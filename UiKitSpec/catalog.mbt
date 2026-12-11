@@ -22,7 +22,10 @@ pub fn input_spec() -> ComponentSpec {
       PropSpec::value("kind", ty=Text),
     ],
     events: [EventSpec::new("input", payload=Text)],
-    actions: ["set_value", "clear"],
+    actions: [
+      ActionSpec::new("set_value", arg=Text, ret=Text),
+      ActionSpec::new("clear"),
+    ],
   }
 }
 
@@ -47,7 +50,7 @@ pub fn textarea_spec() -> ComponentSpec {
       PropSpec::value("disabled", ty=Bool),
     ],
     events: [EventSpec::new("input", payload=Text)],
-    actions: ["set_value"],
+    actions: [ActionSpec::new("set_value", arg=Text, ret=Text)],
   }
 }
 
@@ -101,7 +104,11 @@ pub fn slider_spec() -> ComponentSpec {
       PropSpec::value("disabled", ty=Bool),
     ],
     events: [EventSpec::new("change", payload=Float)],
-    actions: ["set_value", "increment", "decrement"],
+    actions: [
+      ActionSpec::new("set_value", arg=Float, ret=Float),
+      ActionSpec::new("increment", ret=Float),
+      ActionSpec::new("decrement", ret=Float),
+    ],
   }
 }
 
@@ -247,7 +254,7 @@ pub fn radio_group_spec() -> ComponentSpec {
     ],
     props: [PropSpec::value("value", ty=Text), PropSpec::slot("items")],
     events: [EventSpec::new("change", payload=Text)],
-    actions: ["select"],
+    actions: [ActionSpec::new("select", arg=Text, ret=Text)],
   }
 }
 
@@ -268,7 +275,7 @@ pub fn toggle_group_spec() -> ComponentSpec {
     ],
     props: [PropSpec::value("value", ty=Text), PropSpec::slot("items")],
     events: [EventSpec::new("change", payload=Text)],
-    actions: ["toggle"],
+    actions: [ActionSpec::new("toggle", arg=Text, ret=Bool)],
   }
 }
 
@@ -297,7 +304,7 @@ pub fn accordion_spec() -> ComponentSpec {
     ],
     props: [PropSpec::value("openIds", ty=Json), PropSpec::slot("items")],
     events: [EventSpec::new("toggle", payload=Text)],
-    actions: ["toggle"],
+    actions: [ActionSpec::new("toggle", arg=Text, ret=Bool)],
   }
 }
 
@@ -323,7 +330,7 @@ pub fn dialog_spec() -> ComponentSpec {
       PropSpec::slot("children"),
     ],
     events: [EventSpec::new("dismiss")],
-    actions: ["open", "close"],
+    actions: [ActionSpec::new("open"), ActionSpec::new("close")],
   }
 }
 
@@ -348,7 +355,7 @@ pub fn sheet_spec() -> ComponentSpec {
       PropSpec::slot("children"),
     ],
     events: [EventSpec::new("dismiss")],
-    actions: ["open", "close"],
+    actions: [ActionSpec::new("open"), ActionSpec::new("close")],
   }
 }
 
@@ -368,7 +375,7 @@ pub fn popover_spec() -> ComponentSpec {
     ],
     props: [PropSpec::value("open", ty=Bool), PropSpec::slot("children")],
     events: [EventSpec::new("dismiss")],
-    actions: ["open", "close"],
+    actions: [ActionSpec::new("open"), ActionSpec::new("close")],
   }
 }
 
@@ -411,7 +418,10 @@ pub fn menu_spec() -> ComponentSpec {
       PropSpec::slot("items"),
     ],
     events: [EventSpec::new("select", payload=Text)],
-    actions: ["select", "close"],
+    actions: [
+      ActionSpec::new("select", arg=Text, ret=Text),
+      ActionSpec::new("close"),
+    ],
   }
 }
 
@@ -443,7 +453,11 @@ pub fn select_spec() -> ComponentSpec {
       PropSpec::slot("items"),
     ],
     events: [EventSpec::new("change", payload=Text)],
-    actions: ["open", "close", "select"],
+    actions: [
+      ActionSpec::new("open"),
+      ActionSpec::new("close"),
+      ActionSpec::new("select", arg=Text, ret=Text),
+    ],
   }
 }
 
@@ -466,7 +480,7 @@ pub fn toast_spec() -> ComponentSpec {
       PropSpec::value("placement", ty=Text),
     ],
     events: [EventSpec::new("dismiss")],
-    actions: ["dismiss"],
+    actions: [ActionSpec::new("dismiss")],
   }
 }
 
@@ -578,7 +592,12 @@ pub fn combobox_spec() -> ComponentSpec {
       EventSpec::new("query", payload=Text),
       EventSpec::new("select", payload=Text),
     ],
-    actions: ["open", "close", "select", "set_value"],
+    actions: [
+      ActionSpec::new("open"),
+      ActionSpec::new("close"),
+      ActionSpec::new("select", arg=Text, ret=Text),
+      ActionSpec::new("set_value", arg=Text, ret=Text),
+    ],
   }
 }
 
@@ -609,7 +628,11 @@ pub fn command_palette_spec() -> ComponentSpec {
       EventSpec::new("select", payload=Text),
       EventSpec::new("dismiss"),
     ],
-    actions: ["open", "close", "set_value"],
+    actions: [
+      ActionSpec::new("open"),
+      ActionSpec::new("close"),
+      ActionSpec::new("set_value", arg=Text, ret=Text),
+    ],
   }
 }
 
@@ -640,7 +663,7 @@ pub fn data_table_spec() -> ComponentSpec {
       EventSpec::new("sort", payload=Text),
       EventSpec::new("select", payload=Text),
     ],
-    actions: ["select"],
+    actions: [ActionSpec::new("select", arg=Text, ret=Text)],
   }
 }
 
@@ -667,7 +690,10 @@ pub fn tree_view_spec() -> ComponentSpec {
       EventSpec::new("toggle", payload=Text),
       EventSpec::new("select", payload=Text),
     ],
-    actions: ["select", "toggle"],
+    actions: [
+      ActionSpec::new("select", arg=Text, ret=Text),
+      ActionSpec::new("toggle", arg=Text, ret=Bool),
+    ],
   }
 }
 
@@ -698,7 +724,7 @@ pub fn nav_stack_spec() -> ComponentSpec {
       PropSpec::value("active_key", ty=Text),
     ],
     events: [EventSpec::new("back"), EventSpec::new("pop_to_root")],
-    actions: ["pop", "pop_to_root"],
+    actions: [ActionSpec::new("pop"), ActionSpec::new("pop_to_root")],
   }
 }
 
@@ -745,7 +771,7 @@ pub fn nav_tabs_spec() -> ComponentSpec {
       PropSpec::value("placement", ty=Text),
     ],
     events: [EventSpec::new("change", payload=Text)],
-    actions: ["select"],
+    actions: [ActionSpec::new("select", arg=Text, ret=Text)],
   }
 }
 
@@ -776,7 +802,10 @@ pub fn nav_split_spec() -> ComponentSpec {
       EventSpec::new("sidebar_open_change", payload=Bool),
       EventSpec::new("trailing_open_change", payload=Bool),
     ],
-    actions: ["toggle_sidebar", "toggle_trailing"],
+    actions: [
+      ActionSpec::new("toggle_sidebar", ret=Bool),
+      ActionSpec::new("toggle_trailing", ret=Bool),
+    ],
   }
 }
 

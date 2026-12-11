@@ -10,6 +10,9 @@ echo "==> 1. Formatting check (scripts/check-fmt.sh)"
 echo "==> 2. Version check (scripts/check-version.sh)"
 ./scripts/check-version.sh UiKit/lib.mbt
 
+echo "==> 2b. Kernel import gate (scripts/check-core-imports.sh)"
+./scripts/check-core-imports.sh
+
 echo "==> 3. Interfaces (moon info)"
 moon info
 

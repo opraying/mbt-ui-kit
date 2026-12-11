@@ -201,65 +201,36 @@ pub(all) struct ComponentSpec {
   slots : Array[SlotSpec]
   props : Array[PropSpec]
   events : Array[EventSpec]
-  actions : Array[String]
+  actions : Array[ActionSpec]
 }
 
 ///|
-/// Resolve the canonical typed `ActionSpec` for a command name on `self`.
+/// Look up the declared typed `ActionSpec` for a command name on `self`
+/// (snake_case or camelCase accepted). Actions are declared typed in the spec
+/// itself (§3.3); there is no inference from prop names.
 pub fn ComponentSpec::action_spec(
   self : ComponentSpec,
   action : String,
-) -> ActionSpec {
+) -> ActionSpec? {
   let canonical = to_snake_case(action)
-  match canonical {
-    "open" | "close" | "dismiss" | "press" | "clear" | "pop" | "pop_to_root" =>
-      ActionSpec::new(canonical)
-    "set_checked" => ActionSpec::new(canonical, arg=Bool, ret=Bool)
-    "select" => ActionSpec::new(canonical, arg=Text, ret=Text)
-    "set_value" => {
-      let mut value_ty : ValueType = Text
-      for p in self.props {
-        if !p.is_slot && p.wire_key() == "value" {
-          value_ty = p.ty
-          break
-        }
-      }
-      ActionSpec::new(canonical, arg=value_ty, ret=value_ty)
+  for a in self.actions {
+    if a.name == canonical {
+      return Some(a)
     }
-    "toggle" => {
-      let mut has_bool_state = false
-      for p in self.props {
-        if !p.is_slot && (p.wire_key() == "checked" || p.wire_key() == "open") {
-          has_bool_state = true
-          break
-        }
-      }
-      if has_bool_state {
-        ActionSpec::new(canonical, arg=Void, ret=Bool)
-      } else {
-        ActionSpec::new(canonical, arg=Text, ret=Bool)
-      }
-    }
-    "increment" | "decrement" => {
-      let mut value_ty : ValueType = Float
-      for p in self.props {
-        if !p.is_slot && p.wire_key() == "value" {
-          value_ty = p.ty
-          break
-        }
-      }
-      ActionSpec::new(canonical, arg=Void, ret=value_ty)
-    }
-    "toggle_sidebar" | "toggle_trailing" =>
-      ActionSpec::new(canonical, arg=Void, ret=Bool)
-    _ => ActionSpec::new(canonical)
   }
+  None
 }
 
 ///|
-/// Return typed `ActionSpec` entries for every command declared on `self`.
+/// Typed `ActionSpec` entries for every command declared on `self`.
 pub fn ComponentSpec::action_specs(self : ComponentSpec) -> Array[ActionSpec] {
-  self.actions.map(fn(a) { self.action_spec(a) })
+  self.actions.copy()
+}
+
+///|
+/// Declared command names on `self` in declaration order (agent snapshot wire form).
+pub fn ComponentSpec::action_names(self : ComponentSpec) -> Array[String] {
+  self.actions.map(fn(a) { a.name })
 }
 
 ///|
@@ -338,7 +309,7 @@ pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
     )
   })
   let states = self.meta.states.map(Json::string)
-  let actions = self.actions.map(Json::string)
+  let actions = self.action_names().map(Json::string)
   let action_specs = self.action_specs().map(fn(a) { a.to_json() })
   Json::object(
     Map([
@@ -393,7 +364,7 @@ pub fn button_spec() -> ComponentSpec {
       PropSpec::slot("children"),
     ],
     events: [EventSpec::new("press")],
-    actions: ["press"],
+    actions: [ActionSpec::new("press")],
   }
 }
 
@@ -457,7 +428,10 @@ pub fn switch_spec() -> ComponentSpec {
       PropSpec::value("label", ty=Text),
     ],
     events: [EventSpec::new("change", payload=Bool)],
-    actions: ["toggle", "set_checked"],
+    actions: [
+      ActionSpec::new("toggle", ret=Bool),
+      ActionSpec::new("set_checked", arg=Bool, ret=Bool),
+    ],
   }
 }
 
@@ -486,7 +460,10 @@ pub fn checkbox_spec() -> ComponentSpec {
       PropSpec::value("label", ty=Text),
     ],
     events: [EventSpec::new("change", payload=Bool)],
-    actions: ["toggle", "set_checked"],
+    actions: [
+      ActionSpec::new("toggle", ret=Bool),
+      ActionSpec::new("set_checked", arg=Bool, ret=Bool),
+    ],
   }
 }
 
@@ -508,7 +485,7 @@ pub fn tabs_spec() -> ComponentSpec {
     ],
     props: [PropSpec::value("active", ty=Text), PropSpec::slot("items")],
     events: [EventSpec::new("change", payload=Text)],
-    actions: ["select"],
+    actions: [ActionSpec::new("select", arg=Text, ret=Text)],
   }
 }
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — 0.8.0 batch (Component Authoring, local-registry 0.7.x)
+
+Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
+
+### Breaking
+- `UiKitSpec.ComponentSpec.actions` is now `Array[ActionSpec]` (typed, declared per spec). The prop-name heuristic is gone: `ComponentSpec::action_spec(name)` now returns `ActionSpec?` (a declared lookup), `action_specs()` returns the declared list, and the new `action_names()` gives the snapshot/wire form.
+- `UiKitAuthoring.ComponentRegistry::add` enforces the naming rules: bare PascalCase names are reserved for the built-in catalog; third-party components must be `<ns>:<Name>` (`kit:` / `ui:` are rejected). A second name mapping to the same thin-function name in a namespace is a `DuplicateName`.
+
+### Added
+- `UiKitAuthoring` (P1): `KitEnv` + `kit_env_slot` / `kit_env_share`, `define_component` static hosts, instance `ComponentRegistry`, `slot_el`, the `Switch` (Styled + System) and `Dialog` (content slot) pilots.
+- `dialog(..., content_key?)`: a stable `SlotKey[Msg]` for content holding per-render components (`reactive_dyn` / `reactive_scoped`).
+- `KitEnv::validate` / `validate_parts`: slot part keys are checked against the env's design (misspelt keys are `UnknownPartKey` at env construction, not unstyled at render).
+- `component_fn_name`, `validate_component_name`, `ComponentRegistry::find_by_fn_name` (§3.5 naming map).
+- `scripts/check-core-imports.sh` in CI: kernel packages may not import ui-host / ui-native / platform SDKs or outer ui-kit packages, and may not declare FFI.
+
 ## 0.4.10 (2026-12-09)
 
 - Dependency lockstep: `opraying/colors@0.4.2` (exact 8-bit transfer/APCA lookup & solver memo), `opraying/tailwind@0.5.9`, and `opraying/fabric@0.5.18` (CSS `background-image` multi-layer gradient/pattern paint & `background-attachment: fixed`). No API change.

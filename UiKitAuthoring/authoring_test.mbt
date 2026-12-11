@@ -1209,3 +1209,85 @@ async test "gate 5: per-render components inside Dialog content deliver across p
   assert_eq(scoped_builds.val, 1)
   root.dispose()
 }
+
+///|
+test "P1 naming map: catalog names <-> thin-function names are a bijection" {
+  let specs = @spec.all_component_specs()
+  let seen : Map[String, String] = Map([])
+  for s in specs {
+    let (ns, f) = @UiKitAuthoring.component_fn_name(s.js_name)
+    assert_eq(ns, "")
+    assert_eq(f, @spec.to_snake_case(s.js_name))
+    assert_true(seen.get(f) is None)
+    seen[f] = s.js_name
+    assert_true(@UiKitAuthoring.validate_component_name(s.js_name) is Ok(_))
+  }
+  assert_eq(
+    @UiKitAuthoring.component_fn_name("DatePicker"),
+    ("", "date_picker"),
+  )
+  assert_eq(
+    @UiKitAuthoring.component_fn_name("acme:CounterCard"),
+    ("acme", "counter_card"),
+  )
+  let reg = @UiKitAuthoring.builtin_registry()
+  for name in reg.names() {
+    let (ns, f) = @UiKitAuthoring.component_fn_name(name)
+    match reg.find_by_fn_name(f, ns~) {
+      Some(e) => assert_eq(e.spec.js_name, name)
+      None => fail("no reverse mapping for " + name)
+    }
+  }
+  assert_true(reg.find_by_fn_name("switch") is Some(_))
+  assert_true(reg.find_by_fn_name("nope") is None)
+}
+
+///|
+test "P1 naming rules: bare names reserved for built-ins, third parties namespaced" {
+  let v = @UiKitAuthoring.validate_component_name
+  assert_true(v("Switch") is Ok(_))
+  assert_true(v("acme:Counter") is Ok(_))
+  assert_true(v("my-co:FancyCard2") is Ok(_))
+  assert_true(v("Counter") is Err(InvalidName(_)))
+  assert_true(v("kit:Button") is Err(InvalidName(_)))
+  assert_true(v("ui:Button") is Err(InvalidName(_)))
+  assert_true(v("Acme:Counter") is Err(InvalidName(_)))
+  assert_true(v("acme:counter") is Err(InvalidName(_)))
+  assert_true(v("acme:") is Err(InvalidName(_)))
+  assert_true(v("") is Err(InvalidName(_)))
+}
+
+///|
+test "P1 KitEnv::validate checks bindings and slot part keys against the design" {
+  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let env = @UiKitAuthoring.builtin_env(design)
+  assert_true(env.validate() is Ok(_))
+  // A misspelt part key is caught at env validation, not rendered unstyled.
+  let bad_spec = {
+    ..@spec.switch_spec(),
+    js_name: "acme:BadSwitch",
+    slots: [@spec.SlotSpec::new("root", part_key="swtich.root")],
+  }
+  let reg = @UiKitAuthoring.ComponentRegistry::new()
+  let def = @UiKitAuthoring.define_component(bad_spec, fn(_, _, _) {
+    fn(_, _, _) { @UiKitAuthoring.slot_el("ui:vstack", "root", "").to_node() }
+  })
+  assert_true(reg.add(def) is Ok(_))
+  let env2 = @UiKitAuthoring.KitEnv::new(
+    design,
+    reg,
+    @spec.AgentRegistry::new(),
+  )
+  match env2.validate() {
+    Err(UnknownPartKey(msg)) => assert_true(msg.contains("swtich.root"))
+    _ => fail("expected UnknownPartKey")
+  }
+  // System binding without a System impl fails the same check.
+  let env3 = @UiKitAuthoring.KitEnv::new(
+    design,
+    @UiKitAuthoring.builtin_registry(),
+    @spec.AgentRegistry::new(),
+    binding=@UiKitAuthoring.BindingPolicy::system(),
+  )
+  assert_true(env3.validate() is Err(MissingImpl(_, _)))
+}

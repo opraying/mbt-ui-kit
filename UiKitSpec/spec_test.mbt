@@ -132,7 +132,7 @@ test "B-P0-08 all 42 actions across 37 specs are canonical snake_case ActionSpec
     let typed = s.action_specs()
     assert_eq(typed.length(), s.actions.length())
     for i in 0..<s.actions.length() {
-      let raw = s.actions[i]
+      let raw = s.actions[i].name
       assert_eq(raw, @UiKitSpec.to_snake_case(raw))
       assert_eq(typed[i].name, raw)
       assert_true(raw != "setValue" && raw != "setChecked")
@@ -170,6 +170,12 @@ test "B-P0-08 all 42 actions across 37 specs are canonical snake_case ActionSpec
     @UiKitSpec.ActionSpec::new("select", arg=Text, ret=Text),
     @UiKitSpec.ActionSpec::new("toggle", arg=Text, ret=Bool),
   ])
+  // Lookup is declaration-based: camelCase input normalises, unknown is None.
+  assert_eq(
+    @UiKitSpec.switch_spec().action_spec("setChecked"),
+    Some(@UiKitSpec.ActionSpec::new("set_checked", arg=Bool, ret=Bool)),
+  )
+  assert_eq(@UiKitSpec.switch_spec().action_spec("open"), None)
   let catalog_str = @UiKitSpec.component_catalog_json().stringify()
   assert_false(catalog_str.contains("\"setValue\""))
   assert_false(catalog_str.contains("\"setChecked\""))

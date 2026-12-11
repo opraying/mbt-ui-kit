@@ -16,6 +16,8 @@ pub fn builtin_env(@TailwindTokens.DesignSystemSpec) -> KitEnv
 
 pub fn builtin_registry() -> ComponentRegistry
 
+pub fn component_fn_name(String) -> (String, String)
+
 pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
@@ -45,6 +47,8 @@ pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[B
 pub fn switch_def() -> ComponentDef[SwitchProps]
 
 pub let switch_props_key : @Ui.SlotKey[SwitchProps]
+
+pub fn validate_component_name(String) -> Result[Unit, RegisterError]
 
 // Errors
 
@@ -82,6 +86,7 @@ pub struct ComponentRegistry {
 pub fn[Props] ComponentRegistry::add(Self, ComponentDef[Props]) -> Result[Unit, RegisterError]
 pub fn ComponentRegistry::contains(Self, String) -> Bool
 pub fn ComponentRegistry::entries(Self) -> Array[RegistryEntry]
+pub fn ComponentRegistry::find_by_fn_name(Self, String, ns? : String) -> RegistryEntry?
 pub fn ComponentRegistry::get(Self, String) -> RegistryEntry?
 pub fn ComponentRegistry::names(Self) -> Array[String]
 pub fn ComponentRegistry::new() -> Self
@@ -126,7 +131,9 @@ pub(all) struct KitEnv {
 }
 pub fn KitEnv::binding_of(Self, String) -> Realization
 pub fn KitEnv::new(@TailwindTokens.DesignSystemSpec, ComponentRegistry, @UiKitSpec.AgentRegistry, dark? : Bool, window_active? : Bool, binding? : BindingPolicy) -> Self
+pub fn KitEnv::validate(Self) -> Result[Unit, RegisterError]
 pub fn KitEnv::validate_bindings(Self) -> Result[Unit, RegisterError]
+pub fn KitEnv::validate_parts(Self) -> Result[Unit, RegisterError]
 pub fn KitEnv::with_binding(Self, String, Realization) -> Result[Self, RegisterError]
 
 pub struct KitEnvRef {
