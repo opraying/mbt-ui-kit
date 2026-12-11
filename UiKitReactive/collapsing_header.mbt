@@ -45,10 +45,10 @@ pub fn[Msg, R] collapsing_header(
   collapsed_height~ : Double = 48.0,
   collapse_range~ : Double = 80.0,
   trailing~ : Array[@Ui.ViewNode[Msg, R]] = [],
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-collapsing-header",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   let _ = pal
   let title_row = comp_row(
     class="w-full items-center justify-between gap-2 px-3 shrink-0",

@@ -486,7 +486,7 @@ fn derive_agent_id(
 /// detection here: it changes the mount key's realization segment and
 /// remounts the instance (§3.5).
 fn kit_env_changed(old_env : KitEnv, new_env : KitEnv) -> Bool {
-  !physical_equal(old_env.design, new_env.design) ||
+  !physical_equal(old_env.skin, new_env.skin) ||
   !physical_equal(old_env.dark, new_env.dark) ||
   !physical_equal(old_env.window_active, new_env.window_active) ||
   !physical_equal(old_env.agents, new_env.agents) ||
@@ -913,12 +913,18 @@ fn[PProps, Props, Msg, R] mount_builtin(
           )
       }
     None =>
-      diagnostic_node(
-        h,
-        "UiKitAuthoring: no KitEnv provided (bind kit_env_share at the " +
-        "application root); " +
-        cannot_render,
-      )
+      match default_kit_env().registry.get(name) {
+        Some(entry) =>
+          mount_component(h, entry, props_key, props, key?, on_emit?)
+        None =>
+          diagnostic_node(
+            h,
+            "UiKitAuthoring: " +
+            name +
+            " not in the default registry; " +
+            cannot_render,
+          )
+      }
   }
 }
 
@@ -1039,45 +1045,39 @@ pub fn[PProps, Props, Msg, R] mount_component(
   key? : String,
   on_emit? : (@Ui.Dyn) -> Msg?,
 ) -> @Ui.ViewNode[Msg, R] {
-  match h.read_shared(kit_env_slot) {
+  let env = match h.read_shared(kit_env_slot) {
     Some(env_ref) =>
       match env_ref.env() {
-        Some(env) => {
-          let name = entry.spec.js_name
-          let realization = env.binding_of(name)
-          if !entry.impls.has(realization) {
-            diagnostic_node(
-              h,
-              "UiKitAuthoring: no " + realization.name() + " impl for " + name,
-            )
-          } else {
-            let mount_key = key.unwrap_or("") + "|" + realization.name()
-            let emit_fn = on_emit.unwrap_or(fn(_) { None })
-            h
-            .child_on(
-              entry.host,
-              host_props_key.pack({ env, props_dyn: props_key.pack(props), }),
-              on_emit=emit_fn,
-              key=mount_key,
-            )
-            .relax()
-          }
-        }
+        Some(env) => env
         None =>
-          diagnostic_node(
+          return diagnostic_node(
             h,
             "UiKitAuthoring: KitEnv provider present but empty; " +
             entry.spec.js_name +
             " cannot render",
           )
       }
-    None =>
-      diagnostic_node(
-        h,
-        "UiKitAuthoring: no KitEnv provided (bind kit_env_share at the " +
-        "application root); " +
-        entry.spec.js_name +
-        " cannot render",
-      )
+    // No provider: the slot default is the Default base env (§3.7 v2),
+    // so an unprovided tree still renders styled.
+    None => default_kit_env()
+  }
+  let name = entry.spec.js_name
+  let realization = env.binding_of(name)
+  if !entry.impls.has(realization) {
+    diagnostic_node(
+      h,
+      "UiKitAuthoring: no " + realization.name() + " impl for " + name,
+    )
+  } else {
+    let mount_key = key.unwrap_or("") + "|" + realization.name()
+    let emit_fn = on_emit.unwrap_or(fn(_) { None })
+    h
+    .child_on(
+      entry.host,
+      host_props_key.pack({ env, props_dyn: props_key.pack(props), }),
+      on_emit=emit_fn,
+      key=mount_key,
+    )
+    .relax()
   }
 }

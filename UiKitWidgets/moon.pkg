@@ -6,7 +6,7 @@ import {
   "opraying/fabric/Fabric" @fabric,
   "opraying/ui-host/UiCanvas",
   "opraying/ui-host/UiHostCore",
-  "opraying/ui-kit/UiKitRecipes" @recipes,
+  "opraying/ui-kit/UiKitSkinCore" @skin,
   "opraying/ui-kit/UiKitReactive",
   "opraying/ui-kit/UiKitChart" @chart,
   "opraying/ui-kit/UiKitIcons" @icons,

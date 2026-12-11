@@ -13,7 +13,7 @@ pub fn[Msg, R] card(
   let tid = if id.is_empty() { None } else { Some(id) }
   @UiKit.card(
     children[:],
-    design=@UiKitRecipes.active_design_system(),
+    design=@UiKitSkinCore.default_design(),
     title~,
     detail=subtitle,
     extra_class=class,
@@ -34,7 +34,7 @@ pub fn[Msg, R] callout(
     [comp_text(body, class=part_class("callout.detail"))],
     title~,
     tone=tkey,
-    design=@UiKitRecipes.active_design_system(),
+    design=@UiKitSkinCore.default_design(),
     testid?=tid,
   )
 }
@@ -43,7 +43,7 @@ pub fn[Msg, R] callout(
 pub fn[Msg, R] divider(id~ : String = "") -> @Ui.ViewNode[Msg, R] {
   let tid = if id.is_empty() { None } else { Some(id) }
   @UiKit.separator(
-    design=@UiKitRecipes.active_design_system(),
+    design=@UiKitSkinCore.default_design(),
     extra_class="shrink-0",
     testid?=tid,
   )
@@ -61,7 +61,7 @@ pub fn[Msg, R] breadcrumb_bar(
   let tid = if id.is_empty() { None } else { Some(id) }
   @UiKit.breadcrumb(
     items[:],
-    design=@UiKitRecipes.active_design_system(),
+    design=@UiKitSkinCore.default_design(),
     on_navigate_cb=fn(k) {
       for i in 0..<segments.length() {
         if "\{i}" == k {
@@ -80,7 +80,7 @@ pub fn[Msg, R] progress_bar(
   max~ : Double = 100.0,
   label~ : String = "",
   tone~ : Tone = Info,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-progress",
 ) -> @Ui.ViewNode[Msg, R] {
   let (fill_cls, track_cls) : (String, String) = match palette {
@@ -215,10 +215,10 @@ pub fn[Msg, R] progress_ring(
   value : () -> Double,
   max~ : Double = 100.0,
   size~ : Int32 = 40,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-progress-ring",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   reactive_dyn(key="ring-" + id, fn() {
     let denom = if max > 0.0 { max } else { 100.0 }
     let frac = (value() / denom).max(0.0).min(1.0)
@@ -231,10 +231,10 @@ pub fn[Msg, R] progress_ring(
 pub fn[Msg, R] spinner(
   label~ : String = "",
   size~ : Int32 = 24,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-spinner",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   let ring = comp_canvas(
     size,
     size,
@@ -258,10 +258,10 @@ pub fn[Msg, R] stat_card(
   title : String,
   value_fn : () -> String,
   accent~ : UInt32? = None,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   let val_color = accent.unwrap_or(pal.label)
   comp_col(id~, class=part_class("card.root", extra="flex-1 w-auto gap-1"), children=[
     comp_text(

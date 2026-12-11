@@ -3,9 +3,10 @@ package "opraying/ui-kit/UiKit"
 
 import {
   "moonbitlang/core/json",
+  "opraying/tailwind/Tailwind",
   "opraying/tailwind/TailwindTokens",
   "opraying/ui-kit/UiKitBehaviors",
-  "opraying/ui-kit/UiKitRecipes",
+  "opraying/ui-kit/UiKitSkinCore",
   "opraying/ui-kit/UiKitSpec",
   "opraying/ui/Ui",
 }
@@ -37,20 +38,6 @@ pub const STATE_SELECTED : UInt32 = 8
 
 pub fn[Msg, R] accordion(ArrayView[AccordionItem[Msg, R]], design? : @TailwindTokens.DesignSystemSpec, on_toggle? : (String) -> Msg, on_toggle_cb? : (String) -> Unit, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn active_dark() -> Bool
-
-pub fn active_dark_peek() -> Bool
-
-pub fn active_design_system() -> @TailwindTokens.DesignSystemSpec
-
-pub fn active_design_system_peek() -> @TailwindTokens.DesignSystemSpec
-
-pub fn active_part_class(String, extra? : String, design? : @TailwindTokens.DesignSystemSpec?) -> String
-
-pub fn active_window_active() -> Bool
-
-pub fn active_window_active_peek() -> Bool
-
 pub fn all_canonical_actions() -> Array[String]
 
 pub fn all_component_specs() -> Array[@UiKitSpec.ComponentSpec]
@@ -73,15 +60,23 @@ pub fn[Msg, R] combobox(ArrayView[(String, String)], query? : String, selected? 
 
 pub fn[Msg, R] command_palette(ArrayView[MenuItemSpec], open~ : Bool, query? : String, highlighted? : String, placeholder? : String, design? : @TailwindTokens.DesignSystemSpec, on_query? : (String) -> Msg, on_select? : (String) -> Msg, on_dismiss? : Msg, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn compile_part(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> @Tailwind.CompiledClassList
+
 pub fn component_catalog_json() -> @json.Json
 
 pub fn core_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
 pub fn[Msg, R] data_table(ArrayView[DataTableColumn], ArrayView[DataTableRow], selected_id? : String, selected_ids? : Array[String], sort_column? : String, sort_dir? : String, design? : @TailwindTokens.DesignSystemSpec, on_sort? : (String) -> Msg, on_sort_cb? : (String) -> Unit, on_select_row? : (String) -> Msg, on_select_row_cb? : (String) -> Unit, col_testid_prefix? : String, row_testid_prefix? : String, row_height? : Double, viewport_height? : Double, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn default_design() -> @TailwindTokens.DesignSystemSpec
+
+pub fn default_skin() -> @UiKitSkinCore.Skin
+
 pub fn[Msg, R] dialog(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, phase? : @UiKitBehaviors.PresencePhase, title? : String, design? : @TailwindTokens.DesignSystemSpec, close_on_backdrop? : Bool, on_dismiss? : Msg, on_dismiss_cb? : () -> Unit, on_escape_cb? : () -> Unit, extra_class? : String, backdrop_extra_class? : String, panel_testid? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] empty_state(title~ : String, detail? : String, icon? : @Ui.ViewNode[Msg, R], action? : @Ui.ViewNode[Msg, R], design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, title_extra_class? : String, detail_extra_class? : String, testid? : String, title_testid? : String, detail_testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn family_palette(@TailwindTokens.SemanticFamily) -> @UiKitSkinCore.SkinPalette
 
 pub fn[Msg, R] field(@Ui.ViewNode[Msg, R], label? : String, hint? : String, error? : String, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -90,20 +85,6 @@ pub fn find_component_spec(String) -> @UiKitSpec.ComponentSpec?
 pub fn[Msg, R] input(value? : String, placeholder? : String, input_type? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Msg, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] kbd(String, design? : @TailwindTokens.DesignSystemSpec, label_class? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn kit_all_presets() -> Array[@UiKitRecipes.KitPreset]
-
-pub fn kit_default_palette() -> @UiKitRecipes.SemanticPalette
-
-pub fn kit_default_parts() -> Map[String, String]
-
-pub fn kit_design_system(@UiKitRecipes.KitPreset) -> @TailwindTokens.DesignSystemSpec
-
-pub fn kit_design_system_by_name(String) -> @TailwindTokens.DesignSystemSpec
-
-pub fn kit_eightbit_parts() -> Map[String, String]
-
-pub fn kit_shadcn_parts() -> Map[String, String]
 
 pub fn[Msg, R] menu(ArrayView[MenuItemSpec], open? : Bool, highlighted? : String, subtitles? : Map[String, String], design? : @TailwindTokens.DesignSystemSpec, on_select? : (String) -> Msg, on_select_cb? : (String) -> Unit, extra_class? : String, item_extra_class? : String, item_testid_prefix? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -119,6 +100,8 @@ pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Dou
 
 pub fn[Msg, R] pagination(page~ : Int32, total_pages~ : Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, design? : @TailwindTokens.DesignSystemSpec, on_page? : (Int32) -> Msg, on_page_cb? : (Int32) -> Unit, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn palette_from_tokens(@TailwindTokens.DesignSystemSpec) -> @UiKitSkinCore.SkinPalette
+
 pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
 
 pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
@@ -129,9 +112,7 @@ pub fn[Msg, R] progress(value? : Double, indeterminate? : Bool, label? : String,
 
 pub fn[Msg, R] radio_group(ArrayView[(String, String)], value~ : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_change? : (String) -> Msg, on_change_cb? : (String) -> Unit, item_testid_prefix? : String, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn reset_active_theme() -> Unit
-
-pub fn resolve_kit_palette(@UiKitRecipes.SemanticPalette?) -> @UiKitRecipes.SemanticPalette
+pub fn resolve_palette(@UiKitSkinCore.SemanticPalette?) -> @UiKitSkinCore.SemanticPalette
 
 pub fn[Msg, R] select(ArrayView[(String, String)], value? : String, placeholder? : String, open? : Bool, highlighted? : String, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, on_toggle_cb? : () -> Unit, on_select? : (String) -> Msg, on_select_cb? : (String) -> Unit, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -140,12 +121,6 @@ pub fn[Msg, R] select_panel(ArrayView[(String, String)], value? : String, select
 pub fn[Msg, R] select_trigger(label~ : String, has_value? : Bool, open? : Bool, design? : @TailwindTokens.DesignSystemSpec, disabled? : Bool, on_toggle? : Msg, on_toggle_cb? : () -> Unit, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] separator(vertical? : Bool, design? : @TailwindTokens.DesignSystemSpec, extra_class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn set_active_dark(Bool) -> Unit
-
-pub fn set_active_design_system(@TailwindTokens.DesignSystemSpec) -> Unit
-
-pub fn set_active_window_active(Bool) -> Unit
 
 pub fn[Msg, R] sheet(ArrayView[@Ui.ViewNode[Msg, R]], open~ : Bool, side? : String, phase? : @UiKitBehaviors.PresencePhase, design? : @TailwindTokens.DesignSystemSpec, close_on_backdrop? : Bool, on_dismiss? : Msg, on_dismiss_cb? : () -> Unit, extra_class? : String, backdrop_extra_class? : String, panel_testid? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -179,7 +154,7 @@ pub fn version() -> String
 
 pub fn widget_component_specs() -> Array[@UiKitSpec.ComponentSpec]
 
-pub fn with_kit_parts(@TailwindTokens.DesignSystemSpec) -> @TailwindTokens.DesignSystemSpec
+pub fn with_base_parts(@TailwindTokens.DesignSystemSpec) -> @TailwindTokens.DesignSystemSpec
 
 // Errors
 
@@ -287,8 +262,6 @@ pub using @UiKitBehaviors {type KeyStroke}
 
 pub using @UiKitBehaviors {type KeyWhen}
 
-pub using @UiKitRecipes {type KitPreset}
-
 pub using @UiKitBehaviors {type MenuAimState}
 
 pub using @UiKitSpec {type NativeControlSpec}
@@ -349,9 +322,13 @@ pub using @UiKitBehaviors {type SegmentEditor}
 
 pub using @UiKitBehaviors {type SelectState}
 
-pub using @UiKitRecipes {type SemanticPalette}
+pub using @UiKitSkinCore {type SemanticPalette}
 
 pub using @UiKitBehaviors {type SidebarShellState}
+
+pub using @UiKitSkinCore {type Skin}
+
+pub using @UiKitSkinCore {type SkinPalette}
 
 pub using @UiKitBehaviors {type SliderAxis}
 

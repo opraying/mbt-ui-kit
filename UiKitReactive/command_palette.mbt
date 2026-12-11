@@ -7,7 +7,7 @@ pub fn[Msg, R] command_palette(
   state : @UiKitBehaviors.CommandPaletteState,
   open : @Reactive.Signal[Bool],
   on_execute~ : ((@UiKitBehaviors.CommandItem) -> Unit)? = None,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   placeholder~ : String = "Type a command or search...",
   id~ : String = "kit-command-palette",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -56,7 +56,7 @@ pub fn[Msg, R] command_palette(
                 open=true,
                 highlighted=highlighted_id,
                 subtitles~,
-                design=@UiKitRecipes.active_design_system(),
+                design=@UiKitSkinCore.default_design(),
                 on_select_cb=fn(cmd_id) {
                   match by_id.get(cmd_id) {
                     Some(it) => {
@@ -134,7 +134,7 @@ pub fn[Msg, R] shortcut_sheet(
   open : @Reactive.Signal[Bool],
   entries : Array[ShortcutEntry],
   title~ : String = "Keyboard Shortcuts",
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-shortcut-sheet",
 ) -> @Ui.ViewNode[Msg, R] {
   modal_dialog(open, title~, id~, body=fn() {

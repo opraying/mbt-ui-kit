@@ -19,7 +19,7 @@ pub fn[Msg, R] avatar_group(
   items : Array[AvatarItem],
   max_visible~ : Int32 = 3,
   size~ : Double = 32.0,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-avatar-group",
 ) -> @Ui.ViewNode[Msg, R] {
   let limit = if max_visible < 1 { 1 } else { max_visible }
@@ -194,7 +194,7 @@ pub fn MenubarMenu::new(
 pub fn[Msg, R] menubar(
   menus : Array[MenubarMenu],
   active_menu~ : @Reactive.Signal[String]? = None,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-menubar",
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette

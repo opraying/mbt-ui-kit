@@ -9,10 +9,10 @@ pub fn[Msg, R] math_formula_view(
   font_size~ : Double = 16.0,
   display~ : Bool = true,
   color~ : UInt32? = None,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let ast = @richtext.parse_tex_math(tex)
   let mbox = @richtext.layout_math(ast, font_size~, display~)
   let c_hex = color.unwrap_or(pal.label)
@@ -59,7 +59,7 @@ pub fn rich_selected_markdown(
 ///|
 fn[Msg, R] rich_inline_walk(
   items : Array[@richtext.RichInline],
-  pal : @recipes.SemanticPalette,
+  pal : @skin.SemanticPalette,
   out : Array[@Ui.ViewNode[Msg, R]],
   base_cls : String,
   bold : Bool,
@@ -113,7 +113,7 @@ fn[Msg, R] rich_inline_walk(
 ///|
 fn[Msg, R] rich_inline_nodes(
   inlines : Array[@richtext.RichInline],
-  pal : @recipes.SemanticPalette,
+  pal : @skin.SemanticPalette,
   base_cls~ : String = "text-sm",
 ) -> Array[@Ui.ViewNode[Msg, R]] {
   let out : Array[@Ui.ViewNode[Msg, R]] = []
@@ -124,7 +124,7 @@ fn[Msg, R] rich_inline_nodes(
 ///|
 fn[Msg, R] rich_inline_line(
   inlines : Array[@richtext.RichInline],
-  pal : @recipes.SemanticPalette,
+  pal : @skin.SemanticPalette,
   base_cls~ : String = "text-sm",
 ) -> @Ui.ViewNode[Msg, R] {
   let spans = rich_inline_nodes(inlines, pal, base_cls~)
@@ -138,10 +138,10 @@ fn[Msg, R] rich_inline_line(
 /// Structured rich-text reader built over `@richtext.RichDoc::from_markdown`.
 pub fn[Msg, R] rich_text_view(
   source : String,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-rich-text",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let doc = @richtext.RichDoc::from_markdown(source)
   let children : Array[@Ui.ViewNode[Msg, R]] = []
   for blk in doc.blocks {
@@ -254,12 +254,12 @@ pub fn[Msg, R] rich_editor_view(
   on_change : (String) -> Unit,
   on_undo~ : (() -> Unit)? = None,
   on_redo~ : (() -> Unit)? = None,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-rich-editor",
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = on_undo
   let _ = on_redo
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let ctrl = @editor.RichEditorController::from_markdown(
     value,
     viewport_width=420.0,
@@ -364,35 +364,20 @@ pub fn[Msg, R] diff_view(
   old_source : String,
   new_source : String,
   context_lines~ : Int32 = 3,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
+  dark~ : Bool = false,
   id~ : String = "kit-diff-view",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let model = @editor.DiffModel::compute(old_source, new_source, context_lines~)
   let urows = model.unified_rows()
   let row_nodes : Array[@Ui.ViewNode[Msg, R]] = []
   for r in urows {
     let (prefix, bg_hex, fg_hex) = match r.kind {
       @editor.Added =>
-        (
-          "+",
-          if @recipes.active_dark() {
-            0x064e3bU
-          } else {
-            0xdcfce7U
-          },
-          pal.success,
-        )
+        ("+", if dark { 0x064e3bU } else { 0xdcfce7U }, pal.success)
       @editor.Deleted =>
-        (
-          "-",
-          if @recipes.active_dark() {
-            0x7f1d1dU
-          } else {
-            0xfee2e2U
-          },
-          pal.danger,
-        )
+        ("-", if dark { 0x7f1d1dU } else { 0xfee2e2U }, pal.danger)
       @editor.HunkHeader => (" ", pal.raised, pal.accent)
       @editor.Equal | @editor.Spacer => (" ", pal.canvas, pal.label)
     }

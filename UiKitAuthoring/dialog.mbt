@@ -139,7 +139,7 @@ fn dialog_setup(
   )
   fn(_h, env2, _props) {
     let p = props_of()
-    let design = env2.design.get()
+    let design = env2.design()
     let is_open = p.open.unwrap_or(internal).get()
     ignore(phase_rev.get())
     ignore(
@@ -154,8 +154,8 @@ fn dialog_setup(
     } else {
       let state = presence.data_state()
       let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
-      let panel_cls = @recipes.part_class(design, "dialog.panel")
-      let backdrop_cls = @recipes.part_class(design, "dialog.backdrop")
+      let panel_cls = @skin.part_class(design, "dialog.panel")
+      let backdrop_cls = @skin.part_class(design, "dialog.backdrop")
       let mut panel_b = slot_el(
         "ui:vstack",
         "dialog-panel",

@@ -320,7 +320,7 @@ pub fn[Msg, R] modal_dialog(
       @UiKit.dialog(
         [header_row, body()],
         open=true,
-        design=@UiKitRecipes.active_design_system(),
+        design=@UiKitSkinCore.default_design(),
         close_on_backdrop=true,
         on_dismiss_cb=close_cb,
         on_escape_cb=close_cb,
@@ -348,7 +348,7 @@ pub fn[Msg, R] toast_banner(
       reactive_dyn(key="toast-body-" + id, fn() {
         @UiKit.toast(
           title=message(),
-          design=@UiKitRecipes.active_design_system(),
+          design=@UiKitSkinCore.default_design(),
           action=kit_button(
             "Dismiss",
             size=Sm,
@@ -375,7 +375,7 @@ pub fn[Msg, R] popover(
   align~ : OverlayAlign = Start,
   offset~ : Double = 6.0,
   match_anchor_width~ : Bool = false,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-popover",
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette
@@ -389,7 +389,7 @@ pub fn[Msg, R] popover(
         let panel = @UiKit.popover(
           [content()],
           open=true,
-          design=@UiKitRecipes.active_design_system(),
+          design=@UiKitSkinCore.default_design(),
           testid?=tid,
         )
         build_overlay_box(
@@ -414,10 +414,10 @@ pub fn[Msg, R] hover_card(
   title~ : String,
   description~ : String,
   placement~ : OverlaySide = Bottom,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-hover-card",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   popover(open, trigger~, placement~, palette=Some(pal), id~, content=fn() {
     comp_col(class="w-60 gap-1", children=[
       comp_text(title, class="text-[12px] font-bold text-foreground"),
@@ -433,7 +433,7 @@ pub fn[Msg, R] tooltip(
   open~ : @Reactive.Signal[Bool]? = None,
   group~ : @UiKitBehaviors.TooltipGroup? = None,
   placement~ : OverlaySide = Top,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-tooltip",
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette
@@ -464,7 +464,7 @@ pub fn[Msg, R] tooltip(
           let panel = @UiKit.tooltip(
             text,
             open=true,
-            design=@UiKitRecipes.active_design_system(),
+            design=@UiKitSkinCore.default_design(),
             testid?=tid,
           )
           build_overlay_box(
@@ -624,7 +624,7 @@ pub fn[Msg, R] menu_popup(
   trigger~ : @Ui.ViewNode[Msg, R],
   items~ : Array[MenuEntry],
   placement~ : OverlaySide = Bottom,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-menu",
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette
@@ -654,7 +654,7 @@ pub fn[Msg, R] context_menu(
   anchor_rect~ : () -> OverlayRect?,
   items~ : Array[MenuEntry],
   target~ : @Ui.ViewNode[Msg, R],
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-context-menu",
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette

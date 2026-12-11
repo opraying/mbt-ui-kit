@@ -11,8 +11,8 @@ test "generate_agent_skill_md covers all 33 specs and host tags" {
 
 ///|
 test "generate_ts_recipe_pack emits valid TS preset export" {
-  let ts = @UiKitCodegen.generate_ts_recipe_pack(Cartridge)
-  assert_true(ts.contains("PRESET_NAME = \"cartridge\""))
+  let ts = @UiKitCodegen.generate_ts_recipe_pack(@skins.cartridge())
+  assert_true(ts.contains("SKIN_NAME = \"@ui-kit/cartridge\""))
   assert_true(ts.contains("DESIGN_SYSTEM = {"))
   assert_true(ts.contains("button.root.primary.md"))
 }

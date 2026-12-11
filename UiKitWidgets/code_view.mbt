@@ -120,10 +120,10 @@ pub fn[Msg, R] code_view(
   line_height~ : Double = 20.0,
   viewport_height~ : Double = 320.0,
   highlight_line~ : Int32? = None,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-code-view",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let raw_lines : Array[String] = []
   for part in source.split("\n") {
     raw_lines.push(part.to_owned())

@@ -6,7 +6,7 @@
 ///|
 pub fn[Msg, R] otp_input(
   state : @UiKitBehaviors.OtpState,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_complete~ : ((String) -> Unit)? = None,
   id~ : String = "kit-otp",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -70,7 +70,7 @@ pub fn[Msg, R] stepper_control(
   max~ : Int32 = 100,
   step~ : Int32 = 1,
   label~ : String = "",
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((Int32) -> Unit)? = None,
   id~ : String = "kit-stepper",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -134,7 +134,7 @@ pub fn[Msg, R] select_dropdown(
   options : Array[@UiKitBehaviors.SelectOption],
   selected : @Reactive.Signal[String],
   placeholder~ : String = "Select...",
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   open~ : @Reactive.Signal[Bool]? = None,
   on_change~ : ((String) -> Unit)? = None,
   id~ : String = "kit-select",
@@ -154,7 +154,7 @@ pub fn[Msg, R] select_dropdown(
     reactive_dyn(key="select-dyn-" + id, fn() {
       let cur = selected.get()
       let is_open = open_sig.get()
-      let ds = @UiKitRecipes.active_design_system()
+      let ds = @UiKitSkinCore.default_design()
       let mut sel_label = ""
       for opt in options {
         if opt.value == cur {
@@ -221,7 +221,7 @@ pub fn[Msg, R] select_dropdown(
 pub fn[Msg, R] combobox(
   state : @UiKitBehaviors.ComboboxState,
   placeholder~ : String = "Search...",
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_select~ : ((String) -> Unit)? = None,
   id~ : String = "kit-combobox",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -311,7 +311,7 @@ pub fn[Msg, R] combobox(
               disabled_values~,
               show_check=true,
               panel_part_key="combobox.panel",
-              design=@UiKitRecipes.active_design_system(),
+              design=@UiKitSkinCore.default_design(),
               on_select_cb=fn(val) {
                 ignore(state.toggle_value(val))
                 ignore(open_sig.set(state.open))
@@ -350,11 +350,11 @@ pub fn[Msg, R] combobox(
 pub fn[Msg, R] token_field(
   state : @UiKitBehaviors.ComboboxState,
   placeholder~ : String = "Add token...",
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((Array[String]) -> Unit)? = None,
   id~ : String = "kit-token-field",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   reactive_scoped(key="token_field:" + id, fn() {
     let rev = owned_signal(0)
     let fire = fn() {
@@ -403,7 +403,7 @@ pub fn[Msg, R] token_field(
 pub fn[Msg, R] segmented_control(
   segments : Array[(String, String)],
   selected : @Reactive.Signal[String],
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((String) -> Unit)? = None,
   id~ : String = "kit-segmented",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -476,7 +476,7 @@ fn month_name(m : Int32) -> String {
 ///|
 pub fn[Msg, R] calendar_grid(
   selected : @Reactive.Signal[@UiKitBehaviors.CalDate],
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_select~ : ((@UiKitBehaviors.CalDate) -> Unit)? = None,
   id~ : String = "kit-calendar",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -605,11 +605,11 @@ pub fn[Msg, R] calendar_grid(
 ///|
 pub fn[Msg, R] date_picker(
   selected : @Reactive.Signal[@UiKitBehaviors.CalDate],
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((@UiKitBehaviors.CalDate) -> Unit)? = None,
   id~ : String = "kit-date-picker",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   reactive_scoped(key="date_picker:" + id, fn() {
     let open_sig = owned_signal(false)
     let trigger = comp_pressable(
@@ -663,7 +663,7 @@ pub fn[Msg, R] date_picker(
 pub fn[Msg, R] time_field(
   time : @Reactive.Signal[@UiKitBehaviors.TimeOfDay],
   use_24h~ : Bool = true,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((@UiKitBehaviors.TimeOfDay) -> Unit)? = None,
   id~ : String = "kit-time-field",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -764,7 +764,7 @@ pub fn[Msg, R] text_area(
   rows~ : Int32 = 4,
   max_length~ : Int32? = None,
   error_text~ : () -> String? = fn() { None },
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_input~ : ((String) -> Unit)? = None,
   id~ : String = "kit-textarea",
 ) -> @Ui.ViewNode[Msg, R] {

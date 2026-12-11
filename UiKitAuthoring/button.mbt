@@ -100,13 +100,13 @@ fn button_setup(
   registrar.register(button_agent_hooks(props_of))
   fn(_h, env2, _props) {
     let p = props_of()
-    let design = env2.design.get()
-    let root_cls = @recipes.part_class(
+    let design = env2.design()
+    let root_cls = @skin.part_class(
       design,
       "button.root.\{p.variant}.\{p.size}",
       extra=if p.disabled { "" } else { button_motion },
     )
-    let label_cls = @recipes.part_class(
+    let label_cls = @skin.part_class(
       design,
       button_label_key(p.variant, p.size),
     )

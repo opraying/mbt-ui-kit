@@ -141,10 +141,12 @@ fn make_panel(
 }
 
 ///|
-fn custom_design(name : String, track : String) -> @tw.DesignSystemSpec {
-  @recipes.kit_design_system(@recipes.KitPreset::Default).extend_spec(
-    name~,
-    parts_patch=Map([("switch.track", track)]),
+fn custom_design(name : String, track : String) -> @skin.Skin {
+  @skin.Skin::new(
+    name,
+    base=@tw.default_design_system(),
+    parts=Map([("switch.track", track)]),
+    palette=@skin.family_palette(@tw.SemanticFamily::Apple),
   )
 }
 
@@ -155,9 +157,9 @@ test "registry: builtin Switch registered once, duplicate and missing impl are R
   assert_eq(registry.specs().length(), 3)
   assert_true(registry.get("Switch").is_some())
   // Slot part keys resolve against the Default design (spec §3.6).
-  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let design = @skin.default_skin()
   for slot in registry.specs()[0].slots {
-    assert_true(!@recipes.part_class(design, slot.part_key).is_empty())
+    assert_true(!@skin.part_class(design.design(), slot.part_key).is_empty())
   }
   assert_eq(registry.add(switch_def()), Err(DuplicateName("Switch")))
   let env = KitEnv::new(design, registry, @spec.AgentRegistry::new())
@@ -188,7 +190,7 @@ test "binding policy: default plus per-name override, KitEnvRef physical Eq/Show
   let policy = BindingPolicy::styled().with_override("Switch", System)
   assert_eq(policy.binding_of("Switch"), System)
   assert_eq(policy.binding_of("Button"), Styled)
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let a = KitEnvRef::new(env)
   let b = KitEnvRef::new(env)
   assert_true(a == a)
@@ -201,7 +203,7 @@ test "binding policy: default plus per-name override, KitEnvRef physical Eq/Show
 async test "gate 1+2: click reaches app callback; controlled Signal swap retracks (old signal dead)" {
   let sig_a = @Reactive.Signal::new(false)
   let sig_b = @Reactive.Signal::new(true)
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model = app_model(KitEnvRef::new(env), sig_a, sig_b)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
@@ -229,7 +231,7 @@ async test "gate 1+2: click reaches app callback; controlled Signal swap retrack
 ///|
 async test "gate 2: uncontrolled internal state survives props updates; latest callback wins" {
   let sig = @Reactive.Signal::new(false)
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model = { ..app_model(KitEnvRef::new(env), sig, sig), controlled: false, }
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
@@ -259,14 +261,14 @@ async test "gate 2: uncontrolled internal state survives props updates; latest c
 ///|
 async test "gate 3: kit_env_share propagation — model env swap and design Signal mutation" {
   let sig = @Reactive.Signal::new(false)
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model = app_model(KitEnvRef::new(env), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   assert_false(root.html().contains("track-marker-dark"))
   // Design Signal mutation (same KitEnv object): effect re-render picks it up.
   ignore(
-    env.design.set(custom_design("authoring-test-dark", "track-marker-dark")),
+    env.skin.set(custom_design("authoring-test-dark", "track-marker-dark")),
   )
   root.settle()
   assert_true(root.html().contains("track-marker-dark"))
@@ -274,7 +276,7 @@ async test "gate 3: kit_env_share propagation — model env swap and design Sign
   // (Derived envs share the registry/host identity, as with_binding does.)
   let env2 = {
     ..env,
-    design: @Reactive.Signal::new_with(
+    skin: @Reactive.Signal::new_with(
       custom_design("authoring-test-light", "track-marker-light"),
       same=fn(a, b) { a.name == b.name },
     ),
@@ -302,7 +304,7 @@ async test "gate 3 (no settle): env swap retracks effect to new design Signal; a
   )
   let env_new = {
     ..env_old,
-    design: new_design,
+    skin: new_design,
     agents: @spec.AgentRegistry::new(),
   }
   root.send(AppMsg::SetEnv(KitEnvRef::new(env_new)))
@@ -315,7 +317,7 @@ async test "gate 3 (no settle): env swap retracks effect to new design Signal; a
   assert_eq(env_new.agents.snapshot().length(), 1)
   assert_eq(env_new.agents.snapshot()[0].id, id_before)
   // Mutating the OLD design Signal must have no effect on this instance.
-  ignore(env_old.design.set(custom_design("authoring-old2", "track-old2")))
+  ignore(env_old.skin.set(custom_design("authoring-old2", "track-old2")))
   assert_false(root.html().contains("track-old2"))
   assert_true(root.html().contains("track-new0"))
   // Mutating the NEW design Signal re-renders via the retracked effect.
@@ -415,7 +417,7 @@ async test "fresh-registry swap truly remounts: uncontrolled state reseeds (in-p
 async test "gate 3: subtree kit_env_share override shadows the root env" {
   let root_sig = @Reactive.Signal::new(false)
   let panel_sig = @Reactive.Signal::new(true)
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let panel_env = builtin_env(
     custom_design("authoring-panel", "track-marker-panel"),
   )
@@ -436,7 +438,7 @@ async test "gate 3: subtree kit_env_share override shadows the root env" {
 ///|
 async test "agent: snapshot present on first view, id without realization segment, unregistered on dispose" {
   let sig = @Reactive.Signal::new(false)
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model = app_model(KitEnvRef::new(env), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
@@ -492,7 +494,7 @@ fn make_two_switch_app(
 
 ///|
 async test "agent ids: two unkeyed Switches get distinct ids (#2 preserved); disposing one leaves the other registered" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model : TwoSwitchModel = {
     env_ref: KitEnvRef::new(env),
     show_second: true,
@@ -527,19 +529,34 @@ async test "agent ids: two unkeyed Switches get distinct ids (#2 preserved); dis
 }
 
 ///|
-test "missing env: diagnostic node instead of a crash" {
+test "no provider: the slot default (Default base env) renders styled; empty provider is a diagnostic" {
   let sig = @Reactive.Signal::new(false)
   let model = app_model(KitEnvRef::empty(), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model, share=false), ())
   let html = root.html()
-  assert_true(html.contains("data-kit-diagnostic"))
-  assert_true(html.contains("no KitEnv provided"))
+  assert_false(html.contains("data-kit-diagnostic"))
+  let track = @skin.part_class(@skin.default_design(), "switch.track")
+  assert_true(html.contains(track.split(" ").next().unwrap().to_owned()))
   root.dispose()
+  // The default env is built lazily once and shared.
+  assert_true(
+    physical_equal(
+      @UiKitAuthoring.default_kit_env(),
+      @UiKitAuthoring.default_kit_env(),
+    ),
+  )
+  // A provider bound to an empty ref is an app bug: explicit diagnostic.
+  let model2 = app_model(KitEnvRef::empty(), sig, sig)
+  let root2 = @UiTesting.mount_test_root(make_app_comp(model2), ())
+  let html2 = root2.html()
+  assert_true(html2.contains("data-kit-diagnostic"))
+  assert_true(html2.contains("present but empty"))
+  root2.dispose()
 }
 
 ///|
 async test "gate 4: Switch snapshot identical across Styled/System bindings; element layer differs; agent act drives on_change" {
-  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let design = @skin.default_skin()
   // --- Styled binding ---
   let sig_s = @Reactive.Signal::new(false)
   let env_s = builtin_env(design)
@@ -774,7 +791,7 @@ fn make_dialog_app(
 
 ///|
 async test "gate 5: Dialog content slot survives multiple parent re-renders; latest on_emit wins; nested component + agent close work" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model : DialogTestModel = {
     env_ref: KitEnvRef::new(env),
     open_sig: @Reactive.Signal::new(true),
@@ -863,7 +880,7 @@ fn make_nested_switch_app(
 
 ///|
 async test "agent ids: Dialog-content Switch and outer Switch are distinct, host-nested, no realization segment anywhere (I3)" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model : NestedModel = {
     env_ref: KitEnvRef::new(env),
     open_sig: @Reactive.Signal::new(true),
@@ -959,7 +976,7 @@ fn make_wrap_probe_app(
 
 ///|
 async test "agent ids (I4): non-kit Wrap keyed x|System vs x keep distinct Switch ids; disposing the plain wrap keeps the others" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let model : WrapProbeModel = {
     env_ref: KitEnvRef::new(env),
     wrap: make_wrap_probe(),
@@ -1020,9 +1037,7 @@ async test "agent ids (I4): non-kit Wrap keyed x|System vs x keep distinct Switc
 ///|
 async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly one Switch agent at each step, act works" {
   let sig = @Reactive.Signal::new(false)
-  let env_styled0 = builtin_env(
-    @recipes.kit_design_system(@recipes.KitPreset::Default),
-  )
+  let env_styled0 = builtin_env(@skin.default_skin())
   let env_system = match env_styled0.with_binding("Switch", System) {
     Ok(e) => e
     Err(_) => abort("expected Ok binding Switch to System")
@@ -1137,7 +1152,7 @@ fn per_render_button(
 
 ///|
 async test "gate 5: per-render components inside Dialog content deliver across parent re-renders with a stable content_key" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let open = @Reactive.Signal::new(true)
   let inits = Ref(0)
   let scoped_builds = Ref(0)
@@ -1259,7 +1274,7 @@ test "P1 naming rules: bare names reserved for built-ins, third parties namespac
 
 ///|
 test "P1 KitEnv::validate checks bindings and slot part keys against the design" {
-  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let design = @skin.default_skin()
   let env = @UiKitAuthoring.builtin_env(design)
   assert_true(env.validate() is Ok(_))
   // A misspelt part key is caught at env validation, not rendered unstyled.
@@ -1340,7 +1355,7 @@ fn button_app(
 
 ///|
 async test "P2 Button pilot: Styled press via click and agent share one channel; props update keeps the instance" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   assert_true(env.validate() is Ok(_))
   let model : ButtonAppModel = {
     env_ref: KitEnvRef::new(env),
@@ -1382,7 +1397,7 @@ async test "P2 Button pilot: Styled press via click and agent share one channel;
 
 ///|
 async test "P2 Button pilot: System binding emits ui:button with the same snapshot" {
-  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let design = @skin.default_skin()
   let env_s = builtin_env(design)
   let env_m = match builtin_env(design).with_binding("Button", System) {
     Ok(e) => e
@@ -1451,7 +1466,7 @@ fn presence_app(
 
 ///|
 async test "P2 Dialog Presence: animated enter/exit phases advance on transition end" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let open = @Reactive.Signal::new(false)
   let root = @UiTesting.mount_test_root(
     presence_app({ env_ref: KitEnvRef::new(env), open, animated: true, }),
@@ -1491,7 +1506,7 @@ async test "P2 Dialog Presence: animated enter/exit phases advance on transition
 
 ///|
 async test "P2 Dialog Presence: non-animated edges are immediate" {
-  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let env = builtin_env(@skin.default_skin())
   let open = @Reactive.Signal::new(false)
   let root = @UiTesting.mount_test_root(
     presence_app({ env_ref: KitEnvRef::new(env), open, animated: false, }),
@@ -1528,7 +1543,7 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
       None => fail("missing built-in " + name)
     }
   }
-  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let design = @skin.default_skin()
   let env = KitEnv::new(
     design,
     reg,
@@ -1543,4 +1558,31 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     binding=BindingPolicy::system().with_override("Dialog", Styled),
   )
   assert_true(ok.validate() is Ok(_))
+}
+
+///|
+test "P2.5: registry slot part keys are in the SkinCore required list" {
+  for s in @UiKitAuthoring.builtin_registry().specs() {
+    for slot in s.slots {
+      if !@skin.is_required_part_key(slot.part_key) {
+        fail(s.js_name + "." + slot.name + "=" + slot.part_key)
+      }
+    }
+  }
+}
+
+///|
+async test "P2.5: a minimal app constructs at most the Default skin (no ambient, no unused skins)" {
+  let skins_before = @skin.skins_constructed_count()
+  let designs_before = @skin.designs_composed_count()
+  let sig = @Reactive.Signal::new(false)
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env), sig, sig)
+  let root = @UiTesting.mount_test_root(make_app_comp(model), ())
+  root.settle()
+  assert_true(root.html().contains("data-slot"))
+  root.dispose()
+  // Default is built once per process and cached; nothing else is built.
+  assert_true(@skin.skins_constructed_count() - skins_before <= 1)
+  assert_true(@skin.designs_composed_count() - designs_before <= 1)
 }

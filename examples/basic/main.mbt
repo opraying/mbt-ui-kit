@@ -137,7 +137,7 @@ fn build_demo_page(
         [
           { id: "1", cells: ["UiKitBehaviors", "L0", "23 primitives"], },
           { id: "2", cells: ["UiKitSpec", "L1", "26 specs + AgentBridge"], },
-          { id: "3", cells: ["UiKitRecipes", "L3", "8 presets"], },
+          { id: "3", cells: ["UiKitSkinBuiltin", "L3", "8 skins"], },
           { id: "4", cells: ["UiKit", "L4", "34 components"], },
         ],
         selected_id="4",
@@ -167,7 +167,7 @@ fn build_demo_page(
 
 ///|
 fn main {
-  let design = @kit.kit_design_system(AppleHig)
+  let design = @skins.apple_hig().design()
   let page = build_demo_page(design)
   let sheet = @tw.TailwindSheet::new(design~)
   let body = StringBuilder()

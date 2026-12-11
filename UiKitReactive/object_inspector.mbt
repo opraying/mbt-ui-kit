@@ -30,7 +30,7 @@ pub fn value_kind_tone(kind : @UiKitBehaviors.ValueKind) -> CodeTone {
 /// Resolve a display color for a `CodeTone` against `palette`.
 pub fn code_tone_color(
   tone : CodeTone,
-  pal : @UiKitRecipes.SemanticPalette,
+  pal : @UiKitSkinCore.SemanticPalette,
 ) -> UInt32 {
   match tone {
     Keyword => pal.accent
@@ -54,10 +54,10 @@ pub fn[Msg, R] object_inspector(
   hide_root~ : Bool = false,
   on_copy_path~ : (String) -> Unit = fn(_) { () },
   on_load_lazy~ : (String) -> Unit = fn(_) { () },
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "kit-object-inspector",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = resolve_kit_palette(palette)
+  let pal = resolve_palette(palette)
   let list_node = reactive_dyn(key="obj-insp-" + id, fn() {
     let exp_map : Map[String, Bool] = Map([])
     for p in expanded.get() {

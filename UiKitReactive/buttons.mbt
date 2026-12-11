@@ -1,6 +1,6 @@
 ///|
 /// Portable semantic buttons, badges, chips, and avatars (`holt/ui/components`)
-/// delegating rendering directly to `@UiKit` + `@UiKitRecipes` over `@Ui.ViewNode[Msg, R]`.
+/// delegating rendering directly to `@UiKit` + `@UiKitSkinCore` over `@Ui.ViewNode[Msg, R]`.
 
 ///|
 #derive(Eq)
@@ -65,7 +65,7 @@ pub fn[Msg, R] kit_button(
   let press_cb = if disabled { None } else { on_click }
   @UiKit.button(
     label,
-    design=@UiKitRecipes.active_design_system(),
+    design=@UiKitSkinCore.default_design(),
     variant=vkey,
     size=skey,
     disabled~,
@@ -86,7 +86,7 @@ pub fn[Msg, R] badge(
   let tid = if id.is_empty() { None } else { Some(id) }
   @UiKit.badge(
     label,
-    design=@UiKitRecipes.active_design_system(),
+    design=@UiKitSkinCore.default_design(),
     tone=tkey,
     label_class=part_class("badge.label.\{tkey}"),
     extra_class="shrink-0",
@@ -130,7 +130,7 @@ pub fn[Msg, R] avatar(
   initials : String,
   size~ : Double = 36.0,
   bg~ : UInt32? = None,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let label = if initials == "" { "?" } else { initials }
@@ -140,7 +140,7 @@ pub fn[Msg, R] avatar(
       let tid = if id.is_empty() { None } else { Some(id) }
       @UiKit.avatar(
         label,
-        design=@UiKitRecipes.active_design_system(),
+        design=@UiKitSkinCore.default_design(),
         extra_class="w-[\{sz}px] h-[\{sz}px] shrink-0",
         testid?=tid,
       )

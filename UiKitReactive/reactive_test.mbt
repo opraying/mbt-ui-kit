@@ -1,16 +1,6 @@
 ///|
-test "UiKitReactive ambient theme + core/pro components construct cleanly" {
-  @UiKitRecipes.reset_active_theme()
-  let ds_sig = @UiKitRecipes.active_design_system()
-  assert_eq(ds_sig.name, "@ui-kit/default")
-  assert_false(@UiKitRecipes.active_dark())
-
-  @UiKitRecipes.set_active_design_system(
-    @UiKitRecipes.kit_design_system(Material3),
-  )
-  @UiKitRecipes.set_active_dark(true)
-  assert_eq(@UiKitRecipes.active_design_system().name, "@ui-kit/material3")
-  assert_true(@UiKitRecipes.active_dark())
+test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
+  assert_eq(@UiKitSkinCore.default_design().name, "@ui-kit/default")
 
   let chk = @UiKitReactive.owned_signal(true)
   let tab = @UiKitReactive.owned_signal(0)
@@ -93,7 +83,6 @@ test "UiKitReactive ambient theme + core/pro components construct cleanly" {
   for n in [dt, cp, grid_view, insp, tg] {
     let _ = n.to_vnode()
   }
-  @UiKitRecipes.reset_active_theme()
 }
 
 ///|
@@ -118,7 +107,6 @@ fn collect_classes_rec(vnode : @Ui.VNode[Unit], out : Array[String]) -> Unit {
 
 ///|
 test "UiKitReactive avatar, progress_bar, and checkbox emit semantic tokens without legacy aliases" {
-  @UiKitRecipes.reset_active_theme()
   let chk = @UiKitReactive.owned_signal(true)
   let av : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.avatar("MK", id="av")
   let pb : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.progress_bar(
@@ -168,7 +156,6 @@ fn collect_rendered_attrs_rec(
 
 ///|
 test "UiKitReactive converged controls delegate to @UiKit with data-slot and lift/press tokens" {
-  @UiKitRecipes.reset_active_theme()
   let clicked = Ref(0)
   let chk = @UiKitReactive.owned_signal(true)
   let sw = @UiKitReactive.owned_signal(false)
@@ -285,7 +272,6 @@ fn count_empty_labels_rec(node : @Ui.RenderedNode) -> Int32 {
 
 ///|
 test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero empty labels" {
-  @UiKitRecipes.reset_active_theme()
   let pop_open = @UiKitReactive.owned_signal(true)
   let tip_open = @UiKitReactive.owned_signal(true)
   let toast_open = @UiKitReactive.owned_signal(true)
@@ -378,7 +364,6 @@ test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero 
 
 ///|
 test "UiKitReactive Batch 3 combobox, command_palette, and empty_state delegate to @UiKit with zero empty labels" {
-  @UiKitRecipes.reset_active_theme()
   let combo_state = @UiKitBehaviors.ComboboxState::new(
     [
       @UiKitBehaviors.SelectOption::new("alpha", "Alpha"),

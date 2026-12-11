@@ -8,66 +8,66 @@ import {
   "opraying/ui-kit/UiKitEditor",
   "opraying/ui-kit/UiKitIcons",
   "opraying/ui-kit/UiKitReactive",
-  "opraying/ui-kit/UiKitRecipes",
   "opraying/ui-kit/UiKitRichtext",
   "opraying/ui-kit/UiKitRichtextKernel",
+  "opraying/ui-kit/UiKitSkinCore",
   "opraying/ui/Ui",
 }
 
 // Values
 pub const MAX_FRAME_WINDOW : Int32 = 300
 
-pub fn[Msg, R] area_chart(Array[Double], Array[Double], width? : Double, height? : Double, curve? : @UiKitChart.CurveKind, max_points? : Int32, tone? : SeriesTone, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] area_chart(Array[Double], Array[Double], width? : Double, height? : Double, curve? : @UiKitChart.CurveKind, max_points? : Int32, tone? : SeriesTone, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] band_bar_chart(Array[(String, Double, SeriesTone)], width? : Double, height? : Double, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] band_bar_chart(Array[(String, Double, SeriesTone)], width? : Double, height? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] bar_chart(Array[Double?], max_val? : Double?, height? : Double, slots? : Int32, tone? : SeriesTone, log_scale? : Bool, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] bar_chart(Array[Double?], max_val? : Double?, height? : Double, slots? : Int32, tone? : SeriesTone, log_scale? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn bar_heights(Array[Double?], Double, max_val? : Double?, log_scale? : Bool, min_bar? : Double) -> Array[Double]
 
 pub fn clamp_frame_window(Int32, FrameWindow) -> FrameWindow
 
-pub fn[Msg, R] code_view(String, language? : String, line_height? : Double, viewport_height? : Double, highlight_line? : Int32?, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] code_view(String, language? : String, line_height? : Double, viewport_height? : Double, highlight_line? : Int32?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn compute_rich_viewport_metrics(@UiKitEditor.RichEditorController, Double, Double, overscan? : Double) -> RichEditorViewportMetrics
 
-pub fn[Msg, R] diff_view(String, String, context_lines? : Int32, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] diff_view(String, String, context_lines? : Int32, palette? : @UiKitSkinCore.SemanticPalette?, dark? : Bool, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] drawing_batch_canvas(Bytes, Double, Double, class? : String, extra_props? : Array[(String, String)], on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn frame_scale(Array[FrameBar], FrameWindow, budget? : Double) -> Double
 
-pub fn[Msg, R] frame_timeline(Array[FrameBar], Array[SeriesTone], FrameWindow, budget? : Double, selected_index? : Int32?, on_pick? : ((Int32) -> Unit)?, height? : Double, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] frame_timeline(Array[FrameBar], Array[SeriesTone], FrameWindow, budget? : Double, selected_index? : Int32?, on_pick? : ((Int32) -> Unit)?, height? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn highlight_code_lines(Array[String], language? : String, budget_ms? : Double) -> Array[Array[CodeToken]]
 
-pub fn[Msg, R] icon_by_name(String, size? : Double, color? : UInt32?, fallback? : @UiKitIcons.IconId, prefer_native_symbol? : Bool, palette? : @UiKitRecipes.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] icon_by_name(String, size? : Double, color? : UInt32?, fallback? : @UiKitIcons.IconId, prefer_native_symbol? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] icon_view(@UiKitIcons.IconId, size? : Double, color? : UInt32?, stroke_width? : Double, prefer_native_symbol? : Bool, palette? : @UiKitRecipes.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] icon_view(@UiKitIcons.IconId, size? : Double, color? : UInt32?, stroke_width? : Double, prefer_native_symbol? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] line_chart(Array[Double], Array[Double], width? : Double, height? : Double, curve? : @UiKitChart.CurveKind, max_points? : Int32, tone? : SeriesTone, stroke_width? : Double, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] line_chart(Array[Double], Array[Double], width? : Double, height? : Double, curve? : @UiKitChart.CurveKind, max_points? : Int32, tone? : SeriesTone, stroke_width? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] markdown_document(String, streaming? : Bool, cjk_spacing? : Bool, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] math_formula_view(String, font_size? : Double, display? : Bool, color? : UInt32?, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] math_formula_view(String, font_size? : Double, display? : Bool, color? : UInt32?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] metric_card(String, () -> String, detail? : String, tone? : SeriesTone, palette? : @UiKitRecipes.SemanticPalette?, on_press? : (() -> Unit)?, selected? : Bool, children? : Array[@Ui.ViewNode[Msg, R]], id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] metric_card(String, () -> String, detail? : String, tone? : SeriesTone, palette? : @UiKitSkinCore.SemanticPalette?, on_press? : (() -> Unit)?, selected? : Bool, children? : Array[@Ui.ViewNode[Msg, R]], id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn pan_frame_window(Int32, FrameWindow, Int32) -> FrameWindow
 
-pub fn[Msg, R] pie_chart(Array[(String, Double, SeriesTone)], size? : Double, inner_ratio? : Double, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] pie_chart(Array[(String, Double, SeriesTone)], size? : Double, inner_ratio? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] rich_editor_view(String, (String) -> Unit, on_undo? : (() -> Unit)?, on_redo? : (() -> Unit)?, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] rich_editor_view(String, (String) -> Unit, on_undo? : (() -> Unit)?, on_redo? : (() -> Unit)?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] rich_editor_viewport(@UiKitEditor.RichEditorController, scroll_top? : @Reactive.Signal[Double]?, viewport_width? : Double, viewport_height? : Double, on_change? : ((String) -> Unit)?, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] rich_editor_viewport(@UiKitEditor.RichEditorController, scroll_top? : @Reactive.Signal[Double]?, viewport_width? : Double, viewport_height? : Double, on_change? : ((String) -> Unit)?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn rich_selected_markdown(String, @UiKitRichtext.ReportedSelection, format? : @UiKitRichtext.TextSelectionFormat) -> String
 
-pub fn[Msg, R] rich_text_view(String, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] rich_text_view(String, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn segment_weights(Array[Double], max_val? : Double?, min_share? : Double) -> (Array[Double], Double)
 
-pub fn[Msg, R] stacked_bar(Array[StackedSegment], max_val? : Double?, legend? : Bool, palette? : @UiKitRecipes.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] stacked_bar(Array[StackedSegment], max_val? : Double?, legend? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tokenize_code_line(String) -> Array[CodeToken]
 

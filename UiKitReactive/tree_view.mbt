@@ -8,7 +8,7 @@ pub fn[T, Msg, R] tree_view(
   selected_id : @Reactive.Signal[String?],
   expanded_ids~ : @Reactive.Signal[Array[String]]? = None,
   query~ : () -> String = fn() { "" },
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_select~ : ((@UiKitBehaviors.TreeFlatRow[T]) -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -59,7 +59,7 @@ pub fn[T, Msg, R] tree_view(
         rows[:],
         selected_id=selected_id.get().unwrap_or(""),
         disabled_ids~,
-        design=@UiKitRecipes.active_design_system(),
+        design=@UiKitSkinCore.default_design(),
         row_testid_prefix=if id != "" { "\{id}-node-" } else { "" },
         on_toggle_cb=fn(rid) { toggle_expand(rid) },
         on_select_cb=fn(rid) {

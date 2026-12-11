@@ -15,7 +15,7 @@ pub fn[Msg, R] checkbox(
     @UiKit.checkbox(
       checked=cur,
       label~,
-      design=@UiKitRecipes.active_design_system(),
+      design=@UiKitSkinCore.default_design(),
       on_toggle_cb=fn() {
         let next = !checked.peek()
         ignore(checked.set(next))
@@ -48,7 +48,7 @@ pub fn[Msg, R] switch_control(
       children=[
         @UiKit.switch_toggle(
           checked=cur,
-          design=@UiKitRecipes.active_design_system(),
+          design=@UiKitSkinCore.default_design(),
           label~,
           on_toggle_cb=fn() {
             let next = !on.peek()
@@ -73,7 +73,7 @@ pub fn[Msg, R] slider_bar(
   min~ : Double = 0.0,
   max~ : Double = 100.0,
   step~ : Double = 10.0,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((Double) -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -138,7 +138,7 @@ pub fn[Msg, R] tabs_bar(
     @UiKit.tabs(
       tabs[:],
       active=active_key,
-      design=@UiKitRecipes.active_design_system(),
+      design=@UiKitSkinCore.default_design(),
       on_select_cb=fn(key) {
         for i in 0..<tabs.length() {
           if tabs[i].0 == key {
@@ -177,7 +177,7 @@ pub fn[Msg, R] accordion_item(
           },
         },
       ],
-      design=@UiKitRecipes.active_design_system(),
+      design=@UiKitSkinCore.default_design(),
       on_toggle_cb=fn(_) { ignore(open.set(!open.peek())) },
       extra_class="w-full",
       testid?=tid,
@@ -204,7 +204,7 @@ pub fn[Msg, R] radio_group(
     @UiKit.radio_group(
       options[:],
       value=selected.get(),
-      design=@UiKitRecipes.active_design_system(),
+      design=@UiKitSkinCore.default_design(),
       on_change_cb=fn(val) {
         ignore(selected.set(val))
         match on_change {

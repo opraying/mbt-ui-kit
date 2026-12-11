@@ -60,7 +60,7 @@ pub fn[Msg, R] toggle_group(
   selected : @Reactive.Signal[Array[String]],
   multiple~ : Bool = false,
   disabled~ : Bool = false,
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((Array[String]) -> Unit)? = None,
   class~ : String = "",
   id~ : String = "kit-toggle-group",
@@ -93,7 +93,7 @@ pub fn[Msg, R] toggle_group(
       active="",
       selected_ids=cur[:],
       disabled_ids=disabled_ids[:],
-      design=@UiKitRecipes.active_design_system(),
+      design=@UiKitSkinCore.default_design(),
       disabled~,
       on_toggle_cb=fn(item_id) {
         if !disabled && !disabled_ids.contains(item_id) {

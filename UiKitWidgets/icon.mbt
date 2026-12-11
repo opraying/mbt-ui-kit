@@ -39,11 +39,11 @@ pub fn[Msg, R] icon_view(
   color~ : UInt32? = None,
   stroke_width~ : Double = 1.75,
   prefer_native_symbol~ : Bool = false,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   on_click~ : (() -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let c_hex = color.unwrap_or(pal.label)
   let spec = @icons.icon_view_spec(
     icon,
@@ -76,7 +76,7 @@ pub fn[Msg, R] icon_by_name(
   color~ : UInt32? = None,
   fallback~ : @icons.IconId = @icons.Info,
   prefer_native_symbol~ : Bool = false,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   on_click~ : (() -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {

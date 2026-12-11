@@ -108,7 +108,7 @@ pub fn BindingPolicy::with_override(
 /// `registry` and `agents` are structural and change only by deriving a new
 /// `KitEnv` (stored in the application model of the providing component).
 pub(all) struct KitEnv {
-  design : @Reactive.Signal[@tw.DesignSystemSpec]
+  skin : @Reactive.Signal[@skin.Skin]
   dark : @Reactive.Signal[Bool]
   window_active : @Reactive.Signal[Bool]
   binding : BindingPolicy
@@ -118,10 +118,11 @@ pub(all) struct KitEnv {
 
 ///|
 /// Build a `KitEnv` from plain values, allocating fresh unowned signals for
-/// `design` / `dark` / `window_active` (design equality is by spec name, so
-/// re-setting the same-named skin does not notify).
+/// `skin` / `dark` / `window_active` (skin equality is by skin name, so
+/// re-setting the same-named skin does not notify). These three signals are
+/// the only theme source: there is no ambient/global theme (§3.7 v2).
 pub fn KitEnv::new(
-  design : @tw.DesignSystemSpec,
+  skin : @skin.Skin,
   registry : ComponentRegistry,
   agents : @spec.AgentRegistry,
   dark~ : Bool = false,
@@ -129,15 +130,32 @@ pub fn KitEnv::new(
   binding~ : BindingPolicy = BindingPolicy::styled(),
 ) -> KitEnv {
   {
-    design: @Reactive.Signal::new_with(design, same=fn(a, b) {
-      a.name == b.name
-    }),
+    skin: @Reactive.Signal::new_with(skin, same=fn(a, b) { a.name == b.name }),
     dark: @Reactive.Signal::new(dark),
     window_active: @Reactive.Signal::new(window_active),
     binding,
     registry,
     agents,
   }
+}
+
+///|
+/// The composed design system of the current skin (tracked read).
+pub fn KitEnv::design(self : KitEnv) -> @tw.DesignSystemSpec {
+  self.skin.get().design()
+}
+
+///|
+/// The composed design system of the current skin (untracked read).
+pub fn KitEnv::design_peek(self : KitEnv) -> @tw.DesignSystemSpec {
+  self.skin.peek().design()
+}
+
+///|
+/// The current skin's semantic palette for the current appearance
+/// (tracked read of `skin` and `dark`).
+pub fn KitEnv::palette(self : KitEnv) -> @skin.SemanticPalette {
+  self.skin.get().palette_for(self.dark.get())
 }
 
 ///|
@@ -190,10 +208,10 @@ pub fn KitEnv::validate_bindings(self : KitEnv) -> Result[Unit, RegisterError] {
 /// here with `UnknownPartKey("<Component>.<slot>=<key>")` instead of
 /// rendering silently unstyled. Pure check; reads the design untracked.
 pub fn KitEnv::validate_parts(self : KitEnv) -> Result[Unit, RegisterError] {
-  let design = self.design.peek()
+  let design = self.design_peek()
   for entry in self.registry.entries() {
     for slot in entry.spec.slots {
-      if @recipes.part_class(design, slot.part_key).is_empty() {
+      if @skin.part_class(design, slot.part_key).is_empty() {
         return Err(
           UnknownPartKey(
             entry.spec.js_name + "." + slot.name + "=" + slot.part_key,

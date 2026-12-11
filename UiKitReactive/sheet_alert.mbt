@@ -95,7 +95,7 @@ pub fn[Msg, R] sheet_panel(
         ],
         open=true,
         side=side_name,
-        design=@UiKitRecipes.active_design_system(),
+        design=@UiKitSkinCore.default_design(),
         close_on_backdrop~,
         on_dismiss_cb=close_cb,
         extra_class=sheet_panel_layout(side),

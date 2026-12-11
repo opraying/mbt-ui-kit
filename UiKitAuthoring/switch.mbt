@@ -157,14 +157,14 @@ fn switch_setup(
   registrar.register(switch_agent_hooks(props_of, internal))
   fn(_h, env2, _props) {
     let p = props_of()
-    let design = env2.design.get()
+    let design = env2.design()
     let effective = p.checked.unwrap_or(internal)
     let cur = effective.get()
     let state = if cur { "checked" } else { "unchecked" }
     let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
-    let track_cls = @recipes.part_class(design, "switch.track") +
+    let track_cls = @skin.part_class(design, "switch.track") +
       (if cur { " justify-end" } else { " justify-start" })
-    let thumb_cls = @recipes.part_class(design, "switch.thumb")
+    let thumb_cls = @skin.part_class(design, "switch.thumb")
     let mut b = slot_el(
       "ui:row_button",
       "switch-track",
@@ -285,9 +285,28 @@ pub fn builtin_registry() -> ComponentRegistry {
 }
 
 ///|
+let default_kit_env_cache : Ref[KitEnv?] = Ref(None)
+
+///|
+/// The slot-default env (§3.7 v2 "slot default = SkinCore Default base
+/// env"): `builtin_env(@skin.default_skin())`, built lazily on the first
+/// unprovided mount and shared afterwards. Apps that bind `kit_env_share`
+/// never construct it.
+pub fn default_kit_env() -> KitEnv {
+  match default_kit_env_cache.val {
+    Some(e) => e
+    None => {
+      let e = builtin_env(@skin.default_skin())
+      default_kit_env_cache.val = Some(e)
+      e
+    }
+  }
+}
+
+///|
 /// A `KitEnv` over `builtin_registry()` with fresh signals/agent registry.
-pub fn builtin_env(design : @tw.DesignSystemSpec) -> KitEnv {
-  KitEnv::new(design, builtin_registry(), @spec.AgentRegistry::new())
+pub fn builtin_env(skin : @skin.Skin) -> KitEnv {
+  KitEnv::new(skin, builtin_registry(), @spec.AgentRegistry::new())
 }
 
 ///|

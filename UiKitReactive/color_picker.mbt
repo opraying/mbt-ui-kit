@@ -9,7 +9,7 @@ pub fn[Msg, R] color_picker(
     0xef4444U, 0xf59e0bU, 0x10b981U, 0x3b82f6U, 0x6366f1U, 0xec4899U, 0xf8fafcU,
     0x0f172aU,
   ],
-  palette~ : @UiKitRecipes.SemanticPalette? = None,
+  palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((UInt32) -> Unit)? = None,
   id~ : String = "kit-color-picker",
 ) -> @Ui.ViewNode[Msg, R] {

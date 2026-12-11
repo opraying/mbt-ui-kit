@@ -123,7 +123,7 @@ pub fn compute_rich_viewport_metrics(
 fn[Msg, R] render_span_node(
   span : RichSpanRun,
   heading_level : Int32,
-  pal : @recipes.SemanticPalette,
+  pal : @skin.SemanticPalette,
 ) -> @Ui.ViewNode[Msg, R] {
   let base_cls = match heading_level {
     1 => "text-xl"
@@ -163,10 +163,10 @@ pub fn[Msg, R] rich_editor_viewport(
   viewport_width~ : Double = 640.0,
   viewport_height~ : Double = 280.0,
   on_change~ : ((String) -> Unit)? = None,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-rich-editor-viewport",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   controller.set_viewport_width(viewport_width)
   @UiKitReactive.reactive_scoped(key="rich_editor_viewport:" + id, fn() {
     let rev_sig = @UiKitReactive.owned_signal(controller.revision)

@@ -1,7 +1,7 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.7.9")
-  let ds = @UiKit.kit_design_system(AppleHig)
+  assert_eq(@UiKit.version(), "0.7.10")
+  let ds = @skins.apple_hig().design()
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
     design=ds,
@@ -29,7 +29,7 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
 
   let sw : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.switch_toggle(
     checked=true,
-    design=@UiKit.kit_design_system(Cartridge),
+    design=@skins.cartridge().design(),
     label="Dark Mode",
     on_toggle="toggle",
   )
@@ -97,7 +97,7 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
   let tab_strip : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.tabs(
     [("tokens", "Tokens"), ("gallery", "Gallery")],
     active="gallery",
-    design=@UiKit.kit_design_system(Material3),
+    design=@skins.material3().design(),
     on_select=fn(id) { id },
   )
   match tab_strip.to_vnode() {
@@ -118,7 +118,7 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
     @UiKit.component_catalog_json().stringify().contains("\"Dialog\""),
   )
 
-  let ds = @UiKit.kit_design_system(WinUI3)
+  let ds = @skins.winui3().design()
   let fld : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.field(
     @UiKit.input(value="hello", placeholder="Type…", design=ds, on_input=fn(
       s,
@@ -215,7 +215,7 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
     value="dark",
     open=true,
     highlighted="light",
-    design=@UiKit.kit_design_system(Tokyo90s),
+    design=@skins.tokyo90s().design(),
     on_select=fn(v) { v },
   )
   match sel.to_vnode() {
@@ -246,7 +246,7 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
 
 ///|
 test "UiKit Tier 3 workbench components render cleanly" {
-  let ds = @UiKit.kit_design_system(Material3)
+  let ds = @skins.material3().design()
   let tbl : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.data_table(
     [{ id: "name", label: "Name", }],
     [{ id: "r1", cells: ["Button"], }],
@@ -297,7 +297,7 @@ test "UiKit Tier 3 workbench components render cleanly" {
 
 ///|
 test "UiKit 0.4.2 toggle_group fill and select chevron" {
-  let ds = @UiKit.kit_design_system(Default)
+  let ds = @skins.default_skin().design()
   let tg : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.toggle_group(
     [("light", "Light"), ("dark", "Dark")],
     active="light",
@@ -346,7 +346,7 @@ test "UiKit 0.4.2 toggle_group fill and select chevron" {
 
 ///|
 test "UiKit 0.4.11 signature button/badge/glass recipes and testid/trailing forwarding" {
-  let ds = @UiKit.kit_design_system(Tokyo90s)
+  let ds = @skins.tokyo90s().design()
   let icon_btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "+",
     design=ds,

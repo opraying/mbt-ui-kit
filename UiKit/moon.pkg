@@ -4,7 +4,11 @@ import {
   "opraying/ui/Ui" @ui,
   "opraying/ui-kit/UiKitBehaviors" @behaviors,
   "opraying/ui-kit/UiKitSpec" @spec,
-  "opraying/ui-kit/UiKitRecipes" @recipes,
+  "opraying/ui-kit/UiKitSkinCore" @skin,
 }
+
+import {
+  "opraying/ui-kit/UiKitSkinBuiltin" @skins,
+} for "test"
 
 supported_targets = "native+js"

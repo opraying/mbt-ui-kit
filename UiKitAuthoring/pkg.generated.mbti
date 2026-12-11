@@ -7,12 +7,13 @@ import {
   "moonbitlang/core/ref",
   "opraying/reactive/Reactive",
   "opraying/tailwind/TailwindTokens",
+  "opraying/ui-kit/UiKitSkinCore",
   "opraying/ui-kit/UiKitSpec",
   "opraying/ui/Ui",
 }
 
 // Values
-pub fn builtin_env(@TailwindTokens.DesignSystemSpec) -> KitEnv
+pub fn builtin_env(@UiKitSkinCore.Skin) -> KitEnv
 
 pub fn builtin_registry() -> ComponentRegistry
 
@@ -27,6 +28,8 @@ pub fn component_fn_name(String) -> (String, String)
 pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+pub fn default_kit_env() -> KitEnv
 
 pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
 
@@ -138,7 +141,7 @@ pub fn ImplSet::has(Self, Realization) -> Bool
 pub fn ImplSet::make(((KitEnv, () -> @Ui.Dyn, AgentRegistrar) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @ref.Ref[AgentHooks?]))?, ((KitEnv, () -> @Ui.Dyn, AgentRegistrar) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @ref.Ref[AgentHooks?]))?) -> Self
 
 pub(all) struct KitEnv {
-  design : @Reactive.Signal[@TailwindTokens.DesignSystemSpec]
+  skin : @Reactive.Signal[@UiKitSkinCore.Skin]
   dark : @Reactive.Signal[Bool]
   window_active : @Reactive.Signal[Bool]
   binding : BindingPolicy
@@ -146,7 +149,10 @@ pub(all) struct KitEnv {
   agents : @UiKitSpec.AgentRegistry
 }
 pub fn KitEnv::binding_of(Self, String) -> Realization
-pub fn KitEnv::new(@TailwindTokens.DesignSystemSpec, ComponentRegistry, @UiKitSpec.AgentRegistry, dark? : Bool, window_active? : Bool, binding? : BindingPolicy) -> Self
+pub fn KitEnv::design(Self) -> @TailwindTokens.DesignSystemSpec
+pub fn KitEnv::design_peek(Self) -> @TailwindTokens.DesignSystemSpec
+pub fn KitEnv::new(@UiKitSkinCore.Skin, ComponentRegistry, @UiKitSpec.AgentRegistry, dark? : Bool, window_active? : Bool, binding? : BindingPolicy) -> Self
+pub fn KitEnv::palette(Self) -> @UiKitSkinCore.SemanticPalette
 pub fn KitEnv::validate(Self) -> Result[Unit, RegisterError]
 pub fn KitEnv::validate_bindings(Self) -> Result[Unit, RegisterError]
 pub fn KitEnv::validate_parts(Self) -> Result[Unit, RegisterError]

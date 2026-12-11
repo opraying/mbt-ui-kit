@@ -6,7 +6,7 @@ import {
   "opraying/reactive/Reactive",
   "opraying/tailwind/TailwindTokens" @tw,
   "opraying/ui-kit/UiKitSpec" @spec,
-  "opraying/ui-kit/UiKitRecipes" @recipes,
+  "opraying/ui-kit/UiKitSkinCore" @skin,
   "opraying/ui-kit/UiKitBehaviors" @behaviors,
 }
 

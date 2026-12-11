@@ -14,10 +14,7 @@ pub(all) enum SeriesTone {
 }
 
 ///|
-fn series_tone_color(
-  tone : SeriesTone,
-  pal : @recipes.SemanticPalette,
-) -> UInt32 {
+fn series_tone_color(tone : SeriesTone, pal : @skin.SemanticPalette) -> UInt32 {
   match tone {
     SeriesAccent => pal.accent
     SeriesSuccess => pal.success
@@ -34,13 +31,13 @@ pub fn[Msg, R] metric_card(
   value : () -> String,
   detail~ : String = "",
   tone~ : SeriesTone = SeriesAccent,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   on_press~ : (() -> Unit)? = None,
   selected~ : Bool = false,
   children~ : Array[@Ui.ViewNode[Msg, R]] = [],
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let body : Array[@Ui.ViewNode[Msg, R]] = [
     @UiKitReactive.comp_row(class="w-full items-center justify-between gap-2", children=[
       @UiKitReactive.comp_text(
@@ -118,10 +115,10 @@ pub fn[Msg, R] bar_chart(
   slots~ : Int32 = 0,
   tone~ : SeriesTone = SeriesAccent,
   log_scale~ : Bool = false,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-bar-chart",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let padded : Array[Double?] = []
   if values.length() < slots {
     for _ in 0..<(slots - values.length()) {
@@ -214,10 +211,10 @@ pub fn[Msg, R] stacked_bar(
   segments : Array[StackedSegment],
   max_val~ : Double? = None,
   legend~ : Bool = true,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-stacked-bar",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let (weights, rest) = segment_weights(
     segments.map(fn(s) { s.value }),
     max_val~,
@@ -364,10 +361,10 @@ pub fn[Msg, R] frame_timeline(
   selected_index~ : Int32? = None,
   on_pick~ : ((Int32) -> Unit)? = None,
   height~ : Double = 120.0,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-frame-timeline",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let view = clamp_frame_window(frames.length(), window)
   let scale = frame_scale(frames, view, budget~)
   let px_of = fn(ms : Double) -> Double {
@@ -434,10 +431,10 @@ pub fn[Msg, R] line_chart(
   max_points~ : Int32 = 200,
   tone~ : SeriesTone = SeriesAccent,
   stroke_width~ : Double = 2.0,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-line-chart",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let (dxs, dys) = if xs.length() > max_points && max_points >= 3 {
     @chart.downsample_lttb(xs, ys, max_points)
   } else {
@@ -520,10 +517,10 @@ pub fn[Msg, R] area_chart(
   curve~ : @chart.CurveKind = @chart.Monotone,
   max_points~ : Int32 = 200,
   tone~ : SeriesTone = SeriesAccent,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-area-chart",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let (dxs, dys) = if xs.length() > max_points && max_points >= 3 {
     @chart.downsample_lttb(xs, ys, max_points)
   } else {
@@ -599,10 +596,10 @@ pub fn[Msg, R] band_bar_chart(
   bars : Array[(String, Double, SeriesTone)],
   width~ : Double = 320.0,
   height~ : Double = 150.0,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-band-bar-chart",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let labels : Array[String] = []
   let vals : Array[Double] = []
   let data : Array[@chart.BarDatum] = []
@@ -657,10 +654,10 @@ pub fn[Msg, R] pie_chart(
   slices : Array[(String, Double, SeriesTone)],
   size~ : Double = 140.0,
   inner_ratio~ : Double = 0.55,
-  palette~ : @recipes.SemanticPalette? = None,
+  palette~ : @skin.SemanticPalette? = None,
   id~ : String = "kit-pie-chart",
 ) -> @Ui.ViewNode[Msg, R] {
-  let pal = @recipes.resolve_kit_palette(palette)
+  let pal = @skin.resolve_palette(palette)
   let values : Array[Double] = []
   let colors : Array[@color.Color] = []
   let legend : Array[@Ui.ViewNode[Msg, R]] = []

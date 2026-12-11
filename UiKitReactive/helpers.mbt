@@ -1,6 +1,11 @@
 ///|
 /// Shared helpers for `holt/ui/components`: palette/recipe delegation over
-/// `@UiKitRecipes` + `@theme`, `@Ui.ViewNode[Msg, R]` builders, and `@Reactive` bridges.
+/// `@UiKitSkinCore`, `@Ui.ViewNode[Msg, R]` builders, and `@Reactive` bridges.
+///
+/// Transitional (P2.5 → P3/P4c): these stateless helpers no longer read an
+/// ambient theme. Without an explicit `design` / `palette` they render the
+/// Default base skin; themed rendering comes from `KitEnv` once each
+/// component is an authoring entry.
 
 ///|
 pub using @UiKitBehaviors {
@@ -16,21 +21,21 @@ pub using @UiKitBehaviors {
 pub type AnchorRect = @UiKitBehaviors.OverlayRect
 
 ///|
-pub using @UiKitRecipes {
-  type SemanticPalette,
-  kit_default_palette,
-  resolve_kit_palette,
-}
+pub using @UiKitSkinCore {type SemanticPalette, resolve_palette}
 
 ///|
-/// Resolve a part class string from the active (or specified) `DesignSystemSpec`,
-/// delegating recipe lookup and conflict-merging to `@UiKitRecipes.active_part_class`.
+/// Resolve a part class string from `design` (Default base skin when
+/// `None`), conflict-merging `extra` via `@UiKitSkinCore.part_class`.
 pub fn part_class(
   key : String,
   extra~ : String = "",
   design~ : @TailwindTokens.DesignSystemSpec? = None,
 ) -> String {
-  @UiKitRecipes.active_part_class(key, extra~, design~)
+  let spec = match design {
+    Some(s) => s
+    None => @UiKitSkinCore.default_design()
+  }
+  @UiKitSkinCore.part_class(spec, key, extra~)
 }
 
 ///|
