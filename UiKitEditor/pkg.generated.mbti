@@ -9,6 +9,21 @@ import {
 }
 
 // Values
+pub fn compute_loupe(Double, Double, Double, Double, loupe_w? : Double, loupe_h? : Double, gap? : Double, margin? : Double) -> LoupeGeometry
+
+pub fn grapheme_boundaries(String) -> Array[Int32]
+
+pub fn grapheme_count(String) -> Int32
+
+pub fn next_grapheme_boundary(String, Int32) -> Int32
+
+pub fn prev_grapheme_boundary(String, Int32) -> Int32
+
+pub fn snap_to_grapheme(String, Int32, forward? : Bool) -> Int32
+
+pub fn undo_step_of(String, ctrl? : Bool, alt? : Bool, shift? : Bool, meta? : Bool, apple? : Bool) -> UndoStep?
+
+pub fn words_changed(String, String) -> TextEdit
 
 // Errors
 
@@ -166,6 +181,17 @@ pub(all) struct IncrLineLayout {
   text : String
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct LoupeGeometry {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+  sample_x : Double
+  sample_y : Double
+  flipped_below : Bool
+}
+
 pub(all) struct NodeViewCx {
   get_pos : () -> Int32?
   node : @UiKitRichtextKernel.Node
@@ -235,6 +261,25 @@ pub fn RichEditorController::split_block(Self, time? : Int64) -> Bool
 pub fn RichEditorController::surrounding_replacement_range(Self, before? : Int32, after? : Int32) -> (Int32, Int32, String)
 pub fn RichEditorController::toggle_mark(Self, String, attrs? : @UiKitRichtextKernel.Attrs, time? : Int64) -> Bool
 pub fn RichEditorController::undo(Self) -> Bool
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum SelectionHandle {
+  Start
+  End
+}
+
+pub struct SelectionHandleDrag {
+  mut active_val : SelectionHandle
+  mut start_val : Int32
+  mut end_val : Int32
+}
+pub fn SelectionHandleDrag::active(Self) -> SelectionHandle
+pub fn SelectionHandleDrag::begin(Self, SelectionHandle) -> Unit
+pub fn SelectionHandleDrag::drag_to(Self, String, Int32) -> (Int32, Int32, SelectionHandle)
+pub fn SelectionHandleDrag::end(Self) -> Int32
+pub fn SelectionHandleDrag::hit_test(Double, Double, Double, Double, Double, Double, radius? : Double) -> SelectionHandle?
+pub fn SelectionHandleDrag::new(Int32, Int32, active? : SelectionHandle) -> Self
+pub fn SelectionHandleDrag::start(Self) -> Int32
 
 pub(all) struct SelectionSet {
   mut ranges : Array[CursorRange]
@@ -309,9 +354,47 @@ pub(all) struct TextEdit {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum TypingKind {
+  InsertText
+  DeleteText
+  OtherEdit
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct UndoGroup {
   edits : Array[TextEdit]
   group_id : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UndoSnapshot {
+  text : String
+  cursor : Int32
+  anchor : Int32
+}
+pub fn UndoSnapshot::new(String, Int32, anchor? : Int32) -> Self
+
+pub struct UndoStack {
+  max_depth : Int32
+  typing_pause_ms : Double
+  max_run_graphemes : Int32
+  // private fields
+}
+pub fn UndoStack::break_coalescing(Self) -> Unit
+pub fn UndoStack::can_redo(Self) -> Bool
+pub fn UndoStack::can_undo(Self) -> Bool
+pub fn UndoStack::clear(Self) -> Unit
+pub fn UndoStack::new(max_depth? : Int32, typing_pause_ms? : Double, max_run_graphemes? : Int32) -> Self
+pub fn UndoStack::record(Self, UndoSnapshot, UndoSnapshot, TypingKind, Double) -> Unit
+pub fn UndoStack::redo(Self) -> UndoSnapshot?
+pub fn UndoStack::redo_count(Self) -> Int32
+pub fn UndoStack::undo(Self) -> UndoSnapshot?
+pub fn UndoStack::undo_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum UndoStep {
+  Undo
+  Redo
 }
 
 #derive(Eq, @debug.Debug)

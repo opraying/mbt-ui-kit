@@ -50,6 +50,8 @@ pub fn calendar_weeks(CalDate, Int32) -> Array[Array[CalDate]]
 
 pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
 
+pub fn claims_nav_edge_swipe(Double, Double, Double, edge_width? : Double, slop? : Double) -> Bool
+
 pub fn clamp_split_px(Double, Double, Double, Double, divider_px? : Double) -> Double
 
 pub fn collapse_threshold_px(Double, threshold? : Double?) -> Double
@@ -87,6 +89,10 @@ pub fn filter_emojis(Array[EmojiItem], EmojiCategory, String) -> Array[EmojiItem
 pub fn[T] filter_keep_ancestors(Array[TreeItem[T]], (TreeItem[T]) -> Bool) -> Map[String, Bool]
 
 pub fn filter_object_rows(Array[ObjectRow], String) -> Array[ObjectRow]
+
+pub fn format_chord(Array[(ShortcutMods, String)], apple? : Bool) -> String
+
+pub fn format_shortcut(ShortcutMods, String, apple? : Bool) -> String
 
 pub fn fuzzy_score(String, String) -> Int32?
 
@@ -156,6 +162,8 @@ pub fn parse_number(String) -> Double?
 
 pub fn place_overlay(anchor~ : OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : OverlaySide, align? : OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> OverlayPlacement
 
+pub fn platform_mods(ShortcutMods, apple? : Bool) -> ShortcutMods
+
 pub fn preview_value(ObjectValue, budget? : Int32) -> String
 
 pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
@@ -180,6 +188,8 @@ pub fn scrollbar_thumb_length(Double, Double, Double, Double) -> Double
 
 pub fn scrollbar_thumb_position(Double, Double, Double, Double) -> Double
 
+pub fn should_commit_pop(Double, Double) -> Bool
+
 pub fn should_snap_collapse(Double, Bool, Double) -> Bool
 
 pub fn solve_split_tree(SplitNode, x~ : Double, y~ : Double, w~ : Double, h~ : Double, divider_px? : Double) -> SplitSolution
@@ -195,6 +205,8 @@ pub fn stepper_press_prev(Double, Double, Double, Double) -> Double
 pub fn stepper_range(Double, Double, Double) -> NumericRange
 
 pub fn stepper_step_by(Double, Double, Double, Double, Double) -> Double
+
+pub fn swipe_rubber_band(Double) -> Double
 
 pub fn toast_should_dismiss(Double, Double, threshold? : Double) -> Bool
 
@@ -622,6 +634,20 @@ pub(all) enum DockPlacement {
 pub fn DockPlacement::name(Self) -> String
 pub fn DockPlacement::parse(String) -> Self
 
+pub struct DwellTracker {
+  delay_ms : Double
+  slop : Double
+  mut anchor_x : Double
+  mut anchor_y : Double
+  mut started_ms : Double?
+  mut triggered_val : Bool
+}
+pub fn DwellTracker::at(Self, Double, Double, Double) -> Bool
+pub fn DwellTracker::new(Double, Double) -> Self
+pub fn DwellTracker::off(Self) -> Unit
+pub fn DwellTracker::triggered(Self) -> Bool
+pub fn DwellTracker::waiting(Self) -> Bool
+
 #derive(Eq, @debug.Debug)
 pub(all) enum EmojiCategory {
   Smileys
@@ -638,6 +664,24 @@ pub(all) struct EmojiItem {
   keywords : Array[String]
 }
 pub fn EmojiItem::new(String, String, EmojiCategory, keywords? : Array[String]) -> Self
+
+pub struct ExclusiveAction {
+  mut busy : Bool
+  mut rev : Int32
+}
+pub fn ExclusiveAction::busy(Self) -> Bool
+pub fn ExclusiveAction::generation(Self) -> Int32
+pub fn ExclusiveAction::new() -> Self
+pub fn ExclusiveAction::reset(Self) -> Unit
+pub fn ExclusiveAction::run(Self) -> ExclusiveHandle?
+
+pub struct ExclusiveHandle {
+  owner : ExclusiveAction
+  rev : Int32
+}
+pub fn ExclusiveHandle::finish(Self) -> Bool
+pub fn ExclusiveHandle::finished(Self) -> Bool
+pub fn ExclusiveHandle::generation(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ExploreResult[S, M] {
@@ -771,6 +815,43 @@ pub(all) struct MenubarMenu {
   items : Array[MenuEntry]
 }
 pub fn MenubarMenu::new(String, String, Array[MenuEntry]) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct NavEntry[T] {
+  serial : Int32
+  route : T
+  parked : Bool
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum NavMode {
+  Idle
+  Pushing
+  Popping
+  Dragging
+  Cancelling
+}
+
+pub struct NavStackModel[T] {
+  entries : Array[NavEntry[T]]
+  mut next_serial : Int32
+  mut mode_val : NavMode
+  mut progress_val : Double
+}
+pub fn[T] NavStackModel::begin_drag(Self[T]) -> Bool
+pub fn[T] NavStackModel::begin_pop(Self[T]) -> Bool
+pub fn[T] NavStackModel::can_pop(Self[T]) -> Bool
+pub fn[T] NavStackModel::depth(Self[T]) -> Int32
+pub fn[T] NavStackModel::drag_progress(Self[T], Double) -> Double
+pub fn[T] NavStackModel::items(Self[T]) -> Array[NavEntry[T]]
+pub fn[T] NavStackModel::mode(Self[T]) -> NavMode
+pub fn[T] NavStackModel::new(T) -> Self[T]
+pub fn[T] NavStackModel::pop_immediate(Self[T]) -> NavEntry[T]?
+pub fn[T] NavStackModel::progress(Self[T]) -> Double
+pub fn[T] NavStackModel::push(Self[T], T, animate? : Bool) -> NavEntry[T]
+pub fn[T] NavStackModel::release_drag(Self[T], Double) -> Bool
+pub fn[T] NavStackModel::settle(Self[T]) -> NavEntry[T]?
+pub fn[T] NavStackModel::top(Self[T]) -> NavEntry[T]
 
 pub struct NumberInputModel {
   mut text : String
@@ -1233,6 +1314,15 @@ pub(all) struct ShortcutEntry {
 }
 pub fn ShortcutEntry::new(String, String, group? : String) -> Self
 
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct ShortcutMods {
+  ctrl : Bool
+  alt : Bool
+  shift : Bool
+  meta : Bool
+}
+pub fn ShortcutMods::new(ctrl? : Bool, alt? : Bool, shift? : Bool, meta? : Bool) -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) struct SidebarItem {
   id : String
@@ -1406,6 +1496,34 @@ pub fn StepperModel::increment(Self) -> Double?
 pub fn StepperModel::new(value? : Double, min? : Double, max? : Double, step? : Double, disabled? : Bool) -> Self
 pub fn StepperModel::range(Self) -> NumericRange
 pub fn StepperModel::step_by(Self, Double) -> Double?
+
+pub struct SwipeActions {
+  left_width : Double
+  right_width : Double
+  threshold : Double
+  velocity_threshold : Double
+  slop : Double
+  mut offset_val : Double
+  mut start_offset : Double
+  mut locked_axis : Int32
+  mut claim_sign : Int32
+  mut dragging_val : Bool
+  mut open_side_val : SwipeSide?
+}
+pub fn SwipeActions::close(Self) -> Unit
+pub fn SwipeActions::drag_step(Self, Double, Double) -> Bool
+pub fn SwipeActions::dragging(Self) -> Bool
+pub fn SwipeActions::end_drag(Self, vx? : Double) -> SwipeSide?
+pub fn SwipeActions::new(left_width? : Double, right_width? : Double, threshold? : Double, velocity_threshold? : Double, slop? : Double) -> Self
+pub fn SwipeActions::offset(Self) -> Double
+pub fn SwipeActions::open(Self, SwipeSide) -> Unit
+pub fn SwipeActions::open_side(Self) -> SwipeSide?
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum SwipeSide {
+  Left
+  Right
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TableAxis {
