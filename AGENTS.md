@@ -1,6 +1,6 @@
 # ui-kit (`mbt-ui-kit`)
 
-`opraying/ui-kit` (`0.5.2`, `native+js`, zero platform FFI) provides headless behaviors, component specs, the skin contract (UiKitSkinCore / UiKitSkinBuiltin / UiKitSkinTesting; no ambient theme globals), headless base primitives, and portable `UiKit` / `UiKitReactive` components. It depends only on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.9`, `opraying/fabric@0.5.19`, `opraying/reactive@0.1.4`, and `opraying/ui@0.5.3`.
+`opraying/ui-kit` (`0.7.14`, `native+js`, zero platform FFI) provides headless behaviors, component specs, the skin contract (`UiKitSkinCore` / `UiKitSkinBuiltin` / `UiKitSkinTesting`; no ambient theme globals), headless base primitives, and portable `UiKitComponents` / `UiKit` / `UiKitReactive` components. It depends on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.11`, `opraying/fabric@0.5.21`, `opraying/reactive@0.1.4`, `opraying/ui@0.5.8`, and (for peripheral system/widget/canvas packages only) `opraying/ui-host@0.1.24`.
 
 ## Layout
 
@@ -23,7 +23,7 @@
 
 ## Invariants
 
-- **Zero platform FFI & clean dependencies**: No `extern "C"` / `extern "js"`, no host SDK imports, and zero dependency on `opraying/ui-host`, `opraying/ui-native`, or `holt`. Both targets (`native` and `js`) must pass.
+- **Zero platform FFI & clean dependencies**: No `extern "C"` / `extern "js"`, no host SDK imports, and zero dependency on `opraying/ui-native` or `holt`. Core packages (`UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitAuthoring`, `UiKitComponents`, `UiKitBase`, `UiKit`, `UiKitReactive`) also stay strictly zero-`ui-host` (enforced by `scripts/check-core-imports.sh`), while peripheral packages (`UiKitSystem`, `UiKitMacos`..`UiKitWeb`, `UiKitWidgets`, `UiKitChart`, `UiKitIcons`, `UiKitRichtext`) may import `opraying/ui-host/{UiHostCore,UiCanvas}`. Both targets (`native` and `js`) must pass.
 - **Recipes & tokens stay semantic**: Part classes come from `opraying/tailwind@0.5.9` with semantic tokens (`text-foreground`, `bg-card`, `border-border`, `bg-primary`, `text-muted-foreground`) and valid `px` units (`[12px]`). Do not hardcode RGB in recipes or default-palette components.
 - **Token-driven Signature Style physics**: `UiKitSkinCore/base_parts.mbt` `btn_common` must never hardcode `active:scale-*` or `transition-all`; keep lift/press physics driven by tokens in `UiKit/lib.mbt`.
 - **Single-process checking & loop bans**: `./scripts/ci.sh` runs one native test pass and one js test pass. Do not loop `moon check` per package and do not delete `_build` first.

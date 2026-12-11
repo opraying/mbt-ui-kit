@@ -4,6 +4,9 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (0.7.14)
+- Bump `opraying/ui-host` dependency from `0.1.16` to `0.1.24` (aligned across `ui-host`/`ui-native`/`design-studio`); update `AGENTS.md` dependency boundary notes to match `scripts/check-core-imports.sh`.
+
 ### Added / Changed (P4c/P5 — 0.7.13)
 - `define_bag_component(..., command?)`: third-party entries supply their own agent-action interpreter (`BagCommandFn`); default `bag_command`.
 - Base part table covers every catalog slot part key (19 added: `breadcrumb.root/item/separator`, `pagination.button`, `empty_state.*`, `nav.*`, `icon.root`, `chart.root`, `math.root`, `richtext.root`, `markdown.root`); test: the required list contains every registry slot key and every builtin skin validates the full registry (P5 "required list = registry-derived").
