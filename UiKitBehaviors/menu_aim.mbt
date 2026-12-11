@@ -59,18 +59,20 @@ pub fn toward_submenu(panel : AimRect, from : AimPoint, to : AimPoint) -> Bool {
 ///|
 pub struct MenuAimState {
   mut last_point : AimPoint?
+  priv mut last_panel : AimRect?
   mut aim_until_ms : Double
   grace_ms : Double
 }
 
 ///|
 pub fn MenuAimState::new(grace_ms~ : Double = 300.0) -> MenuAimState {
-  { last_point: None, aim_until_ms: 0.0, grace_ms, }
+  { last_point: None, last_panel: None, aim_until_ms: 0.0, grace_ms, }
 }
 
 ///|
 pub fn MenuAimState::reset(self : MenuAimState) -> Unit {
   self.last_point = None
+  self.last_panel = None
   self.aim_until_ms = 0.0
 }
 
@@ -84,17 +86,33 @@ pub fn MenuAimState::should_hold(
   now_ms : Double,
 ) -> Bool {
   let held = match (self.last_point, submenu_panel) {
-    (Some(from), Some(panel)) =>
+    (Some(from), Some(panel)) => {
+      if self.last_panel != Some(panel) {
+        self.aim_until_ms = 0.0
+        self.last_panel = Some(panel)
+      }
       if toward_submenu(panel, from, to) {
         self.aim_until_ms = now_ms + self.grace_ms
         true
       } else {
         now_ms < self.aim_until_ms
       }
-    _ => false
+    }
+    (_, Some(panel)) => {
+      if self.last_panel != Some(panel) {
+        self.aim_until_ms = 0.0
+        self.last_panel = Some(panel)
+      }
+      false
+    }
+    (_, None) => {
+      self.last_panel = None
+      self.aim_until_ms = 0.0
+      false
+    }
   }
   self.last_point = Some(to)
-  if !held && now_ms >= self.aim_until_ms {
+  if submenu_panel is None || (!held && now_ms >= self.aim_until_ms) {
     self.aim_until_ms = 0.0
   }
   held

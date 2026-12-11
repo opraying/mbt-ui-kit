@@ -70,7 +70,7 @@ pub fn ComboboxState::new(
   multiple~ : Bool = false,
   query~ : String = "",
 ) -> ComboboxState {
-  {
+  let st : ComboboxState = {
     options: options.copy(),
     query,
     committed_query: query,
@@ -78,13 +78,40 @@ pub fn ComboboxState::new(
     selected: selected.copy(),
     multiple,
     open: false,
-    highlighted: 0,
+    highlighted: -1,
   }
+  st.highlighted = st.first_enabled_filtered()
+  st
+}
+
+///|
+fn ComboboxState::first_enabled_filtered(self : ComboboxState) -> Int32 {
+  let filtered = self.filtered_options()
+  for i in 0..<filtered.length() {
+    if !filtered[i].0.disabled {
+      return i
+    }
+  }
+  -1
+}
+
+///|
+fn ComboboxState::normalize_highlight(self : ComboboxState) -> Unit {
+  let filtered = self.filtered_options()
+  if self.highlighted >= 0 &&
+    self.highlighted < filtered.length() &&
+    !filtered[self.highlighted].0.disabled {
+    return
+  }
+  self.highlighted = self.first_enabled_filtered()
 }
 
 ///|
 pub fn ComboboxState::set_open(self : ComboboxState, open : Bool) -> Unit {
   self.open = open
+  if open {
+    self.normalize_highlight()
+  }
 }
 
 ///|
@@ -101,7 +128,7 @@ pub fn ComboboxState::composition_end(
   self.query = final_query
   self.committed_query = final_query
   self.open = true
-  self.highlighted = 0
+  self.highlighted = self.first_enabled_filtered()
 }
 
 ///|
@@ -112,7 +139,7 @@ pub fn ComboboxState::set_query(self : ComboboxState, next : String) -> Unit {
   if !self.composing {
     self.committed_query = next
     self.open = true
-    self.highlighted = 0
+    self.highlighted = self.first_enabled_filtered()
   }
 }
 
@@ -166,7 +193,8 @@ pub fn ComboboxState::move_highlight(
       return cur
     }
   }
-  self.highlighted
+  self.highlighted = -1
+  -1
 }
 
 ///|

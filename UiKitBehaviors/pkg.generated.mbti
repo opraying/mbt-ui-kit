@@ -666,6 +666,7 @@ pub struct MenuAimState {
   mut last_point : AimPoint?
   mut aim_until_ms : Double
   grace_ms : Double
+  // private fields
 }
 pub fn MenuAimState::new(grace_ms? : Double) -> Self
 pub fn MenuAimState::reset(Self) -> Unit
