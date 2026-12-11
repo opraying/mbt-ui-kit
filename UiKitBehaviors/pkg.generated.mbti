@@ -62,6 +62,10 @@ pub let date_presets_ts : String
 
 pub fn days_in_month(Int32, Int32) -> Int32
 
+pub fn[S : Eq + Hash, M, C : Eq + Hash] explore_bfs(initial~ : S, initial_pending? : Array[C], messages~ : (S) -> Array[M], step~ : (S, M) -> (S, Array[C]), settle~ : (S, C) -> Array[M], invariant~ : (S) -> String?, transition? : (S, M, S) -> String?, max_depth? : Int32, max_states? : Int32) -> ExploreResult[S, M]
+
+pub fn[S : Eq + Hash, M] explore_bfs_pure(initial~ : S, messages~ : (S) -> Array[M], step~ : (S, M) -> S, invariant~ : (S) -> String?, transition? : (S, M, S) -> String?, max_depth? : Int32, max_states? : Int32) -> ExploreResult[S, M]
+
 pub fn[T] filter_keep_ancestors(Array[TreeItem[T]], (TreeItem[T]) -> Bool) -> Map[String, Bool]
 
 pub fn filter_object_rows(Array[ObjectRow], String) -> Array[ObjectRow]
@@ -71,6 +75,8 @@ pub fn fuzzy_score(String, String) -> Int32?
 pub fn hsl_to_rgb(@Colors.Hsl) -> Rgb
 
 pub fn hsv_to_rgb(@Colors.Hsv) -> Rgb
+
+pub fn in_safe_triangle(AimRect, AimPoint, AimPoint, padding? : Double) -> Bool
 
 pub fn is_leap_year(Int32) -> Bool
 
@@ -554,11 +560,69 @@ pub fn DockPlacement::name(Self) -> String
 pub fn DockPlacement::parse(String) -> Self
 
 #derive(Eq, @debug.Debug)
+pub(all) enum ExploreResult[S, M] {
+  Passed(explored_states~ : Int32, closed~ : Bool)
+  Failed(reason~ : String, shortest_trace~ : Array[M], failing_state~ : S)
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct FocusItem {
+  id : String
+  focusable : Bool
+}
+pub fn FocusItem::new(String, focusable? : Bool) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct FocusRecovery {
+  active_id : String?
+  scopes : Array[FocusScope]
+  history : Array[String]
+  last_list : Array[String]
+  last_list_index : Int32?
+  root_fallback : String?
+}
+pub fn FocusRecovery::active_id(Self) -> String?
+pub fn FocusRecovery::focus(Self, String, list_ids? : Array[String]) -> Self
+pub fn FocusRecovery::history(Self) -> Array[String]
+pub fn FocusRecovery::invariants_ok(Self, Array[FocusItem]) -> String?
+pub fn FocusRecovery::new(initial_focus? : String, root_fallback? : String) -> Self
+pub fn FocusRecovery::pop_scope(Self, String, Array[FocusItem]) -> (Self, String?)
+pub fn FocusRecovery::push_scope(Self, String, initial_focus? : String, fallback? : String) -> Self
+pub fn FocusRecovery::reconcile(Self, Array[FocusItem]) -> (Self, String?)
+pub fn FocusRecovery::reconcile_list(Self, Array[FocusItem], available? : Array[FocusItem]) -> (Self, String?)
+pub fn FocusRecovery::scopes(Self) -> Array[FocusScope]
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct FocusScope {
+  scope_id : String
+  restore_to : String?
+  fallback : String?
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum HourCycle {
   H23
   H12
 }
 pub fn HourCycle::of_text(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct HoverIntent {
+  grace_ms : Double
+  dwell_ms : Double
+  padding : Double
+  // private fields
+}
+pub fn HoverIntent::active_id(Self) -> String?
+pub fn HoverIntent::is_holding(Self, Double) -> Bool
+pub fn HoverIntent::new(grace_ms? : Double, dwell_ms? : Double, padding? : Double) -> Self
+pub fn HoverIntent::on_enter(Self, String, AimPoint, Double, submenu_panel? : AimRect) -> String?
+pub fn HoverIntent::on_leave(Self, String, Double) -> String?
+pub fn HoverIntent::on_move(Self, AimPoint, Double, submenu_panel? : AimRect) -> String?
+pub fn HoverIntent::pending_id(Self) -> String?
+pub fn HoverIntent::reset(Self) -> Unit
+pub fn HoverIntent::set_submenu_panel(Self, AimRect?) -> Unit
+pub fn HoverIntent::tick(Self, Double) -> String?
 
 #derive(Eq, @debug.Debug)
 pub(all) struct KeyEnv {
@@ -749,6 +813,18 @@ pub(all) enum OverlayAlign {
 pub fn OverlayAlign::name(Self) -> String
 pub fn OverlayAlign::parse(String) -> Self
 
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct OverlayEntry {
+  id : String
+  role : OverlayRole
+  modal : Bool
+  dismiss_on_escape : Bool
+  dismiss_on_outside_click : Bool
+  trap_focus : Bool
+  parent_id : String?
+}
+pub fn OverlayEntry::new(String, role? : OverlayRole, modal? : Bool, dismiss_on_escape? : Bool, dismiss_on_outside_click? : Bool, trap_focus? : Bool, parent_id? : String) -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) enum OverlayKind {
   Popup
@@ -756,6 +832,14 @@ pub(all) enum OverlayKind {
   Hint
   Toast
   Sheet
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayOutcome {
+  dismissed_ids : Array[String]
+  consumed : Bool
+  trapped : Bool
+  reason : OpenChangeReason?
 }
 
 #derive(Eq, @debug.Debug)
@@ -775,6 +859,16 @@ pub(all) struct OverlayRect {
 }
 pub fn OverlayRect::new(Double, Double, Double, Double) -> Self
 
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum OverlayRole {
+  Dialog
+  AlertDialog
+  Popover
+  ContextMenu
+  Sheet
+  Tooltip
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum OverlaySide {
   Top
@@ -785,6 +879,25 @@ pub(all) enum OverlaySide {
 pub fn OverlaySide::name(Self) -> String
 pub fn OverlaySide::opposite(Self) -> Self
 pub fn OverlaySide::parse(String) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct OverlayStack {
+  layers : Array[OverlayEntry]
+}
+pub fn OverlayStack::active_trap_layer(Self) -> String?
+pub fn OverlayStack::can_interact(Self, String?) -> Bool
+pub fn OverlayStack::contains(Self, String) -> Bool
+pub fn OverlayStack::dismiss(Self, String, reason? : OpenChangeReason) -> (Self, OverlayOutcome)
+pub fn OverlayStack::handle_escape(Self) -> (Self, OverlayOutcome)
+pub fn OverlayStack::handle_outside_click(Self, String?) -> (Self, OverlayOutcome)
+pub fn OverlayStack::index_of(Self, String) -> Int32?
+pub fn OverlayStack::invariants_ok(Self) -> String?
+pub fn OverlayStack::is_empty(Self) -> Bool
+pub fn OverlayStack::is_modal_trapped(Self) -> Bool
+pub fn OverlayStack::len(Self) -> Int32
+pub fn OverlayStack::new() -> Self
+pub fn OverlayStack::push(Self, OverlayEntry) -> Self
+pub fn OverlayStack::top(Self) -> OverlayEntry?
 
 #derive(Eq, @debug.Debug)
 pub(all) enum PaginationItem {
