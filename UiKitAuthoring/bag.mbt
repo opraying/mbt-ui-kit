@@ -286,6 +286,29 @@ pub fn[PProps, Msg, R] mount_bag(
 }
 
 ///|
+/// Mount the bag entry registered as `name` in the env read off `h`
+/// (the binding/registry of the nearest `kit_env_share`), falling back to
+/// `fallback` (the static catalog entry) when the env registry does not
+/// hold `name` or no env is provided. Used by the generated thin functions.
+pub fn[PProps, Msg, R] mount_bag_named(
+  h : @Ui.ViewCtx[PProps],
+  name : String,
+  fallback : RegistryEntry,
+  props : BagProps,
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let entry = match h.read_shared(kit_env_slot) {
+    Some(env_ref) =>
+      match env_ref.env() {
+        Some(env) => env.registry.get(name).unwrap_or(fallback)
+        None => fallback
+      }
+    None => fallback
+  }
+  mount_component(h, entry, bag_props_key, props, key?)
+}
+
+///|
 /// Result of a component command on a bag: the textual result, the state
 /// patches to apply and the events to report, in order.
 pub(all) struct BagOutcome {

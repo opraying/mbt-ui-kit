@@ -11,9 +11,11 @@
 | `UiKitSkinCore/` | Skin contract, Default base part table (= required key list), `part_class`, palettes; no ambient theme |
 | `UiKitSkinBuiltin/` | 8 builtin skins as lazy entries + Shadcn/8bit overlay deltas |
 | `UiKitSkinTesting/` | `check_skin` admission checks |
-| `UiKitBase/` | Portable headless primitives (`ui:*` tags, migrated from retired `holt/ui/base`) |
-| `UiKit/` | Public entry and stateless `@Ui.ViewNode` components |
-| `UiKitReactive/` | Full `@Reactive.Signal` portable component library |
+| `UiKitAuthoring/` | `define_component` / `define_bag_component`, `KitEnv`, registry, static hosts, `bag_command` |
+| `UiKitComponents/` | **The component facade (P3/P4b):** prefix-free thin functions for every catalog component + the catalog registry (`catalog_registry()`, `catalog_env(skin)`) |
+| `UiKitBase/` | **Frozen** (maintenance only): headless primitives (`ui:*` tags, migrated from retired `holt/ui/base`) |
+| `UiKit/` | **Frozen** stateless `@Ui.ViewNode` renderers — the internal implementation behind the catalog entries; not a component API for new code |
+| `UiKitReactive/` | `@Reactive.Signal` composites (pickers, inspectors, terminal, …); its legacy duplicates of catalog components are on the single-definition ratchet |
 | `UiKitCodegen/` | Recipe helpers |
 | `examples/` | Smoke examples |
 | `scripts/` | `ci.sh`, `check-fmt.sh`, `check-version.sh` |
@@ -26,6 +28,8 @@
 - **Token-driven Signature Style physics**: `UiKitSkinCore/base_parts.mbt` `btn_common` must never hardcode `active:scale-*` or `transition-all`; keep lift/press physics driven by tokens in `UiKit/lib.mbt`.
 - **Single-process checking & loop bans**: `./scripts/ci.sh` runs one native test pass and one js test pass. Do not loop `moon check` per package and do not delete `_build` first.
 - **No machine-local paths or credentials**: Resolve tools via `PATH` and `MOON_HOME`.
+
+- **One definition per component (P3 gate)**: a component is defined once, with `define_component` / `define_bag_component`, and exposed once, as a prefix-free thin function in `UiKitComponents`. `./scripts/check-single-definition.sh` fails on a new same-named public function in another kernel package, on any new `kit_`-prefixed component function, and on any new public function in the frozen `UiKit` / `UiKitBase`. Pre-existing duplicates live on `scripts/single-definition/legacy-duplicates.txt` (a ratchet: it only shrinks; the gate fails on stale entries). Frozen lists: `scripts/single-definition/frozen-*.txt`.
 
 ## Forced Recipes
 

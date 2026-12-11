@@ -1,0 +1,100 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitComponents"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/reactive/Reactive",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[PProps, Msg, R] accordion(@Ui.ViewCtx[PProps], items? : Array[(String, String)], active? : String, open_ids? : Array[String], on_toggle? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn add_all(@UiKitAuthoring.ComponentRegistry, Array[@UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]]) -> Unit
+
+pub fn[PProps, Msg, R] avatar(@Ui.ViewCtx[PProps], initials? : String, size? : String, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] badge(@Ui.ViewCtx[PProps], label? : String, tone? : String, dot? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] breadcrumb(@Ui.ViewCtx[PProps], items? : Array[(String, String)], separator? : String, on_navigate? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] button(@Ui.ViewCtx[PProps], String, variant? : String, size? : String, disabled? : Bool, on_press? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] callout(@Ui.ViewCtx[PProps], title? : String, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] card(@Ui.ViewCtx[PProps], title? : String, detail? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn catalog_bag_defs() -> Array[@UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]]
+
+pub fn catalog_env(@UiKitSkinCore.Skin) -> @UiKitAuthoring.KitEnv
+
+pub fn catalog_registry() -> @UiKitAuthoring.ComponentRegistry
+
+pub fn catalog_spec(String) -> @UiKitSpec.ComponentSpec
+
+pub fn[PProps, Msg, R] checkbox(@Ui.ViewCtx[PProps], checked? : Bool, label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] combobox(@Ui.ViewCtx[PProps], options? : Array[(String, String)], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] command_palette(@Ui.ViewCtx[PProps], commands? : @json.Json, open? : Bool, query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] data_table(@Ui.ViewCtx[PProps], columns? : @json.Json, rows? : @json.Json, selected_id? : String, sort_column? : String, sort_dir? : String, on_sort? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] empty_state(@Ui.ViewCtx[PProps], title? : String, detail? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] field(@Ui.ViewCtx[PProps], label? : String, hint? : String, error? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] input(@Ui.ViewCtx[PProps], value? : String, placeholder? : String, input_type? : String, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] kbd(@Ui.ViewCtx[PProps], text? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] menu(@Ui.ViewCtx[PProps], items? : @json.Json, open? : Bool, highlighted? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] nav_stack(@Ui.ViewCtx[PProps], title? : String, subtitle? : String, back_label? : String, can_back? : Bool, header_hidden? : Bool, large_title? : Bool, on_back? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] nav_tabs(@Ui.ViewCtx[PProps], items? : Array[(String, String)], active? : String, placement? : String, on_change? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] pagination(@Ui.ViewCtx[PProps], page? : Int32, total_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] progress(@Ui.ViewCtx[PProps], value? : Double, indeterminate? : Bool, label? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, disabled? : Bool, on_change? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] select(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, placeholder? : String, open? : Bool, highlighted? : String, disabled? : Bool, on_open_change? : (Bool) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] separator(@Ui.ViewCtx[PProps], vertical? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] sheet(@Ui.ViewCtx[PProps], open? : Bool, side? : String, close_on_backdrop? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] skeleton(@Ui.ViewCtx[PProps], variant? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] slider(@Ui.ViewCtx[PProps], value? : Double, min? : Double, max? : Double, disabled? : Bool, label? : String, on_change? : (Double) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[Bool], default_checked? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] tabs(@Ui.ViewCtx[PProps], items? : Array[(String, String)], active? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] text_area(@Ui.ViewCtx[PProps], value? : String, placeholder? : String, disabled? : Bool, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] toast(@Ui.ViewCtx[PProps], title? : String, body? : String, open? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] toggle_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], active? : String, selected_ids? : Array[String], disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] tooltip(@Ui.ViewCtx[PProps], text? : String, open? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] tree_view(@Ui.ViewCtx[PProps], rows? : @json.Json, selected_id? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -13,6 +13,9 @@ echo "==> 2. Version check (scripts/check-version.sh)"
 echo "==> 2b. Kernel import gate (scripts/check-core-imports.sh)"
 ./scripts/check-core-imports.sh
 
+echo "==> 2c. Kernel single-definition gate (scripts/check-single-definition.sh)"
+./scripts/check-single-definition.sh
+
 echo "==> 3. Interfaces (moon info)"
 moon info
 

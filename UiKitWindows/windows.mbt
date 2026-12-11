@@ -25,7 +25,7 @@ fn[Msg, R] row_button_opt(
 ) -> @Ui.ViewNode[Msg, R] {
   match on_press {
     Some(msg) =>
-      @UiKitSystem.kit_row_button(on_press=msg, class~, key?, testid?, children)
+      @UiKitSystem.row_button(on_press=msg, class~, key?, testid?, children)
     None => {
       let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::RowButton.tag())
         .attr("role", "button")
@@ -61,7 +61,7 @@ pub fn[Msg, R] mica_header(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=40.0,
     spacing=8.0,
     align=Center,
@@ -70,8 +70,8 @@ pub fn[Msg, R] mica_header(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(title, class="text-xs font-semibold text-label"),
-      @UiKitSystem.kit_hstack(spacing=6.0, align=Center, actions),
+      @UiKitSystem.label(title, class="text-xs font-semibold text-label"),
+      @UiKitSystem.hstack(spacing=6.0, align=Center, actions),
     ],
   )
 }
@@ -84,7 +84,7 @@ pub fn[Msg, R] command_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=40.0,
     spacing=8.0,
     align=Center,
@@ -117,7 +117,7 @@ pub fn[Msg, R] navigation_view_item(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_vstack(
+      @UiKitSystem.vstack(
         width=3.0,
         height=16.0,
         class=if selected {
@@ -127,7 +127,7 @@ pub fn[Msg, R] navigation_view_item(
         },
         [],
       ),
-      @UiKitSystem.kit_label(
+      @UiKitSystem.label(
         label,
         class=if selected {
           "text-xs font-semibold text-label"
@@ -148,14 +148,14 @@ pub fn[Msg, R] info_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=2.0,
     class="w-full px-3 py-2 rounded-[4] bg-surface border border-line gap-0.5",
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(title, class="text-xs font-bold text-label"),
-      @UiKitSystem.kit_label(message, class="text-xs text-muted"),
+      @UiKitSystem.label(title, class="text-xs font-bold text-label"),
+      @UiKitSystem.label(message, class="text-xs text-muted"),
     ],
   )
 }

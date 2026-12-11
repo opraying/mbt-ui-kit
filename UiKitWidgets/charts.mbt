@@ -224,7 +224,7 @@ pub fn[Msg, R] stacked_bar(
     let c = series_tone_color(segments[i].tone, pal)
     track_kids.push(
       @Ui.ViewBuilder::make(@UiHostCore.NativeKind::VStack.tag())
-      .prop_str("class", "h-full " + @UiKitReactive.kit_bg_class(Some(c)))
+      .prop_str("class", "h-full " + @UiKitReactive.bg_class(Some(c)))
       .prop_num("flex_grow", weights[i])
       .to_node(),
     )

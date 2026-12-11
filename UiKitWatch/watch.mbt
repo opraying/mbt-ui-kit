@@ -35,12 +35,12 @@ pub fn[Msg, R] watch_face_stack(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let body : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.kit_label(title, class="text-xs font-bold text-accent"),
+    @UiKitSystem.label(title, class="text-xs font-bold text-accent"),
   ]
   for c in children {
     body.push(c)
   }
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=6.0,
     align=Center,
     class="w-full p-2.5 rounded-[16] bg-surface border border-line gap-1.5 items-center",
@@ -59,15 +59,15 @@ pub fn[Msg, R] complication_badge(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=2.0,
     align=Center,
     class="px-2.5 py-1.5 rounded-[12] bg-elevated border border-line items-center gap-0.5",
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(value, class="text-sm font-bold text-label"),
-      @UiKitSystem.kit_label(label, class="text-xs text-muted"),
+      @UiKitSystem.label(value, class="text-sm font-bold text-label"),
+      @UiKitSystem.label(label, class="text-xs text-muted"),
     ],
   )
 }
@@ -81,15 +81,15 @@ pub fn[Msg, R] rotary_crown_picker(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=2.0,
     align=Center,
     class="w-full px-3 py-2 rounded-[14] bg-elevated border border-accent items-center gap-0.5",
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(label, class="text-xs text-muted"),
-      @UiKitSystem.kit_label(
+      @UiKitSystem.label(label, class="text-xs text-muted"),
+      @UiKitSystem.label(
         value_text,
         class="text-base font-mono font-bold text-accent",
       ),
@@ -120,13 +120,13 @@ pub fn[Msg, R] glance_card(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let children : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.kit_label(title, class="text-xs font-semibold text-muted"),
-    @UiKitSystem.kit_label(value, class="text-base font-bold text-label"),
+    @UiKitSystem.label(title, class="text-xs font-semibold text-muted"),
+    @UiKitSystem.label(value, class="text-base font-bold text-label"),
   ]
   if !detail.is_empty() {
-    children.push(@UiKitSystem.kit_label(detail, class="text-xs text-accent"))
+    children.push(@UiKitSystem.label(detail, class="text-xs text-accent"))
   }
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=4.0,
     class="w-full p-2.5 rounded-[14] bg-surface border border-line gap-1",
     key?,

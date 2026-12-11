@@ -308,7 +308,7 @@ pub fn[Msg, R] modal_dialog(
         class="w-full items-center justify-between gap-4",
         children=[
           comp_text(title, class="text-base font-bold text-foreground"),
-          kit_button(
+          styled_button(
             "Close",
             size=Sm,
             variant=Ghost,
@@ -349,7 +349,7 @@ pub fn[Msg, R] toast_banner(
         @UiKit.toast(
           title=message(),
           design=@UiKitSkinCore.default_design(),
-          action=kit_button(
+          action=styled_button(
             "Dismiss",
             size=Sm,
             variant=Ghost,

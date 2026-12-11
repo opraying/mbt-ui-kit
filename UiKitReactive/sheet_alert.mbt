@@ -72,7 +72,7 @@ pub fn[Msg, R] sheet_panel(
         )
       }
       header_children.push(
-        kit_button(
+        styled_button(
           "Close",
           size=Sm,
           variant=Ghost,
@@ -178,14 +178,14 @@ pub fn[Msg, R] alert_dialog(
       }
       body_nodes.push(
         comp_row(class="w-full items-center justify-end gap-2 pt-2", children=[
-          kit_button(
+          styled_button(
             cancel_label,
             size=Sm,
             variant=Secondary,
             on_click=Some(dismiss_cancel),
             id=id + "-cancel",
           ),
-          kit_button(
+          styled_button(
             confirm_label,
             size=Sm,
             variant=if destructive { Destructive } else { Primary },

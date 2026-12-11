@@ -91,7 +91,7 @@ pub fn[Msg, R] object_inspector(
       }
       let rpath = r.path
       let copy_btn = if !r.loading && r.more_count == 0 {
-        kit_button(
+        styled_button(
           "Copy",
           size=Sm,
           variant=Ghost,

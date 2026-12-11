@@ -203,3 +203,37 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
   }
   assert_eq(json_wire_count, 16)
 }
+
+///|
+test "P4c spec count redefinition: 50 catalog components; Native* merged as System realizations" {
+  let catalog = @UiKitSpec.all_component_specs()
+  assert_eq(catalog.length(), 50)
+  let realized : Array[String] = []
+  for s in @UiKitSpec.native_control_specs() {
+    match s.realizes() {
+      Some(name) => {
+        let spec = @UiKitSpec.find_component_spec(name).unwrap()
+        assert_eq(
+          spec.system_control().map(fn(c) { c.js_name }),
+          Some(s.js_name),
+        )
+        realized.push(name)
+      }
+      None => ()
+    }
+  }
+  assert_eq(realized.length(), 10)
+  assert_eq(@UiKitSpec.system_only_control_specs().map(fn(s) { s.js_name }), [
+    "NativeStepper", "NativeSearchField", "NativeSecureField", "NativeDatePicker",
+    "NativeColorWell", "NativeGlass",
+  ])
+  // Components = catalog; system-only primitives are not components.
+  assert_eq(
+    realized.length() + @UiKitSpec.system_only_control_specs().length(),
+    16,
+  )
+  assert_eq(
+    @UiKitSpec.find_component_spec("Badge").unwrap().system_control(),
+    None,
+  )
+}

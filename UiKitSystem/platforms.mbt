@@ -3,7 +3,7 @@
 /// `Android Views`, `Linux GTK4`, `Windows Win32`).
 
 ///|
-pub fn[Msg, R] macos_push_button(
+pub fn[Msg, R] push_button(
   title : String,
   on_press~ : Msg,
   control_size? : SystemControlSize,
@@ -30,7 +30,7 @@ pub fn[Msg, R] macos_push_button(
 }
 
 ///|
-pub fn[Msg, R] macos_glass_button(
+pub fn[Msg, R] glass_button(
   title : String,
   on_press~ : Msg,
   control_size? : SystemControlSize,
@@ -58,7 +58,7 @@ pub fn[Msg, R] macos_glass_button(
 }
 
 ///|
-pub fn[Msg, R] macos_toolbar_button(
+pub fn[Msg, R] toolbar_button(
   title : String,
   on_press~ : Msg,
   symbol? : String,
@@ -80,7 +80,7 @@ pub fn[Msg, R] macos_toolbar_button(
 }
 
 ///|
-pub fn[Msg, R] macos_inline_button(
+pub fn[Msg, R] inline_button(
   title : String,
   on_press~ : Msg,
   control_size? : SystemControlSize,
@@ -100,87 +100,7 @@ pub fn[Msg, R] macos_inline_button(
 }
 
 ///|
-pub fn[Msg, R] macos_switch(
-  checked~ : Bool,
-  on_change~ : (Bool) -> Msg,
-  title? : String,
-  control_size? : SystemControlSize,
-  disabled? : Bool,
-  key? : String,
-  testid? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  switch(checked~, on_change~, title?, control_size?, disabled?, key?, testid?)
-}
-
-///|
-pub fn[Msg, R] macos_checkbox(
-  title : String,
-  checked~ : Bool,
-  on_change~ : (Bool) -> Msg,
-  control_size? : SystemControlSize,
-  disabled? : Bool,
-  key? : String,
-  testid? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  checkbox(title, checked~, on_change~, control_size?, disabled?, key?, testid?)
-}
-
-///|
-pub fn[Msg, R] macos_slider(
-  value~ : Double,
-  on_change~ : (Double) -> Msg,
-  min~ : Double = 0.0,
-  max~ : Double = 1.0,
-  step? : Double,
-  control_size? : SystemControlSize,
-  disabled? : Bool,
-  width? : Double,
-  grow? : Bool,
-  key? : String,
-  testid? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  slider(
-    value~,
-    on_change~,
-    min~,
-    max~,
-    step?,
-    control_size?,
-    disabled?,
-    width?,
-    grow?,
-    key?,
-    testid?,
-  )
-}
-
-///|
-pub fn[Msg, R] macos_segmented(
-  items : ArrayView[(String, String)],
-  selected~ : String,
-  on_change~ : (String) -> Msg,
-  control_size? : SystemControlSize,
-  disabled? : Bool,
-  width? : Double,
-  grow? : Bool,
-  key? : String,
-  testid? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  segmented(
-    items,
-    selected~,
-    on_change~,
-    control_size?,
-    disabled?,
-    width?,
-    grow?,
-    key?,
-    testid?,
-  )
-}
-
-///|
-pub fn[Msg, R] macos_pop_up_button(
+pub fn[Msg, R] pop_up_button(
   title : String,
   items : ArrayView[(String, String)],
   on_select~ : (String) -> Msg,
@@ -203,34 +123,7 @@ pub fn[Msg, R] macos_pop_up_button(
 }
 
 ///|
-pub fn[Msg, R] macos_search_field(
-  value~ : String,
-  on_edit~ : (String) -> Msg,
-  placeholder? : String,
-  on_submit? : (String) -> Msg,
-  control_size? : SystemControlSize,
-  disabled? : Bool,
-  width? : Double,
-  grow? : Bool,
-  key? : String,
-  testid? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  search_field(
-    value~,
-    on_edit~,
-    placeholder?,
-    on_submit?,
-    control_size?,
-    disabled?,
-    width?,
-    grow?,
-    key?,
-    testid?,
-  )
-}
-
-///|
-pub fn[Msg, R] macos_progress_indicator(
+pub fn[Msg, R] progress_indicator(
   value? : Double,
   min~ : Double = 0.0,
   max~ : Double = 1.0,

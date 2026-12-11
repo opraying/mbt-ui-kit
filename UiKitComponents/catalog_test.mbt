@@ -1,6 +1,6 @@
 ///|
 test "P4c catalog: core registry = typed pilots + bag entries, all from the spec catalog" {
-  let reg = @UiKitCatalog.catalog_registry()
+  let reg = @UiKitComponents.catalog_registry()
   let names = reg.names()
   assert_eq(names[:3].to_array(), ["Button", "Switch", "Dialog"])
   assert_eq(names.length(), 37)
@@ -10,7 +10,7 @@ test "P4c catalog: core registry = typed pilots + bag entries, all from the spec
     )
   }
   // Every bag entry declares exactly the Styled realization.
-  for d in @UiKitCatalog.catalog_bag_defs() {
+  for d in @UiKitComponents.catalog_bag_defs() {
     assert_eq(d.declared_impls(), [@UiKitAuthoring.Realization::Styled])
   }
 }
@@ -73,7 +73,7 @@ fn bag_app(
 
 ///|
 async test "P4c bag entry: Checkbox click and agent toggle share one channel (sync, emit, refresh)" {
-  let env = @UiKitCatalog.catalog_env(@skins.default_skin())
+  let env = @UiKitComponents.catalog_env(@skins.default_skin())
   let model : BagAppModel = {
     env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     bag: @spec.PropBag::of([
@@ -110,7 +110,7 @@ async test "P4c bag entry: Checkbox click and agent toggle share one channel (sy
 
 ///|
 async test "P4c bag entry: Input typing syncs and emits without refresh" {
-  let env = @UiKitCatalog.catalog_env(@skins.default_skin())
+  let env = @UiKitComponents.catalog_env(@skins.default_skin())
   let model : BagAppModel = {
     env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     bag: @spec.PropBag::of([("value", Str("a")), ("testid", Str("in"))]),
@@ -121,5 +121,86 @@ async test "P4c bag entry: Input typing syncs and emits without refresh" {
   root.fire_value(@UiTesting.Locator::test_id("in"), "input", "ab")
   root.settle()
   assert_eq(model.log.val, ["sync:value=Str(\"ab\")", "emit:input[Str(\"ab\")]"])
+  root.dispose()
+}
+
+///|
+pub struct ThinAppModel {
+  checked : Bool
+  log : Ref[Array[String]]
+}
+
+///|
+fn thin_app(
+  init_model : ThinAppModel,
+  env : @UiKitAuthoring.KitEnv?,
+) -> @Ui.UiComp[Unit, ThinAppModel, Bool, @Ui.NoEnv] {
+  let env_ref = env.map(@UiKitAuthoring.KitEnvRef::new)
+  @Ui.UiComp::make(
+    "ThinApp",
+    init=fn(ctx) { ctx.set(init_model) },
+    update=fn(ctx, next) { ctx.set({ ..ctx.model(), checked: next, }) },
+    shares=match env_ref {
+      Some(r) =>
+        [@UiKitAuthoring.kit_env_share(fn(_m : ThinAppModel) { Some(r) })]
+      None => []
+    },
+    view=fn(h, model) {
+      let log = model.log
+      h
+      .el("ui:vstack")
+      .children([
+        @UiKitComponents.checkbox(
+          h,
+          checked=model.checked,
+          label="Wi-Fi",
+          on_change=fn(v) { log.val.push("change:" + v.to_string()) },
+          testid="thin-cb",
+        ),
+        @UiKitComponents.tabs(
+          h,
+          items=[("a", "Alpha"), ("b", "Beta")],
+          active="a",
+          on_select=fn(id) { log.val.push("select:" + id) },
+          testid="thin-tabs",
+        ),
+        @UiKitComponents.button(
+          h,
+          "Go",
+          on_press=fn(_) { log.val.push("press") },
+          testid="thin-btn",
+        ),
+      ])
+    },
+  )
+}
+
+///|
+async test "P4b thin functions: prefix-free facade mounts catalog entries with typed callbacks (no provider)" {
+  let model : ThinAppModel = { checked: false, log: Ref([]), }
+  let root = @UiTesting.mount_test_root(thin_app(model, None), ())
+  root.settle()
+  assert_true(root.text().contains("Wi-Fi"))
+  assert_true(root.text().contains("Beta"))
+  root.fire(@UiTesting.Locator::test_id("thin-cb"), "click")
+  root.fire(@UiTesting.Locator::test_id("thin-btn"), "click")
+  root.settle()
+  assert_eq(model.log.val, ["change:true", "press"])
+  root.dispose()
+}
+
+///|
+async test "P4b thin functions: with a catalog env every instance is an agent with one channel" {
+  let env = @UiKitComponents.catalog_env(@skins.default_skin())
+  let model : ThinAppModel = { checked: false, log: Ref([]), }
+  let root = @UiTesting.mount_test_root(thin_app(model, Some(env)), ())
+  root.settle()
+  let comps = env.agents.snapshot().map(fn(s) { s.component })
+  assert_eq(comps, ["Checkbox", "Tabs", "Button"])
+  let tabs = env.agents.snapshot()[1]
+  assert_eq(
+    env.agents.act(tabs.id, "select", payload=Json::string("b")),
+    Ok(Json::string("b")),
+  )
   root.dispose()
 }

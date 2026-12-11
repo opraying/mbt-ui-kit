@@ -25,7 +25,7 @@ fn[Msg, R] row_button_opt(
 ) -> @Ui.ViewNode[Msg, R] {
   match on_press {
     Some(msg) =>
-      @UiKitSystem.kit_row_button(on_press=msg, class~, key?, testid?, children)
+      @UiKitSystem.row_button(on_press=msg, class~, key?, testid?, children)
     None => {
       let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::RowButton.tag())
         .attr("role", "button")
@@ -63,22 +63,22 @@ pub fn[Msg, R] safe_area_header(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     class="w-full bg-surface border-b border-line",
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_vstack(height=top_inset, class="w-full shrink-0", []),
-      @UiKitSystem.kit_hstack(
+      @UiKitSystem.vstack(height=top_inset, class="w-full shrink-0", []),
+      @UiKitSystem.hstack(
         height=44.0,
         spacing=8.0,
         align=Center,
         justify=SpaceBetween,
         class="w-full h-[44] px-4",
         [
-          @UiKitSystem.kit_hstack(spacing=8.0, align=Center, leading),
-          @UiKitSystem.kit_label(title, class="text-sm font-bold text-label"),
-          @UiKitSystem.kit_hstack(spacing=8.0, align=Center, trailing),
+          @UiKitSystem.hstack(spacing=8.0, align=Center, leading),
+          @UiKitSystem.label(title, class="text-sm font-bold text-label"),
+          @UiKitSystem.hstack(spacing=8.0, align=Center, trailing),
         ],
       ),
     ],
@@ -99,7 +99,7 @@ pub fn[Msg, R] tab_bar(
   for pair in items {
     let item_key = pair.0
     let label = pair.1
-    let lbl = @UiKitSystem.kit_bind_class(@UiKitSystem.kit_label(label), fn() {
+    let lbl = @UiKitSystem.bind_class(@UiKitSystem.label(label), fn() {
       if active_id.get() == item_key {
         "text-xs font-bold text-accent"
       } else {
@@ -129,7 +129,7 @@ pub fn[Msg, R] tab_bar(
     })
     buttons.push(b.children([lbl]))
   }
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     align=Center,
     justify=SpaceAround,
     class="w-full px-2 py-1 bg-surface border-t border-line",
@@ -148,17 +148,14 @@ pub fn[Msg, R] grouped_section(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=6.0,
     class="w-full gap-1.5",
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(
-        title,
-        class="text-xs font-semibold text-muted px-2",
-      ),
-      @UiKitSystem.kit_vstack(
+      @UiKitSystem.label(title, class="text-xs font-semibold text-muted px-2"),
+      @UiKitSystem.vstack(
         spacing=4.0,
         class="w-full rounded-[12] bg-surface border border-line p-2 gap-1",
         children,
@@ -181,12 +178,10 @@ pub fn[Msg, R] navigation_row(
 ) -> @Ui.ViewNode[Msg, R] {
   let right : Array[@Ui.ViewNode[Msg, R]] = []
   if !detail.is_empty() {
-    right.push(@UiKitSystem.kit_label(detail, class="text-xs text-muted"))
+    right.push(@UiKitSystem.label(detail, class="text-xs text-muted"))
   }
   if show_chevron {
-    right.push(
-      @UiKitSystem.kit_label("›", class="text-sm font-bold text-muted"),
-    )
+    right.push(@UiKitSystem.label("›", class="text-sm font-bold text-muted"))
   }
   row_button_opt(
     on_press?,
@@ -195,8 +190,8 @@ pub fn[Msg, R] navigation_row(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(title, class="text-sm text-label"),
-      @UiKitSystem.kit_hstack(spacing=6.0, align=Center, right),
+      @UiKitSystem.label(title, class="text-sm text-label"),
+      @UiKitSystem.hstack(spacing=6.0, align=Center, right),
     ],
   )
 }
@@ -213,7 +208,7 @@ pub fn[Msg, R] action_sheet_group(
   let body : Array[@Ui.ViewNode[Msg, R]] = []
   if !title.is_empty() {
     body.push(
-      @UiKitSystem.kit_label(
+      @UiKitSystem.label(
         title,
         class="text-xs font-semibold text-muted px-2 py-1",
       ),
@@ -222,7 +217,7 @@ pub fn[Msg, R] action_sheet_group(
   for c in children {
     body.push(c)
   }
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=6.0,
     class="w-full rounded-[14] bg-surface border border-line p-2 gap-1.5",
     key?,

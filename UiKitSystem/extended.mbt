@@ -329,7 +329,7 @@ pub fn[Msg, R] glass_view(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  kit_custom_view(
+  custom_view(
     "glass_view",
     props=[("chrome", Str("system:glass")), ("material", Str(material))],
     spacing=gap,

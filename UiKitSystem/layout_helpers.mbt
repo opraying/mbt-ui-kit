@@ -199,7 +199,7 @@ fn[Msg, R] clone_with_mods(
 
 ///|
 /// Attach or replace a Tailwind/Fabric `class` string on any `@Ui.ViewNode`.
-pub fn[Msg, R] kit_with_class(
+pub fn[Msg, R] with_class(
   node : @Ui.ViewNode[Msg, R],
   class_name : String,
 ) -> @Ui.ViewNode[Msg, R] {
@@ -208,7 +208,7 @@ pub fn[Msg, R] kit_with_class(
 
 ///|
 /// Bind a reactive Tailwind `class` getter on any `@Ui.ViewNode`.
-pub fn[Msg, R] kit_bind_class(
+pub fn[Msg, R] bind_class(
   node : @Ui.ViewNode[Msg, R],
   compute : () -> String,
 ) -> @Ui.ViewNode[Msg, R] {
@@ -217,7 +217,7 @@ pub fn[Msg, R] kit_bind_class(
 
 ///|
 /// Vertical stack layout container (`ui:vstack`).
-pub fn[Msg, R] kit_vstack(
+pub fn[Msg, R] vstack(
   spacing? : Double,
   padding? : Insets,
   align? : Align,
@@ -286,7 +286,7 @@ pub fn[Msg, R] kit_vstack(
 
 ///|
 /// Horizontal stack layout container (`ui:hstack`).
-pub fn[Msg, R] kit_hstack(
+pub fn[Msg, R] hstack(
   spacing? : Double,
   padding? : Insets,
   align? : Align,
@@ -355,7 +355,7 @@ pub fn[Msg, R] kit_hstack(
 
 ///|
 /// Single-line read-only native text label (`ui:label`).
-pub fn[Msg, R] kit_label(
+pub fn[Msg, R] label(
   text : String,
   role? : TextRole,
   font_size? : Double,
@@ -432,7 +432,7 @@ pub fn[Msg, R] kit_label(
 
 ///|
 /// Clickable horizontal row container (`ui:row_button`), optionally emitting `on_press` / `on_click`.
-pub fn[Msg, R] kit_row_button(
+pub fn[Msg, R] row_button(
   on_press? : Msg,
   on_click? : () -> Unit,
   selected? : Bool,
@@ -518,7 +518,7 @@ pub fn[Msg, R] kit_row_button(
 
 ///|
 /// Custom native view container (`ui:custom:<name>`).
-pub fn[Msg, R] kit_custom_view(
+pub fn[Msg, R] custom_view(
   name : String,
   props~ : ArrayView[(String, @Ui.PropValue)] = [],
   spacing? : Double,

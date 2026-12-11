@@ -91,7 +91,7 @@ pub fn[Msg, R] progress_bar(
         Warning => 0xf59e0bU
         Info | Neutral => pal.accent
       }
-      (kit_bg_class(Some(fill_color)), kit_bg_class(Some(pal.border)))
+      (bg_class(Some(fill_color)), bg_class(Some(pal.border)))
     }
     None => {
       let f = match tone {

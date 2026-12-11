@@ -243,7 +243,7 @@ pub fn[Msg, R] emoji_picker(
       reactive_show(
         fn() { query_sig.get() != "" },
         fn() {
-          kit_button(
+          styled_button(
             "Clear",
             size=Sm,
             variant=Ghost,

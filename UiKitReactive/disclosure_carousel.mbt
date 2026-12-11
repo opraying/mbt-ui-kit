@@ -154,7 +154,7 @@ pub fn[Msg, R] carousel(
     }
   })
   let footer_children : Array[@Ui.ViewNode[Msg, R]] = [
-    kit_button(
+    styled_button(
       "‹ Prev",
       size=Sm,
       variant=Secondary,
@@ -205,7 +205,7 @@ pub fn[Msg, R] carousel(
     )
   }
   footer_children.push(
-    kit_button(
+    styled_button(
       "Next ›",
       size=Sm,
       variant=Secondary,

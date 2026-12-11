@@ -28,6 +28,8 @@ pub fn[Msg, R] avatar_group(Array[AvatarItem], max_visible? : Int32, size? : Dou
 
 pub fn[Msg, R] badge(String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn bg_class(UInt32?) -> String
+
 pub fn[Msg, R] breadcrumb_bar(Array[(String, () -> Unit)], id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] calendar_grid(@Reactive.Signal[@UiKitBehaviors.CalDate], palette? : @UiKitSkinCore.SemanticPalette?, on_select? : ((@UiKitBehaviors.CalDate) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
@@ -108,19 +110,11 @@ pub fn format_number_text(Double) -> String
 
 pub fn[Msg, R] glass_card(title? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn hex6(UInt32) -> String
+
 pub fn[Msg, R] hover_card(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], title~ : String, description~ : String, placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] key_value_table(Array[(String, String)], id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn kit_bg_class(UInt32?) -> String
-
-pub fn[Msg, R] kit_button(String, variant? : ButtonVariant, size? : ButtonSize, disabled? : Bool, on_click? : (() -> Unit)?, on_press? : Msg, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn kit_hex6(UInt32) -> String
-
-pub fn kit_merge_cls(String, String) -> String
-
-pub fn kit_text_color_class(UInt32?) -> String
 
 pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Reactive.Signal[Double]?, state? : LazyGridState?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -135,6 +129,8 @@ pub fn menu_separator() -> MenuEntry
 pub fn menu_submenu(String, String, Array[MenuEntry]) -> MenuEntry
 
 pub fn[Msg, R] menubar(Array[MenubarMenu], active_menu? : @Reactive.Signal[String]?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn merge_cls(String, String) -> String
 
 pub fn[Msg, R] modal_dialog(@Reactive.Signal[Bool], title~ : String, body~ : () -> @Ui.ViewNode[Msg, R], on_close? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -219,6 +215,8 @@ pub fn[Msg, R] tabs_bar(Array[(String, String)], @Reactive.Signal[Int32], id? : 
 pub fn[Msg, R] terminal_view(@Reactive.Signal[Array[TerminalLine]], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : ((String) -> Unit)?, on_clear? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] text_area(@Reactive.Signal[String], label? : String, placeholder? : String, rows? : Int32, max_length? : Int32?, error_text? : () -> String?, palette? : @UiKitSkinCore.SemanticPalette?, on_input? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn text_color_class(UInt32?) -> String
 
 pub fn[Msg, R] time_field(@Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((@UiKitBehaviors.TimeOfDay) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 

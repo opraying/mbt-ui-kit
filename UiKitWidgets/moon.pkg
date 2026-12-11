@@ -7,6 +7,7 @@ import {
   "opraying/ui-host/UiCanvas",
   "opraying/ui-host/UiHostCore",
   "opraying/ui-kit/UiKitSkinCore" @skin,
+  "opraying/ui-kit/UiKit",
   "opraying/ui-kit/UiKitReactive",
   "opraying/ui-kit/UiKitSpec",
   "opraying/ui-kit/UiKitAuthoring",
@@ -25,7 +26,7 @@ import {
   "opraying/ui-kit/UiKitWidgets" @widgets,
   "opraying/ui-kit/UiKitEditor" @editor,
   "opraying/ui-kit/UiKitIcons" @icons,
-  "opraying/ui-kit/UiKitCatalog",
+  "opraying/ui-kit/UiKitComponents",
   "opraying/ui-kit/UiKitSpec" @spec,
 } for "test"
 

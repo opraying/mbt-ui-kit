@@ -66,7 +66,7 @@ pub fn tone_surface_class(tone : Tone) -> String {
 
 ///|
 /// Format an RGB/ARGB `UInt32` as a 6-digit hex color string (`#rrggbb`).
-pub fn kit_hex6(hex : UInt32) -> String {
+pub fn hex6(hex : UInt32) -> String {
   let rgb = hex & 0xFFFFFFU
   let chars = "0123456789abcdef".to_array()
   let sb = StringBuilder()
@@ -79,23 +79,23 @@ pub fn kit_hex6(hex : UInt32) -> String {
 }
 
 ///|
-pub fn kit_bg_class(hex : UInt32?) -> String {
+pub fn bg_class(hex : UInt32?) -> String {
   match hex {
-    Some(c) => "bg-[\{kit_hex6(c)}]"
+    Some(c) => "bg-[\{hex6(c)}]"
     None => ""
   }
 }
 
 ///|
-pub fn kit_text_color_class(hex : UInt32?) -> String {
+pub fn text_color_class(hex : UInt32?) -> String {
   match hex {
-    Some(c) => "text-[\{kit_hex6(c)}]"
+    Some(c) => "text-[\{hex6(c)}]"
     None => ""
   }
 }
 
 ///|
-pub fn kit_merge_cls(a : String, b : String) -> String {
+pub fn merge_cls(a : String, b : String) -> String {
   if a.is_empty() {
     b
   } else if b.is_empty() {
@@ -175,7 +175,7 @@ pub fn[Msg, R] comp_col(
     testid,
     key,
   )
-  let cls = kit_merge_cls(class, kit_bg_class(bg))
+  let cls = merge_cls(class, bg_class(bg))
   if !cls.is_empty() {
     b = b.prop_str("class", cls)
   }
@@ -211,7 +211,7 @@ pub fn[Msg, R] comp_row(
     testid,
     key,
   )
-  let cls = kit_merge_cls(class, kit_bg_class(bg))
+  let cls = merge_cls(class, bg_class(bg))
   if !cls.is_empty() {
     b = b.prop_str("class", cls)
   }
@@ -266,7 +266,7 @@ pub fn[Msg, R] comp_pressable(
     testid,
     key,
   )
-  let cls = kit_merge_cls(class, kit_bg_class(bg))
+  let cls = merge_cls(class, bg_class(bg))
   if !cls.is_empty() {
     b = b.prop_str("class", cls)
   }
@@ -305,10 +305,7 @@ pub fn[Msg, R] comp_text(
     None,
     None,
   ).prop_str("text", content)
-  let cls = kit_merge_cls(
-    kit_merge_cls(class, kit_text_color_class(color)),
-    kit_bg_class(bg),
-  )
+  let cls = merge_cls(merge_cls(class, text_color_class(color)), bg_class(bg))
   if !cls.is_empty() {
     b = b.prop_str("class", cls)
   }
@@ -329,10 +326,7 @@ pub fn[Msg, R] comp_dyn_text(
     None,
     None,
   ).dyn_attr("ui_prop:text", compute)
-  let cls = kit_merge_cls(
-    kit_merge_cls(class, kit_text_color_class(color)),
-    kit_bg_class(bg),
-  )
+  let cls = merge_cls(merge_cls(class, text_color_class(color)), bg_class(bg))
   if !cls.is_empty() {
     b = b.prop_str("class", cls)
   }
@@ -420,7 +414,7 @@ pub fn[Msg, R] comp_scroll(
     None,
     None,
   ).prop_bool("vertical", true)
-  let cls = kit_merge_cls(class, kit_bg_class(bg))
+  let cls = merge_cls(class, bg_class(bg))
   if !cls.is_empty() {
     b = b.prop_str("class", cls)
   }

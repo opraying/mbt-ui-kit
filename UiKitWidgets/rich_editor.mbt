@@ -186,41 +186,41 @@ pub fn[Msg, R] rich_editor_viewport(
       class="w-full items-center justify-between gap-2",
       children=[
         @UiKitReactive.comp_row(class="gap-1 items-center", children=[
-          @UiKitReactive.kit_button(
+          @UiKit.button(
             "B",
-            size=Sm,
-            variant=Ghost,
-            on_click=Some(fn() {
+            size="sm",
+            variant="ghost",
+            on_press_cb=fn() {
               ignore(controller.toggle_mark("strong"))
               notify()
-            }),
-            id="\{id}-bold",
+            },
+            testid="\{id}-bold",
           ),
-          @UiKitReactive.kit_button(
+          @UiKit.button(
             "I",
-            size=Sm,
-            variant=Ghost,
-            on_click=Some(fn() {
+            size="sm",
+            variant="ghost",
+            on_press_cb=fn() {
               ignore(controller.toggle_mark("em"))
               notify()
-            }),
-            id="\{id}-italic",
+            },
+            testid="\{id}-italic",
           ),
-          @UiKitReactive.kit_button(
+          @UiKit.button(
             "` `",
-            size=Sm,
-            variant=Ghost,
-            on_click=Some(fn() {
+            size="sm",
+            variant="ghost",
+            on_press_cb=fn() {
               ignore(controller.toggle_mark("code"))
               notify()
-            }),
-            id="\{id}-code",
+            },
+            testid="\{id}-code",
           ),
-          @UiKitReactive.kit_button(
+          @UiKit.button(
             "H1",
-            size=Sm,
-            variant=Ghost,
-            on_click=Some(fn() {
+            size="sm",
+            variant="ghost",
+            on_press_cb=fn() {
               ignore(
                 controller.set_block(
                   "heading",
@@ -230,30 +230,30 @@ pub fn[Msg, R] rich_editor_viewport(
                 ),
               )
               notify()
-            }),
-            id="\{id}-h1",
+            },
+            testid="\{id}-h1",
           ),
         ]),
         @UiKitReactive.comp_row(class="gap-1 items-center", children=[
-          @UiKitReactive.kit_button(
+          @UiKit.button(
             "Undo",
-            size=Sm,
-            variant=Ghost,
-            on_click=Some(fn() {
+            size="sm",
+            variant="ghost",
+            on_press_cb=fn() {
               ignore(controller.undo())
               notify()
-            }),
-            id="\{id}-undo",
+            },
+            testid="\{id}-undo",
           ),
-          @UiKitReactive.kit_button(
+          @UiKit.button(
             "Redo",
-            size=Sm,
-            variant=Ghost,
-            on_click=Some(fn() {
+            size="sm",
+            variant="ghost",
+            on_press_cb=fn() {
               ignore(controller.redo())
               notify()
-            }),
-            id="\{id}-redo",
+            },
+            testid="\{id}-redo",
           ),
         ]),
       ],
@@ -317,7 +317,7 @@ pub fn[Msg, R] rich_editor_viewport(
         .prop_str(
           "class",
           "w-full rounded-lg p-2 gap-1 " +
-          @UiKitReactive.kit_bg_class(Some(pal.canvas)),
+          @UiKitReactive.bg_class(Some(pal.canvas)),
         )
         .prop_num("height", viewport_height)
         .prop_str("richTotalHeight", metrics.total_height.to_string())

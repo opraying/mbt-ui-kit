@@ -25,7 +25,7 @@ fn[Msg, R] row_button_opt(
 ) -> @Ui.ViewNode[Msg, R] {
   match on_press {
     Some(msg) =>
-      @UiKitSystem.kit_row_button(on_press=msg, class~, key?, testid?, children)
+      @UiKitSystem.row_button(on_press=msg, class~, key?, testid?, children)
     None => {
       let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::RowButton.tag())
         .attr("role", "button")
@@ -61,7 +61,7 @@ pub fn[Msg, R] material_top_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=56.0,
     align=Center,
     justify=SpaceBetween,
@@ -69,8 +69,8 @@ pub fn[Msg, R] material_top_bar(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(title, class="text-base font-bold text-label"),
-      @UiKitSystem.kit_hstack(spacing=8.0, align=Center, trailing),
+      @UiKitSystem.label(title, class="text-base font-bold text-label"),
+      @UiKitSystem.hstack(spacing=8.0, align=Center, trailing),
     ],
   )
 }
@@ -91,7 +91,7 @@ pub fn[Msg, R] fab_action(
     class="h-[48] px-4 rounded-[16] bg-accent shadow-md items-center justify-center self-start",
     key?,
     testid?=effective_testid(testid, id),
-    [@UiKitSystem.kit_label(label, class="text-sm font-bold text-on-accent")],
+    [@UiKitSystem.label(label, class="text-sm font-bold text-on-accent")],
   )
 }
 
@@ -109,7 +109,7 @@ pub fn[Msg, R] bottom_navigation_bar(
   for pair in items {
     let item_key = pair.0
     let label = pair.1
-    let lbl = @UiKitSystem.kit_bind_class(@UiKitSystem.kit_label(label), fn() {
+    let lbl = @UiKitSystem.bind_class(@UiKitSystem.label(label), fn() {
       if active_id.get() == item_key {
         "text-xs font-bold text-accent"
       } else {
@@ -143,7 +143,7 @@ pub fn[Msg, R] bottom_navigation_bar(
       .children([lbl])
     btns.push(btn)
   }
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=60.0,
     spacing=8.0,
     align=Center,
@@ -167,10 +167,7 @@ pub fn[Msg, R] snackbar_card(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let children : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.kit_label(
-      message,
-      class="flex-1 text-xs font-medium text-label",
-    ),
+    @UiKitSystem.label(message, class="flex-1 text-xs font-medium text-label"),
   ]
   if !action_label.is_empty() {
     children.push(
@@ -179,7 +176,7 @@ pub fn[Msg, R] snackbar_card(
         on_click?,
         class="px-2.5 h-[28] rounded-[6] items-center justify-center hover:bg-hover",
         [
-          @UiKitSystem.kit_label(
+          @UiKitSystem.label(
             action_label,
             class="text-xs font-bold text-accent",
           ),
@@ -187,7 +184,7 @@ pub fn[Msg, R] snackbar_card(
       ),
     )
   }
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     spacing=12.0,
     align=Center,
     class="w-full px-3.5 py-2.5 rounded-[8] bg-elevated border border-line shadow-md",

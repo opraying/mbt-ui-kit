@@ -4,10 +4,20 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Added / Changed (P3, P4b, P4c — 0.7.12)
+- **Component facade `UiKitComponents`** (renamed from `UiKitCatalog`, kernel): prefix-free thin functions for every prop-bag catalog component (`badge`, `card`, `checkbox`, `tabs`, `input`, `text_area`, `select`, `combobox`, `data_table`, `nav_stack`, …) plus `button` / `switch` / `dialog` re-exported from `UiKitAuthoring`. Each mounts the entry registered under the component name in the nearest `KitEnv` (fallback: the static catalog entry); typed `Unit` callbacks. `UiKitAuthoring.mount_bag_named` added.
+- **P3 single-definition gate** `scripts/check-single-definition.sh` (in `ci.sh`): one public entry per component (the facade); legacy duplicates on a shrink-only ratchet (`scripts/single-definition/legacy-duplicates.txt`, 73 today); `UiKit` and `UiKitBase` frozen (public function lists may only shrink); no `kit_` / `macos_` public functions. `.github/pull_request_template.md` points new components to `define_component`.
+- **P4c spec merge**: `NativeControlSpec::realizes()` / `ComponentSpec::system_control()` / `system_only_control_specs()` — 10 `Native*` controls are the System realizations of catalog components, 6 are system-only primitives; the catalog stays 50 components.
+
+### Breaking (P3/P4b/P4c — 0.7.12)
+- `UiKitSpec.ComponentLayer::System` removed (no component has that layer; native controls are System realizations).
+- `UiKitReactive.kit_button` removed (internal `styled_button`); use `UiKitComponents.button` (or the frozen `UiKit.button` renderer). `kit_bg_class` / `kit_merge_cls` / `kit_text_color_class` / `kit_hex6` → `bg_class` / `merge_cls` / `text_color_class` / `hex6`.
+- `UiKitSystem`: `macos_push_button` / `macos_glass_button` / `macos_toolbar_button` / `macos_inline_button` / `macos_pop_up_button` / `macos_progress_indicator` → `push_button` / `glass_button` / `toolbar_button` / `inline_button` / `pop_up_button` / `progress_indicator`; `macos_switch` / `macos_checkbox` / `macos_slider` / `macos_segmented` / `macos_search_field` removed (use `switch` / `checkbox` / `slider` / `segmented` / `search_field`). Layout helpers `kit_vstack` / `kit_hstack` / `kit_label` / `kit_row_button` / `kit_custom_view` / `kit_with_class` / `kit_bind_class` → `vstack` / `hstack` / `label` / `row_button` / `custom_view` / `with_class` / `bind_class`.
+
 ### Added (P4a/P4c, 0.7.11)
 - `UiKitSpec.PropValue` / `PropBag`: the uniform component prop value used by registry entries and guest hosts (typed reads accept the guest wire forms: numeric strings, `"true"`/`"1"`, JSON text).
 - `UiKitAuthoring` prop-bag entries: `define_bag_component(spec, styled, system?)`, `BagProps` (bag + `emit` / `sync` / `refresh` sinks; equality by bag), `BagCtx`, `mount_bag`, and `bag_command` — the one component-command interpreter shared by guest hosts and agent actions (§3.4 single channel).
-- New kernel package `UiKitCatalog`: every built-in core component as a registry entry (`catalog_bag_defs()` 34 entries + the typed `Button`/`Switch`/`Dialog`; `catalog_registry()`, `catalog_env(skin)`). `UiKitWidgets.widget_bag_defs()` adds the 13 Layer-3 widget entries; together they equal the 50-spec catalog (tested).
+- New kernel package `UiKitComponents`: every built-in core component as a registry entry (`catalog_bag_defs()` 34 entries + the typed `Button`/`Switch`/`Dialog`; `catalog_registry()`, `catalog_env(skin)`). `UiKitWidgets.widget_bag_defs()` adds the 13 Layer-3 widget entries; together they equal the 50-spec catalog (tested).
 
 ### Breaking
 - Guest wire protocol uses bare component names: `ComponentSpec::host_tag()` is now the bare `js_name` (`"Button"`, not `"kit:Button"`); codegen (TS JSX / effect-ui vocabulary / parity tables) emits bare tags. No `kit:` alias (spec §3.5 rule 1, §5.3).

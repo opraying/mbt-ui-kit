@@ -21,7 +21,7 @@ pub fn catalog_spec(name : String) -> @spec.ComponentSpec {
       return s
     }
   }
-  abort("UiKitCatalog: no ComponentSpec named " + name)
+  abort("UiKitComponents: no ComponentSpec named " + name)
 }
 
 ///|
@@ -806,7 +806,7 @@ pub fn add_all(
       Ok(_) => ()
       Err(e) =>
         abort(
-          "UiKitCatalog: failed to register " +
+          "UiKitComponents: failed to register " +
           d.spec().js_name +
           ": " +
           @debug.to_string(e),

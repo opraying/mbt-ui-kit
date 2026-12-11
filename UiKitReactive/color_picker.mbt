@@ -76,7 +76,7 @@ pub fn[Msg, R] color_picker(
         comp_row(
           class="items-center gap-1 rounded-(--radius-control) border border-input bg-field px-1 py-0.5",
           children=[
-            kit_button(
+            styled_button(
               "-",
               size=Sm,
               variant=Ghost,
@@ -90,7 +90,7 @@ pub fn[Msg, R] color_picker(
               fn() { "\{sig.get().round().to_int()}" },
               class="text-[12px] font-mono font-semibold tabular-nums min-w-[2.75rem] text-center text-foreground",
             ),
-            kit_button(
+            styled_button(
               "+",
               size=Sm,
               variant=Ghost,
@@ -112,7 +112,7 @@ pub fn[Msg, R] color_picker(
       )
       .dyn_attr("ui_prop:class", fn() {
         "w-8 h-8 rounded-(--radius-control) border border-border shrink-0 " +
-        kit_bg_class(Some(color.get()))
+        bg_class(Some(color.get()))
       })
       .to_node()
     comp_col(id~, class="max-w-[22rem] gap-2.5 self-start items-start", children=[

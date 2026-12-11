@@ -184,7 +184,7 @@ pub fn[Msg, R] terminal_view(
             class="text-[11px] font-mono text-muted-foreground",
           ),
         ]),
-        kit_button(
+        styled_button(
           "Clear",
           size=Sm,
           variant=Ghost,
@@ -248,7 +248,7 @@ pub fn[Msg, R] terminal_view(
         value_fn=Some(fn() { draft.get() }),
         id=id + "-input",
       ),
-      kit_button(
+      styled_button(
         "Run",
         size=Sm,
         variant=Primary,

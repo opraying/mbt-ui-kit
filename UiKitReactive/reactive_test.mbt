@@ -5,11 +5,11 @@ test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
   let chk = @UiKitReactive.owned_signal(true)
   let tab = @UiKitReactive.owned_signal(0)
   let sel = @UiKitReactive.owned_signal(["a"])
-  let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.kit_button(
+  let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.button(
     "Save",
-    variant=Primary,
-    size=Md,
-    id="rx-btn",
+    variant="primary",
+    size="md",
+    testid="rx-btn",
   )
   let sw : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.switch_control(
     "Dark mode",
@@ -165,10 +165,10 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
   let tg = @UiKitReactive.owned_signal(["a"])
   let pg = @UiKitReactive.owned_signal(1)
 
-  let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.kit_button(
+  let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.button(
     "Click",
-    on_click=Some(fn() { clicked.val += 1 }),
-    id="conv-btn",
+    on_press_cb=fn() { clicked.val += 1 },
+    testid="conv-btn",
   )
   let btn_classes : Array[String] = []
   collect_classes_rec(btn.to_vnode(), btn_classes)
@@ -182,10 +182,10 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
     update=fn(ctx, _ : Unit) { ctx.set(()) },
     view=fn(_, _) {
       @UiKitReactive.comp_col(children=[
-        @UiKitReactive.kit_button(
+        @UiKit.button(
           "Click",
-          on_click=Some(fn() { clicked.val += 1 }),
-          id="conv-btn",
+          on_press_cb=fn() { clicked.val += 1 },
+          testid="conv-btn",
         ),
         @UiKitReactive.card(title="Card", children=[], id="conv-card"),
         @UiKitReactive.callout("Heads up", "Body", id="conv-callout"),
@@ -395,7 +395,7 @@ test "UiKitReactive Batch 3 combobox, command_palette, and empty_state delegate 
           title="Nothing here",
           detail="Add items to continue",
           icon=@UiKitReactive.comp_text("★"),
-          action=@UiKitReactive.kit_button("Add Item", id="b3-empty-act"),
+          action=@UiKit.button("Add Item", testid="b3-empty-act"),
           testid="b3-empty",
           title_testid="b3-empty-title",
           detail_testid="b3-empty-desc",

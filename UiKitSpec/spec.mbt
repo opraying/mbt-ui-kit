@@ -178,7 +178,6 @@ pub(all) enum ComponentLayer {
   Core
   Navigation
   Widget
-  System
 }
 
 ///|
@@ -187,7 +186,6 @@ pub fn ComponentLayer::name(self : ComponentLayer) -> String {
     Core => "core"
     Navigation => "navigation"
     Widget => "widget"
-    System => "system"
   }
 }
 

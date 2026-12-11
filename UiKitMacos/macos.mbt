@@ -22,7 +22,7 @@ pub fn[Msg, R] traffic_light_spacer(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     width~,
     class="h-full shrink-0",
     key?,
@@ -50,7 +50,7 @@ pub fn[Msg, R] window_toolbar(
   for n in trailing {
     right.push(n)
   }
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height~,
     spacing=8.0,
     align=Center,
@@ -60,12 +60,9 @@ pub fn[Msg, R] window_toolbar(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_hstack(spacing=8.0, align=Center, left),
-      @UiKitSystem.kit_label(
-        title,
-        class="text-xs font-bold text-label truncate",
-      ),
-      @UiKitSystem.kit_hstack(spacing=8.0, align=Center, right),
+      @UiKitSystem.hstack(spacing=8.0, align=Center, left),
+      @UiKitSystem.label(title, class="text-xs font-bold text-label truncate"),
+      @UiKitSystem.hstack(spacing=8.0, align=Center, right),
     ],
   )
 }
@@ -80,24 +77,24 @@ pub fn[Msg, R] inspector_sidebar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let node = @UiKitSystem.kit_custom_view(
+  let node = @UiKitSystem.custom_view(
     "inspector_sidebar",
     props=[("sidebarWidth", Num(sidebar_width))],
     grow=true,
     key?,
     testid?=effective_testid(testid, id),
     children=[
-      @UiKitSystem.kit_vstack(
+      @UiKitSystem.vstack(
         width=sidebar_width,
         class="h-full bg-surface border-r border-line p-2",
         [sidebar],
       ),
-      @UiKitSystem.kit_vstack(grow=true, class="flex-1 h-full bg-canvas p-3", [
+      @UiKitSystem.vstack(grow=true, class="flex-1 h-full bg-canvas p-3", [
         content,
       ]),
     ],
   )
-  @UiKitSystem.kit_with_class(node, "w-full h-full flex-1 flex-row")
+  @UiKitSystem.with_class(node, "w-full h-full flex-1 flex-row")
 }
 
 ///|
@@ -123,17 +120,17 @@ pub fn[Msg, R] source_list_item(
     "text-xs text-label truncate"
   }
   let children : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.kit_label(label, class=label_cls),
+    @UiKitSystem.label(label, class=label_cls),
   ]
   if !badge_text.is_empty() {
     children.push(
-      @UiKitSystem.kit_label(badge_text, class="text-xs font-mono text-muted"),
+      @UiKitSystem.label(badge_text, class="text-xs font-mono text-muted"),
     )
   }
   let eff_testid = effective_testid(testid, id)
   let base = match on_press {
     Some(msg) =>
-      @UiKitSystem.kit_row_button(
+      @UiKitSystem.row_button(
         on_press=msg,
         selected~,
         class=row_cls,
@@ -180,7 +177,7 @@ pub fn[Msg, R] status_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=24.0,
     spacing=8.0,
     align=Center,
@@ -189,8 +186,8 @@ pub fn[Msg, R] status_bar(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_hstack(spacing=8.0, align=Center, leading),
-      @UiKitSystem.kit_hstack(spacing=8.0, align=Center, trailing),
+      @UiKitSystem.hstack(spacing=8.0, align=Center, leading),
+      @UiKitSystem.hstack(spacing=8.0, align=Center, trailing),
     ],
   )
 }

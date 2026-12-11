@@ -61,6 +61,8 @@ pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
 
 pub fn[PProps, Msg, R] mount_bag(@Ui.ViewCtx[PProps], RegistryEntry, BagProps, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] mount_bag_named(@Ui.ViewCtx[PProps], String, RegistryEntry, BagProps, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Props, Msg, R] mount_component(@Ui.ViewCtx[PProps], RegistryEntry, @Ui.SlotKey[Props], Props, key? : String, on_emit? : (@Ui.Dyn) -> Msg?) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] pack_content(@Ui.ViewNode[Msg, R], @Ui.SlotKey[Msg]) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]

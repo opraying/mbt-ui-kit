@@ -25,7 +25,7 @@ fn[Msg, R] row_button_opt(
 ) -> @Ui.ViewNode[Msg, R] {
   match on_press {
     Some(msg) =>
-      @UiKitSystem.kit_row_button(on_press=msg, class~, key?, testid?, children)
+      @UiKitSystem.row_button(on_press=msg, class~, key?, testid?, children)
     None => {
       let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::RowButton.tag())
         .attr("role", "button")
@@ -62,7 +62,7 @@ pub fn[Msg, R] header_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=46.0,
     spacing=8.0,
     align=Center,
@@ -71,9 +71,9 @@ pub fn[Msg, R] header_bar(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_hstack(spacing=6.0, align=Center, start),
-      @UiKitSystem.kit_label(title, class="text-sm font-bold text-label"),
-      @UiKitSystem.kit_hstack(spacing=6.0, align=Center, end),
+      @UiKitSystem.hstack(spacing=6.0, align=Center, start),
+      @UiKitSystem.label(title, class="text-sm font-bold text-label"),
+      @UiKitSystem.hstack(spacing=6.0, align=Center, end),
     ],
   )
 }
@@ -87,14 +87,14 @@ pub fn[Msg, R] adw_preferences_group(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     spacing=6.0,
     class="w-full gap-1.5",
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_label(title, class="text-xs font-bold text-label"),
-      @UiKitSystem.kit_vstack(
+      @UiKitSystem.label(title, class="text-xs font-bold text-label"),
+      @UiKitSystem.vstack(
         spacing=4.0,
         class="w-full rounded-[10] bg-surface border border-line p-2 gap-1",
         children,
@@ -116,10 +116,10 @@ pub fn[Msg, R] adw_action_row(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let text_col : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.kit_label(title, class="text-sm font-medium text-label"),
+    @UiKitSystem.label(title, class="text-sm font-medium text-label"),
   ]
   if !subtitle.is_empty() {
-    text_col.push(@UiKitSystem.kit_label(subtitle, class="text-xs text-muted"))
+    text_col.push(@UiKitSystem.label(subtitle, class="text-xs text-muted"))
   }
   row_button_opt(
     on_press?,
@@ -128,8 +128,8 @@ pub fn[Msg, R] adw_action_row(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_vstack(spacing=2.0, class="flex-1 gap-0.5", text_col),
-      @UiKitSystem.kit_hstack(spacing=8.0, align=Center, suffix),
+      @UiKitSystem.vstack(spacing=2.0, class="flex-1 gap-0.5", text_col),
+      @UiKitSystem.hstack(spacing=8.0, align=Center, suffix),
     ],
   )
 }
@@ -146,7 +146,7 @@ pub fn[Msg, R] adw_toast_banner(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let children : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.kit_label(title, class="text-xs font-semibold text-label"),
+    @UiKitSystem.label(title, class="text-xs font-semibold text-label"),
   ]
   if !action_label.is_empty() {
     children.push(
@@ -155,7 +155,7 @@ pub fn[Msg, R] adw_toast_banner(
         on_click?,
         class="px-2.5 h-[24] rounded-full bg-elevated border border-line items-center justify-center hover:bg-hover",
         [
-          @UiKitSystem.kit_label(
+          @UiKitSystem.label(
             action_label,
             class="text-xs font-bold text-accent",
           ),
@@ -163,7 +163,7 @@ pub fn[Msg, R] adw_toast_banner(
       ),
     )
   }
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     spacing=12.0,
     align=Center,
     class="px-4 py-2 rounded-full bg-surface border border-line shadow-md self-center",

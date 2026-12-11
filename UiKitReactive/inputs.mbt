@@ -569,7 +569,7 @@ pub fn[Msg, R] calendar_grid(
       ),
       children=[
         comp_row(class="w-full items-center justify-between", children=[
-          kit_button(
+          styled_button(
             "‹",
             size=Sm,
             variant=Ghost,
@@ -585,7 +585,7 @@ pub fn[Msg, R] calendar_grid(
             },
             class="text-[13px] font-semibold tracking-tight text-foreground",
           ),
-          kit_button(
+          styled_button(
             "›",
             size=Sm,
             variant=Ghost,
@@ -689,7 +689,7 @@ pub fn[Msg, R] time_field(
     class="px-2 py-1.5 rounded-(--radius-control) border border-input bg-field items-center gap-2 self-start",
     children=[
       comp_row(class="items-center gap-1", children=[
-        kit_button(
+        styled_button(
           "-",
           size=Sm,
           variant=Ghost,
@@ -708,7 +708,7 @@ pub fn[Msg, R] time_field(
           },
           class="text-[13px] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-foreground",
         ),
-        kit_button(
+        styled_button(
           "+",
           size=Sm,
           variant=Ghost,
@@ -718,7 +718,7 @@ pub fn[Msg, R] time_field(
       ]),
       comp_text(":", class="text-[13px] font-semibold text-muted-foreground"),
       comp_row(class="items-center gap-1", children=[
-        kit_button(
+        styled_button(
           "-",
           size=Sm,
           variant=Ghost,
@@ -736,7 +736,7 @@ pub fn[Msg, R] time_field(
           },
           class="text-[13px] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-foreground",
         ),
-        kit_button(
+        styled_button(
           "+",
           size=Sm,
           variant=Ghost,

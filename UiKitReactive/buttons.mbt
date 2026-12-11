@@ -41,7 +41,7 @@ fn size_part_key(size : ButtonSize) -> String {
 }
 
 ///|
-pub fn[Msg, R] kit_button(
+fn[Msg, R] styled_button(
   label : String,
   variant~ : ButtonVariant = Primary,
   size~ : ButtonSize = Md,
@@ -157,14 +157,10 @@ pub fn[Msg, R] avatar(
             Some(_) => "text-[12px] font-bold"
             None => "text-[12px] font-bold text-primary-foreground"
           }
-          (kit_bg_class(Some(c)), cls, fg)
+          (bg_class(Some(c)), cls, fg)
         }
         (None, Some(p)) =>
-          (
-            kit_bg_class(Some(p.accent)),
-            "text-[12px] font-bold",
-            Some(p.on_accent),
-          )
+          (bg_class(Some(p.accent)), "text-[12px] font-bold", Some(p.on_accent))
         (None, None) =>
           ("bg-primary", "text-[12px] font-bold text-primary-foreground", None)
       }

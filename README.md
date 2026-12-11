@@ -2,6 +2,10 @@
 
 Zero-FFI, dual-target (`native + js`) headless UI behaviors, `ui-sdk.dev`-inspired Primitive Spec & Agent Bridge, the skin contract (`UiKitSkinCore` base part table + `Skin`, explicit `KitEnv` theme — no ambient globals), headless `UiKitBase` primitives, and portable `UiKit` / `UiKitReactive` component kits shared by **Holt** (`verx/base`, `holt/ui/components`, `holt/core/style/theme`), **`opraying/ui-native`**, and **Design System Studio** (`opraying/design-studio`).
 
+## Component layer (P3)
+
+Use the prefix-free thin functions in `opraying/ui-kit/UiKitComponents` (`button`, `switch`, `dialog`, `checkbox`, `tabs`, `select`, …). Each is one registry entry (`define_component` / `define_bag_component`) shared by MoonBit callers, guest hosts and agent actions. `UiKit` (stateless renderers) and `UiKitBase` (headless primitives) are **frozen**: maintenance only, no new public functions (CI gate `scripts/check-single-definition.sh`). New components: see `.github/pull_request_template.md`.
+
 ## Package Architecture
 
 | Package | Responsibility |

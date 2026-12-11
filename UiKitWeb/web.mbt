@@ -24,7 +24,7 @@ pub fn[Msg, R] browser_nav_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=52.0,
     spacing=16.0,
     align=Center,
@@ -33,11 +33,11 @@ pub fn[Msg, R] browser_nav_bar(
     key?,
     testid?=effective_testid(testid, id),
     [
-      @UiKitSystem.kit_hstack(spacing=16.0, align=Center, [
-        @UiKitSystem.kit_label(brand, class="text-sm font-bold text-label"),
-        @UiKitSystem.kit_hstack(spacing=8.0, align=Center, links),
+      @UiKitSystem.hstack(spacing=16.0, align=Center, [
+        @UiKitSystem.label(brand, class="text-sm font-bold text-label"),
+        @UiKitSystem.hstack(spacing=8.0, align=Center, links),
       ]),
-      @UiKitSystem.kit_hstack(spacing=8.0, align=Center, actions),
+      @UiKitSystem.hstack(spacing=8.0, align=Center, actions),
     ],
   )
 }
@@ -51,7 +51,7 @@ pub fn[Msg, R] responsive_container(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_vstack(
+  @UiKitSystem.vstack(
     max_width=max_w,
     spacing=12.0,
     class="w-full mx-auto px-4 gap-3",
@@ -74,7 +74,7 @@ pub fn[Msg, R] breadcrumb_strip(
   for i in 0..<items.length() {
     let (label, cb) = items[i]
     if i > 0 {
-      children.push(@UiKitSystem.kit_label("/", class="text-xs text-muted"))
+      children.push(@UiKitSystem.label("/", class="text-xs text-muted"))
     }
     let last = i == items.length() - 1
     let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::RowButton.tag())
@@ -91,7 +91,7 @@ pub fn[Msg, R] breadcrumb_strip(
     b = b.key("crumb-\{i}")
     children.push(
       b.children([
-        @UiKitSystem.kit_label(
+        @UiKitSystem.label(
           label,
           class=if last {
             "text-xs font-bold text-label"
@@ -102,7 +102,7 @@ pub fn[Msg, R] breadcrumb_strip(
       ]),
     )
   }
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     wrap=Wrap,
     spacing=4.0,
     align=Center,
@@ -121,7 +121,7 @@ pub fn[Msg, R] sticky_footer_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.kit_hstack(
+  @UiKitSystem.hstack(
     height=44.0,
     spacing=16.0,
     align=Center,
