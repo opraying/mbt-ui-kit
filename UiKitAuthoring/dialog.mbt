@@ -155,10 +155,25 @@ pub fn dialog_def() -> ComponentDef[DialogProps] {
 
 ///|
 /// Thin mount function for `Dialog` (the codegen shape, §4): packs the
-/// application `content` subtree under a fresh per-call `SlotKey[Msg]`
+/// application `content` subtree under a `SlotKey[Msg]`
 /// (`pack_content` + `@Ui.ViewNode::forget_env`), mounts the registered
 /// host entry, and claws content messages back with `content_on_emit`
 /// under the same key. Reads the env from `kit_env_slot`.
+///
+/// `content_key`: the key content messages travel under. When omitted, a
+/// fresh key is minted per call, which is enough for content made of plain
+/// elements and statically-defined components (each parent render re-packs
+/// the content and refreshes the clawback together). Pass a stable,
+/// module-level key (one `pub let k : @Ui.SlotKey[AppMsg] = @Ui.SlotKey::new()`
+/// per application `Msg` type is enough, and may be shared by every
+/// content slot of that app) whenever the content contains components that
+/// are created fresh on every render — e.g. `UiKitReactive`
+/// `reactive_dyn` / `reactive_scoped` based widgets. Such instances are
+/// retained across parent renders with their mount-time emit chain
+/// (`opraying/ui` ≥ 0.5.8), which still packs with the key of the render
+/// that mounted them; with a per-call key the refreshed clawback cannot
+/// unpack those messages and they are dropped. A stable key keeps both
+/// sides on the same key.
 pub fn[PProps, Msg, R] dialog(
   h : @Ui.ViewCtx[PProps],
   content : @Ui.ViewNode[Msg, R],
@@ -166,8 +181,12 @@ pub fn[PProps, Msg, R] dialog(
   on_close? : (@spec.ActionSource) -> Unit,
   testid~ : String = "",
   key? : String,
+  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let content_key : @Ui.SlotKey[Msg] = @Ui.SlotKey::new()
+  let content_key : @Ui.SlotKey[Msg] = match content_key {
+    Some(k) => k
+    None => @Ui.SlotKey::new()
+  }
   let props : DialogProps = {
     open,
     content: pack_content(content, content_key),

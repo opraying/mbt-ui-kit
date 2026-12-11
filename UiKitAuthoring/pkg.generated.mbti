@@ -24,7 +24,7 @@ pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, A
 
 pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
 
-pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn dialog_def() -> ComponentDef[DialogProps]
 

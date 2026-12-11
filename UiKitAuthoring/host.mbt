@@ -449,6 +449,15 @@ fn strip_registered_segment_realizations(
 /// The `#n` positional suffix reconciliation appends to duplicate
 /// unkeyed siblings is preserved: two unkeyed `Switch`es derive
 /// `…/Switch[]` and `…/Switch[#2]`, never the same id.
+///
+/// Membership is checked against the registry of the env the instance
+/// registers under (its own env at first view). An ancestor host whose
+/// component name is missing from that registry — possible only when a
+/// subtree overrides the env with a registry that does not register the
+/// ancestor's component — keeps its `|<Realization>` segment, so ids
+/// under such an override are shaped differently from ids outside it.
+/// The builtin registries register every builtin component, so this does
+/// not arise with them.
 fn derive_agent_id(
   h : @Ui.ViewCtx[@Ui.Dyn],
   registry : ComponentRegistry,

@@ -1103,3 +1103,109 @@ async test "B3: env swap away and back to the original env leaves no duplicate a
   assert_eq(env_orig.agents.snapshot().length(), 0)
   assert_eq(env_away.agents.snapshot().length(), 0)
 }
+
+///|
+/// Module-level content key for the per-render content test: one stable
+/// `SlotKey` per application `Msg` type, shared across renders.
+let per_render_content_key : @Ui.SlotKey[String] = @Ui.SlotKey::new()
+
+///|
+/// A component created fresh on every call (the `reactive_dyn` /
+/// `reactive_scoped` shape): each call mints a new `UiEmitComp` (new props
+/// and event slots), so reconciliation retains the first instance with its
+/// mount-time emit chain. `inits` counts how often it actually mounts.
+fn per_render_button(
+  tid : String,
+  msg : String,
+  inits : Ref[Int32],
+) -> @Ui.ViewNode[String, @Ui.NoEnv] {
+  let comp : @Ui.UiEmitComp[Unit, Unit, String, String, @Ui.NoEnv] = @Ui.UiEmitComp::make(
+    "PerRenderButton",
+    init=fn(ctx) {
+      inits.val += 1
+      ctx.set(())
+    },
+    update=fn(ctx, m) { ctx.emit(m) },
+    view=fn(_, _) {
+      slot_el("ui:row_button", "per-render", "", testid=tid)
+      .on_ex("click", fn(_) { Some(msg) })
+      .text_child(tid)
+    },
+  )
+  @Ui.ViewCtx::make(()).child_on(comp, (), on_emit=fn(m) { Some(m) }, key=tid)
+}
+
+///|
+async test "gate 5: per-render components inside Dialog content deliver across parent re-renders with a stable content_key" {
+  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let open = @Reactive.Signal::new(true)
+  let inits = Ref(0)
+  let scoped_builds = Ref(0)
+  let log : Ref[Array[String]] = Ref([])
+  let app : @Ui.UiComp[Unit, (KitEnvRef, Int32), String, @Ui.NoEnv] = @Ui.UiComp::make(
+    "PerRenderContentApp",
+    init=fn(ctx) { ctx.set((KitEnvRef::new(env), 0)) },
+    update=fn(ctx, msg) {
+      let (r, n) = ctx.model()
+      if msg == "bump" {
+        ctx.set((r, n + 1))
+      } else {
+        log.val.push(msg)
+        ctx.set((r, n))
+      }
+    },
+    shares=[kit_env_share(fn(m : (KitEnvRef, Int32)) { Some(m.0) })],
+    view=fn(h, m) {
+      let plain = fn(
+        tid : String,
+        msg : String,
+      ) -> @Ui.ViewNode[String, @Ui.NoEnv] {
+        slot_el("ui:row_button", "plain", "", testid=tid)
+        .on_ex("click", fn(_) { Some(msg) })
+        .text_child(tid)
+      }
+      let content : @Ui.ViewNode[String, @Ui.NoEnv] = @Ui.ViewNode::fragment([
+        plain("c-plain", "plain"),
+        per_render_button("c-fresh", "fresh", inits),
+        @UiKitReactive.reactive_scoped(
+          fn() {
+            scoped_builds.val += 1
+            plain("c-scoped", "scoped")
+          },
+          key="c-scoped",
+        ),
+        @UiKitReactive.reactive_dyn(fn() { plain("c-dyn", "dyn") }, key="c-dyn"),
+      ])
+      h
+      .el("ui:vstack")
+      .children([
+        h.text("n=\{m.1}"),
+        plain("bump", "bump"),
+        dialog(h, content, open?=Some(open), content_key=per_render_content_key),
+      ])
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let targets = ["c-plain", "c-fresh", "c-scoped", "c-dyn"]
+  for t in targets {
+    root.fire(@UiTesting.Locator::test_id(t), "click")
+    root.settle()
+  }
+  assert_eq(log.val, ["plain", "fresh", "scoped", "dyn"])
+  log.val = []
+  for _ in 0..<3 {
+    root.fire(@UiTesting.Locator::test_id("bump"), "click")
+    root.settle()
+  }
+  assert_true(root.text().contains("n=3"))
+  for t in targets {
+    root.fire(@UiTesting.Locator::test_id(t), "click")
+    root.settle()
+  }
+  assert_eq(log.val, ["plain", "fresh", "scoped", "dyn"])
+  // Retained, not remounted: per-render instances mounted exactly once.
+  assert_eq(inits.val, 1)
+  assert_eq(scoped_builds.val, 1)
+  root.dispose()
+}

@@ -280,13 +280,21 @@ pub fn content_slot(
 
 ///|
 /// Pack an application content subtree for a content slot: map its messages
-/// through a fresh per-call `SlotKey[Msg]`, then erase the phantom `R` via
+/// through `key`, then erase the phantom `R` via
 /// `@Ui.ViewNode::forget_env` (published in `opraying/ui@0.5.5`; unsafe by
 /// intent — only this erasure layer may call it). Pair with
 /// `content_on_emit` using the same key. Correctness across parent
-/// re-renders relies on `opraying/ui@0.5.5` refreshing a mounted child's
+/// re-renders relies on `opraying/ui` refreshing a mounted child's
 /// `on_emit` during reconciliation (latest closure wins on both the Child
 /// and bound paths; spec gate ⑤).
+///
+/// Key choice: a fresh per-call key is correct for content whose
+/// components are statically defined. Components created fresh on every
+/// render (e.g. `UiKitReactive` `reactive_dyn` / `reactive_scoped`) are
+/// retained with their mount-time emit chain, which keeps packing with the
+/// key of the render that mounted them — so such content needs a stable,
+/// module-level key shared by `pack_content` and `content_on_emit`
+/// across renders (see `dialog`'s `content_key`).
 pub fn[Msg, R] pack_content(
   content : @Ui.ViewNode[Msg, R],
   key : @Ui.SlotKey[Msg],
