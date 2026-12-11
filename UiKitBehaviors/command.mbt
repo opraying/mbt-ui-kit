@@ -44,11 +44,29 @@ pub struct CommandPaletteState {
 }
 
 ///|
+fn first_enabled_command(list : Array[ScoredCommand]) -> Int32 {
+  for i, sc in list {
+    if !sc.item.disabled {
+      return i
+    }
+  }
+  -1
+}
+
+///|
 pub fn CommandPaletteState::new(
   items : Array[CommandItem],
   open~ : Bool = false,
 ) -> CommandPaletteState {
-  { items: items.copy(), query: "", open, highlighted: 0, recent_ids: [], }
+  let state : CommandPaletteState = {
+    items: items.copy(),
+    query: "",
+    open,
+    highlighted: -1,
+    recent_ids: [],
+  }
+  state.highlighted = first_enabled_command(state.filter_commands())
+  state
 }
 
 ///|
@@ -57,7 +75,7 @@ pub fn CommandPaletteState::set_query(
   query : String,
 ) -> Unit {
   self.query = query
-  self.highlighted = 0
+  self.highlighted = first_enabled_command(self.filter_commands())
 }
 
 ///|
@@ -124,7 +142,8 @@ pub fn CommandPaletteState::move_highlight(
       return cur
     }
   }
-  self.highlighted
+  self.highlighted = -1
+  -1
 }
 
 ///|

@@ -183,7 +183,8 @@ pub fn ScrollbarModel::on_scroll(
   now_ms : Double,
 ) -> Unit {
   let before = self.metrics
-  let effective = match before {
+  let range = state.range_along(self.horizontal)
+  let raw_effective = match before {
     Some(b) if self.drag_start_offset is Some(_) =>
       if self.horizontal {
         { ..state, offset_x: b.offset_x, }
@@ -191,6 +192,21 @@ pub fn ScrollbarModel::on_scroll(
         { ..state, offset_y: b.offset_y, }
       }
     _ => state
+  }
+  let effective = if self.horizontal {
+    {
+      ..raw_effective,
+      offset_x: raw_effective.offset_x.clamp(min=0.0, max=range),
+    }
+  } else {
+    {
+      ..raw_effective,
+      offset_y: raw_effective.offset_y.clamp(min=0.0, max=range),
+    }
+  }
+  match self.drag_start_offset {
+    Some(from) => self.drag_start_offset = Some(from.clamp(min=0.0, max=range))
+    None => ()
   }
   self.metrics = Some(effective)
   match before {
