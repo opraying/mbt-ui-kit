@@ -1512,3 +1512,35 @@ async test "P2 Dialog Presence: non-animated edges are immediate" {
   assert_false(root.html().contains("data-ending"))
   root.dispose()
 }
+
+///|
+test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing System impl is a construction-time Err" {
+  let reg = builtin_registry()
+  let expected : Array[(String, Array[Realization])] = [
+    ("Button", [Styled, System]),
+    ("Switch", [Styled, System]),
+    ("Dialog", [Styled]),
+  ]
+  for row in expected {
+    let (name, impls) = row
+    match reg.get(name) {
+      Some(entry) => assert_eq(entry.impls.declared(), impls)
+      None => fail("missing built-in " + name)
+    }
+  }
+  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let env = KitEnv::new(
+    design,
+    reg,
+    @spec.AgentRegistry::new(),
+    binding=BindingPolicy::system(),
+  )
+  assert_eq(env.validate(), Err(MissingImpl("Dialog", System)))
+  let ok = KitEnv::new(
+    design,
+    reg,
+    @spec.AgentRegistry::new(),
+    binding=BindingPolicy::system().with_override("Dialog", Styled),
+  )
+  assert_true(ok.validate() is Ok(_))
+}
