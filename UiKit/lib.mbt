@@ -137,7 +137,7 @@ pub using @behaviors {
 ///|
 /// Return the semantic version string of `opraying/ui-kit`.
 pub fn version() -> String {
-  "0.7.18"
+  "0.7.19"
 }
 
 ///|

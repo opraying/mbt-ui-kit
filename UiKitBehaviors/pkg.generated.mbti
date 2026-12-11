@@ -38,6 +38,8 @@ pub const TOAST_SWIPE_SLOP : Double = 10.0
 
 pub fn all_emoji_categories() -> Array[EmojiCategory]
 
+pub fn append_terminal_line(Array[TerminalLine], TerminalLine, max_lines? : Int32) -> Array[TerminalLine]
+
 pub fn calendar_first_shown(CalDate, Int32) -> CalDate
 
 pub let calendar_value_ts : String
@@ -46,9 +48,15 @@ pub fn calendar_week_count(CalDate, Int32) -> Int32
 
 pub fn calendar_weeks(CalDate, Int32) -> Array[Array[CalDate]]
 
+pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
+
 pub fn clamp_split_px(Double, Double, Double, Double, divider_px? : Double) -> Double
 
 pub fn collapse_threshold_px(Double, threshold? : Double?) -> Double
+
+pub fn collapsing_header_height(Double, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double) -> Double
+
+pub fn collapsing_header_progress(Double, collapse_range? : Double) -> Double
 
 pub fn copy_object_path(ObjectRow) -> String
 
@@ -92,6 +100,12 @@ pub fn is_leap_year(Int32) -> Bool
 
 pub fn is_number_text(String) -> Bool
 
+pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
+
+pub fn menu_separator() -> MenuEntry
+
+pub fn menu_submenu(String, String, Array[MenuEntry]) -> MenuEntry
+
 pub fn month_grid(Int32, Int32, week_starts_on? : Int32) -> Array[CalDate?]
 
 pub fn normalize_number_text(String) -> String
@@ -99,6 +113,12 @@ pub fn normalize_number_text(String) -> String
 pub fn number_input_bounds(Double?, Double?) -> (Double?, Double?)
 
 pub fn number_input_effective_step(Double) -> Double
+
+pub fn number_roller_digit_offset_y(Char, Double) -> Double
+
+pub fn number_roller_format(Int32, prefix? : String, suffix? : String, grouping? : Bool) -> String
+
+pub fn number_roller_slots(String) -> Array[String]
 
 pub fn number_text(Double) -> String
 
@@ -129,6 +149,8 @@ pub fn pagination_clamp_visible(Double) -> Int32
 pub fn pagination_items(Int32, Int32, Int32) -> Array[PaginationItem]
 
 pub fn pagination_places(Int32) -> Int32
+
+pub fn parse_ansi_terminal_line(String, default_tone? : TerminalTone) -> TerminalLine
 
 pub fn parse_number(String) -> Double?
 
@@ -194,6 +216,8 @@ pub fn toward_submenu(AimRect, AimPoint, AimPoint) -> Bool
 
 pub fn[T] tree_path_to(Array[TreeItem[T]], String) -> Array[String]
 
+pub fn value_kind_tone(ValueKind) -> CodeTone
+
 // Errors
 
 // Types and methods
@@ -210,6 +234,21 @@ pub(all) struct AimRect {
   w : Double
   h : Double
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AspectRatio {
+  Ratio16x9
+  Ratio4x3
+  Ratio1x1
+  Custom(Double)
+}
+pub fn AspectRatio::value(Self) -> Double
+
+pub(all) struct AvatarItem {
+  initials : String
+  bg : UInt32?
+}
+pub fn AvatarItem::new(String, bg? : UInt32?) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct AxisAnchor {
@@ -362,6 +401,18 @@ pub fn CarouselTrack::step_from(Self, Int32, Int32, Bool, Bool) -> Int32?
 pub(all) struct CellCoord {
   row : Int32
   col : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CodeTone {
+  Plain
+  Keyword
+  Literal
+  Str
+  Num
+  Comment
+  TypeName
+  Punctuation
 }
 
 pub struct ColorModel {
@@ -691,6 +742,13 @@ pub(all) enum KeyWhen {
   NotEditing
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) enum LinkKind {
+  Inline
+  Route
+  External
+}
+
 pub struct MenuAimState {
   mut last_point : AimPoint?
   mut aim_until_ms : Double
@@ -700,6 +758,19 @@ pub struct MenuAimState {
 pub fn MenuAimState::new(grace_ms? : Double) -> Self
 pub fn MenuAimState::reset(Self) -> Unit
 pub fn MenuAimState::should_hold(Self, AimRect?, AimPoint, Double) -> Bool
+
+pub(all) enum MenuEntry {
+  Action(id~ : String, label~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
+  Separator
+  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry])
+}
+
+pub(all) struct MenubarMenu {
+  id : String
+  label : String
+  items : Array[MenuEntry]
+}
+pub fn MenubarMenu::new(String, String, Array[MenuEntry]) -> Self
 
 pub struct NumberInputModel {
   mut text : String
@@ -1155,6 +1226,14 @@ pub(all) enum SelectionMode {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct ShortcutEntry {
+  keys : String
+  description : String
+  group : String
+}
+pub fn ShortcutEntry::new(String, String, group? : String) -> Self
+
+#derive(Eq, @debug.Debug)
 pub(all) struct SidebarItem {
   id : String
   label : String
@@ -1410,6 +1489,22 @@ pub fn TableSelectionState::select_cell(Self, Int32, Int32, additive? : Bool) ->
 pub fn TableSelectionState::select_row(Self, Int32, additive? : Bool, range? : Bool) -> TableSelection
 pub fn TableSelectionState::selected_rows(Self) -> Array[Int32]
 pub fn TableSelectionState::set_dimensions(Self, Int32, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalLine {
+  text : String
+  tone : TerminalTone
+}
+pub fn TerminalLine::new(String, tone? : TerminalTone) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TerminalTone {
+  Info
+  Success
+  Warn
+  Error
+  Dim
+}
 
 #derive(Eq, Hash, @debug.Debug)
 pub(all) struct TimeOfDay {

@@ -2,37 +2,7 @@
 /// Scroll-linked collapsing header (`holt/ui/components`).
 /// Height interpolates from `expanded_height` -> `collapsed_height` as
 /// `scroll_y` advances over `collapse_range`. Driven by a `@Reactive.Signal[Double]`.
-
-///|
-/// Progress in `[0, 1]` for how far the header has collapsed.
-pub fn collapsing_header_progress(
-  scroll_y : Double,
-  collapse_range~ : Double = 80.0,
-) -> Double {
-  if collapse_range <= 1.0 {
-    if scroll_y <= 0.0 {
-      0.0
-    } else {
-      1.0
-    }
-  } else {
-    (scroll_y / collapse_range).max(0.0).min(1.0)
-  }
-}
-
-///|
-/// Interpolated header height for the given scroll offset.
-pub fn collapsing_header_height(
-  scroll_y : Double,
-  expanded_height~ : Double = 96.0,
-  collapsed_height~ : Double = 48.0,
-  collapse_range~ : Double = 80.0,
-) -> Double {
-  let t = collapsing_header_progress(scroll_y, collapse_range~)
-  let lo = collapsed_height.min(expanded_height)
-  let hi = collapsed_height.max(expanded_height)
-  hi + (lo - hi) * t
-}
+pub using @UiKitBehaviors {collapsing_header_progress, collapsing_header_height}
 
 ///|
 /// Header whose height shrinks as `scroll_y` increases. Pair with a scroll

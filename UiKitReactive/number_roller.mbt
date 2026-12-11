@@ -5,62 +5,10 @@
 /// Each decimal digit renders as a fixed-height clipped `0..9` vertical reel whose
 /// `translate-y-[-Npx]` animates smoothly via `ease-spring-snappy` (or caller curve),
 /// while prefix, suffix, sign, and thousands separators stay rock-solid.
-
-///|
-/// Format an integer value with optional thousands grouping, prefix, and suffix.
-pub fn number_roller_format(
-  value : Int32,
-  prefix~ : String = "",
-  suffix~ : String = "",
-  grouping~ : Bool = true,
-) -> String {
-  let neg = value < 0
-  let abs_str = if neg {
-    (-value.to_int64()).to_string()
-  } else {
-    value.to_string()
-  }
-  let body = if !grouping || abs_str.length() <= 3 {
-    abs_str
-  } else {
-    let buf = StringBuilder()
-    let len = abs_str.length()
-    let chars = abs_str.to_array()
-    for i in 0..<len {
-      if i > 0 && (len - i) % 3 == 0 {
-        buf.write_char(',')
-      }
-      buf.write_char(chars[i])
-    }
-    buf.to_string()
-  }
-  let sign = if neg { "-" } else { "" }
-  "\{prefix}\{sign}\{body}\{suffix}"
-}
-
-///|
-/// Split a formatted numeric string into individual 1-character slots.
-pub fn number_roller_slots(formatted : String) -> Array[String] {
-  let out : Array[String] = []
-  for ch in formatted {
-    out.push(ch.to_string())
-  }
-  out
-}
-
-///|
-/// Compute the vertical pixel offset (`-digit * slot_height`) for a decimal digit
-/// character `'0'..'9'` inside a vertical 10-digit roller reel.
-pub fn number_roller_digit_offset_y(
-  digit_ch : Char,
-  slot_height : Double,
-) -> Double {
-  if digit_ch >= '0' && digit_ch <= '9' {
-    let d = (digit_ch.to_int() - '0'.to_int()).to_double()
-    -(d * slot_height.max(1.0))
-  } else {
-    0.0
-  }
+pub using @UiKitBehaviors {
+  number_roller_format,
+  number_roller_slots,
+  number_roller_digit_offset_y,
 }
 
 ///|

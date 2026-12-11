@@ -156,9 +156,10 @@ test "registry: builtin Switch registered once, duplicate and missing impl are R
   assert_eq(registry.names(), [
     "Button", "Switch", "Dialog", "SegmentedControl", "StepperControl", "NumberInput",
     "SecureField", "OtpInput", "CalendarGrid", "DatePicker", "TimeField", "ColorPicker",
-    "EmojiPicker",
+    "EmojiPicker", "AlertDialog", "TerminalView", "Carousel", "CollapsingHeader",
+    "HoverCard", "MenuBar", "ObjectInspector", "Collapsible", "NumberRoller",
   ])
-  assert_eq(registry.specs().length(), 13)
+  assert_eq(registry.specs().length(), 22)
   assert_true(registry.get("Switch").is_some())
   // Slot part keys resolve against the Default design (spec §3.6).
   let design = @skin.default_skin()
@@ -1549,6 +1550,15 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     ("TimeField", [Styled]),
     ("ColorPicker", [Styled]),
     ("EmojiPicker", [Styled]),
+    ("AlertDialog", [Styled]),
+    ("TerminalView", [Styled]),
+    ("Carousel", [Styled]),
+    ("CollapsingHeader", [Styled]),
+    ("HoverCard", [Styled]),
+    ("MenuBar", [Styled]),
+    ("ObjectInspector", [Styled]),
+    ("Collapsible", [Styled]),
+    ("NumberRoller", [Styled]),
   ]
   for row in expected {
     let (name, impls) = row
@@ -1580,7 +1590,16 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
       .with_override("DatePicker", Styled)
       .with_override("TimeField", Styled)
       .with_override("ColorPicker", Styled)
-      .with_override("EmojiPicker", Styled),
+      .with_override("EmojiPicker", Styled)
+      .with_override("AlertDialog", Styled)
+      .with_override("TerminalView", Styled)
+      .with_override("Carousel", Styled)
+      .with_override("CollapsingHeader", Styled)
+      .with_override("HoverCard", Styled)
+      .with_override("MenuBar", Styled)
+      .with_override("ObjectInspector", Styled)
+      .with_override("Collapsible", Styled)
+      .with_override("NumberRoller", Styled),
   )
   assert_true(ok.validate() is Ok(_))
 }

@@ -112,21 +112,7 @@ pub fn[Msg, R] command_palette(
 }
 
 ///|
-#derive(Eq, Debug)
-pub(all) struct ShortcutEntry {
-  keys : String
-  description : String
-  group : String
-}
-
-///|
-pub fn ShortcutEntry::new(
-  keys : String,
-  description : String,
-  group~ : String = "General",
-) -> ShortcutEntry {
-  { keys, description, group, }
-}
+pub using @UiKitBehaviors {type ShortcutEntry}
 
 ///|
 /// Modal keyboard shortcut reference sheet.

@@ -752,6 +752,421 @@ fn render_nothing(_c : BagCtx) -> KitNode {
 }
 
 ///|
+fn render_chip(c : BagCtx) -> KitNode {
+  let selected = c.bool("selected")
+  let label = c.str("label", default=c.str("text", default="Chip"))
+  let root_cls = if selected {
+    @skin.part_class(
+      c.design,
+      "chip.root",
+      extra="self-start bg-primary border-primary \{c.extra_class()}",
+    )
+  } else {
+    @skin.part_class(
+      c.design,
+      "chip.root",
+      extra="self-start \{c.extra_class()}",
+    )
+  }
+  let lbl_cls = if selected {
+    @skin.part_class(c.design, "chip.labelOn")
+  } else {
+    @skin.part_class(c.design, "chip.label")
+  }
+  let mut b = @Ui.ViewBuilder::make("ui:row_button")
+    .attr("data-slot", "chip-root")
+    .attr("role", "button")
+    .attr("aria-pressed", if selected { "true" } else { "false" })
+    .class_name(root_cls)
+    .prop_str("class", root_cls)
+    .prop_bool("selected", selected)
+    .on_ex("click", fn(_) {
+      let next = !c.bool("selected")
+      c.sync("selected", Bool(next))
+      c.emit("press", [])
+      c.emit("change", [Bool(next)])
+      c.refresh()
+      None
+    })
+  match c.testid() {
+    Some(tid) =>
+      b = b.attr("id", tid).attr("data-testid", tid).prop_str("testid", tid)
+    None => ()
+  }
+  b.children([
+    @Ui.ViewBuilder::make("ui:label")
+    .attr("data-slot", "chip-label")
+    .class_name(lbl_cls)
+    .prop_str("class", lbl_cls)
+    .prop_str("text", label)
+    .text_child(label),
+  ])
+}
+
+///|
+fn render_spinner(c : BagCtx) -> KitNode {
+  let label = c.str("label")
+  let sz = c.num("size", default=24.0).to_int().max(12)
+  let indicator = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "spinner-indicator")
+    .class_name(@skin.part_class(c.design, "spinner.md"))
+    .prop_str("class", @skin.part_class(c.design, "spinner.md"))
+    .prop_num("width", sz.to_double())
+    .prop_num("height", sz.to_double())
+    .to_node()
+  let mut row = @Ui.ViewBuilder::make("ui:hstack")
+    .attr("data-slot", "spinner-row")
+    .attr("role", "status")
+    .class_name(
+      @skin.part_class(c.design, "spinner.row", extra=c.extra_class()),
+    )
+    .prop_str(
+      "class",
+      @skin.part_class(c.design, "spinner.row", extra=c.extra_class()),
+    )
+  match c.testid() {
+    Some(tid) =>
+      row = row.attr("id", tid).attr("data-testid", tid).prop_str("testid", tid)
+    None => ()
+  }
+  let kids : Array[KitNode] = [indicator]
+  if !label.is_empty() {
+    kids.push(
+      @Ui.ViewBuilder::make("ui:label")
+      .class_name("text-[12px] text-muted-foreground")
+      .prop_str("class", "text-[12px] text-muted-foreground")
+      .prop_str("text", label)
+      .text_child(label),
+    )
+  }
+  row.children(kids)
+}
+
+///|
+fn render_stat_card(c : BagCtx) -> KitNode {
+  let title = c.str("title")
+  let value = c.str("value")
+  let mut root = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "statcard-root")
+    .attr("role", "region")
+    .class_name(
+      @skin.part_class(c.design, "statcard.root", extra=c.extra_class()),
+    )
+    .prop_str(
+      "class",
+      @skin.part_class(c.design, "statcard.root", extra=c.extra_class()),
+    )
+  match c.testid() {
+    Some(tid) =>
+      root = root
+        .attr("id", tid)
+        .attr("data-testid", tid)
+        .prop_str("testid", tid)
+    None => ()
+  }
+  root.children([
+    @Ui.ViewBuilder::make("ui:label")
+    .attr("data-slot", "statcard-title")
+    .class_name(@skin.part_class(c.design, "statcard.title"))
+    .prop_str("class", @skin.part_class(c.design, "statcard.title"))
+    .prop_str("text", title)
+    .text_child(title),
+    @Ui.ViewBuilder::make("ui:label")
+    .attr("data-slot", "statcard-value")
+    .class_name(@skin.part_class(c.design, "statcard.value"))
+    .prop_str("class", @skin.part_class(c.design, "statcard.value"))
+    .prop_str("text", value)
+    .text_child(value),
+  ])
+}
+
+///|
+fn render_key_value_table(c : BagCtx) -> KitNode {
+  let pairs = @UiKitAuthoring.bag_pairs(c.props, "rows")
+  let row_cls = @skin.part_class(c.design, "kvtable.row")
+  let rows : Array[KitNode] = []
+  for r in pairs {
+    rows.push(
+      @Ui.ViewBuilder::make("ui:hstack")
+      .attr("data-slot", "kvtable-row")
+      .attr("role", "row")
+      .class_name(row_cls)
+      .prop_str("class", row_cls)
+      .children([
+        @Ui.ViewBuilder::make("ui:label")
+        .prop_str("class", "text-[12px] text-muted-foreground font-semibold")
+        .prop_str("text", r.0)
+        .text_child(r.0),
+        @Ui.ViewBuilder::make("ui:label")
+        .prop_str("class", "text-[12px] text-foreground font-mono")
+        .prop_str("text", r.1)
+        .text_child(r.1),
+      ]),
+    )
+  }
+  let mut root = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "kvtable-root")
+    .attr("role", "table")
+    .class_name(
+      @skin.part_class(c.design, "kvtable.root", extra=c.extra_class()),
+    )
+    .prop_str(
+      "class",
+      @skin.part_class(c.design, "kvtable.root", extra=c.extra_class()),
+    )
+  match c.testid() {
+    Some(tid) =>
+      root = root
+        .attr("id", tid)
+        .attr("data-testid", tid)
+        .prop_str("testid", tid)
+    None => ()
+  }
+  root.children(rows)
+}
+
+///|
+fn render_link_view(c : BagCtx) -> KitNode {
+  let label = c.str("label")
+  let kind = c.str("kind", default="inline")
+  let disabled = c.bool("disabled")
+  let current = c.bool("current")
+  let suffix = match kind {
+    "external" => " ↗"
+    "route" => " ›"
+    _ => ""
+  }
+  let text_cls = if disabled {
+    "text-[12px] text-muted-foreground opacity-40"
+  } else if current {
+    "text-[12px] font-bold text-foreground"
+  } else {
+    @skin.part_class(c.design, "link.label")
+  }
+  let root_cls = @skin.part_class(
+    c.design,
+    "link.root",
+    extra=if disabled {
+      "opacity-40 \{c.extra_class()}"
+    } else {
+      c.extra_class()
+    },
+  )
+  let mut b = @Ui.ViewBuilder::make("ui:row_button")
+    .attr("data-slot", "link-root")
+    .attr("role", "link")
+    .class_name(root_cls)
+    .prop_str("class", root_cls)
+    .prop_str("href", c.str("href"))
+  match c.testid() {
+    Some(tid) =>
+      b = b.attr("id", tid).attr("data-testid", tid).prop_str("testid", tid)
+    None => ()
+  }
+  if disabled {
+    b = b.bool_attr("disabled", true).prop_bool("disabled", true)
+  } else {
+    b = b.on_ex("click", fn(_) {
+      c.emit("press", [])
+      None
+    })
+  }
+  b.children([
+    @Ui.ViewBuilder::make("ui:label")
+    .attr("data-slot", "link-label")
+    .class_name(text_cls)
+    .prop_str("class", text_cls)
+    .prop_str("text", label + suffix)
+    .text_child(label + suffix),
+  ])
+}
+
+///|
+fn render_avatar_group(c : BagCtx) -> KitNode {
+  let pairs = @UiKitAuthoring.bag_pairs(c.props, "items")
+  let max_visible = c.num("max_visible", default=3.0).to_int().max(1)
+  let limit = if pairs.length() > max_visible {
+    max_visible
+  } else {
+    pairs.length()
+  }
+  let overflow = pairs.length() - limit
+  let nodes : Array[KitNode] = []
+  for i in 0..<limit {
+    nodes.push(@UiKit.avatar(pairs[i].0, design=c.design))
+  }
+  if overflow > 0 {
+    nodes.push(
+      @Ui.ViewBuilder::make("ui:vstack")
+      .attr("data-slot", "avatargroup-overflow")
+      .class_name(@skin.part_class(c.design, "avatargroup.overflow"))
+      .prop_str("class", @skin.part_class(c.design, "avatargroup.overflow"))
+      .children([
+        @Ui.ViewBuilder::make("ui:label")
+        .prop_str("class", "text-[12px] font-bold text-foreground")
+        .text_child("+\{overflow}"),
+      ]),
+    )
+  }
+  let mut root = @Ui.ViewBuilder::make("ui:hstack")
+    .attr("data-slot", "avatargroup-root")
+    .attr("role", "group")
+    .class_name(
+      @skin.part_class(c.design, "avatargroup.root", extra=c.extra_class()),
+    )
+    .prop_str(
+      "class",
+      @skin.part_class(c.design, "avatargroup.root", extra=c.extra_class()),
+    )
+  match c.testid() {
+    Some(tid) =>
+      root = root
+        .attr("id", tid)
+        .attr("data-testid", tid)
+        .prop_str("testid", tid)
+    None => ()
+  }
+  root.children(nodes)
+}
+
+///|
+fn render_glass_card(c : BagCtx) -> KitNode {
+  let body : Array[KitNode] = []
+  match c.text_opt("title") {
+    Some(t) =>
+      body.push(
+        @Ui.ViewBuilder::make("ui:label")
+        .attr("data-slot", "glasscard-title")
+        .class_name(@skin.part_class(c.design, "glasscard.title"))
+        .prop_str("class", @skin.part_class(c.design, "glasscard.title"))
+        .prop_str("text", t)
+        .text_child(t),
+      )
+    None => ()
+  }
+  match c.text_opt("subtitle") {
+    Some(sub) =>
+      body.push(
+        @Ui.ViewBuilder::make("ui:label")
+        .prop_str("class", "text-[12px] text-muted-foreground")
+        .prop_str("text", sub)
+        .text_child(sub),
+      )
+    None => ()
+  }
+  let mut root = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "glasscard-root")
+    .attr("role", "region")
+    .class_name(
+      @skin.part_class(c.design, "glasscard.root", extra=c.extra_class()),
+    )
+    .prop_str(
+      "class",
+      @skin.part_class(c.design, "glasscard.root", extra=c.extra_class()),
+    )
+  match c.testid() {
+    Some(tid) =>
+      root = root
+        .attr("id", tid)
+        .attr("data-testid", tid)
+        .prop_str("testid", tid)
+    None => ()
+  }
+  root.children(body)
+}
+
+///|
+fn render_aspect_ratio_box(c : BagCtx) -> KitNode {
+  let ratio = c.num("ratio", default=16.0 / 9.0)
+  let r = if ratio > 0.01 { ratio } else { 1.0 }
+  let w = c.num("width", default=240.0).max(16.0)
+  let h = (w / r).round().max(16.0)
+  let wi = w.round().to_int()
+  let hi = h.round().to_int()
+  let cls = @skin.part_class(
+    c.design,
+    "aspectratio.root",
+    extra="w-[\{wi}px] h-[\{hi}px] \{c.extra_class()}",
+  )
+  let mut root = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "aspectratio-root")
+    .attr("role", "region")
+    .class_name(cls)
+    .prop_str("class", cls)
+  match c.testid() {
+    Some(tid) =>
+      root = root
+        .attr("id", tid)
+        .attr("data-testid", tid)
+        .prop_str("testid", tid)
+    None => ()
+  }
+  root.to_node()
+}
+
+///|
+fn render_shortcut_sheet(c : BagCtx) -> KitNode {
+  if !c.bool("open") {
+    return @Ui.ViewNode::empty()
+  }
+  let title = c.str("title", default="Keyboard Shortcuts")
+  let rows : Array[KitNode] = []
+  match c.props.json("entries") {
+    Some(Array(arr)) =>
+      for item in arr {
+        match item {
+          Object(obj) => {
+            let keys = match obj.get("keys") {
+              Some(String(s)) => s
+              _ => ""
+            }
+            let desc = match obj.get("description") {
+              Some(String(s)) => s
+              _ => ""
+            }
+            rows.push(
+              @Ui.ViewBuilder::make("ui:hstack")
+              .attr("data-slot", "shortcutsheet-row")
+              .class_name(@skin.part_class(c.design, "shortcutsheet.row"))
+              .prop_str(
+                "class",
+                @skin.part_class(c.design, "shortcutsheet.row"),
+              )
+              .children([
+                @Ui.ViewBuilder::make("ui:label")
+                .prop_str("class", "text-[12px] text-foreground")
+                .text_child(desc),
+                @UiKit.badge(keys, design=c.design, tone="info"),
+              ]),
+            )
+          }
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+  let panel = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "shortcutsheet-panel")
+    .class_name(@skin.part_class(c.design, "shortcutsheet.panel"))
+    .prop_str("class", @skin.part_class(c.design, "shortcutsheet.panel"))
+    .children([
+      @Ui.ViewBuilder::make("ui:label")
+      .prop_str("class", "text-base font-bold text-foreground")
+      .text_child(title),
+      @Ui.ViewBuilder::make("ui:vstack")
+      .prop_str("class", "w-full gap-1")
+      .children(rows),
+    ])
+  @UiKit.dialog(
+    [panel],
+    open=true,
+    design=c.design,
+    on_dismiss_cb=fn() { c.commit("open", Bool(false), "dismiss", []) },
+    testid?=c.testid(),
+  )
+}
+
+///|
 /// The prop-bag catalog definitions, in catalog order.
 pub fn catalog_bag_defs() -> Array[
   @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps],
@@ -759,6 +1174,15 @@ pub fn catalog_bag_defs() -> Array[
   [
     bag("Badge", render_badge),
     bag("Card", render_card),
+    bag("Chip", render_chip),
+    bag("Spinner", render_spinner),
+    bag("StatCard", render_stat_card),
+    bag("KeyValueTable", render_key_value_table),
+    bag("LinkView", render_link_view),
+    bag("AvatarGroup", render_avatar_group),
+    bag("GlassCard", render_glass_card),
+    bag("AspectRatioBox", render_aspect_ratio_box),
+    bag("ShortcutSheet", render_shortcut_sheet),
     bag("Checkbox", render_checkbox),
     bag("Tabs", render_tabs),
     bag("Input", render_input),

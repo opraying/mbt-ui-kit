@@ -336,6 +336,55 @@ pub fn builtin_registry() -> ComponentRegistry {
     Err(_) =>
       abort("UiKitAuthoring: builtin_registry failed to register EmojiPicker")
   }
+  match registry.add(alert_dialog_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register AlertDialog")
+  }
+  match registry.add(terminal_view_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register TerminalView")
+  }
+  match registry.add(carousel_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Carousel")
+  }
+  match registry.add(collapsing_header_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort(
+        "UiKitAuthoring: builtin_registry failed to register CollapsingHeader",
+      )
+  }
+  match registry.add(hover_card_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register HoverCard")
+  }
+  match registry.add(menu_bar_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register MenuBar")
+  }
+  match registry.add(object_inspector_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort(
+        "UiKitAuthoring: builtin_registry failed to register ObjectInspector",
+      )
+  }
+  match registry.add(collapsible_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Collapsible")
+  }
+  match registry.add(number_roller_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register NumberRoller")
+  }
   registry
 }
 

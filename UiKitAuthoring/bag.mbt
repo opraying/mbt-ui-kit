@@ -613,6 +613,11 @@ pub fn bag_command(
         }
         events.push(("toggle", [Str(arg)]))
         done(now_open.to_string())
+      } else if tag == "Chip" {
+        let next = !bag.bool("selected")
+        patch.push(("selected", Bool(next)))
+        events.push(("change", [Bool(next)]))
+        done(next.to_string())
       } else if tag == "TreeView" {
         let (now_expanded, p) = toggle_tree_row(bag, arg)
         patch.push(p)

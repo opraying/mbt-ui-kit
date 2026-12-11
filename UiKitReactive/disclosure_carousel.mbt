@@ -75,33 +75,7 @@ pub fn[Msg, R] collapsible(
 }
 
 ///|
-/// Compute the next slide index for a carousel given `current`, `delta`, `count`,
-/// and whether `looping` wraps around.
-pub fn carousel_step_index(
-  current : Int32,
-  delta : Int32,
-  count : Int32,
-  looping~ : Bool = true,
-) -> Int32 {
-  if count <= 0 {
-    return 0
-  }
-  let raw = current + delta
-  if looping {
-    let m = raw % count
-    if m < 0 {
-      m + count
-    } else {
-      m
-    }
-  } else if raw < 0 {
-    0
-  } else if raw >= count {
-    count - 1
-  } else {
-    raw
-  }
-}
+pub using @UiKitBehaviors {carousel_step_index}
 
 ///|
 /// Stepped slide switcher with Previous/Next controls and indicator dots.

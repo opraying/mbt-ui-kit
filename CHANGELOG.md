@@ -4,6 +4,11 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (0.7.19 — P6a batch 3)
+- Migrate 9 remaining stateful/content composites (`AlertDialog`, `TerminalView`, `Carousel`, `CollapsingHeader`, `HoverCard`, `MenuBar`, `ObjectInspector`, `Collapsible`, `NumberRoller`) to typed `UiKitAuthoring` registry entries; sink shared data models (`TerminalLine`/`MenuEntry`/`MenubarMenu`/`AvatarItem`/`LinkKind`/`AspectRatio`/`ShortcutEntry`/`CodeTone` & helpers) to `UiKitBehaviors`. Document generic `lazy_grid[T]` / `reorderable_list[T]` as explicit `UiKitReactive` exceptions.
+- Add pure-Msg view facade bridge `with_kit_ctx` (`UiKitAuthoring/ctx_bridge.mbt` + `UiKitComponents.with_kit_ctx`) and extend `button` with `on_press_msg?`, `msg_key?`, `class~`.
+- Add 9 presentational prop-bag entries (`Chip`, `Spinner`, `StatCard`, `KeyValueTable`, `LinkView`, `AvatarGroup`, `GlassCard`, `AspectRatioBox`, `ShortcutSheet`) + `nav_screen`/`nav_split` facade entries in `UiKitComponents`; catalog grows from 60 to 78 specs (91 actions, 30 canonical actions).
+
 ### Changed (0.7.16)
 - Fix `MenuAimState` stale `aim_until_ms` across submenu close and cross-panel switching (`UiKitBehaviors/menu_aim.mbt`), caught by `explore_bfs`.
 - Fix `ComboboxState` highlight initialization/normalization skipping disabled and empty filtered options (`UiKitBehaviors/combobox.mbt`), caught by `explore_bfs`.

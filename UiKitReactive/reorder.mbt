@@ -4,6 +4,10 @@
 /// Zero-screenshot drag reorder via real node offset / placeholder swap,
 /// supporting drag threshold, section/disabled boundary clamping, live cross-item
 /// swap, edge auto-scroll velocity, cancel/revert, and release commit callback.
+///
+/// P6 exception: `reorderable_list[T, Msg, R]` is generic over item type `T`,
+/// so it remains a direct `@Ui.ViewNode` helper in `UiKitReactive` rather than
+/// a monomorphic registry entry in `UiKitAuthoring`.
 
 ///|
 /// Current lifecycle phase of a `ReorderController`.

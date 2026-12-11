@@ -201,43 +201,11 @@ pub fn compute_submenu_flip(
 }
 
 ///|
-pub(all) enum MenuEntry {
-  Action(
-    id~ : String,
-    label~ : String,
-    shortcut~ : String,
-    checked~ : Bool,
-    disabled~ : Bool,
-    on_select~ : () -> Unit,
-  )
-  Separator
-  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry])
-}
-
-///|
-pub fn menu_item(
-  id : String,
-  label : String,
-  shortcut~ : String = "",
-  checked~ : Bool = false,
-  disabled~ : Bool = false,
-  on_select~ : () -> Unit = fn() { () },
-) -> MenuEntry {
-  Action(id~, label~, shortcut~, checked~, disabled~, on_select~)
-}
-
-///|
-pub fn menu_separator() -> MenuEntry {
-  Separator
-}
-
-///|
-pub fn menu_submenu(
-  id : String,
-  label : String,
-  items : Array[MenuEntry],
-) -> MenuEntry {
-  Submenu(id~, label~, items~)
+pub using @UiKitBehaviors {
+  type MenuEntry,
+  menu_item,
+  menu_separator,
+  menu_submenu,
 }
 
 ///|

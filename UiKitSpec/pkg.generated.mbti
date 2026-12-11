@@ -33,11 +33,17 @@ pub const STATE_SELECTED : UInt32 = 8
 
 pub fn accordion_spec() -> ComponentSpec
 
+pub fn alert_dialog_spec() -> ComponentSpec
+
 pub fn all_canonical_actions() -> Array[String]
 
 pub fn all_component_specs() -> Array[ComponentSpec]
 
 pub fn area_chart_spec() -> ComponentSpec
+
+pub fn aspect_ratio_box_spec() -> ComponentSpec
+
+pub fn avatar_group_spec() -> ComponentSpec
 
 pub fn avatar_spec() -> ComponentSpec
 
@@ -57,9 +63,17 @@ pub fn callout_spec() -> ComponentSpec
 
 pub fn card_spec() -> ComponentSpec
 
+pub fn carousel_spec() -> ComponentSpec
+
 pub fn checkbox_spec() -> ComponentSpec
 
+pub fn chip_spec() -> ComponentSpec
+
 pub fn code_view_spec() -> ComponentSpec
+
+pub fn collapsible_spec() -> ComponentSpec
+
+pub fn collapsing_header_spec() -> ComponentSpec
 
 pub fn color_picker_spec() -> ComponentSpec
 
@@ -87,17 +101,27 @@ pub fn field_spec() -> ComponentSpec
 
 pub fn find_component_spec(String) -> ComponentSpec?
 
+pub fn glass_card_spec() -> ComponentSpec
+
+pub fn hover_card_spec() -> ComponentSpec
+
 pub fn icon_spec() -> ComponentSpec
 
 pub fn input_spec() -> ComponentSpec
 
 pub fn kbd_spec() -> ComponentSpec
 
+pub fn key_value_table_spec() -> ComponentSpec
+
 pub fn line_chart_spec() -> ComponentSpec
+
+pub fn link_view_spec() -> ComponentSpec
 
 pub fn markdown_document_spec() -> ComponentSpec
 
 pub fn math_formula_spec() -> ComponentSpec
+
+pub fn menu_bar_spec() -> ComponentSpec
 
 pub fn menu_spec() -> ComponentSpec
 
@@ -116,6 +140,10 @@ pub fn nav_stack_spec() -> ComponentSpec
 pub fn nav_tabs_spec() -> ComponentSpec
 
 pub fn number_input_spec() -> ComponentSpec
+
+pub fn number_roller_spec() -> ComponentSpec
+
+pub fn object_inspector_spec() -> ComponentSpec
 
 pub fn otp_input_spec() -> ComponentSpec
 
@@ -143,11 +171,17 @@ pub fn separator_spec() -> ComponentSpec
 
 pub fn sheet_spec() -> ComponentSpec
 
+pub fn shortcut_sheet_spec() -> ComponentSpec
+
 pub fn skeleton_spec() -> ComponentSpec
 
 pub fn slider_spec() -> ComponentSpec
 
+pub fn spinner_spec() -> ComponentSpec
+
 pub fn stacked_bar_spec() -> ComponentSpec
+
+pub fn stat_card_spec() -> ComponentSpec
 
 pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
 
@@ -158,6 +192,8 @@ pub fn switch_spec() -> ComponentSpec
 pub fn system_only_control_specs() -> Array[NativeControlSpec]
 
 pub fn tabs_spec() -> ComponentSpec
+
+pub fn terminal_view_spec() -> ComponentSpec
 
 pub fn textarea_spec() -> ComponentSpec
 

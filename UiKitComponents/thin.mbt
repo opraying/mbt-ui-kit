@@ -1145,11 +1145,402 @@ pub fn[PProps, Msg, R] nav_tabs(
 }
 
 ///|
+/// `Chip` (catalog entry; see `@spec.find_component_spec("Chip")`).
+pub fn[PProps, Msg, R] chip(
+  h : @Ui.ViewCtx[PProps],
+  label : String,
+  selected~ : Bool = false,
+  on_press? : () -> Unit,
+  on_change? : (Bool) -> Unit,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("label", Str(label)),
+    ("selected", Bool(selected)),
+  ])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "Chip",
+    fallback_entry("Chip"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
+      ev,
+      args,
+    ) {
+      match (ev, args) {
+        ("press", _) =>
+          match on_press {
+            Some(f) => f()
+            None => ()
+          }
+        ("change", [Bool(v), ..]) =>
+          match on_change {
+            Some(f) => f(v)
+            None => ()
+          }
+        _ => ()
+      }
+    }),
+    key?,
+  )
+}
+
+///|
+/// `Spinner` (catalog entry; see `@spec.find_component_spec("Spinner")`).
+pub fn[PProps, Msg, R] spinner(
+  h : @Ui.ViewCtx[PProps],
+  label~ : String = "",
+  size~ : Int32 = 24,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("label", Str(label)),
+    ("size", Num(size.to_double())),
+  ])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "Spinner",
+    fallback_entry("Spinner"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    key?,
+  )
+}
+
+///|
+/// `StatCard` (catalog entry; see `@spec.find_component_spec("StatCard")`).
+pub fn[PProps, Msg, R] stat_card(
+  h : @Ui.ViewCtx[PProps],
+  title : String,
+  value : String,
+  accent? : UInt32,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([("title", Str(title)), ("value", Str(value))])
+  let bag = match accent {
+    Some(c) => bag.set("accent", Num(c.to_double()))
+    None => bag
+  }
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "StatCard",
+    fallback_entry("StatCard"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    key?,
+  )
+}
+
+///|
+/// `KeyValueTable` (catalog entry; see `@spec.find_component_spec("KeyValueTable")`).
+pub fn[PProps, Msg, R] key_value_table(
+  h : @Ui.ViewCtx[PProps],
+  rows~ : Array[(String, String)] = [],
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([("rows", pairs_value(rows))])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "KeyValueTable",
+    fallback_entry("KeyValueTable"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    key?,
+  )
+}
+
+///|
+/// `LinkView` (catalog entry; see `@spec.find_component_spec("LinkView")`).
+pub fn[PProps, Msg, R] link_view(
+  h : @Ui.ViewCtx[PProps],
+  label : String,
+  href~ : String = "",
+  kind~ : String = "inline",
+  disabled~ : Bool = false,
+  current~ : Bool = false,
+  on_press? : () -> Unit,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("label", Str(label)),
+    ("href", Str(href)),
+    ("kind", Str(kind)),
+    ("disabled", Bool(disabled)),
+    ("current", Bool(current)),
+  ])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "LinkView",
+    fallback_entry("LinkView"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
+      ev,
+      _args,
+    ) {
+      match ev {
+        "press" =>
+          match on_press {
+            Some(f) => f()
+            None => ()
+          }
+        _ => ()
+      }
+    }),
+    key?,
+  )
+}
+
+///|
+/// `AvatarGroup` (catalog entry; see `@spec.find_component_spec("AvatarGroup")`).
+pub fn[PProps, Msg, R] avatar_group(
+  h : @Ui.ViewCtx[PProps],
+  items~ : Array[(String, String)] = [],
+  max_visible~ : Int32 = 3,
+  size~ : Double = 32.0,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("items", pairs_value(items)),
+    ("max_visible", Num(max_visible.to_double())),
+    ("size", Num(size)),
+  ])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "AvatarGroup",
+    fallback_entry("AvatarGroup"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    key?,
+  )
+}
+
+///|
+/// `GlassCard` (catalog entry; see `@spec.find_component_spec("GlassCard")`).
+pub fn[PProps, Msg, R] glass_card(
+  h : @Ui.ViewCtx[PProps],
+  title~ : String = "",
+  subtitle~ : String = "",
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("title", Str(title)),
+    ("subtitle", Str(subtitle)),
+  ])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "GlassCard",
+    fallback_entry("GlassCard"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    key?,
+  )
+}
+
+///|
+/// `AspectRatioBox` (catalog entry; see `@spec.find_component_spec("AspectRatioBox")`).
+pub fn[PProps, Msg, R] aspect_ratio_box(
+  h : @Ui.ViewCtx[PProps],
+  ratio~ : Double = 16.0 / 9.0,
+  width~ : Double = 240.0,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([("ratio", Num(ratio)), ("width", Num(width))])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "AspectRatioBox",
+    fallback_entry("AspectRatioBox"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    key?,
+  )
+}
+
+///|
+/// `ShortcutSheet` (catalog entry; see `@spec.find_component_spec("ShortcutSheet")`).
+pub fn[PProps, Msg, R] shortcut_sheet(
+  h : @Ui.ViewCtx[PProps],
+  entries~ : Json = Json::array([]),
+  open~ : Bool = false,
+  title~ : String = "Keyboard Shortcuts",
+  on_dismiss? : () -> Unit,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("entries", Json(entries)),
+    ("open", Bool(open)),
+    ("title", Str(title)),
+  ])
+  @UiKitAuthoring.mount_bag_named(
+    h,
+    "ShortcutSheet",
+    fallback_entry("ShortcutSheet"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
+      ev,
+      _args,
+    ) {
+      match ev {
+        "dismiss" =>
+          match on_dismiss {
+            Some(f) => f()
+            None => ()
+          }
+        _ => ()
+      }
+    }),
+    key?,
+  )
+}
+
+///|
+/// `NavScreen` (catalog entry; see `@spec.find_component_spec("NavScreen")`).
+pub fn[PProps, Msg, R] nav_screen(
+  h : @Ui.ViewCtx[PProps],
+  content : @Ui.ViewNode[Msg, R],
+  screen_key~ : String = "",
+  title~ : String = "",
+  subtitle~ : String = "",
+  header_hidden~ : Bool = false,
+  active~ : Bool = true,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let design = match h.read_shared(@UiKitAuthoring.kit_env_slot) {
+    Some(r) =>
+      match r.env() {
+        Some(env) => env.design()
+        None => @skin.default_design()
+      }
+    None => @skin.default_design()
+  }
+  let base_cls = if active {
+    @skin.part_class(design, "nav.screen", extra=class)
+  } else {
+    "hidden"
+  }
+  let mut b : @Ui.ViewBuilder[Msg, R] = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "nav-screen-body")
+    .attr("role", "region")
+    .class_name(base_cls)
+    .prop_str("class", base_cls)
+    .prop_str("screen_key", screen_key)
+    .prop_str("title", title)
+    .prop_str("subtitle", subtitle)
+    .prop_bool("header_hidden", header_hidden)
+    .prop_bool("active", active)
+  if !testid.is_empty() {
+    b = b
+      .attr("id", testid)
+      .attr("data-testid", testid)
+      .prop_str("testid", testid)
+  }
+  match key {
+    Some(k) => b = b.key(k)
+    None => ()
+  }
+  b.children([content])
+}
+
+///|
+/// `NavSplit` (catalog entry; see `@spec.find_component_spec("NavSplit")`).
+pub fn[PProps, Msg, R] nav_split(
+  h : @Ui.ViewCtx[PProps],
+  content : @Ui.ViewNode[Msg, R],
+  sidebar? : @Ui.ViewNode[Msg, R],
+  trailing? : @Ui.ViewNode[Msg, R],
+  sidebar_open~ : Bool = true,
+  sidebar_width~ : Double = 240.0,
+  trailing_open~ : Bool = false,
+  trailing_width~ : Double = 280.0,
+  title~ : String = "",
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let design = match h.read_shared(@UiKitAuthoring.kit_env_slot) {
+    Some(r) =>
+      match r.env() {
+        Some(env) => env.design()
+        None => @skin.default_design()
+      }
+    None => @skin.default_design()
+  }
+  let panes : Array[@Ui.ViewNode[Msg, R]] = []
+  match sidebar {
+    Some(sb_node) if sidebar_open => {
+      let cls = @skin.part_class(design, "nav.sidebar")
+      panes.push(
+        @Ui.ViewBuilder::make("ui:vstack")
+        .attr("data-slot", "sidebar")
+        .attr("role", "complementary")
+        .class_name(cls)
+        .prop_str("class", cls)
+        .prop_num("width", sidebar_width)
+        .children([sb_node]),
+      )
+    }
+    _ => ()
+  }
+  let main_cls = @skin.part_class(design, "nav.content", extra="flex-1 min-w-0")
+  panes.push(
+    @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "nav-split-content")
+    .class_name(main_cls)
+    .prop_str("class", main_cls)
+    .children([content]),
+  )
+  match trailing {
+    Some(tr_node) if trailing_open => {
+      let cls = @skin.part_class(design, "nav.trailing")
+      panes.push(
+        @Ui.ViewBuilder::make("ui:vstack")
+        .attr("data-slot", "trailing")
+        .attr("role", "complementary")
+        .class_name(cls)
+        .prop_str("class", cls)
+        .prop_num("width", trailing_width)
+        .children([tr_node]),
+      )
+    }
+    _ => ()
+  }
+  let root_cls = "w-full h-full flex-row \{class}"
+  let mut b : @Ui.ViewBuilder[Msg, R] = @Ui.ViewBuilder::make("ui:hstack")
+    .attr("data-slot", "nav-split-root")
+    .attr("role", "navigation")
+    .class_name(root_cls)
+    .prop_str("class", root_cls)
+    .prop_str("title", title)
+  if !testid.is_empty() {
+    b = b
+      .attr("id", testid)
+      .attr("data-testid", testid)
+      .prop_str("testid", testid)
+  }
+  match key {
+    Some(k) => b = b.key(k)
+    None => ()
+  }
+  b.children(panes)
+}
+
+///|
 /// The prefix-free single facade (§3.5 rule 2, P4b): `Button`, `Switch`
-/// and `Dialog` are the typed authoring pilots; the P6a stateful-input
-/// batch (`SegmentedControl`, `StepperControl`, `NumberInput`,
-/// `SecureField`, `OtpInput`) follows the same shape.
+/// and `Dialog` are the typed authoring pilots; the P6a batches migrate
+/// stateful composites from `UiKitReactive` to typed authoring entries;
+/// `with_kit_ctx` bridges pure-Msg views onto the bound `KitEnv`.
 pub using @UiKitAuthoring {
+  with_kit_ctx,
   button,
   switch,
   dialog,
@@ -1163,4 +1554,13 @@ pub using @UiKitAuthoring {
   time_field,
   color_picker,
   emoji_picker,
+  alert_dialog,
+  terminal_view,
+  carousel,
+  collapsing_header,
+  hover_card,
+  menu_bar,
+  object_inspector,
+  collapsible,
+  number_roller,
 }

@@ -1,30 +1,5 @@
 ///|
-#derive(Eq, Debug)
-pub(all) enum CodeTone {
-  Plain
-  Keyword
-  Literal
-  Str
-  Num
-  Comment
-  TypeName
-  Punctuation
-}
-
-///|
-/// Portable themed `object_inspector` widget built over `@UiKitBehaviors.{ObjectValue,ObjectRow,object_rows}`
-/// and `@components.CodeTone` (`holt/ui/components`).
-
-///|
-/// Map a `@UiKitBehaviors.ValueKind` to its semantic `CodeTone`.
-pub fn value_kind_tone(kind : @UiKitBehaviors.ValueKind) -> CodeTone {
-  match kind {
-    StrKind => Str
-    NumKind => Num
-    BoolKind | NullKind => Literal
-    ArrKind | ObjKind | LazyKind => Plain
-  }
-}
+pub using @UiKitBehaviors {type CodeTone, value_kind_tone}
 
 ///|
 /// Resolve a display color for a `CodeTone` against `palette`.

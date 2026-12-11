@@ -1,17 +1,7 @@
 ///|
 /// Styled display, layout, and desktop navigation components:
 /// `avatar_group`, `link_view`, `aspect_ratio_box`, and `menubar` (`holt/ui/components`).
-
-///|
-pub(all) struct AvatarItem {
-  initials : String
-  bg : UInt32?
-}
-
-///|
-pub fn AvatarItem::new(initials : String, bg~ : UInt32? = None) -> AvatarItem {
-  { initials, bg, }
-}
+pub using @UiKitBehaviors {type AvatarItem}
 
 ///|
 /// Stacked avatar group with a `+N` overflow badge when `items.length() > max_visible`.
@@ -76,12 +66,7 @@ pub fn[Msg, R] avatar_group(
 }
 
 ///|
-#derive(Eq, Debug)
-pub(all) enum LinkKind {
-  Inline
-  Route
-  External
-}
+pub using @UiKitBehaviors {type LinkKind}
 
 ///|
 /// Semantic link supporting `Inline`, `Route`, `External`, `current`, and `disabled` states.
@@ -134,24 +119,7 @@ pub fn[Msg, R] link_view(
 }
 
 ///|
-#derive(Eq, Debug)
-pub(all) enum AspectRatio {
-  Ratio16x9
-  Ratio4x3
-  Ratio1x1
-  Custom(Double)
-}
-
-///|
-/// Numeric width-to-height ratio for `AspectRatio`.
-pub fn AspectRatio::value(self : AspectRatio) -> Double {
-  match self {
-    Ratio16x9 => 16.0 / 9.0
-    Ratio4x3 => 4.0 / 3.0
-    Ratio1x1 => 1.0
-    Custom(r) => if r > 0.01 { r } else { 1.0 }
-  }
-}
+pub using @UiKitBehaviors {type AspectRatio}
 
 ///|
 /// Fixed aspect-ratio container (`16:9`, `4:3`, `1:1`, or `Custom(ratio)`).
@@ -174,20 +142,7 @@ pub fn[Msg, R] aspect_ratio_box(
 }
 
 ///|
-pub(all) struct MenubarMenu {
-  id : String
-  label : String
-  items : Array[MenuEntry]
-}
-
-///|
-pub fn MenubarMenu::new(
-  id : String,
-  label : String,
-  items : Array[MenuEntry],
-) -> MenubarMenu {
-  { id, label, items, }
-}
+pub using @UiKitBehaviors {type MenubarMenu}
 
 ///|
 /// Desktop top menu bar with interactive dropdown menus.

@@ -2,6 +2,10 @@
 /// Production `LazyGrid` component built directly over `opraying/fabric@0.5.3`'s
 /// Fenwick-backed `VirtualListState` + `GridGeometry` (shared `y` per row +
 /// responsive column count/spacing + viewport-windowed row rendering).
+///
+/// P6 exception: `lazy_grid[T, Msg, R]` is generic over element type `T`, so it
+/// remains a direct `@Ui.ViewNode` helper in `UiKitReactive` rather than a
+/// monomorphic registry entry in `UiKitAuthoring`.
 
 ///|
 /// Configuration for `LazyGrid` layout geometry and virtualization overscan.

@@ -12,7 +12,9 @@ pub(all) struct ButtonProps {
   variant : String
   size : String
   disabled : Bool
+  class : String
   on_press : ((@spec.ActionSource) -> Unit)?
+  press_msg : @Ui.Dyn?
   testid : String
 }
 
@@ -21,12 +23,13 @@ pub(all) struct ButtonProps {
 pub let button_props_key : @Ui.SlotKey[ButtonProps] = @Ui.SlotKey::new()
 
 ///|
-/// `Button` props equality: config by `==`, callback excluded (§3.2).
+/// `Button` props equality: config by `==`, callback/message excluded (§3.2).
 fn button_props_eq(a : ButtonProps, b : ButtonProps) -> Bool {
   a.label == b.label &&
   a.variant == b.variant &&
   a.size == b.size &&
   a.disabled == b.disabled &&
+  a.class == b.class &&
   a.testid == b.testid
 }
 
@@ -101,10 +104,18 @@ fn button_setup(
   fn(_h, env2, _props) {
     let p = props_of()
     let design = env2.design()
+    let base_extra = if p.disabled { "" } else { button_motion }
+    let extra = if p.class.is_empty() {
+      base_extra
+    } else if base_extra.is_empty() {
+      p.class
+    } else {
+      "\{base_extra} \{p.class}"
+    }
     let root_cls = @skin.part_class(
       design,
       "button.root.\{p.variant}.\{p.size}",
-      extra=if p.disabled { "" } else { button_motion },
+      extra~,
     )
     let label_cls = @skin.part_class(
       design,
@@ -122,8 +133,14 @@ fn button_setup(
     )
     if !p.disabled {
       b = b.on_ex("click", fn(_) {
-        ignore(button_press(props_of, @spec.ActionSource::User))
-        None
+        if button_press(props_of, @spec.ActionSource::User) {
+          match props_of().press_msg {
+            Some(d) => Some({ fwd: Some(d), })
+            None => None
+          }
+        } else {
+          None
+        }
       })
     }
     b.children([
@@ -181,8 +198,14 @@ fn button_system_setup(
     }
     if !p.disabled {
       b = b.on_ex("click", fn(_) {
-        ignore(button_press(props_of, @spec.ActionSource::User))
-        None
+        if button_press(props_of, @spec.ActionSource::User) {
+          match props_of().press_msg {
+            Some(d) => Some({ fwd: Some(d), })
+            None => None
+          }
+        } else {
+          None
+        }
       })
     }
     b.text_child(p.label)
@@ -211,16 +234,34 @@ pub fn[PProps, Msg, R] button(
   size~ : String = "md",
   disabled~ : Bool = false,
   on_press? : (@spec.ActionSource) -> Unit,
+  on_press_msg? : Msg,
+  msg_key? : @Ui.SlotKey[Msg],
+  class~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let mk = match msg_key {
+    Some(k) => k
+    None => @Ui.SlotKey::new()
+  }
+  let press_msg = match on_press_msg {
+    Some(m) => Some(mk.pack(m))
+    None => None
+  }
   let props : ButtonProps = {
     label,
     variant,
     size,
     disabled,
+    class,
     on_press,
+    press_msg,
     testid,
   }
-  mount_builtin(h, "Button", button_props_key, props, key?)
+  let on_emit = if on_press_msg is Some(_) {
+    Some(content_on_emit(mk))
+  } else {
+    None
+  }
+  mount_builtin(h, "Button", button_props_key, props, key?, on_emit?)
 }

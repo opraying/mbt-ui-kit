@@ -5,10 +5,10 @@ import {
   "moonbitlang/core/debug",
   "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitBehaviors",
   "opraying/ui-kit/UiKitChart",
   "opraying/ui-kit/UiKitEditor",
   "opraying/ui-kit/UiKitIcons",
-  "opraying/ui-kit/UiKitReactive",
   "opraying/ui-kit/UiKitRichtext",
   "opraying/ui-kit/UiKitRichtextKernel",
   "opraying/ui-kit/UiKitSkinCore",
@@ -95,7 +95,7 @@ pub fn CodeEditorController::undo(Self) -> Bool
 #derive(Eq, @debug.Debug)
 pub(all) struct CodeToken {
   text : String
-  tone : @UiKitReactive.CodeTone
+  tone : @UiKitBehaviors.CodeTone
 }
 
 #derive(Eq, @debug.Debug)

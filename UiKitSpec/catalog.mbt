@@ -698,6 +698,468 @@ pub fn tree_view_spec() -> ComponentSpec {
 }
 
 ///|
+/// P6a batch 3: remaining stateful composites & presentational catalog entries.
+pub fn alert_dialog_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::AlertDialog",
+    js_name: "AlertDialog",
+    meta: ComponentMeta::new(
+      role="alertdialog",
+      states=["open"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "alertdialog-backdrop",
+        part_key="alertdialog.backdrop",
+        role="presentation",
+      ),
+      SlotSpec::new(
+        "alertdialog-panel",
+        part_key="alertdialog.panel",
+        role="alertdialog",
+      ),
+    ],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("description", ty=Text),
+      PropSpec::value("confirm_label", ty=Text),
+      PropSpec::value("cancel_label", ty=Text),
+      PropSpec::value("destructive", ty=Bool),
+      PropSpec::value("close_on_backdrop", ty=Bool),
+    ],
+    events: [EventSpec::new("confirm"), EventSpec::new("cancel")],
+    actions: [
+      ActionSpec::new("open", ret=Bool),
+      ActionSpec::new("close", ret=Bool),
+      ActionSpec::new("confirm", ret=Bool),
+      ActionSpec::new("cancel", ret=Bool),
+    ],
+  }
+}
+
+///|
+pub fn terminal_view_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::TerminalView",
+    js_name: "TerminalView",
+    meta: ComponentMeta::new(role="region", states=[], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("terminal-root", part_key="terminal.root", role="region"),
+      SlotSpec::new("terminal-buffer", part_key="terminal.buffer"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("prompt", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("max_lines", ty=Int),
+      PropSpec::value("lines", ty=Json),
+    ],
+    events: [EventSpec::new("command", payload=Text), EventSpec::new("clear")],
+    actions: [
+      ActionSpec::new("submit_command", arg=Text, ret=Bool),
+      ActionSpec::new("clear", ret=Bool),
+    ],
+  }
+}
+
+///|
+pub fn carousel_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Carousel",
+    js_name: "Carousel",
+    meta: ComponentMeta::new(role="region", states=["selected"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("carousel-root", part_key="carousel.root", role="region"),
+      SlotSpec::new("carousel-viewport", part_key="carousel.viewport"),
+    ],
+    props: [
+      PropSpec::value("active_index", ty=Int),
+      PropSpec::value("looping", ty=Bool),
+      PropSpec::value("show_dots", ty=Bool),
+      PropSpec::slot("children"),
+    ],
+    events: [EventSpec::new("change", payload=Int)],
+    actions: [
+      ActionSpec::new("next", ret=Int),
+      ActionSpec::new("prev", ret=Int),
+      ActionSpec::new("select", arg=Int, ret=Int),
+    ],
+  }
+}
+
+///|
+pub fn collapsing_header_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::CollapsingHeader",
+    js_name: "CollapsingHeader",
+    meta: ComponentMeta::new(role="banner", states=[], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "collapsing-header-root",
+        part_key="collapsing_header.root",
+        role="banner",
+      ),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("subtitle", ty=Text),
+      PropSpec::value("scroll_offset", ty=Float),
+      PropSpec::value("expanded_height", ty=Float),
+      PropSpec::value("collapsed_height", ty=Float),
+      PropSpec::value("collapse_range", ty=Float),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn hover_card_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::HoverCard",
+    js_name: "HoverCard",
+    meta: ComponentMeta::new(role="dialog", states=["open"], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "hovercard-panel",
+        part_key="hovercard.panel",
+        role="dialog",
+      ),
+    ],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("description", ty=Text),
+      PropSpec::value("placement", ty=Text),
+      PropSpec::slot("trigger"),
+    ],
+    events: [EventSpec::new("open_change", payload=Bool)],
+    actions: [
+      ActionSpec::new("open", ret=Bool),
+      ActionSpec::new("close", ret=Bool),
+    ],
+  }
+}
+
+///|
+pub fn menu_bar_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::MenuBar",
+    js_name: "MenuBar",
+    meta: ComponentMeta::new(role="menubar", states=["open"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("menubar-root", part_key="menubar.root", role="menubar"),
+      SlotSpec::new("menubar-item", part_key="menubar.item", role="menuitem"),
+    ],
+    props: [
+      PropSpec::value("menus", ty=Json),
+      PropSpec::value("active_menu", ty=Text),
+    ],
+    events: [EventSpec::new("select", payload=Text)],
+    actions: [
+      ActionSpec::new("open_menu", arg=Text, ret=Text),
+      ActionSpec::new("close", ret=Bool),
+      ActionSpec::new("select", arg=Text, ret=Text),
+    ],
+  }
+}
+
+///|
+pub fn object_inspector_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ObjectInspector",
+    js_name: "ObjectInspector",
+    meta: ComponentMeta::new(role="tree", states=["expanded"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("inspector-root", part_key="inspector.root", role="tree"),
+      SlotSpec::new("inspector-row", part_key="inspector.row", role="treeitem"),
+    ],
+    props: [
+      PropSpec::value("query", ty=Text),
+      PropSpec::value("limit", ty=Int),
+      PropSpec::value("hide_root", ty=Bool),
+      PropSpec::value("expanded_ids", ty=Json),
+    ],
+    events: [
+      EventSpec::new("copy_path", payload=Text),
+      EventSpec::new("load_lazy", payload=Text),
+    ],
+    actions: [
+      ActionSpec::new("toggle", arg=Text, ret=Bool),
+      ActionSpec::new("expand", arg=Text, ret=Bool),
+      ActionSpec::new("collapse", arg=Text, ret=Bool),
+    ],
+  }
+}
+
+///|
+pub fn collapsible_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Collapsible",
+    js_name: "Collapsible",
+    meta: ComponentMeta::new(
+      role="region",
+      states=["open", "disabled"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "collapsible-root",
+        part_key="collapsible.root",
+        role="region",
+      ),
+      SlotSpec::new(
+        "collapsible-trigger",
+        part_key="accordion.trigger",
+        role="button",
+      ),
+      SlotSpec::new("collapsible-content", part_key="collapsible.content"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("subtitle", ty=Text),
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::slot("children"),
+    ],
+    events: [EventSpec::new("change", payload=Bool)],
+    actions: [
+      ActionSpec::new("toggle", ret=Bool),
+      ActionSpec::new("open", ret=Bool),
+      ActionSpec::new("close", ret=Bool),
+    ],
+  }
+}
+
+///|
+pub fn number_roller_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::NumberRoller",
+    js_name: "NumberRoller",
+    meta: ComponentMeta::new(role="status", states=[], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new("roller-root", part_key="roller.root", role="status"),
+      SlotSpec::new("roller-digit", part_key="roller.digit"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Int),
+      PropSpec::value("prefix", ty=Text),
+      PropSpec::value("suffix", ty=Text),
+      PropSpec::value("grouping", ty=Bool),
+      PropSpec::value("slot_height", ty=Float),
+      PropSpec::value("font_size", ty=Float),
+    ],
+    events: [],
+    actions: [ActionSpec::new("set_value", arg=Int, ret=Int)],
+  }
+}
+
+///|
+pub fn chip_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Chip",
+    js_name: "Chip",
+    meta: ComponentMeta::new(role="button", states=["selected"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("chip-root", part_key="chip.root", role="button"),
+      SlotSpec::new("chip-label", part_key="chip.label"),
+    ],
+    props: [
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("selected", ty=Bool),
+    ],
+    events: [EventSpec::new("press"), EventSpec::new("change", payload=Bool)],
+    actions: [ActionSpec::new("press"), ActionSpec::new("toggle", ret=Bool)],
+  }
+}
+
+///|
+pub fn spinner_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Spinner",
+    js_name: "Spinner",
+    meta: ComponentMeta::new(role="status", states=[], focusable=false),
+    layer: Core,
+    slots: [SlotSpec::new("spinner-row", part_key="spinner.row", role="status")],
+    props: [PropSpec::value("label", ty=Text), PropSpec::value("size", ty=Int)],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn stat_card_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::StatCard",
+    js_name: "StatCard",
+    meta: ComponentMeta::new(role="region", states=[], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new("statcard-root", part_key="statcard.root", role="region"),
+      SlotSpec::new("statcard-title", part_key="statcard.title"),
+      SlotSpec::new("statcard-value", part_key="statcard.value"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("value", ty=Text),
+      PropSpec::value("accent", ty=Int),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn key_value_table_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::KeyValueTable",
+    js_name: "KeyValueTable",
+    meta: ComponentMeta::new(role="table", states=[], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new("kvtable-root", part_key="kvtable.root", role="table"),
+      SlotSpec::new("kvtable-row", part_key="kvtable.row", role="row"),
+    ],
+    props: [PropSpec::value("rows", ty=Json)],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn link_view_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::LinkView",
+    js_name: "LinkView",
+    meta: ComponentMeta::new(role="link", states=["disabled"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("link-root", part_key="link.root", role="link"),
+      SlotSpec::new("link-label", part_key="link.label"),
+    ],
+    props: [
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("href", ty=Text),
+      PropSpec::value("kind", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("current", ty=Bool),
+    ],
+    events: [EventSpec::new("press")],
+    actions: [ActionSpec::new("press")],
+  }
+}
+
+///|
+pub fn avatar_group_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::AvatarGroup",
+    js_name: "AvatarGroup",
+    meta: ComponentMeta::new(role="group", states=[], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "avatargroup-root",
+        part_key="avatargroup.root",
+        role="group",
+      ),
+      SlotSpec::new("avatargroup-overflow", part_key="avatargroup.overflow"),
+    ],
+    props: [
+      PropSpec::value("items", ty=Json),
+      PropSpec::value("max_visible", ty=Int),
+      PropSpec::value("size", ty=Float),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn glass_card_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::GlassCard",
+    js_name: "GlassCard",
+    meta: ComponentMeta::new(role="region", states=[], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new("glasscard-root", part_key="glasscard.root", role="region"),
+      SlotSpec::new("glasscard-title", part_key="glasscard.title"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("subtitle", ty=Text),
+      PropSpec::slot("children"),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn aspect_ratio_box_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::AspectRatioBox",
+    js_name: "AspectRatioBox",
+    meta: ComponentMeta::new(role="region", states=[], focusable=false),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "aspectratio-root",
+        part_key="aspectratio.root",
+        role="region",
+      ),
+    ],
+    props: [
+      PropSpec::value("ratio", ty=Float),
+      PropSpec::value("width", ty=Float),
+      PropSpec::slot("children"),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn shortcut_sheet_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ShortcutSheet",
+    js_name: "ShortcutSheet",
+    meta: ComponentMeta::new(role="dialog", states=["open"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "shortcutsheet-panel",
+        part_key="shortcutsheet.panel",
+        role="dialog",
+      ),
+      SlotSpec::new("shortcutsheet-row", part_key="shortcutsheet.row"),
+    ],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("entries", ty=Json),
+    ],
+    events: [EventSpec::new("dismiss")],
+    actions: [
+      ActionSpec::new("open", ret=Bool),
+      ActionSpec::new("close", ret=Bool),
+    ],
+  }
+}
+
+///|
 pub fn nav_stack_spec() -> ComponentSpec {
   {
     name: "ui-kit::NavStack",
@@ -816,7 +1278,7 @@ pub fn nav_component_specs() -> Array[ComponentSpec] {
 }
 
 ///|
-/// Return all 60 `ComponentSpec` definitions (43 Core + 4 Navigation + 13 Layer 3 Widgets).
+/// Return all 78 `ComponentSpec` definitions (61 Core + 4 Navigation + 13 Layer 3 Widgets).
 pub fn all_component_specs() -> Array[ComponentSpec] {
   let specs : Array[ComponentSpec] = [
     button_spec(),
@@ -833,6 +1295,24 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     time_field_spec(),
     color_picker_spec(),
     emoji_picker_spec(),
+    alert_dialog_spec(),
+    terminal_view_spec(),
+    carousel_spec(),
+    collapsing_header_spec(),
+    hover_card_spec(),
+    menu_bar_spec(),
+    object_inspector_spec(),
+    collapsible_spec(),
+    number_roller_spec(),
+    chip_spec(),
+    spinner_spec(),
+    stat_card_spec(),
+    key_value_table_spec(),
+    link_view_spec(),
+    avatar_group_spec(),
+    glass_card_spec(),
+    aspect_ratio_box_spec(),
+    shortcut_sheet_spec(),
     checkbox_spec(),
     tabs_spec(),
     input_spec(),

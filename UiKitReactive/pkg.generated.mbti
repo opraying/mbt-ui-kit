@@ -18,13 +18,13 @@ pub fn[Msg, R] alert_dialog(@Reactive.Signal[Bool], title~ : String, description
 
 pub fn all_emoji_categories() -> Array[@UiKitBehaviors.EmojiCategory]
 
-pub fn append_terminal_line(Array[TerminalLine], TerminalLine, max_lines? : Int32) -> Array[TerminalLine]
+pub fn append_terminal_line(Array[@UiKitBehaviors.TerminalLine], @UiKitBehaviors.TerminalLine, max_lines? : Int32) -> Array[@UiKitBehaviors.TerminalLine]
 
-pub fn[Msg, R] aspect_ratio_box(ratio? : AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] aspect_ratio_box(ratio? : @UiKitBehaviors.AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] avatar(String, size? : Double, bg? : UInt32?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] avatar_group(Array[AvatarItem], max_visible? : Int32, size? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] avatar_group(Array[@UiKitBehaviors.AvatarItem], max_visible? : Int32, size? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] badge(String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -48,7 +48,7 @@ pub fn[Msg, R] chip(String, selected? : Bool, on_click? : (() -> Unit)?, id? : S
 
 pub fn clamp_number(Double, min? : Double?, max? : Double?) -> Double
 
-pub fn code_tone_color(CodeTone, @UiKitSkinCore.SemanticPalette) -> UInt32
+pub fn code_tone_color(@UiKitBehaviors.CodeTone, @UiKitSkinCore.SemanticPalette) -> UInt32
 
 pub fn[Msg, R] collapsible(String, @Reactive.Signal[Bool], () -> @Ui.ViewNode[Msg, R], subtitle? : String, disabled? : Bool, on_change? : ((Bool) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -88,7 +88,7 @@ pub fn[Msg, R] comp_with_identity(@Ui.ViewBuilder[Msg, R], String, String?, Stri
 
 pub fn compute_submenu_flip(@UiKitBehaviors.OverlayRect, submenu_w~ : Double, submenu_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, preferred? : @UiKitBehaviors.OverlaySide, offset? : Double, margin? : Double) -> SubmenuFlipResult
 
-pub fn[Msg, R] context_menu(@Reactive.Signal[Bool], anchor_rect~ : () -> @UiKitBehaviors.OverlayRect?, items~ : Array[MenuEntry], target~ : @Ui.ViewNode[Msg, R], palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] context_menu(@Reactive.Signal[Bool], anchor_rect~ : () -> @UiKitBehaviors.OverlayRect?, items~ : Array[@UiKitBehaviors.MenuEntry], target~ : @Ui.ViewNode[Msg, R], palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] data_table(@UiKitBehaviors.TableColumns, () -> Array[DataTableRow], selection? : @UiKitBehaviors.TableSelectionState?, row_height? : Double, viewport_height? : Double, palette? : @UiKitSkinCore.SemanticPalette?, on_sort? : ((String?, @UiKitBehaviors.SortDir?) -> Unit)?, on_row_click? : ((Int32, DataTableRow) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -118,17 +118,17 @@ pub fn[Msg, R] key_value_table(Array[(String, String)], id? : String) -> @Ui.Vie
 
 pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Reactive.Signal[Double]?, state? : LazyGridState?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] link_view(String, href? : String, kind? : LinkKind, disabled? : Bool, current? : Bool, on_press? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] link_view(String, href? : String, kind? : @UiKitBehaviors.LinkKind, disabled? : Bool, current? : Bool, on_press? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
+pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> @UiKitBehaviors.MenuEntry
 
-pub fn[Msg, R] menu_popup(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], items~ : Array[MenuEntry], placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] menu_popup(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], items~ : Array[@UiKitBehaviors.MenuEntry], placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn menu_separator() -> MenuEntry
+pub fn menu_separator() -> @UiKitBehaviors.MenuEntry
 
-pub fn menu_submenu(String, String, Array[MenuEntry]) -> MenuEntry
+pub fn menu_submenu(String, String, Array[@UiKitBehaviors.MenuEntry]) -> @UiKitBehaviors.MenuEntry
 
-pub fn[Msg, R] menubar(Array[MenubarMenu], active_menu? : @Reactive.Signal[String]?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] menubar(Array[@UiKitBehaviors.MenubarMenu], active_menu? : @Reactive.Signal[String]?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn merge_cls(String, String) -> String
 
@@ -160,7 +160,7 @@ pub fn[Msg, R] pagination(@Reactive.Signal[Int32], Int32, visible_pages? : Int32
 
 pub fn pagination_tokens(Int32, Int32, visible_pages? : Int32) -> Array[PaginationToken]
 
-pub fn parse_ansi_terminal_line(String, default_tone? : TerminalTone) -> TerminalLine
+pub fn parse_ansi_terminal_line(String, default_tone? : @UiKitBehaviors.TerminalTone) -> @UiKitBehaviors.TerminalLine
 
 pub fn parse_number_text(String) -> Double?
 
@@ -198,7 +198,7 @@ pub fn[Msg, R] select_dropdown(Array[@UiKitBehaviors.SelectOption], @Reactive.Si
 
 pub fn[Msg, R] sheet_panel(@Reactive.Signal[Bool], title? : String, side? : SheetSide, body~ : () -> @Ui.ViewNode[Msg, R], close_on_backdrop? : Bool, on_close? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] shortcut_sheet(@Reactive.Signal[Bool], Array[ShortcutEntry], title? : String, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] shortcut_sheet(@Reactive.Signal[Bool], Array[@UiKitBehaviors.ShortcutEntry], title? : String, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] slider_bar(String, @Reactive.Signal[Double], min? : Double, max? : Double, step? : Double, palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((Double) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -212,7 +212,7 @@ pub fn[Msg, R] switch_control(String, @Reactive.Signal[Bool], on_change? : ((Boo
 
 pub fn[Msg, R] tabs_bar(Array[(String, String)], @Reactive.Signal[Int32], id? : String, on_change? : ((Int32) -> Unit)?) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] terminal_view(@Reactive.Signal[Array[TerminalLine]], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : ((String) -> Unit)?, on_clear? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] terminal_view(@Reactive.Signal[Array[@UiKitBehaviors.TerminalLine]], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : ((String) -> Unit)?, on_clear? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] text_area(@Reactive.Signal[String], label? : String, placeholder? : String, rows? : Int32, max_length? : Int32?, error_text? : () -> String?, palette? : @UiKitSkinCore.SemanticPalette?, on_input? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -234,26 +234,11 @@ pub fn[Msg, R] tooltip(String, trigger~ : @Ui.ViewNode[Msg, R], open? : @Reactiv
 
 pub fn[T, Msg, R] tree_view(() -> Array[@UiKitBehaviors.TreeItem[T]], @Reactive.Signal[String?], expanded_ids? : @Reactive.Signal[Array[String]]?, query? : () -> String, palette? : @UiKitSkinCore.SemanticPalette?, on_select? : ((@UiKitBehaviors.TreeFlatRow[T]) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn value_kind_tone(@UiKitBehaviors.ValueKind) -> CodeTone
+pub fn value_kind_tone(@UiKitBehaviors.ValueKind) -> @UiKitBehaviors.CodeTone
 
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
-pub(all) enum AspectRatio {
-  Ratio16x9
-  Ratio4x3
-  Ratio1x1
-  Custom(Double)
-}
-pub fn AspectRatio::value(Self) -> Double
-
-pub(all) struct AvatarItem {
-  initials : String
-  bg : UInt32?
-}
-pub fn AvatarItem::new(String, bg? : UInt32?) -> Self
-
 #derive(Eq)
 pub(all) enum ButtonSize {
   Sm
@@ -268,18 +253,6 @@ pub(all) enum ButtonVariant {
   Outline
   Ghost
   Destructive
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) enum CodeTone {
-  Plain
-  Keyword
-  Literal
-  Str
-  Num
-  Comment
-  TypeName
-  Punctuation
 }
 
 pub(all) struct DataTableRow {
@@ -327,26 +300,6 @@ pub(all) struct LazyGridWindow {
   bottom_spacer : Double
   row_count : Int32
 }
-
-#derive(Eq, @debug.Debug)
-pub(all) enum LinkKind {
-  Inline
-  Route
-  External
-}
-
-pub(all) enum MenuEntry {
-  Action(id~ : String, label~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
-  Separator
-  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry])
-}
-
-pub(all) struct MenubarMenu {
-  id : String
-  label : String
-  items : Array[MenuEntry]
-}
-pub fn MenubarMenu::new(String, String, Array[MenuEntry]) -> Self
 
 pub struct OverlayStackController {
   // private fields
@@ -423,36 +376,12 @@ pub(all) enum SheetSide {
 }
 
 #derive(Eq, @debug.Debug)
-pub(all) struct ShortcutEntry {
-  keys : String
-  description : String
-  group : String
-}
-pub fn ShortcutEntry::new(String, String, group? : String) -> Self
-
-#derive(Eq, @debug.Debug)
 pub(all) struct SubmenuFlipResult {
   placement : @UiKitBehaviors.OverlaySide
   x : Double
   y : Double
   flipped : Bool
   growth_origin_x : Double
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct TerminalLine {
-  text : String
-  tone : TerminalTone
-}
-pub fn TerminalLine::new(String, tone? : TerminalTone) -> Self
-
-#derive(Eq, @debug.Debug)
-pub(all) enum TerminalTone {
-  Info
-  Success
-  Warn
-  Error
-  Dim
 }
 
 #derive(Eq, @debug.Debug)
@@ -475,9 +404,21 @@ pub(all) enum Tone {
 // Type aliases
 pub using @UiKitBehaviors {type OverlayRect as AnchorRect}
 
+pub using @UiKitBehaviors {type AspectRatio}
+
+pub using @UiKitBehaviors {type AvatarItem}
+
+pub using @UiKitBehaviors {type CodeTone}
+
 pub using @UiKitBehaviors {type EmojiCategory}
 
 pub using @UiKitBehaviors {type EmojiItem}
+
+pub using @UiKitBehaviors {type LinkKind}
+
+pub using @UiKitBehaviors {type MenuEntry}
+
+pub using @UiKitBehaviors {type MenubarMenu}
 
 pub using @UiKitBehaviors {type OverlayAlign}
 
@@ -488,5 +429,11 @@ pub using @UiKitBehaviors {type OverlayRect}
 pub using @UiKitBehaviors {type OverlaySide}
 
 pub using @UiKitSkinCore {type SemanticPalette}
+
+pub using @UiKitBehaviors {type ShortcutEntry}
+
+pub using @UiKitBehaviors {type TerminalLine}
+
+pub using @UiKitBehaviors {type TerminalTone}
 
 // Traits

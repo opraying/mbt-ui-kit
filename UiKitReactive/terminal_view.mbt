@@ -2,92 +2,11 @@
 /// Styled `terminal_view` (`holt/ui/components`) with ANSI semantic color output
 /// buffer (`Info` / `Success` / `Warn` / `Error` / `Dim`), interactive prompt
 /// command input & echo, and clear button backed by `@Reactive.Signal`.
-
-///|
-#derive(Eq, Debug)
-pub(all) enum TerminalTone {
-  Info
-  Success
-  Warn
-  Error
-  Dim
-}
-
-///|
-#derive(Eq, Debug)
-pub(all) struct TerminalLine {
-  text : String
-  tone : TerminalTone
-}
-
-///|
-pub fn TerminalLine::new(
-  text : String,
-  tone~ : TerminalTone = Info,
-) -> TerminalLine {
-  { text, tone, }
-}
-
-///|
-/// Strip basic ANSI SGR escape sequences (`\u001b[...m`) and infer a semantic
-/// `TerminalTone` from common color codes (`32`/`92` -> `Success`,
-/// `33`/`93` -> `Warn`, `31`/`91` -> `Error`, `2`/`90` -> `Dim`,
-/// `34`/`36`/`94`/`96` -> `Info`).
-pub fn parse_ansi_terminal_line(
-  raw : String,
-  default_tone~ : TerminalTone = Info,
-) -> TerminalLine {
-  let chars = raw.to_array()
-  let n = chars.length()
-  let sb = StringBuilder()
-  let mut tone = default_tone
-  let mut i = 0
-  while i < n {
-    let ch = chars[i]
-    if ch.to_int() == 27 && i + 1 < n && chars[i + 1] == '[' {
-      let mut j = i + 2
-      let code_sb = StringBuilder()
-      while j < n && chars[j] != 'm' {
-        code_sb.write_char(chars[j])
-        j += 1
-      }
-      if j < n && chars[j] == 'm' {
-        let code = code_sb.to_string()
-        if code == "31" || code == "91" || code == "1;31" {
-          tone = Error
-        } else if code == "32" || code == "92" || code == "1;32" {
-          tone = Success
-        } else if code == "33" || code == "93" || code == "1;33" {
-          tone = Warn
-        } else if code == "2" || code == "90" {
-          tone = Dim
-        } else if code == "34" || code == "36" || code == "94" || code == "96" {
-          tone = Info
-        }
-        i = j + 1
-        continue
-      }
-    }
-    sb.write_char(ch)
-    i += 1
-  }
-  { text: sb.to_string(), tone, }
-}
-
-///|
-/// Append a line to a terminal output buffer while enforcing a `max_lines` cap.
-pub fn append_terminal_line(
-  lines : Array[TerminalLine],
-  line : TerminalLine,
-  max_lines~ : Int32 = 200,
-) -> Array[TerminalLine] {
-  let cap = if max_lines < 1 { 1 } else { max_lines }
-  let next = lines.copy()
-  next.push(line)
-  while next.length() > cap {
-    ignore(next.remove(0))
-  }
-  next
+pub using @UiKitBehaviors {
+  type TerminalTone,
+  type TerminalLine,
+  parse_ansi_terminal_line,
+  append_terminal_line,
 }
 
 ///|
