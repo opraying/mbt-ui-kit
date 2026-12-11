@@ -165,7 +165,6 @@ pub(all) struct RegistryEntry {
   spec : @UiKitSpec.ComponentSpec
   host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
   impls : ImplSet
-  host_seq : Int32
 }
 
 pub struct Silent {

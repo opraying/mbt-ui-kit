@@ -96,16 +96,6 @@ pub(all) struct HostProps {
 let host_props_key : @Ui.SlotKey[HostProps] = @Ui.SlotKey::new()
 
 ///|
-/// Global host sequence counter. Every `make_host` call (one per
-/// `ComponentRegistry::add`) allocates the next number; the number is
-/// embedded in the mount key (`"@h<seq>"`) so a host created by a different
-/// registry is a different reconciliation instance — its
-/// `UiEmitComp` props slot and the component `props_key` differ from the
-/// old host's, and reusing the old instance would silently drop prop
-/// updates (the packed `@Ui.Dyn` cannot unpack in the old instance).
-let host_seq_counter : Ref[Int32] = Ref(0)
-
-///|
 /// Host messages: `Tick` requests a re-render (Signal effect fired);
 /// `Forward(dyn)` re-emits a content-slot payload to the parent (§4 N11).
 pub enum HostMsg {
@@ -193,7 +183,6 @@ pub(all) struct RegistryEntry {
   spec : @spec.ComponentSpec
   host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
   impls : ImplSet
-  host_seq : Int32
 }
 
 ///|
@@ -315,33 +304,73 @@ fn[Props] erase_setup(
 }
 
 ///|
-/// Remove every occurrence of the exact substring `segment` from `input`.
-/// Only the exact mount-key segments this package itself inserted
-/// (`"|<Realization>"` and `"@h<seq>"`) are ever passed here, so a trailing
-/// positional `#n` suffix on a duplicate sibling's key survives intact.
-fn strip_exact_segment(input : String, segment : String) -> String {
+/// Remove the exact `|<Realization>` mount-key suffix from the LAST
+/// `/`-separated path segment of `input` only. Ancestor segments are
+/// never touched: a `Switch` nested inside a `Dialog` host keeps the
+/// dialog segment verbatim (`…/Dialog[|Styled]/Switch[|Styled]` →
+/// `…/Dialog[|Styled]/Switch[]`). A positional `#n` suffix that
+/// reconciliation appends to a duplicate sibling's effective key is
+/// preserved (`Switch[|Styled#2]` → `Switch[#2]`), as is any explicit
+/// user key preceding the realization (`Switch[my-key|Styled]` →
+/// `Switch[my-key]`). The needle only counts when everything after it
+/// in the last segment is an optional `#<digits>` followed by the
+/// closing `]` (or end of input), so a user key that merely contains
+/// `|<Realization>` earlier in the segment is not mangled.
+fn strip_last_segment_realization(
+  input : String,
+  realization_name : String,
+) -> String {
   let chars = input.to_array()
-  let needle = segment.to_array()
+  let needle = ("|" + realization_name).to_array()
   if needle.is_empty() || chars.length() < needle.length() {
     return input
   }
-  let sb = StringBuilder()
-  let mut i = 0
-  while i < chars.length() {
-    let mut matches = i + needle.length() <= chars.length()
-    if matches {
-      for j in 0..<needle.length() {
-        if chars[i + j] != needle[j] {
-          matches = false
-          break
-        }
+  let mut seg_start = 0
+  for i in 0..<chars.length() {
+    if chars[i] == '/' {
+      seg_start = i + 1
+    }
+  }
+  let mut found = -1
+  let mut i = seg_start
+  while i + needle.length() <= chars.length() {
+    let mut matches = true
+    for j in 0..<needle.length() {
+      if chars[i + j] != needle[j] {
+        matches = false
+        break
       }
     }
     if matches {
-      i += needle.length()
-    } else {
-      sb.write_char(chars[i])
-      i += 1
+      let mut k = i + needle.length()
+      let mut ok = true
+      if k < chars.length() && chars[k] == '#' {
+        k += 1
+        let digit_start = k
+        while k < chars.length() && chars[k] >= '0' && chars[k] <= '9' {
+          k += 1
+        }
+        if k == digit_start {
+          ok = false
+        }
+      }
+      if ok && k < chars.length() && chars[k] == ']' {
+        k += 1
+      }
+      if ok && k == chars.length() {
+        found = i
+        break
+      }
+    }
+    i += 1
+  }
+  if found < 0 {
+    return input
+  }
+  let sb = StringBuilder()
+  for idx in 0..<chars.length() {
+    if idx < found || idx >= found + needle.length() {
+      sb.write_char(chars[idx])
     }
   }
   sb.to_string()
@@ -349,18 +378,16 @@ fn strip_exact_segment(input : String, segment : String) -> String {
 
 ///|
 /// Derive the agent instance id from the host's instance path (`h.id("")`),
-/// dropping the trailing `-` separator and exactly the two mount-key
-/// segments this package inserted — `|<Realization>` (so the id is stable
-/// across binding switches, §4 duty 4) and `@h<host_seq>` (so the id does
-/// not change when the same component is re-registered in a fresh
-/// registry). Everything else is preserved verbatim, in particular the
-/// `#n` positional suffix reconciliation appends to duplicate unkeyed
-/// siblings: two unkeyed `Switch`es derive `…/Switch[]` and
-/// `…/Switch[#2]`, never the same id.
+/// dropping the trailing `-` separator and — from the LAST path segment
+/// only — the `|<Realization>` mount-key suffix this package inserted
+/// (so the id is stable across binding switches, §4 duty 4). Ancestor
+/// segments are preserved verbatim (see
+/// `strip_last_segment_realization`), as is the `#n` positional suffix
+/// reconciliation appends to duplicate unkeyed siblings: two unkeyed
+/// `Switch`es derive `…/Switch[]` and `…/Switch[#2]`, never the same id.
 fn derive_agent_id(
   h : @Ui.ViewCtx[@Ui.Dyn],
   realization_name : String,
-  host_seq : Int32,
 ) -> String {
   let raw = h.id("")
   let chars = raw.to_array()
@@ -372,9 +399,7 @@ fn derive_agent_id(
   for i in 0..<end {
     sb.write_char(chars[i])
   }
-  let trimmed = sb.to_string()
-  let no_realization = strip_exact_segment(trimmed, "|" + realization_name)
-  strip_exact_segment(no_realization, "@h" + host_seq.to_string())
+  strip_last_segment_realization(sb.to_string(), realization_name)
 }
 
 ///|
@@ -445,16 +470,17 @@ fn make_agent_target(
 ///|
 /// Create the one static host component for a def. Called once per
 /// `ComponentRegistry::add`; every instance of the component mounts this
-/// same host value. Returns the host plus its globally unique
-/// `host_seq` (embedded in mount keys by `mount_component`).
+/// same host value. Each call allocates a fresh `UiEmitComp` (fresh
+/// props slot), which is what lets `opraying/ui@0.5.6` detect a
+/// fresh-registry host reconciled under the same name+key: the old
+/// instance cannot unpack props packed by the new host, so the
+/// reconciler disposes it and remounts (see `mount_component`).
 fn[Props] make_host(
   spec : @spec.ComponentSpec,
   impls : ImplSet,
   props_key : @Ui.SlotKey[Props],
   props_eq : (Props, Props) -> Bool,
-) -> (@Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv], Int32) {
-  host_seq_counter.val += 1
-  let host_seq = host_seq_counter.val
+) -> @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv] {
   let erased_eq = fn(a : @Ui.Dyn, b : @Ui.Dyn) -> Bool {
     match (props_key.unpack(a), props_key.unpack(b)) {
       (Some(x), Some(y)) => props_eq(x, y)
@@ -576,7 +602,7 @@ fn[Props] make_host(
       ignore(model.props_sig.set(hp.props_dyn))
       if first_view {
         let realization_name = hp.env.binding_of(host_spec.js_name).name()
-        let agent_id = derive_agent_id(h, realization_name, host_seq)
+        let agent_id = derive_agent_id(h, realization_name)
         model.agent_id.val = agent_id
         model.agent_registered.val = true
         hp.env.agents.register(
@@ -607,7 +633,7 @@ fn[Props] make_host(
       })
     },
   )
-  (host, host_seq)
+  host
 }
 
 ///|
@@ -662,8 +688,8 @@ pub fn[Props] ComponentRegistry::add(
       _ => None
     },
   )
-  let (host, host_seq) = make_host(def.spec, impls, def.props_key, def.props_eq)
-  self.entries[name] = { spec: def.spec, host, impls, host_seq, }
+  let host = make_host(def.spec, impls, def.props_key, def.props_eq)
+  self.entries[name] = { spec: def.spec, host, impls, }
   self.order.push(name)
   Ok(())
 }
@@ -737,16 +763,21 @@ fn[PProps, Msg, R] diagnostic_node(
 /// Thin mount function (§4): reads the `KitEnv` from `h`, selects the
 /// realization by binding policy, and mounts the entry's static host via
 /// `child_on(...).relax()` so any application `Msg`/`R` works. The mount
-/// key carries the realization and the entry's host sequence
-/// (`"<key>@h<seq>|<Realization>"`); switching the binding therefore
-/// remounts (instance state is lost — spec §3.5), and mounting through a
-/// different registry's entry (different `host_seq`, different host
-/// `props_slot`) also remounts instead of silently dropping prop updates
-/// that cannot unpack in the old host instance.
+/// key is exactly `"<key>|<Realization>"`; switching the binding therefore
+/// remounts (instance state is lost — spec §3.5). Mounting through a
+/// different registry's entry needs no key segment: that entry's host is a
+/// distinct `UiEmitComp` value with a fresh props slot, so props packed by
+/// the new host cannot unpack in the old instance, and
+/// `opraying/ui@0.5.6`'s reconciler (whose `update_props` returns `Bool`)
+/// disposes the stale instance and remounts fresh on both the `Child` and
+/// bound paths instead of silently dropping prop updates. (The inner
+/// `HostProps`/`props_key` unpacks are module-level shared and would
+/// succeed across registries — the remount trigger is the outer
+/// per-host props slot, verified by the fresh-registry test.)
 /// Without a content slot, emitted host events are dropped
 /// (`on_emit` defaults to `fn(_) { None }`); content components pass
 /// `content_on_emit(key)` for the same per-call key used to pack content.
-/// Relies on `opraying/ui@0.5.5` refreshing `on_emit` on update (latest
+/// Relies on `opraying/ui@0.5.6` refreshing `on_emit` on update (latest
 /// wins) — see `pack_content`.
 ///
 /// Codegen/internal use: generated thin mount functions are the intended
@@ -774,11 +805,7 @@ pub fn[PProps, Props, Msg, R] mount_component(
               "UiKitAuthoring: no " + realization.name() + " impl for " + name,
             )
           } else {
-            let mount_key = key.unwrap_or("") +
-              "@h" +
-              entry.host_seq.to_string() +
-              "|" +
-              realization.name()
+            let mount_key = key.unwrap_or("") + "|" + realization.name()
             let emit_fn = on_emit.unwrap_or(fn(_) { None })
             h
             .child_on(

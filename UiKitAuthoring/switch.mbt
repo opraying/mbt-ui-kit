@@ -54,6 +54,16 @@ fn switch_current(
 /// latest `on_change` with `source`. Returns `false` (no change, no
 /// callback) when disabled. User clicks and agent `act()` both go through
 /// here, so their behavior cannot drift apart.
+///
+/// Same-value short-circuit: when `next` equals the current effective
+/// checked value, nothing fires — no internal set and no `on_change`
+/// invocation (`switch_apply` returns `true`, i.e. the requested value
+/// already holds and agent `set_checked` reports `Ok(current)` as an
+/// idempotent no-op rather than a denial). This matters on the System
+/// path, where the native element reports its value on `"change"` and
+/// may report the value already held, and for agent `set_checked` with
+/// the current value; the Styled click path toggles, so it never
+/// produces a same-value application.
 fn switch_apply(
   props_of : () -> SwitchProps,
   internal : @Reactive.Signal[Bool],
@@ -63,6 +73,9 @@ fn switch_apply(
   let latest = props_of()
   if latest.disabled {
     return false
+  }
+  if next == switch_current(props_of, internal) {
+    return true
   }
   match latest.checked {
     Some(_) => ()

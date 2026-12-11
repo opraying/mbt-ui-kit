@@ -326,7 +326,7 @@ async test "gate 3 (no settle): env swap retracks effect to new design Signal; a
 }
 
 ///|
-async test "fresh-registry env swap remounts host via host_seq mount key; new design visible (no silent prop drop)" {
+async test "fresh-registry env swap remounts host via ui unpack-failure remount; new design visible (no silent prop drop)" {
   let sig = @Reactive.Signal::new(false)
   let env1 = builtin_env(custom_design("authoring-fresh1", "track-fresh1"))
   let model = app_model(KitEnvRef::new(env1), sig, sig)
@@ -335,9 +335,14 @@ async test "fresh-registry env swap remounts host via host_seq mount key; new de
   assert_true(root.html().contains("track-fresh1"))
   assert_eq(env1.agents.snapshot().length(), 1)
   // A whole fresh env (fresh builtin registry + agents + design): its
-  // host has a different props_slot/props_key identity, so the mount
-  // key's host_seq segment must force a remount instead of reusing the
-  // old instance and silently dropping the new props.
+  // host is a distinct UiEmitComp with a fresh props slot, so props
+  // packed by the new host cannot unpack in the old instance and
+  // opraying/ui@0.5.6 disposes + remounts it (mount key is now just
+  // "<key>|<Realization>") instead of silently dropping the new props
+  // or keeping the stale host. The inner HostProps/props_key unpacks
+  // are module-level shared and succeed across registries — the outer
+  // per-host props slot is the remount trigger (see the uncontrolled
+  // reseed test below for the observable remount proof).
   let env2 = builtin_env(custom_design("authoring-fresh2", "track-fresh2"))
   root.send(AppMsg::SetEnv(KitEnvRef::new(env2)))
   root.settle()
@@ -347,12 +352,60 @@ async test "fresh-registry env swap remounts host via host_seq mount key; new de
   assert_eq(env2.agents.snapshot().length(), 1)
   // The remounted instance is live: agent act drives the app callback.
   let snap2 = env2.agents.snapshot()[0]
+  assert_false(snap2.id.contains("@h"))
   assert_eq(
     env2.agents.act(snap2.id, "set_checked", payload=Json::boolean(true)),
     Ok(Json::boolean(true)),
   )
   root.settle()
   assert_eq(model.last_change.val, Some(true))
+  root.dispose()
+  assert_eq(env2.agents.snapshot().length(), 0)
+}
+
+///|
+async test "fresh-registry swap truly remounts: uncontrolled state reseeds (in-place env retarget would preserve it)" {
+  let sig = @Reactive.Signal::new(false)
+  let env1 = builtin_env(custom_design("authoring-reseed1", "track-reseed1"))
+  let model = {
+    ..app_model(KitEnvRef::new(env1), sig, sig),
+    controlled: false,
+  }
+  let root = @UiTesting.mount_test_root(make_app_comp(model), ())
+  root.settle()
+  // Drive the uncontrolled internal signal to checked=true.
+  root.fire(@UiTesting.Locator::test_id("sw"), "click")
+  root.settle()
+  assert_true(root.html().contains("data-state=\"checked\""))
+  assert_eq(env1.agents.snapshot().length(), 1)
+  let id1 = env1.agents.snapshot()[0].id
+  assert_false(id1.contains("@h"))
+  // Fresh registry env swap. If the old host instance were merely
+  // retargeted in place (env_changed branch), its internal signal
+  // would stay checked=true under the new design. A real remount
+  // (ui@0.5.6 unpack-failure dispose + remount) recreates the setup,
+  // reseeding internal state from default_checked=false.
+  let env2 = builtin_env(custom_design("authoring-reseed2", "track-reseed2"))
+  root.send(AppMsg::SetEnv(KitEnvRef::new(env2)))
+  root.settle()
+  assert_true(root.html().contains("track-reseed2"))
+  assert_false(root.html().contains("track-reseed1"))
+  assert_true(root.html().contains("data-state=\"unchecked\""))
+  // Agent registration migrated to the new registry only, same id
+  // (no @h/host_seq segment, no realization segment).
+  assert_eq(env1.agents.snapshot().length(), 0)
+  assert_eq(env2.agents.snapshot().length(), 1)
+  let snap2 = env2.agents.snapshot()[0]
+  assert_eq(snap2.id, id1)
+  // The remounted instance is the live one in the new registry:
+  // agent act drives the app callback from the reseeded state.
+  assert_eq(
+    env2.agents.act(snap2.id, "set_checked", payload=Json::boolean(true)),
+    Ok(Json::boolean(true)),
+  )
+  root.settle()
+  assert_eq(model.last_change.val, Some(true))
+  assert_true(root.html().contains("data-state=\"checked\""))
   root.dispose()
   assert_eq(env2.agents.snapshot().length(), 0)
 }
@@ -509,6 +562,18 @@ async test "gate 4: Switch snapshot identical across Styled/System bindings; ele
   root_s.settle()
   assert_eq(model_s.last_change.val, Some(false))
   assert_eq(model_s.last_source.val, Some("agent"))
+  // Same-value short-circuit (agent path): set_checked(false) while
+  // already false is an idempotent Ok(current) — on_change does not
+  // fire again (tags is the firing counter; source would also flip).
+  assert_eq(model_s.tags.val.length(), 2)
+  assert_eq(
+    env_s.agents.act(snap_s.id, "set_checked", payload=Json::boolean(false)),
+    Ok(Json::boolean(false)),
+  )
+  root_s.settle()
+  assert_eq(model_s.tags.val.length(), 2)
+  assert_eq(model_s.last_change.val, Some(false))
+  assert_false(sig_s.peek())
   assert_true(env_s.agents.act(snap_s.id, "bogus") is InvalidAction(_))
   assert_true(
     env_s.agents.act(snap_s.id, "set_checked", payload=Json::string("yes"))
@@ -553,6 +618,29 @@ async test "gate 4: Switch snapshot identical across Styled/System bindings; ele
   assert_eq(model_m.last_change.val, Some(true))
   assert_eq(model_m.last_source.val, Some("user"))
   assert_true(sig_m.peek())
+  // Same-value short-circuit (user/change path): a native "change"
+  // reporting the already-held checked=true must not fire on_change
+  // again (tags counter unchanged, source not overwritten).
+  assert_eq(model_m.tags.val.length(), 1)
+  root_m.fire_payload(
+    @UiTesting.Locator::test_id("sw"),
+    "change",
+    @Ui.DomEventPayload::make(checked=true),
+  )
+  root_m.settle()
+  assert_eq(model_m.tags.val.length(), 1)
+  assert_eq(model_m.last_source.val, Some("user"))
+  assert_true(sig_m.peek())
+  // Same-value short-circuit (agent path, System binding):
+  // set_checked(true) while already true is Ok(true) with no firing —
+  // last_source staying "user" proves the agent channel did not fire.
+  assert_eq(
+    env_m.agents.act(snap_m.id, "set_checked", payload=Json::boolean(true)),
+    Ok(Json::boolean(true)),
+  )
+  root_m.settle()
+  assert_eq(model_m.tags.val.length(), 1)
+  assert_eq(model_m.last_source.val, Some("user"))
   // A click carries no handler under the System realization: the native
   // element owns the gesture and reports via "change" only.
   root_m.fire_payload(
@@ -733,6 +821,79 @@ async test "gate 5: Dialog content slot survives multiple parent re-renders; lat
   ignore(model.open_sig.set(false))
   root.settle()
   assert_false(root.html().contains("content-btn"))
+  root.dispose()
+  assert_eq(env.agents.snapshot().length(), 0)
+}
+
+///|
+pub enum NestedMsg {
+  NNop
+}
+
+///|
+pub struct NestedModel {
+  env_ref : KitEnvRef
+  open_sig : @Reactive.Signal[Bool]
+}
+
+///|
+fn make_nested_switch_app(
+  model : NestedModel,
+) -> @Ui.UiComp[Unit, NestedModel, NestedMsg, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "NestedSwitchApp",
+    init=fn(ctx) { ctx.set(model) },
+    update=fn(ctx, _) { ctx.set(ctx.model()) },
+    shares=[kit_env_share(fn(m : NestedModel) { Some(m.env_ref) })],
+    view=fn(h, model) {
+      // Outer Switch (sibling of the Dialog) and a same-name Switch
+      // nested in the Dialog's content slot. With ui@0.5.6 the nested
+      // instance path is nested under the reconciling Dialog host
+      // (`…/Dialog[…]/Switch[…]`), so the two derive distinct agent
+      // ids even though same-name stripping removes `|Styled` from
+      // each last segment.
+      let outer = switch(h, default_checked=false, testid="outer-sw")
+      let nested = switch(h, default_checked=false, testid="nested-sw2")
+      let dlg = dialog(h, nested, open?=Some(model.open_sig), testid="dlg2")
+      h.el("ui:vstack").children([outer, dlg])
+    },
+  )
+}
+
+///|
+async test "agent ids: Dialog-content Switch and outer Switch are distinct, host-nested, ancestor segment untouched" {
+  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let model : NestedModel = {
+    env_ref: KitEnvRef::new(env),
+    open_sig: @Reactive.Signal::new(true),
+  }
+  let root = @UiTesting.mount_test_root(make_nested_switch_app(model), ())
+  root.settle()
+  let sw_ids = env.agents.query(component="Switch").map(fn(s) { s.id })
+  assert_eq(sw_ids.length(), 2)
+  assert_false(sw_ids[0] == sw_ids[1])
+  let mut nested_id = ""
+  let mut outer_id = ""
+  for id in sw_ids {
+    if id.contains("/Dialog[") {
+      nested_id = id
+    } else {
+      outer_id = id
+    }
+    assert_true(id.contains("/Switch["))
+    assert_false(id.contains("@h"))
+  }
+  // Both instances registered — neither was overwritten by the other.
+  assert_false(nested_id.is_empty())
+  assert_false(outer_id.is_empty())
+  // Ancestor segment untouched: the Dialog segment keeps its exact
+  // `|Styled` mount-key suffix (a whole-path substring strip would
+  // have removed it too), while the LAST segment's suffix is gone.
+  assert_true(nested_id.contains("/Dialog[|Styled]/Switch["))
+  assert_false(nested_id.contains("/Switch[|Styled]"))
+  assert_false(nested_id.contains("/Switch[|System]"))
+  assert_false(outer_id.contains("Dialog["))
+  assert_false(outer_id.contains("|Styled"))
   root.dispose()
   assert_eq(env.agents.snapshot().length(), 0)
 }
