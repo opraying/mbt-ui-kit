@@ -16,6 +16,12 @@ pub fn builtin_env(@TailwindTokens.DesignSystemSpec) -> KitEnv
 
 pub fn builtin_registry() -> ComponentRegistry
 
+pub fn[PProps, Msg, R] button(@Ui.ViewCtx[PProps], String, variant? : String, size? : String, disabled? : Bool, on_press? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn button_def() -> ComponentDef[ButtonProps]
+
+pub let button_props_key : @Ui.SlotKey[ButtonProps]
+
 pub fn component_fn_name(String) -> (String, String)
 
 pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
@@ -26,7 +32,7 @@ pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, A
 
 pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
 
-pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn dialog_def() -> ComponentDef[DialogProps]
 
@@ -73,6 +79,15 @@ pub fn BindingPolicy::styled() -> Self
 pub fn BindingPolicy::system() -> Self
 pub fn BindingPolicy::with_override(Self, String, Realization) -> Self
 
+pub(all) struct ButtonProps {
+  label : String
+  variant : String
+  size : String
+  disabled : Bool
+  on_press : ((@UiKitSpec.ActionSource) -> Unit)?
+  testid : String
+}
+
 pub struct ComponentDef[Props] {
   // private fields
 }
@@ -97,6 +112,7 @@ pub(all) struct DialogProps {
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   on_close : ((@UiKitSpec.ActionSource) -> Unit)?
   testid : String
+  animated : Bool
 }
 
 pub struct HostModel {

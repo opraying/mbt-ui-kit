@@ -262,10 +262,15 @@ pub fn switch_def() -> ComponentDef[SwitchProps] {
 }
 
 ///|
-/// A registry containing the builtin pilot components (P1: `Switch` and
+/// A registry containing the built-in pilot components (`Button`, `Switch`,
 /// `Dialog`).
 pub fn builtin_registry() -> ComponentRegistry {
   let registry = ComponentRegistry::new()
+  match registry.add(button_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Button")
+  }
   match registry.add(switch_def()) {
     Ok(_) => ()
     Err(_) =>
@@ -305,34 +310,5 @@ pub fn[PProps, Msg, R] switch(
     disabled,
     testid,
   }
-  let cannot_render = "Switch cannot render"
-  match h.read_shared(kit_env_slot) {
-    Some(env_ref) =>
-      match env_ref.env() {
-        Some(env) =>
-          match env.registry.get("Switch") {
-            Some(entry) =>
-              mount_component(h, entry, switch_props_key, props, key?)
-            None =>
-              diagnostic_node(
-                h,
-                "UiKitAuthoring: Switch not registered in KitEnv.registry; " +
-                cannot_render,
-              )
-          }
-        None =>
-          diagnostic_node(
-            h,
-            "UiKitAuthoring: KitEnv provider present but empty; " +
-            cannot_render,
-          )
-      }
-    None =>
-      diagnostic_node(
-        h,
-        "UiKitAuthoring: no KitEnv provided (bind kit_env_share at the " +
-        "application root); " +
-        cannot_render,
-      )
-  }
+  mount_builtin(h, "Switch", switch_props_key, props, key?)
 }

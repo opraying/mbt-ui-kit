@@ -1,8 +1,11 @@
 ///|
 /// Pilot content-slot component: `Dialog` (Component Authoring Spec §4
-/// N11, gate ⑤). Presence-lite for P1: the panel renders only while open
-/// (conditional render + `data-state` attrs) — no enter/exit animation
-/// states. The `content` field is an erased `@Ui.ViewNode[@Ui.Dyn, NoEnv]`
+/// N11, gate ⑤; P2 pilot). Visibility runs through `UiKitBehaviors`
+/// `PresenceState` (`Closed -> Starting -> Open -> Ending -> Closed`): with
+/// `animated=true` the panel mounts with `data-starting`, stays mounted with
+/// `data-ending` while closing, and `transitionend` / `animationend` on the
+/// panel advance the phase; with `animated=false` (default) both edges are
+/// immediate. The `content` field is an erased `@Ui.ViewNode[@Ui.Dyn, NoEnv]`
 /// subtree packed by the thin mount function via `pack_content` (per-call
 /// `SlotKey[Msg]` + `@Ui.ViewNode::forget_env` from `opraying/ui@0.5.5`)
 /// and bridged into the host's `Silent` tree by `content_slot`; content
@@ -21,6 +24,7 @@ pub(all) struct DialogProps {
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   on_close : ((@spec.ActionSource) -> Unit)?
   testid : String
+  animated : Bool
 }
 
 ///|
@@ -39,7 +43,7 @@ fn dialog_props_eq(a : DialogProps, b : DialogProps) -> Bool {
     (None, None) => true
     _ => false
   }
-  open_eq && a.testid == b.testid
+  open_eq && a.testid == b.testid && a.animated == b.animated
 }
 
 ///|
@@ -89,11 +93,31 @@ fn dialog_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  let internal = @Reactive.Graph::default_graph().signal(false)
+  let graph = @Reactive.Graph::default_graph()
+  let internal = graph.signal(false)
+  let presence = @behaviors.PresenceState::new(
+    initial_open=dialog_current(props_of, internal),
+  )
+  // Bumped by transition/animation end events; read in render so a phase
+  // advance re-renders. Presence itself is synced in render (idempotent for
+  // a given `open`, so the effect's tracking pass is harmless).
+  let phase_rev = graph.signal(0)
+  let advance = fn() {
+    if presence.is_starting() {
+      ignore(presence.on_enter_frame())
+      ignore(phase_rev.set(phase_rev.peek() + 1))
+    } else if presence.is_ending() {
+      ignore(presence.on_exit_complete())
+      ignore(phase_rev.set(phase_rev.peek() + 1))
+    }
+  }
   registrar.register(
     AgentHooks::new(
       state=fn() {
-        Map([("open", Json::boolean(dialog_current(props_of, internal)))])
+        Map([
+          ("open", Json::boolean(dialog_current(props_of, internal))),
+          ("phase", Json::string(presence_phase_name(presence.phase()))),
+        ])
       },
       invoke=fn(action, _payload, source) {
         match action {
@@ -117,21 +141,48 @@ fn dialog_setup(
     let p = props_of()
     let design = env2.design.get()
     let is_open = p.open.unwrap_or(internal).get()
-    if !is_open {
+    ignore(phase_rev.get())
+    ignore(
+      presence.sync(
+        open=is_open,
+        reduce_motion=!p.animated,
+        has_exit_transition=p.animated,
+      ),
+    )
+    if !presence.is_mounted() {
       slot_el("ui:fragment", "dialog-root", "", state="closed").to_node()
     } else {
+      let state = presence.data_state()
       let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
       let panel_cls = @recipes.part_class(design, "dialog.panel")
       let backdrop_cls = @recipes.part_class(design, "dialog.backdrop")
-      let panel = slot_el(
+      let mut panel_b = slot_el(
         "ui:vstack",
         "dialog-panel",
         panel_cls,
         role="dialog",
-        state="open",
+        state~,
         testid?=tid,
-      ).children([content_slot(p.content)])
-      slot_el("ui:vstack", "dialog-backdrop", backdrop_cls, state="open")
+      )
+      if presence.is_starting() {
+        panel_b = panel_b.attr("data-starting", "")
+      }
+      if presence.is_ending() {
+        panel_b = panel_b.attr("data-ending", "")
+      }
+      if p.animated {
+        panel_b = panel_b
+          .on_ex("transitionend", fn(_) {
+            advance()
+            None
+          })
+          .on_ex("animationend", fn(_) {
+            advance()
+            None
+          })
+      }
+      let panel = panel_b.children([content_slot(p.content)])
+      slot_el("ui:vstack", "dialog-backdrop", backdrop_cls, state~)
       .on_ex("click", fn(_) {
         ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
         None
@@ -142,7 +193,20 @@ fn dialog_setup(
 }
 
 ///|
-/// The `Dialog` component definition (Styled impl only in P1).
+/// Wire name of a Presence phase (agent snapshot `phase` state).
+fn presence_phase_name(p : @behaviors.PresencePhase) -> String {
+  match p {
+    Closed => "closed"
+    Starting => "starting"
+    Open => "open"
+    Ending => "ending"
+  }
+}
+
+///|
+/// The `Dialog` component definition (Styled impl only; the coverage
+/// matrix records System as missing, so a System binding is a
+/// construction-time `MissingImpl`).
 pub fn dialog_def() -> ComponentDef[DialogProps] {
   define_component_with_key(
     @spec.dialog_spec(),
@@ -180,6 +244,7 @@ pub fn[PProps, Msg, R] dialog(
   open? : @Reactive.Signal[Bool],
   on_close? : (@spec.ActionSource) -> Unit,
   testid~ : String = "",
+  animated~ : Bool = false,
   key? : String,
   content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
@@ -192,42 +257,14 @@ pub fn[PProps, Msg, R] dialog(
     content: pack_content(content, content_key),
     on_close,
     testid,
+    animated,
   }
-  let cannot_render = "Dialog cannot render"
-  match h.read_shared(kit_env_slot) {
-    Some(env_ref) =>
-      match env_ref.env() {
-        Some(env) =>
-          match env.registry.get("Dialog") {
-            Some(entry) =>
-              mount_component(
-                h,
-                entry,
-                dialog_props_key,
-                props,
-                key?,
-                on_emit=content_on_emit(content_key),
-              )
-            None =>
-              diagnostic_node(
-                h,
-                "UiKitAuthoring: Dialog not registered in KitEnv.registry; " +
-                cannot_render,
-              )
-          }
-        None =>
-          diagnostic_node(
-            h,
-            "UiKitAuthoring: KitEnv provider present but empty; " +
-            cannot_render,
-          )
-      }
-    None =>
-      diagnostic_node(
-        h,
-        "UiKitAuthoring: no KitEnv provided (bind kit_env_share at the " +
-        "application root); " +
-        cannot_render,
-      )
-  }
+  mount_builtin(
+    h,
+    "Dialog",
+    dialog_props_key,
+    props,
+    key?,
+    on_emit=content_on_emit(content_key),
+  )
 }

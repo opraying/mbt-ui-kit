@@ -877,6 +877,52 @@ pub fn[Props] ComponentRegistry::add(
 }
 
 ///|
+/// Mount the registered entry `name` from the `KitEnv` read off `h`, or a
+/// diagnostic node naming what is missing (no env provider, empty provider,
+/// component not registered). Shared by the built-in thin functions.
+fn[PProps, Props, Msg, R] mount_builtin(
+  h : @Ui.ViewCtx[PProps],
+  name : String,
+  props_key : @Ui.SlotKey[Props],
+  props : Props,
+  key? : String,
+  on_emit? : (@Ui.Dyn) -> Msg?,
+) -> @Ui.ViewNode[Msg, R] {
+  let cannot_render = name + " cannot render"
+  match h.read_shared(kit_env_slot) {
+    Some(env_ref) =>
+      match env_ref.env() {
+        Some(env) =>
+          match env.registry.get(name) {
+            Some(entry) =>
+              mount_component(h, entry, props_key, props, key?, on_emit?)
+            None =>
+              diagnostic_node(
+                h,
+                "UiKitAuthoring: " +
+                name +
+                " not registered in KitEnv.registry; " +
+                cannot_render,
+              )
+          }
+        None =>
+          diagnostic_node(
+            h,
+            "UiKitAuthoring: KitEnv provider present but empty; " +
+            cannot_render,
+          )
+      }
+    None =>
+      diagnostic_node(
+        h,
+        "UiKitAuthoring: no KitEnv provided (bind kit_env_share at the " +
+        "application root); " +
+        cannot_render,
+      )
+  }
+}
+
+///|
 /// Reverse naming map: the registered component whose thin function is
 /// `fn_name` in namespace `ns` (`""` for built-ins).
 pub fn ComponentRegistry::find_by_fn_name(

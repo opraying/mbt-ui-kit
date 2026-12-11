@@ -10,6 +10,7 @@ Breaking changes accumulate here until the batched 0.8.0 release (spec §8 relea
 - `UiKitAuthoring.ComponentRegistry::add` enforces the naming rules: bare PascalCase names are reserved for the built-in catalog; third-party components must be `<ns>:<Name>` (`kit:` / `ui:` are rejected). A second name mapping to the same thin-function name in a namespace is a `DuplicateName`.
 
 ### Added
+- P2 pilots: `Button` (Styled + System `ui:button`, single `on_press(ActionSource)` channel, agent `press`) and Presence-driven `Dialog` (`animated~` enables `Starting`/`Ending` phases advanced by `transitionend`/`animationend`; agent snapshot reports `phase`). `builtin_registry()` now holds `Button`, `Switch`, `Dialog`.
 - `UiKitAuthoring` (P1): `KitEnv` + `kit_env_slot` / `kit_env_share`, `define_component` static hosts, instance `ComponentRegistry`, `slot_el`, the `Switch` (Styled + System) and `Dialog` (content slot) pilots.
 - `dialog(..., content_key?)`: a stable `SlotKey[Msg]` for content holding per-render components (`reactive_dyn` / `reactive_scoped`).
 - `KitEnv::validate` / `validate_parts`: slot part keys are checked against the env's design (misspelt keys are `UnknownPartKey` at env construction, not unstyled at render).

@@ -151,8 +151,8 @@ fn custom_design(name : String, track : String) -> @tw.DesignSystemSpec {
 ///|
 test "registry: builtin Switch registered once, duplicate and missing impl are Result errors (gate ③ validation)" {
   let registry = builtin_registry()
-  assert_eq(registry.names(), ["Switch", "Dialog"])
-  assert_eq(registry.specs().length(), 2)
+  assert_eq(registry.names(), ["Button", "Switch", "Dialog"])
+  assert_eq(registry.specs().length(), 3)
   assert_true(registry.get("Switch").is_some())
   // Slot part keys resolve against the Default design (spec §3.6).
   let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
@@ -1290,4 +1290,225 @@ test "P1 KitEnv::validate checks bindings and slot part keys against the design"
     binding=@UiKitAuthoring.BindingPolicy::system(),
   )
   assert_true(env3.validate() is Err(MissingImpl(_, _)))
+}
+
+///|
+pub enum ButtonAppMsg {
+  Relabel(String)
+  SetDisabled(Bool)
+}
+
+///|
+pub struct ButtonAppModel {
+  env_ref : KitEnvRef
+  label : String
+  disabled : Bool
+  log : Ref[Array[String]]
+}
+
+///|
+fn button_app(
+  init_model : ButtonAppModel,
+) -> @Ui.UiComp[Unit, ButtonAppModel, ButtonAppMsg, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "ButtonPilotApp",
+    init=fn(ctx) { ctx.set(init_model) },
+    update=fn(ctx, msg) {
+      match msg {
+        Relabel(l) => ctx.set({ ..ctx.model(), label: l, })
+        SetDisabled(d) => ctx.set({ ..ctx.model(), disabled: d, })
+      }
+    },
+    shares=[kit_env_share(fn(m : ButtonAppModel) { Some(m.env_ref) })],
+    view=fn(h, model) {
+      let log = model.log
+      h
+      .el("ui:vstack")
+      .children([
+        @UiKitAuthoring.button(
+          h,
+          model.label,
+          variant="primary",
+          disabled=model.disabled,
+          on_press=fn(src) { log.val.push(model.label + ":" + src.name()) },
+          testid="btn",
+        ),
+      ])
+    },
+  )
+}
+
+///|
+async test "P2 Button pilot: Styled press via click and agent share one channel; props update keeps the instance" {
+  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  assert_true(env.validate() is Ok(_))
+  let model : ButtonAppModel = {
+    env_ref: KitEnvRef::new(env),
+    label: "Save",
+    disabled: false,
+    log: Ref([]),
+  }
+  let root = @UiTesting.mount_test_root(button_app(model), ())
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("button-root"))
+  assert_true(html.contains("button-label"))
+  assert_true(root.text().contains("Save"))
+  root.fire(@UiTesting.Locator::test_id("btn"), "click")
+  root.settle()
+  let snap = env.agents.snapshot()[0]
+  assert_eq(snap.component, "Button")
+  assert_eq(snap.actions, ["press"])
+  assert_eq(snap.state.get("label"), Some(Json::string("Save")))
+  assert_eq(env.agents.act(snap.id, "press"), Ok(Json::null()))
+  assert_eq(model.log.val, ["Save:user", "Save:agent"])
+  // Props update: new label + fresh callback on the same instance.
+  root.send(ButtonAppMsg::Relabel("Store"))
+  root.settle()
+  assert_true(root.text().contains("Store"))
+  assert_eq(env.agents.snapshot().map(fn(s) { s.id }), [snap.id])
+  root.fire(@UiTesting.Locator::test_id("btn"), "click")
+  root.settle()
+  assert_eq(model.log.val, ["Save:user", "Save:agent", "Store:user"])
+  // Disabled: no click handler, agent press denied, no callback.
+  root.send(ButtonAppMsg::SetDisabled(true))
+  root.settle()
+  assert_true(root.html().contains("data-state=\"disabled\""))
+  assert_true(env.agents.act(snap.id, "press") is Denied(_))
+  assert_true(env.agents.act(snap.id, "toggle") is InvalidAction(_))
+  assert_eq(model.log.val.length(), 3)
+  root.dispose()
+}
+
+///|
+async test "P2 Button pilot: System binding emits ui:button with the same snapshot" {
+  let design = @recipes.kit_design_system(@recipes.KitPreset::Default)
+  let env_s = builtin_env(design)
+  let env_m = match builtin_env(design).with_binding("Button", System) {
+    Ok(e) => e
+    Err(_) => abort("expected Button to declare a System impl")
+  }
+  let mk = fn(env : KitEnv) -> ButtonAppModel {
+    {
+      env_ref: KitEnvRef::new(env),
+      label: "Go",
+      disabled: false,
+      log: Ref([]),
+    }
+  }
+  let model_s = mk(env_s)
+  let root_s = @UiTesting.mount_test_root(button_app(model_s), ())
+  root_s.settle()
+  let snap_s = env_s.agents.snapshot()[0]
+  assert_false(root_s.html().contains("ui:button"))
+  root_s.dispose()
+  let model_m = mk(env_m)
+  let root_m = @UiTesting.mount_test_root(button_app(model_m), ())
+  root_m.settle()
+  let html_m = root_m.html()
+  assert_true(html_m.contains("ui:button"))
+  assert_false(html_m.contains("button-label"))
+  let snap_m = env_m.agents.snapshot()[0]
+  assert_eq(snap_m.id, snap_s.id)
+  assert_eq(snap_m.component, snap_s.component)
+  assert_eq(snap_m.role, snap_s.role)
+  assert_eq(snap_m.state, snap_s.state)
+  assert_eq(snap_m.actions, snap_s.actions)
+  root_m.fire(@UiTesting.Locator::test_id("btn"), "click")
+  root_m.settle()
+  assert_eq(env_m.agents.act(snap_m.id, "press"), Ok(Json::null()))
+  assert_eq(model_m.log.val, ["Go:user", "Go:agent"])
+  root_m.dispose()
+}
+
+///|
+pub struct PresenceAppModel {
+  env_ref : KitEnvRef
+  open : @Reactive.Signal[Bool]
+  animated : Bool
+}
+
+///|
+fn presence_app(
+  m : PresenceAppModel,
+) -> @Ui.UiComp[Unit, PresenceAppModel, Unit, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "PresenceApp",
+    init=fn(ctx) { ctx.set(m) },
+    update=fn(ctx, _) { ctx.set(ctx.model()) },
+    shares=[kit_env_share(fn(m : PresenceAppModel) { Some(m.env_ref) })],
+    view=fn(h, model) {
+      @UiKitAuthoring.dialog(
+        h,
+        h.text("dialog-body"),
+        open=model.open,
+        testid="dlg",
+        animated=model.animated,
+      )
+    },
+  )
+}
+
+///|
+async test "P2 Dialog Presence: animated enter/exit phases advance on transition end" {
+  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let open = @Reactive.Signal::new(false)
+  let root = @UiTesting.mount_test_root(
+    presence_app({ env_ref: KitEnvRef::new(env), open, animated: true, }),
+    (),
+  )
+  root.settle()
+  let id = env.agents.snapshot()[0].id
+  let phase = fn() { env.agents.snapshot()[0].state.get("phase") }
+  assert_eq(phase(), Some(Json::string("closed")))
+  assert_false(root.text().contains("dialog-body"))
+  ignore(open.set(true))
+  root.settle()
+  assert_true(root.html().contains("data-starting"))
+  assert_true(root.text().contains("dialog-body"))
+  assert_eq(phase(), Some(Json::string("starting")))
+  root.fire(@UiTesting.Locator::test_id("dlg"), "transitionend")
+  root.settle()
+  assert_false(root.html().contains("data-starting"))
+  assert_eq(phase(), Some(Json::string("open")))
+  // Closing keeps the panel mounted with data-ending until the exit ends.
+  assert_eq(env.agents.act(id, "close"), Ok(Json::boolean(true)))
+  ignore(open.set(false))
+  root.settle()
+  assert_true(root.html().contains("data-ending"))
+  assert_true(root.text().contains("dialog-body"))
+  assert_eq(phase(), Some(Json::string("ending")))
+  root.fire(@UiTesting.Locator::test_id("dlg"), "animationend")
+  root.settle()
+  assert_false(root.text().contains("dialog-body"))
+  assert_eq(phase(), Some(Json::string("closed")))
+  // Re-open during nothing pending starts a fresh enter.
+  ignore(open.set(true))
+  root.settle()
+  assert_eq(phase(), Some(Json::string("starting")))
+  root.dispose()
+}
+
+///|
+async test "P2 Dialog Presence: non-animated edges are immediate" {
+  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let open = @Reactive.Signal::new(false)
+  let root = @UiTesting.mount_test_root(
+    presence_app({ env_ref: KitEnvRef::new(env), open, animated: false, }),
+    (),
+  )
+  root.settle()
+  ignore(open.set(true))
+  root.settle()
+  assert_false(root.html().contains("data-starting"))
+  assert_true(root.text().contains("dialog-body"))
+  assert_eq(
+    env.agents.snapshot()[0].state.get("phase"),
+    Some(Json::string("open")),
+  )
+  ignore(open.set(false))
+  root.settle()
+  assert_false(root.text().contains("dialog-body"))
+  assert_false(root.html().contains("data-ending"))
+  root.dispose()
 }
