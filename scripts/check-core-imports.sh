@@ -56,6 +56,13 @@ for pkg in "${KERNEL[@]}"; do
   fi
 done
 
+for clean_pkg in UiKitAuthoring UiKitComponents; do
+  if grep -qE '"opraying/ui-kit/(UiKit|UiKitBase)"' "${clean_pkg}/moon.pkg"; then
+    echo "check-core-imports: ${clean_pkg} must not import frozen UiKit/UiKitBase" >&2
+    fail=1
+  fi
+done
+
 if [[ "$fail" -ne 0 ]]; then
   exit 1
 fi

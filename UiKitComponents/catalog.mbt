@@ -36,8 +36,8 @@ fn bag(
 fn json_menu_items(
   b : @spec.PropBag,
   key : String,
-) -> (Array[@UiKit.MenuItemSpec], Map[String, String]) {
-  let out : Array[@UiKit.MenuItemSpec] = []
+) -> (Array[BagMenuItem], Map[String, String]) {
+  let out : Array[BagMenuItem] = []
   let subtitles : Map[String, String] = Map([])
   guard b.json(key) is Some(Array(arr)) else { return (out, subtitles) }
   for item in arr {
@@ -67,9 +67,9 @@ fn json_menu_items(
           Some(String(sub)) if !sub.is_empty() => subtitles.set(id, sub)
           _ => ()
         }
-        out.push(@UiKit.MenuItemSpec::new(id, label, disabled~, shortcut~))
+        out.push(BagMenuItem::new(id, label, disabled~, shortcut~))
       }
-      String(s) => out.push(@UiKit.MenuItemSpec::new(s, s))
+      String(s) => out.push(BagMenuItem::new(s, s))
       _ => ()
     }
   }
@@ -99,7 +99,7 @@ fn suffix_testid(t : String?, suffix : String) -> String? {
 
 ///|
 fn render_badge(c : BagCtx) -> KitNode {
-  @UiKit.badge(
+  prim_badge(
     c.str("label", default=c.str("text", default="Badge")),
     design=c.design,
     tone=c.str("tone", default="neutral"),
@@ -111,7 +111,7 @@ fn render_badge(c : BagCtx) -> KitNode {
 
 ///|
 fn render_input(c : BagCtx) -> KitNode {
-  @UiKit.input(
+  prim_input(
     value=c.str("value"),
     placeholder=c.str("placeholder"),
     input_type=c.str("input_type", default="text"),
@@ -130,7 +130,7 @@ fn render_input(c : BagCtx) -> KitNode {
 
 ///|
 fn render_slider(c : BagCtx) -> KitNode {
-  @UiKit.slider(
+  prim_slider(
     value=c.num("value", default=c.num("num_value")),
     min=c.num("min"),
     max=c.num("max", default=100.0),
@@ -149,7 +149,7 @@ fn render_slider(c : BagCtx) -> KitNode {
 
 ///|
 fn render_progress(c : BagCtx) -> KitNode {
-  @UiKit.progress(
+  prim_progress(
     value=c.num("value"),
     indeterminate=c.bool("indeterminate"),
     label=c.str("label"),
@@ -165,7 +165,7 @@ fn render_callout(c : BagCtx) -> KitNode {
   let kids : Array[KitNode] = if body.is_empty() {
     []
   } else {
-    let body_cls = @UiKit.part_class(c.design, "callout.detail")
+    let body_cls = @skin.part_class(c.design, "callout.detail")
     [
       @Ui.ViewBuilder::make("ui:label")
       .attr("data-slot", "callout-detail")
@@ -174,7 +174,7 @@ fn render_callout(c : BagCtx) -> KitNode {
       .text_child(body),
     ]
   }
-  @UiKit.callout(
+  prim_callout(
     kids[:],
     title=c.str("title"),
     tone=c.str("tone", default="neutral"),
@@ -186,7 +186,7 @@ fn render_callout(c : BagCtx) -> KitNode {
 
 ///|
 fn render_separator(c : BagCtx) -> KitNode {
-  @UiKit.separator(
+  prim_separator(
     vertical=c.bool("vertical"),
     design=c.design,
     extra_class=c.extra_class(),
@@ -240,7 +240,7 @@ fn render_avatar(c : BagCtx) -> KitNode {
         }
         None => c.extra_class()
       }
-      @UiKit.avatar(
+      prim_avatar(
         eff_initials,
         size=c.str("size", default="md"),
         tone=c.str("tone", default="accent"),
@@ -254,7 +254,7 @@ fn render_avatar(c : BagCtx) -> KitNode {
 
 ///|
 fn render_kbd(c : BagCtx) -> KitNode {
-  @UiKit.kbd(
+  prim_kbd(
     c.str("text", default=c.str("label", default="⌘K")),
     design=c.design,
     extra_class=c.extra_class(),
@@ -264,7 +264,7 @@ fn render_kbd(c : BagCtx) -> KitNode {
 
 ///|
 fn render_skeleton(c : BagCtx) -> KitNode {
-  @UiKit.skeleton(
+  prim_skeleton(
     variant=c.str("variant", default="block"),
     design=c.design,
     extra_class=c.extra_class(),
@@ -279,7 +279,7 @@ fn render_tabs(c : BagCtx) -> KitNode {
     "active",
     default=if items.is_empty() { "" } else { items[0].0 },
   )
-  @UiKit.tabs(
+  prim_tabs(
     items[:],
     active~,
     design=c.design,
@@ -296,7 +296,7 @@ fn render_accordion(c : BagCtx) -> KitNode {
   let raw_items = @UiKitAuthoring.bag_pairs(c.props, "items")
   let active = c.str("active")
   let open_ids = @UiKitAuthoring.bag_str_array(c.props, "open_ids")
-  let items : Array[@UiKit.AccordionItem[@UiKitAuthoring.Silent, @Ui.NoEnv]] = []
+  let items : Array[BagAccordionItem[@UiKitAuthoring.Silent, @Ui.NoEnv]] = []
   for pair in raw_items {
     let is_open = pair.0 == active || open_ids.contains(pair.0)
     items.push({
@@ -306,7 +306,7 @@ fn render_accordion(c : BagCtx) -> KitNode {
       body: @Ui.ViewNode::empty(),
     })
   }
-  @UiKit.accordion(
+  prim_accordion(
     items[:],
     design=c.design,
     on_toggle_cb=fn(item_id) {
@@ -320,7 +320,7 @@ fn render_accordion(c : BagCtx) -> KitNode {
 
 ///|
 fn render_sheet(c : BagCtx) -> KitNode {
-  @UiKit.sheet(
+  prim_sheet(
     [],
     open=c.bool("open"),
     side=c.str("side", default="right"),
@@ -335,7 +335,7 @@ fn render_sheet(c : BagCtx) -> KitNode {
 ///|
 fn render_menu(c : BagCtx) -> KitNode {
   let (items, subtitles) = json_menu_items(c.props, "items")
-  @UiKit.menu(
+  prim_menu(
     items[:],
     open=c.bool("open", default=true),
     highlighted=c.str("highlighted"),
@@ -350,7 +350,7 @@ fn render_menu(c : BagCtx) -> KitNode {
 ///|
 fn render_select(c : BagCtx) -> KitNode {
   let opts = @UiKitAuthoring.bag_pairs(c.props, "options")
-  @UiKit.select(
+  prim_select(
     opts[:],
     value=c.str("value"),
     placeholder=c.str("placeholder", default="Select…"),
@@ -378,7 +378,7 @@ fn render_toast(c : BagCtx) -> KitNode {
   if !c.bool("open", default=true) {
     return @Ui.ViewNode::empty()
   }
-  @UiKit.toast(
+  prim_toast(
     title=c.str("title", default="Notification"),
     body=c.str("body"),
     design=c.design,
@@ -391,7 +391,7 @@ fn render_toast(c : BagCtx) -> KitNode {
 ///|
 fn render_breadcrumb(c : BagCtx) -> KitNode {
   let items = @UiKitAuthoring.bag_pairs(c.props, "items")
-  @UiKit.breadcrumb(
+  prim_breadcrumb(
     items[:],
     design=c.design,
     on_navigate_cb=fn(item_id) { c.emit("navigate", [Str(item_id)]) },
@@ -403,7 +403,7 @@ fn render_breadcrumb(c : BagCtx) -> KitNode {
 
 ///|
 fn render_empty_state(c : BagCtx) -> KitNode {
-  @UiKit.empty_state(
+  prim_empty_state(
     title=c.str("title", default="Empty"),
     detail=c.str("detail"),
     design=c.design,
@@ -414,7 +414,7 @@ fn render_empty_state(c : BagCtx) -> KitNode {
 
 ///|
 fn render_field(c : BagCtx) -> KitNode {
-  @UiKit.field(
+  prim_field(
     @Ui.ViewNode::empty(),
     label=c.str("label"),
     hint=c.str("hint"),
@@ -434,7 +434,7 @@ fn render_nav_stack(c : BagCtx) -> KitNode {
     return @Ui.ViewNode::empty()
   }
   let testid = c.testid()
-  @UiKit.nav_header_bar(
+  prim_nav_header_bar(
     title=c.str("title"),
     subtitle=c.str("subtitle"),
     back_label=c.str("back_label", default="Back"),
@@ -451,7 +451,7 @@ fn render_nav_stack(c : BagCtx) -> KitNode {
 fn render_nav_tabs(c : BagCtx) -> KitNode {
   let pairs = @UiKitAuthoring.bag_pairs(c.props, "items")
   let testid = c.testid()
-  @UiKit.nav_tabs_bar(
+  prim_nav_tabs_bar(
     pairs[:],
     active=c.str("active"),
     placement=c.str("placement", default="top"),
@@ -711,7 +711,7 @@ fn render_avatar_group(c : BagCtx) -> KitNode {
   let overflow = pairs.length() - limit
   let nodes : Array[KitNode] = []
   for i in 0..<limit {
-    nodes.push(@UiKit.avatar(pairs[i].0, design=c.design))
+    nodes.push(prim_avatar(pairs[i].0, design=c.design))
   }
   if overflow > 0 {
     nodes.push(
@@ -827,7 +827,7 @@ fn render_shortcut_sheet(c : BagCtx) -> KitNode {
                 .prop_str("class", "text-[12px] text-foreground")
                 .prop_str("text", desc)
                 .text_child(desc),
-                @UiKit.badge(keys, design=c.design, tone="info"),
+                prim_badge(keys, design=c.design, tone="info"),
               ]),
             )
           }
@@ -849,7 +849,7 @@ fn render_shortcut_sheet(c : BagCtx) -> KitNode {
       .prop_str("class", "w-full gap-1")
       .children(rows),
     ])
-  @UiKit.dialog(
+  prim_dialog(
     [panel],
     open=true,
     design=c.design,

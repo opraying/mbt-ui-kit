@@ -4,6 +4,11 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed / Phase D2 (0.7.26 — UiKitComponents decoupled from frozen UiKit)
+- Decouple `UiKitComponents` from frozen `opraying/ui-kit/UiKit` by porting the 20 bag-renderer helpers as private `prim_*` primitives in `UiKitComponents/primitives.mbt` and removing `"opraying/ui-kit/UiKit"` from `UiKitComponents/moon.pkg`.
+- Harden `scripts/check-core-imports.sh` so neither `UiKitAuthoring` nor `UiKitComponents` can re-import frozen `UiKit` / `UiKitBase`.
+- Align `moon.mod` deps (`opraying/ui@0.6.0`, `opraying/ui-host@0.1.37`).
+
 ### Fixed (0.7.25)
 - Guard `UiKitAuthoring/host.mbt` against deferred `create_effect` `Tick` re-emission under synchronous `on_dirty -> do_flush()` hosts (`suppress_rev` + `latest_host_dyn` fast path for `cache_view=false` components).
 
