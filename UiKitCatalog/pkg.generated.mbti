@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitCatalog"
+
+import {
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-kit/UiKitSpec",
+}
+
+// Values
+pub fn add_all(@UiKitAuthoring.ComponentRegistry, Array[@UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]]) -> Unit
+
+pub fn catalog_bag_defs() -> Array[@UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]]
+
+pub fn catalog_env(@UiKitSkinCore.Skin) -> @UiKitAuthoring.KitEnv
+
+pub fn catalog_registry() -> @UiKitAuthoring.ComponentRegistry
+
+pub fn catalog_spec(String) -> @UiKitSpec.ComponentSpec
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

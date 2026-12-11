@@ -4,6 +4,7 @@ package "opraying/ui-kit/UiKitWidgets"
 import {
   "moonbitlang/core/debug",
   "opraying/reactive/Reactive",
+  "opraying/ui-kit/UiKitAuthoring",
   "opraying/ui-kit/UiKitChart",
   "opraying/ui-kit/UiKitEditor",
   "opraying/ui-kit/UiKitIcons",
@@ -70,6 +71,8 @@ pub fn segment_weights(Array[Double], max_val? : Double?, min_share? : Double) -
 pub fn[Msg, R] stacked_bar(Array[StackedSegment], max_val? : Double?, legend? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tokenize_code_line(String) -> Array[CodeToken]
+
+pub fn widget_bag_defs() -> Array[@UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]]
 
 pub fn zoom_frame_window(Int32, FrameWindow, Double, anchor? : Int32?) -> FrameWindow
 

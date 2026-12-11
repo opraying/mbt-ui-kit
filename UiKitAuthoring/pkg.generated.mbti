@@ -13,6 +13,16 @@ import {
 }
 
 // Values
+pub fn bag_command(String, @UiKitSpec.PropBag, String, String) -> Result[BagOutcome, BagCommandError]
+
+pub fn bag_pairs(@UiKitSpec.PropBag, String) -> Array[(String, String)]
+
+pub let bag_props_key : @Ui.SlotKey[BagProps]
+
+pub fn bag_str_array(@UiKitSpec.PropBag, String) -> Array[String]
+
+pub fn bag_text_opt(@UiKitSpec.PropBag, String) -> String?
+
 pub fn builtin_env(@UiKitSkinCore.Skin) -> KitEnv
 
 pub fn builtin_registry() -> ComponentRegistry
@@ -31,6 +41,8 @@ pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @U
 
 pub fn default_kit_env() -> KitEnv
 
+pub fn define_bag_component(@UiKitSpec.ComponentSpec, (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv], system? : (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[BagProps]
+
 pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
 
 pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
@@ -41,9 +53,13 @@ pub fn dialog_def() -> ComponentDef[DialogProps]
 
 pub let dialog_props_key : @Ui.SlotKey[DialogProps]
 
+pub fn encode_str_array(Array[String]) -> @UiKitSpec.PropValue
+
 pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Model, Msg]
 
 pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
+
+pub fn[PProps, Msg, R] mount_bag(@Ui.ViewCtx[PProps], RegistryEntry, BagProps, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Props, Msg, R] mount_component(@Ui.ViewCtx[PProps], RegistryEntry, @Ui.SlotKey[Props], Props, key? : String, on_emit? : (@Ui.Dyn) -> Msg?) -> @Ui.ViewNode[Msg, R]
 
@@ -56,6 +72,8 @@ pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[B
 pub fn switch_def() -> ComponentDef[SwitchProps]
 
 pub let switch_props_key : @Ui.SlotKey[SwitchProps]
+
+pub fn toggle_in_array(Array[String], String) -> (Array[String], Bool)
 
 pub fn validate_component_name(String) -> Result[Unit, RegisterError]
 
@@ -72,6 +90,49 @@ pub struct AgentRegistrar {
 }
 pub fn AgentRegistrar::new() -> Self
 pub fn AgentRegistrar::register(Self, AgentHooks) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BagCommandError {
+  BadCommandArgs(String)
+  UnsupportedCommand(String)
+  CommandDenied(String)
+}
+
+pub struct BagCtx {
+  env : KitEnv
+  design : @TailwindTokens.DesignSystemSpec
+  props : @UiKitSpec.PropBag
+  // private fields
+}
+pub fn BagCtx::bool(Self, String, default? : Bool) -> Bool
+pub fn BagCtx::commit(Self, String, @UiKitSpec.PropValue, String, Array[@UiKitSpec.PropValue]) -> Unit
+pub fn BagCtx::dark(Self) -> Bool
+pub fn BagCtx::emit(Self, String, Array[@UiKitSpec.PropValue]) -> Unit
+pub fn BagCtx::extra_class(Self) -> String
+pub fn BagCtx::inert(Self) -> Silent
+pub fn BagCtx::num(Self, String, default? : Double) -> Double
+pub fn BagCtx::palette(Self) -> @UiKitSkinCore.SemanticPalette
+pub fn BagCtx::refresh(Self) -> Unit
+pub fn BagCtx::str(Self, String, default? : String) -> String
+pub fn BagCtx::sync(Self, String, @UiKitSpec.PropValue) -> Unit
+pub fn BagCtx::testid(Self) -> String?
+pub fn BagCtx::text_opt(Self, String) -> String?
+
+pub(all) struct BagOutcome {
+  result : String
+  patch : Array[(String, @UiKitSpec.PropValue)]
+  events : Array[(String, Array[@UiKitSpec.PropValue])]
+}
+pub fn BagOutcome::apply_to(Self, BagProps) -> Unit
+
+pub(all) struct BagProps {
+  bag : @UiKitSpec.PropBag
+  design : @TailwindTokens.DesignSystemSpec?
+  emit : (String, Array[@UiKitSpec.PropValue]) -> Unit
+  sync : (String, @UiKitSpec.PropValue) -> Unit
+  refresh : () -> Unit
+}
+pub fn BagProps::new(@UiKitSpec.PropBag, design? : @TailwindTokens.DesignSystemSpec, emit? : (String, Array[@UiKitSpec.PropValue]) -> Unit, sync? : (String, @UiKitSpec.PropValue) -> Unit, refresh? : () -> Unit) -> Self
 
 pub struct BindingPolicy {
   // private fields
@@ -209,6 +270,8 @@ pub(all) struct SwitchProps {
 }
 
 // Type aliases
+pub type BagRender = (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
 pub type ErasedRenderFn = (@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
 pub type ErasedSetupFn = (KitEnv, () -> @Ui.Dyn, AgentRegistrar) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @ref.Ref[AgentHooks?])

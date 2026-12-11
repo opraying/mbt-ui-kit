@@ -4,6 +4,11 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Added (P4a/P4c, 0.7.11)
+- `UiKitSpec.PropValue` / `PropBag`: the uniform component prop value used by registry entries and guest hosts (typed reads accept the guest wire forms: numeric strings, `"true"`/`"1"`, JSON text).
+- `UiKitAuthoring` prop-bag entries: `define_bag_component(spec, styled, system?)`, `BagProps` (bag + `emit` / `sync` / `refresh` sinks; equality by bag), `BagCtx`, `mount_bag`, and `bag_command` — the one component-command interpreter shared by guest hosts and agent actions (§3.4 single channel).
+- New kernel package `UiKitCatalog`: every built-in core component as a registry entry (`catalog_bag_defs()` 34 entries + the typed `Button`/`Switch`/`Dialog`; `catalog_registry()`, `catalog_env(skin)`). `UiKitWidgets.widget_bag_defs()` adds the 13 Layer-3 widget entries; together they equal the 50-spec catalog (tested).
+
 ### Breaking
 - Guest wire protocol uses bare component names: `ComponentSpec::host_tag()` is now the bare `js_name` (`"Button"`, not `"kit:Button"`); codegen (TS JSX / effect-ui vocabulary / parity tables) emits bare tags. No `kit:` alias (spec §3.5 rule 1, §5.3).
 - `UiKitSpec.ComponentSpec.actions` is now `Array[ActionSpec]` (typed, declared per spec). The prop-name heuristic is gone: `ComponentSpec::action_spec(name)` now returns `ActionSpec?` (a declared lookup), `action_specs()` returns the declared list, and the new `action_names()` gives the snapshot/wire form.

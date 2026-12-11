@@ -8,6 +8,8 @@ import {
   "opraying/ui-host/UiHostCore",
   "opraying/ui-kit/UiKitSkinCore" @skin,
   "opraying/ui-kit/UiKitReactive",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui-kit/UiKitAuthoring",
   "opraying/ui-kit/UiKitChart" @chart,
   "opraying/ui-kit/UiKitIcons" @icons,
   "opraying/ui-kit/UiKitRichtext" @richtext,
@@ -23,6 +25,8 @@ import {
   "opraying/ui-kit/UiKitWidgets" @widgets,
   "opraying/ui-kit/UiKitEditor" @editor,
   "opraying/ui-kit/UiKitIcons" @icons,
+  "opraying/ui-kit/UiKitCatalog",
+  "opraying/ui-kit/UiKitSpec" @spec,
 } for "test"
 
 supported_targets = "native+js"

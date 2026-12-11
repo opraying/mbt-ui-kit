@@ -109,6 +109,8 @@ pub fn nav_tabs_spec() -> ComponentSpec
 
 pub fn pagination_spec() -> ComponentSpec
 
+pub fn parse_json_opt(String) -> @json.Json?
+
 pub fn pie_chart_spec() -> ComponentSpec
 
 pub fn popover_spec() -> ComponentSpec
@@ -290,6 +292,27 @@ pub(all) enum NativeWidgetKind {
 }
 pub fn NativeWidgetKind::ordinal(Self) -> Int32
 
+pub struct PropBag {
+  // private fields
+}
+pub fn PropBag::bool(Self, String, default? : Bool) -> Bool
+pub fn PropBag::from_map(Map[String, PropValue]) -> Self
+pub fn PropBag::get(Self, String) -> PropValue?
+pub fn PropBag::has(Self, String) -> Bool
+pub fn PropBag::json(Self, String) -> @json.Json?
+pub fn PropBag::keys(Self) -> Array[String]
+pub fn PropBag::new() -> Self
+pub fn PropBag::num(Self, String, default? : Double) -> Double
+pub fn PropBag::num_opt(Self, String) -> Double?
+pub fn PropBag::of(Array[(String, PropValue)]) -> Self
+pub fn PropBag::set(Self, String, PropValue) -> Self
+pub fn PropBag::str(Self, String, default? : String) -> String
+pub fn PropBag::str_opt(Self, String) -> String?
+pub fn PropBag::to_json(Self) -> @json.Json
+pub fn PropBag::to_map(Self) -> Map[String, PropValue]
+pub fn PropBag::without(Self, String) -> Self
+pub impl Eq for PropBag
+
 #derive(Eq, @debug.Debug)
 pub(all) struct PropSpec {
   name : String
@@ -301,6 +324,15 @@ pub fn PropSpec::slot(String) -> Self
 pub fn PropSpec::ts_name(Self) -> String
 pub fn PropSpec::value(String, ty? : ValueType, optional? : Bool) -> Self
 pub fn PropSpec::wire_key(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PropValue {
+  Str(String)
+  Num(Double)
+  Bool(Bool)
+  Json(@json.Json)
+}
+pub fn PropValue::to_json(Self) -> @json.Json
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SlotSpec {

@@ -1,0 +1,22 @@
+// Built-in component catalog as registry entries (`opraying/ui-kit/UiKitCatalog`, kernel).
+import {
+  "opraying/ui/Ui",
+  "opraying/ui-kit/UiKitSpec" @spec,
+  "opraying/ui-kit/UiKitSkinCore" @skin,
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKit",
+  "moonbitlang/core/debug",
+}
+
+import {
+  "opraying/ui/UiTesting",
+  "opraying/ui-kit/UiKitSkinBuiltin" @skins,
+  "opraying/ui-kit/UiKitCatalog",
+  "moonbitlang/core/async",
+} for "test"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)
+
+supported_targets = "native+js"
