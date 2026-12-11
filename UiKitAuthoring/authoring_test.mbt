@@ -337,7 +337,8 @@ async test "fresh-registry env swap remounts host via ui unpack-failure remount;
   // A whole fresh env (fresh builtin registry + agents + design): its
   // host is a distinct UiEmitComp with a fresh props slot, so props
   // packed by the new host cannot unpack in the old instance and
-  // opraying/ui@0.5.6 disposes + remounts it (mount key is now just
+  // opraying/ui@0.5.7 disposes + remounts it when the host opts in with
+  // remount_on_props_mismatch=true (mount key is now just
   // "<key>|<Realization>") instead of silently dropping the new props
   // or keeping the stale host. The inner HostProps/props_key unpacks
   // are module-level shared and succeed across registries — the outer
@@ -383,7 +384,7 @@ async test "fresh-registry swap truly remounts: uncontrolled state reseeds (in-p
   // Fresh registry env swap. If the old host instance were merely
   // retargeted in place (env_changed branch), its internal signal
   // would stay checked=true under the new design. A real remount
-  // (ui@0.5.6 unpack-failure dispose + remount) recreates the setup,
+  // (ui@0.5.7 opt-in unpack-failure dispose + remount) recreates the setup,
   // reseeding internal state from default_checked=false.
   let env2 = builtin_env(custom_design("authoring-reseed2", "track-reseed2"))
   root.send(AppMsg::SetEnv(KitEnvRef::new(env2)))
@@ -847,11 +848,11 @@ fn make_nested_switch_app(
     shares=[kit_env_share(fn(m : NestedModel) { Some(m.env_ref) })],
     view=fn(h, model) {
       // Outer Switch (sibling of the Dialog) and a same-name Switch
-      // nested in the Dialog's content slot. With ui@0.5.6 the nested
+      // nested in the Dialog's content slot. With ui@0.5.7 the nested
       // instance path is nested under the reconciling Dialog host
       // (`…/Dialog[…]/Switch[…]`), so the two derive distinct agent
-      // ids even though same-name stripping removes `|Styled` from
-      // each last segment.
+      // ids even though realization stripping removes `|Styled` /
+      // `|System` from every path segment.
       let outer = switch(h, default_checked=false, testid="outer-sw")
       let nested = switch(h, default_checked=false, testid="nested-sw2")
       let dlg = dialog(h, nested, open?=Some(model.open_sig), testid="dlg2")
@@ -861,7 +862,7 @@ fn make_nested_switch_app(
 }
 
 ///|
-async test "agent ids: Dialog-content Switch and outer Switch are distinct, host-nested, ancestor segment untouched" {
+async test "agent ids: Dialog-content Switch and outer Switch are distinct, host-nested, no realization segment anywhere (I3)" {
   let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
   let model : NestedModel = {
     env_ref: KitEnvRef::new(env),
@@ -886,14 +887,102 @@ async test "agent ids: Dialog-content Switch and outer Switch are distinct, host
   // Both instances registered — neither was overwritten by the other.
   assert_false(nested_id.is_empty())
   assert_false(outer_id.is_empty())
-  // Ancestor segment untouched: the Dialog segment keeps its exact
-  // `|Styled` mount-key suffix (a whole-path substring strip would
-  // have removed it too), while the LAST segment's suffix is gone.
-  assert_true(nested_id.contains("/Dialog[|Styled]/Switch["))
-  assert_false(nested_id.contains("/Switch[|Styled]"))
-  assert_false(nested_id.contains("/Switch[|System]"))
+  // I3: realization segments are stripped from ALL path segments, so
+  // the nested id has the consistent `…/Dialog[]/Switch[]` shape and
+  // neither `|Styled` nor `|System` appears anywhere in either id.
+  assert_true(nested_id.contains("/Dialog[]/Switch[]"))
+  assert_false(nested_id.contains("|Styled"))
+  assert_false(nested_id.contains("|System"))
   assert_false(outer_id.contains("Dialog["))
   assert_false(outer_id.contains("|Styled"))
+  assert_false(outer_id.contains("|System"))
   root.dispose()
   assert_eq(env.agents.snapshot().length(), 0)
+}
+
+///|
+async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly one Switch agent at each step, act works" {
+  let sig = @Reactive.Signal::new(false)
+  let env_styled0 = builtin_env(
+    @recipes.kit_design_system(@recipes.KitPreset::Default),
+  )
+  let env_system = match env_styled0.with_binding("Switch", System) {
+    Ok(e) => e
+    Err(_) => abort("expected Ok binding Switch to System")
+  }
+  let model = app_model(KitEnvRef::new(env_styled0), sig, sig)
+  let root = @UiTesting.mount_test_root(make_app_comp(model), ())
+  root.settle()
+  // Step 1: Styled (initial binding).
+  let snaps1 = env_styled0.agents.query(component="Switch")
+  assert_eq(snaps1.length(), 1)
+  assert_eq(env_styled0.agents.snapshot().length(), 1)
+  let id1 = snaps1[0].id
+  assert_false(id1.contains("|Styled"))
+  assert_false(id1.contains("|System"))
+  assert_true(root.html().contains("switch-thumb"))
+  assert_eq(env_styled0.agents.act(id1, "toggle"), Ok(Json::boolean(true)))
+  root.settle()
+  assert_true(sig.peek())
+  // Step 2: System (same root, derived env sharing registry+agents).
+  root.send(AppMsg::SetEnv(KitEnvRef::new(env_system)))
+  root.settle()
+  assert_true(root.html().contains("ui:custom:switch"))
+  let snaps2 = env_system.agents.query(component="Switch")
+  assert_eq(snaps2.length(), 1)
+  assert_eq(env_system.agents.snapshot().length(), 1)
+  assert_eq(snaps2[0].id, id1)
+  assert_eq(env_system.agents.act(id1, "toggle"), Ok(Json::boolean(false)))
+  root.settle()
+  assert_false(sig.peek())
+  assert_eq(model.last_source.val, Some("agent"))
+  // Step 3: back to Styled (the original env value).
+  root.send(AppMsg::SetEnv(KitEnvRef::new(env_styled0)))
+  root.settle()
+  assert_true(root.html().contains("switch-thumb"))
+  let snaps3 = env_styled0.agents.query(component="Switch")
+  assert_eq(snaps3.length(), 1)
+  assert_eq(env_styled0.agents.snapshot().length(), 1)
+  assert_eq(snaps3[0].id, id1)
+  assert_eq(env_styled0.agents.act(id1, "toggle"), Ok(Json::boolean(true)))
+  root.settle()
+  assert_true(sig.peek())
+  assert_eq(model.last_source.val, Some("agent"))
+  root.dispose()
+  assert_eq(env_styled0.agents.snapshot().length(), 0)
+}
+
+///|
+async test "B3: env swap away and back to the original env leaves no duplicate agent snapshots (order clean)" {
+  let sig = @Reactive.Signal::new(false)
+  let env_orig = builtin_env(custom_design("authoring-back1", "track-back1"))
+  let model = app_model(KitEnvRef::new(env_orig), sig, sig)
+  let root = @UiTesting.mount_test_root(make_app_comp(model), ())
+  root.settle()
+  assert_eq(env_orig.agents.snapshot().length(), 1)
+  let id_orig = env_orig.agents.snapshot()[0].id
+  // Away: derived env with a NEW agents registry (same component
+  // registry/host, so the live instance migrates its registration).
+  let env_away = { ..env_orig, agents: @spec.AgentRegistry::new(), }
+  root.send(AppMsg::SetEnv(KitEnvRef::new(env_away)))
+  root.settle()
+  assert_eq(env_orig.agents.snapshot().length(), 0)
+  assert_eq(env_away.agents.snapshot().length(), 1)
+  assert_eq(env_away.agents.snapshot()[0].id, id_orig)
+  // Back to the original env value: registration migrates back.
+  // With the order-purge bug this re-register duplicated the order
+  // entry and the snapshot listed the Switch twice.
+  root.send(AppMsg::SetEnv(KitEnvRef::new(env_orig)))
+  root.settle()
+  assert_eq(env_away.agents.snapshot().length(), 0)
+  assert_eq(env_orig.agents.snapshot().length(), 1)
+  let back_ids = env_orig.agents.snapshot().map(fn(s) { s.id })
+  assert_eq(back_ids, [id_orig])
+  // The migrated-back registration is the live one.
+  assert_eq(env_orig.agents.act(id_orig, "toggle"), Ok(Json::boolean(true)))
+  root.settle()
+  assert_true(sig.peek())
+  root.dispose()
+  assert_eq(env_orig.agents.snapshot().length(), 0)
+  assert_eq(env_away.agents.snapshot().length(), 0)
 }

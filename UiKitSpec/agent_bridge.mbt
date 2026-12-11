@@ -95,6 +95,26 @@ pub fn AgentRegistry::register(
 ///|
 pub fn AgentRegistry::unregister(self : AgentRegistry, id : String) -> Unit {
   self.targets.remove(id)
+  // Purge every `order` entry for `id` (not just the target): leaving it
+  // behind would make a re-register push a duplicate, and snapshots
+  // would then duplicate the node.
+  self.order.retain(fn(x) { x != id })
+}
+
+///|
+/// Remove `id` only when the currently registered target is physically
+/// the very `AgentTarget` the caller registered (`physical_equal`).
+/// A stale instance's cleanup therefore cannot delete a newer
+/// instance's registration under the same id.
+pub fn AgentRegistry::unregister_if(
+  self : AgentRegistry,
+  id : String,
+  target : AgentTarget,
+) -> Unit {
+  match self.targets.get(id) {
+    Some(current) if physical_equal(current, target) => self.unregister(id)
+    _ => ()
+  }
 }
 
 ///|

@@ -80,6 +80,51 @@ test "AgentRegistry snapshot, query, and audited act" {
 }
 
 ///|
+test "AgentRegistry unregister purges order; unregister_if only removes the exact registered target (B3)" {
+  let reg = @UiKitSpec.AgentRegistry::new()
+  let mk = fn(id : String) -> @UiKitSpec.AgentTarget {
+    @UiKitSpec.AgentTarget::new(
+      snapshot=fn() {
+        {
+          id,
+          component: "Switch",
+          role: "switch",
+          label: "",
+          disabled: false,
+          state: Map([]),
+          actions: ["toggle"],
+        }
+      },
+      invoke=fn(_, _, _) { Ok(Json::null()) },
+    )
+  }
+  let t1 = mk("a")
+  let t2 = mk("a")
+  reg.register("a", t1)
+  reg.register("b", mk("b"))
+  assert_eq(reg.snapshot().length(), 2)
+  // unregister_if with a DIFFERENT target instance must not remove.
+  reg.unregister_if("a", t2)
+  assert_eq(reg.snapshot().length(), 2)
+  assert_eq(reg.act("a", "toggle"), Ok(Json::null()))
+  // unregister_if with the exact registered target removes cleanly.
+  reg.unregister_if("a", t1)
+  assert_eq(reg.snapshot().length(), 1)
+  assert_eq(reg.snapshot()[0].id, "b")
+  assert_true(reg.act("a", "toggle") is NotFound(_))
+  // Re-register after unregister: order must not duplicate the entry.
+  reg.register("a", t1)
+  assert_eq(reg.snapshot().map(fn(s) { s.id }), ["b", "a"])
+  reg.unregister("a")
+  assert_eq(reg.snapshot().map(fn(s) { s.id }), ["b"])
+  reg.register("a", t2)
+  assert_eq(reg.snapshot().map(fn(s) { s.id }), ["b", "a"])
+  // unregister of unknown id is a no-op for order.
+  reg.unregister("missing")
+  assert_eq(reg.snapshot().length(), 2)
+}
+
+///|
 test "B-P0-08 all 42 actions across 37 specs are canonical snake_case ActionSpecs" {
   let specs = @UiKitSpec.all_component_specs()
   let mut total_actions = 0

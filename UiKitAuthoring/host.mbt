@@ -8,10 +8,12 @@
 /// module-level `host_props_key` below), which is what makes the render
 /// function receive the real runtime `h : ViewCtx[@Ui.Dyn]` exactly as spec'd.
 /// HostModel carries fields beyond the spec's five (`latest_props`,
-/// `rev_sig`, `agent_id`/`agent_registered`, `latest_env`): the spec fields
-/// are all present; the extras provide latest-callback reads (props_eq
-/// excludes callbacks), first-view effect tracking, agent unregistration,
-/// and re-tracking onto a swapped env's Signals.
+/// `rev_sig`, `agent_id`/`agent_registered`/`agent_target`, `latest_env`):
+/// the spec fields are all present; the extras provide latest-callback
+/// reads (props_eq excludes callbacks), first-view effect tracking, agent
+/// unregistration (guarded by the exact `AgentTarget` this instance
+/// registered, stored in `agent_target`), and re-tracking onto a swapped
+/// env's Signals.
 
 ///|
 /// Agent-facing behavior of one component instance, registered by the
@@ -118,6 +120,7 @@ pub struct HostModel {
   priv rev_sig : @Reactive.Signal[Int32]
   priv agent_id : Ref[String]
   priv agent_registered : Ref[Bool]
+  priv agent_target : Ref[@spec.AgentTarget?]
   priv agent_hooks : Ref[AgentHooks?]
   priv latest_env : Ref[KitEnv]
 }
@@ -304,36 +307,19 @@ fn[Props] erase_setup(
 }
 
 ///|
-/// Remove the exact `|<Realization>` mount-key suffix from the LAST
-/// `/`-separated path segment of `input` only. Ancestor segments are
-/// never touched: a `Switch` nested inside a `Dialog` host keeps the
-/// dialog segment verbatim (`…/Dialog[|Styled]/Switch[|Styled]` →
-/// `…/Dialog[|Styled]/Switch[]`). A positional `#n` suffix that
-/// reconciliation appends to a duplicate sibling's effective key is
-/// preserved (`Switch[|Styled#2]` → `Switch[#2]`), as is any explicit
-/// user key preceding the realization (`Switch[my-key|Styled]` →
-/// `Switch[my-key]`). The needle only counts when everything after it
-/// in the last segment is an optional `#<digits>` followed by the
-/// closing `]` (or end of input), so a user key that merely contains
-/// `|<Realization>` earlier in the segment is not mangled.
-fn strip_last_segment_realization(
-  input : String,
-  realization_name : String,
-) -> String {
-  let chars = input.to_array()
-  let needle = ("|" + realization_name).to_array()
-  if needle.is_empty() || chars.length() < needle.length() {
-    return input
-  }
-  let mut seg_start = 0
-  for i in 0..<chars.length() {
-    if chars[i] == '/' {
-      seg_start = i + 1
+/// Length of the `|<Realization>` needle starting at `i` in `chars`, or
+/// 0 when there is none. A needle counts only as a segment suffix:
+/// optionally `#<digits>`, optionally the closing `]`, then `/` or end
+/// of input. So `Switch[|Styled]`, `Switch[|Styled#2]` and
+/// `Switch[my-key|Styled]` match, while a user key merely containing
+/// `|Styled` earlier (`Switch[|Styled-x]`, `Switch[a|Styled|b]`) does
+/// not.
+fn realization_suffix_len_at(chars : Array[Char], i : Int32) -> Int32 {
+  for name in ["Styled", "System"] {
+    let needle = ("|" + name).to_array()
+    if i + needle.length() > chars.length() {
+      continue
     }
-  }
-  let mut found = -1
-  let mut i = seg_start
-  while i + needle.length() <= chars.length() {
     let mut matches = true
     for j in 0..<needle.length() {
       if chars[i + j] != needle[j] {
@@ -341,36 +327,51 @@ fn strip_last_segment_realization(
         break
       }
     }
-    if matches {
-      let mut k = i + needle.length()
-      let mut ok = true
-      if k < chars.length() && chars[k] == '#' {
-        k += 1
-        let digit_start = k
-        while k < chars.length() && chars[k] >= '0' && chars[k] <= '9' {
-          k += 1
-        }
-        if k == digit_start {
-          ok = false
-        }
-      }
-      if ok && k < chars.length() && chars[k] == ']' {
+    if !matches {
+      continue
+    }
+    let mut k = i + needle.length()
+    let mut ok = true
+    if k < chars.length() && chars[k] == '#' {
+      k += 1
+      let digit_start = k
+      while k < chars.length() && chars[k] >= '0' && chars[k] <= '9' {
         k += 1
       }
-      if ok && k == chars.length() {
-        found = i
-        break
+      if k == digit_start {
+        ok = false
       }
     }
-    i += 1
+    if ok && k < chars.length() && chars[k] == ']' {
+      k += 1
+    }
+    if ok && (k == chars.length() || chars[k] == '/') {
+      return needle.length()
+    }
   }
-  if found < 0 {
-    return input
-  }
+  0
+}
+
+///|
+/// Remove the exact `|Styled` / `|System` mount-key suffix from EVERY
+/// `/`-separated path segment of `input`, so ancestor and descendant
+/// ids stay hierarchy-consistent across binding switches:
+/// `…/Dialog[|Styled]/Switch[|Styled]` → `…/Dialog[]/Switch[]`.
+/// A positional `#n` suffix reconciliation appends to a duplicate
+/// sibling's effective key is preserved (`Switch[|Styled#2]` →
+/// `Switch[#2]`), as is any explicit user key preceding the
+/// realization (`Switch[my-key|Styled]` → `Switch[my-key]`).
+fn strip_all_segment_realizations(input : String) -> String {
+  let chars = input.to_array()
   let sb = StringBuilder()
-  for idx in 0..<chars.length() {
-    if idx < found || idx >= found + needle.length() {
-      sb.write_char(chars[idx])
+  let mut i = 0
+  while i < chars.length() {
+    let skip = realization_suffix_len_at(chars, i)
+    if skip > 0 {
+      i += skip
+    } else {
+      sb.write_char(chars[i])
+      i += 1
     }
   }
   sb.to_string()
@@ -378,17 +379,14 @@ fn strip_last_segment_realization(
 
 ///|
 /// Derive the agent instance id from the host's instance path (`h.id("")`),
-/// dropping the trailing `-` separator and — from the LAST path segment
-/// only — the `|<Realization>` mount-key suffix this package inserted
-/// (so the id is stable across binding switches, §4 duty 4). Ancestor
-/// segments are preserved verbatim (see
-/// `strip_last_segment_realization`), as is the `#n` positional suffix
-/// reconciliation appends to duplicate unkeyed siblings: two unkeyed
-/// `Switch`es derive `…/Switch[]` and `…/Switch[#2]`, never the same id.
-fn derive_agent_id(
-  h : @Ui.ViewCtx[@Ui.Dyn],
-  realization_name : String,
-) -> String {
+/// dropping the trailing `-` separator and — from every path segment —
+/// the `|<Realization>` mount-key suffix this package inserted (so the
+/// id is stable across binding switches, §4 duty 4, and a nested
+/// component's id matches its parent's shape: `…/Dialog[]/Switch[]`).
+/// The `#n` positional suffix reconciliation appends to duplicate
+/// unkeyed siblings is preserved: two unkeyed `Switch`es derive
+/// `…/Switch[]` and `…/Switch[#2]`, never the same id.
+fn derive_agent_id(h : @Ui.ViewCtx[@Ui.Dyn]) -> String {
   let raw = h.id("")
   let chars = raw.to_array()
   let mut end = chars.length()
@@ -399,7 +397,7 @@ fn derive_agent_id(
   for i in 0..<end {
     sb.write_char(chars[i])
   }
-  strip_last_segment_realization(sb.to_string(), realization_name)
+  strip_all_segment_realizations(sb.to_string())
 }
 
 ///|
@@ -471,10 +469,13 @@ fn make_agent_target(
 /// Create the one static host component for a def. Called once per
 /// `ComponentRegistry::add`; every instance of the component mounts this
 /// same host value. Each call allocates a fresh `UiEmitComp` (fresh
-/// props slot), which is what lets `opraying/ui@0.5.6` detect a
-/// fresh-registry host reconciled under the same name+key: the old
-/// instance cannot unpack props packed by the new host, so the
-/// reconciler disposes it and remounts (see `mount_component`).
+/// props slot), which — together with the explicit
+/// `remount_on_props_mismatch=true` opt-in below (`opraying/ui@0.5.7`) —
+/// lets the reconciler detect a fresh-registry host reconciled under
+/// the same name+key: the old instance cannot unpack props packed by
+/// the new host, so the reconciler disposes it and remounts (see
+/// `mount_component`). The opt-in is required in 0.5.7: without it the
+/// default retains the stale instance and silently drops the new props.
 fn[Props] make_host(
   spec : @spec.ComponentSpec,
   impls : ImplSet,
@@ -491,6 +492,7 @@ fn[Props] make_host(
   let host_impls = impls
   let host = @Ui.UiEmitComp::make(
     spec.js_name,
+    remount_on_props_mismatch=true,
     init=fn(ctx) {
       let hp = match host_props_key.unpack(ctx.props()) {
         Some(v) => v
@@ -536,6 +538,7 @@ fn[Props] make_host(
         rev_sig: rev_sig_cell.val.unwrap(),
         agent_id: Ref(""),
         agent_registered: Ref(false),
+        agent_target: Ref(None),
         agent_hooks,
         latest_env: Ref(env),
       }
@@ -579,7 +582,18 @@ fn[Props] make_host(
           fn() {
             effect_owner.dispose()
             if model.agent_registered.val {
-              model.latest_env.val.agents.unregister(model.agent_id.val)
+              // Guarded by the exact target this instance registered:
+              // a stale instance's cleanup must not delete a newer
+              // instance's registration under the same id.
+              match model.agent_target.val {
+                Some(t) =>
+                  model.latest_env.val.agents.unregister_if(
+                    model.agent_id.val,
+                    t,
+                  )
+                None =>
+                  model.latest_env.val.agents.unregister(model.agent_id.val)
+              }
               model.agent_registered.val = false
             }
             model.owner.dispose()
@@ -601,14 +615,12 @@ fn[Props] make_host(
       model.latest_props.val = hp.props_dyn
       ignore(model.props_sig.set(hp.props_dyn))
       if first_view {
-        let realization_name = hp.env.binding_of(host_spec.js_name).name()
-        let agent_id = derive_agent_id(h, realization_name)
+        let agent_id = derive_agent_id(h)
+        let target = make_agent_target(host_spec, agent_id, model.agent_hooks)
         model.agent_id.val = agent_id
+        model.agent_target.val = Some(target)
         model.agent_registered.val = true
-        hp.env.agents.register(
-          agent_id,
-          make_agent_target(host_spec, agent_id, model.agent_hooks),
-        )
+        hp.env.agents.register(agent_id, target)
         ignore(model.rev_sig.set(1))
       } else if env_changed {
         // Physical env swap on a live instance: re-run the tracking
@@ -617,11 +629,25 @@ fn[Props] make_host(
         // agent registration if the agents registry itself changed.
         ignore(model.rev_sig.set(model.rev_sig.peek() + 1))
         if model.agent_registered.val && agents_changed {
-          old_env.agents.unregister(model.agent_id.val)
-          hp.env.agents.register(
-            model.agent_id.val,
-            make_agent_target(host_spec, model.agent_id.val, model.agent_hooks),
-          )
+          // Route through unregister_if with the exact recorded target
+          // (re-registering that same target in the new registry), so
+          // migration cannot delete a newer registration under this id.
+          match model.agent_target.val {
+            Some(t) => {
+              old_env.agents.unregister_if(model.agent_id.val, t)
+              hp.env.agents.register(model.agent_id.val, t)
+            }
+            None => {
+              let t = make_agent_target(
+                host_spec,
+                model.agent_id.val,
+                model.agent_hooks,
+              )
+              model.agent_target.val = Some(t)
+              old_env.agents.unregister(model.agent_id.val)
+              hp.env.agents.register(model.agent_id.val, t)
+            }
+          }
         }
       }
       let node = (model.render_fn)(h, hp.env, hp.props_dyn)
@@ -767,17 +793,19 @@ fn[PProps, Msg, R] diagnostic_node(
 /// remounts (instance state is lost — spec §3.5). Mounting through a
 /// different registry's entry needs no key segment: that entry's host is a
 /// distinct `UiEmitComp` value with a fresh props slot, so props packed by
-/// the new host cannot unpack in the old instance, and
-/// `opraying/ui@0.5.6`'s reconciler (whose `update_props` returns `Bool`)
-/// disposes the stale instance and remounts fresh on both the `Child` and
-/// bound paths instead of silently dropping prop updates. (The inner
+/// the new host cannot unpack in the old instance, and — because the
+/// host opts in with `remount_on_props_mismatch=true`
+/// (`opraying/ui@0.5.7`, per-component opt-in; the default retains the
+/// instance) — the reconciler disposes the stale instance and remounts
+/// fresh on both the `Child` and bound paths instead of silently
+/// dropping prop updates. (The inner
 /// `HostProps`/`props_key` unpacks are module-level shared and would
 /// succeed across registries — the remount trigger is the outer
 /// per-host props slot, verified by the fresh-registry test.)
 /// Without a content slot, emitted host events are dropped
 /// (`on_emit` defaults to `fn(_) { None }`); content components pass
 /// `content_on_emit(key)` for the same per-call key used to pack content.
-/// Relies on `opraying/ui@0.5.6` refreshing `on_emit` on update (latest
+/// Relies on `opraying/ui@0.5.7` refreshing `on_emit` on update (latest
 /// wins) — see `pack_content`.
 ///
 /// Codegen/internal use: generated thin mount functions are the intended

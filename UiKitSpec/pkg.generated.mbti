@@ -205,6 +205,7 @@ pub fn AgentRegistry::register(Self, String, AgentTarget) -> Unit
 pub fn AgentRegistry::snapshot(Self) -> Array[AgentNodeSnapshot]
 pub fn AgentRegistry::snapshot_json(Self) -> @json.Json
 pub fn AgentRegistry::unregister(Self, String) -> Unit
+pub fn AgentRegistry::unregister_if(Self, String, AgentTarget) -> Unit
 
 pub struct AgentTarget {
   snapshot : () -> AgentNodeSnapshot
