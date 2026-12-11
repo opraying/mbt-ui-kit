@@ -127,14 +127,22 @@ pub fn with_kit_parts(spec : @tw.DesignSystemSpec) -> @tw.DesignSystemSpec {
   spec.extend_spec(name=spec.name, parts_patch=merged)
 }
 
+let kit_preset_default_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+let kit_preset_shadcn_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+let kit_preset_eightbit_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+let kit_preset_cartridge_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+let kit_preset_tokyo90s_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+let kit_preset_material3_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+let kit_preset_apple_hig_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+let kit_preset_winui3_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
 ///|
-/// Build a complete `DesignSystemSpec` for `preset` with all kit part recipes attached.
-pub fn kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
+fn build_kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
   match preset {
     Default =>
       @tw.default_design_system().extend_spec(
         name="@ui-kit/default",
-        parts_patch=kit_merged_default_parts(),
+        parts_patch=default_kit_parts_cache,
       )
     Shadcn => {
       let merged = kit_merged_default_parts()
@@ -157,36 +165,59 @@ pub fn kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/cartridge",
-        parts_patch=kit_merged_default_parts(),
+        parts_patch=default_kit_parts_cache,
       )
     Tokyo90s =>
       @tw.vaporwave_pixel_recipe()
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/tokyo90s",
-        parts_patch=kit_merged_default_parts(),
+        parts_patch=default_kit_parts_cache,
       )
     Material3 =>
       @tw.material_tonal_recipe()
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/material3",
-        parts_patch=kit_merged_default_parts(),
+        parts_patch=default_kit_parts_cache,
       )
     AppleHig =>
       @tw.cupertino_glass_recipe()
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/apple-hig",
-        parts_patch=kit_merged_default_parts(),
+        parts_patch=default_kit_parts_cache,
       )
     WinUI3 =>
       @tw.fluent_mica_recipe()
       .semantic_design_system()
       .extend_spec(
         name="@ui-kit/winui3",
-        parts_patch=kit_merged_default_parts(),
+        parts_patch=default_kit_parts_cache,
       )
+  }
+}
+
+///|
+/// Build or return the cached `DesignSystemSpec` for `preset` with all kit part recipes attached.
+pub fn kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
+  let slot = match preset {
+    Default => kit_preset_default_cache
+    Shadcn => kit_preset_shadcn_cache
+    EightBit => kit_preset_eightbit_cache
+    Cartridge => kit_preset_cartridge_cache
+    Tokyo90s => kit_preset_tokyo90s_cache
+    Material3 => kit_preset_material3_cache
+    AppleHig => kit_preset_apple_hig_cache
+    WinUI3 => kit_preset_winui3_cache
+  }
+  match slot.val {
+    Some(cached) => cached
+    None => {
+      let built = build_kit_design_system(preset)
+      slot.val = Some(built)
+      built
+    }
   }
 }
 
@@ -208,6 +239,8 @@ pub fn kit_design_system_by_name(name : String) -> @tw.DesignSystemSpec {
   }
 }
 
+let part_merge_cache : Map[(String, String), String] = Map([])
+
 ///|
 /// Resolve a component part's Tailwind class list from `design`, conflict-merging
 /// any optional `extra` utility overrides via `TailwindMerge::cn_merge`.
@@ -227,7 +260,18 @@ pub fn part_class(
   } else if base.is_empty() {
     extra
   } else {
-    @tw_merge.cn_merge(base + " " + extra)
+    let ck = (base, extra)
+    match part_merge_cache.get(ck) {
+      Some(hit) => hit
+      None => {
+        let merged = @tw_merge.cn_merge(base + " " + extra)
+        if part_merge_cache.length() >= 1024 {
+          part_merge_cache.clear()
+        }
+        part_merge_cache[ck] = merged
+        merged
+      }
+    }
   }
 }
 

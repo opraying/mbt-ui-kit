@@ -117,12 +117,19 @@ fn rgba_to_rgb24(rgba : UInt32) -> UInt32 {
   (rgba >> 8) & 0xFFFFFFU
 }
 
+let semantic_palette_cache : Ref[(String, Bool, SemanticPalette)?] = Ref(None)
+
 ///|
 /// Resolve a `SemanticPalette` (RGB24) for `spec` and `dark`.
 pub fn resolve_semantic_palette_for_spec(
   spec : @tw.DesignSystemSpec,
   dark : Bool,
 ) -> SemanticPalette {
+  match semantic_palette_cache.val {
+    Some((cached_name, cached_dark, pal)) if cached_name == spec.name &&
+      cached_dark == dark => return pal
+    _ => ()
+  }
   let lower = spec.name.trim().to_owned().to_lower()
   let family : @tw.SemanticFamily = if lower.contains("shadcn") ||
     lower.contains("neutral") {
@@ -137,7 +144,7 @@ pub fn resolve_semantic_palette_for_spec(
     @tw.SemanticFamily::Apple
   }
   let p = @tw.semantic_family_palette(family, dark~)
-  {
+  let out = {
     canvas: rgba_to_rgb24(p.canvas),
     surface: rgba_to_rgb24(p.surface),
     panel: rgba_to_rgb24(p.panel),
@@ -151,6 +158,8 @@ pub fn resolve_semantic_palette_for_spec(
     danger: rgba_to_rgb24(p.danger),
     success: rgba_to_rgb24(p.success),
   }
+  semantic_palette_cache.val = Some((spec.name, dark, out))
+  out
 }
 
 ///|
