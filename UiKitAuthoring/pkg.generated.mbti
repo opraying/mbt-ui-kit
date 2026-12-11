@@ -38,11 +38,29 @@ pub fn button_def() -> ComponentDef[ButtonProps]
 
 pub let button_props_key : @Ui.SlotKey[ButtonProps]
 
+pub fn[PProps, Msg, R] calendar_grid(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps]
+
+pub let calendar_grid_props_key : @Ui.SlotKey[CalendarGridProps]
+
+pub fn[PProps, Msg, R] color_picker(@Ui.ViewCtx[PProps], @Reactive.Signal[UInt32], swatches? : Array[UInt32], on_change? : (UInt32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn color_picker_def() -> ComponentDef[ColorPickerProps]
+
+pub let color_picker_props_key : @Ui.SlotKey[ColorPickerProps]
+
 pub fn component_fn_name(String) -> (String, String)
 
 pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+pub fn[PProps, Msg, R] date_picker(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn date_picker_def() -> ComponentDef[DatePickerProps]
+
+pub let date_picker_props_key : @Ui.SlotKey[DatePickerProps]
 
 pub fn default_kit_env() -> KitEnv
 
@@ -57,6 +75,12 @@ pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? :
 pub fn dialog_def() -> ComponentDef[DialogProps]
 
 pub let dialog_props_key : @Ui.SlotKey[DialogProps]
+
+pub fn[PProps, Msg, R] emoji_picker(@Ui.ViewCtx[PProps], items? : Array[@UiKitBehaviors.EmojiItem], initial_recent? : Array[String], selected? : @Reactive.Signal[String], placeholder? : String, on_select? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn emoji_picker_def() -> ComponentDef[EmojiPickerProps]
+
+pub let emoji_picker_props_key : @Ui.SlotKey[EmojiPickerProps]
 
 pub fn encode_str_array(Array[String]) -> @UiKitSpec.PropValue
 
@@ -109,6 +133,12 @@ pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[B
 pub fn switch_def() -> ComponentDef[SwitchProps]
 
 pub let switch_props_key : @Ui.SlotKey[SwitchProps]
+
+pub fn[PProps, Msg, R] time_field(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? : Bool, on_change? : (@UiKitBehaviors.TimeOfDay) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn time_field_def() -> ComponentDef[TimeFieldProps]
+
+pub let time_field_props_key : @Ui.SlotKey[TimeFieldProps]
 
 pub fn toggle_in_array(Array[String], String) -> (Array[String], Bool)
 
@@ -189,6 +219,21 @@ pub(all) struct ButtonProps {
   testid : String
 }
 
+pub(all) struct CalendarGridProps {
+  selected : @Reactive.Signal[@UiKitBehaviors.CalDate]
+  on_change : ((@UiKitBehaviors.CalDate, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
+pub(all) struct ColorPickerProps {
+  color : @Reactive.Signal[UInt32]
+  swatches : Array[UInt32]
+  on_change : ((UInt32, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
 pub struct ComponentDef[Props] {
   // private fields
 }
@@ -208,12 +253,29 @@ pub fn ComponentRegistry::names(Self) -> Array[String]
 pub fn ComponentRegistry::new() -> Self
 pub fn ComponentRegistry::specs(Self) -> Array[@UiKitSpec.ComponentSpec]
 
+pub(all) struct DatePickerProps {
+  selected : @Reactive.Signal[@UiKitBehaviors.CalDate]
+  on_change : ((@UiKitBehaviors.CalDate, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
 pub(all) struct DialogProps {
   open : @Reactive.Signal[Bool]?
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   on_close : ((@UiKitSpec.ActionSource) -> Unit)?
   testid : String
   animated : Bool
+}
+
+pub(all) struct EmojiPickerProps {
+  items : Array[@UiKitBehaviors.EmojiItem]
+  initial_recent : Array[String]
+  selected : @Reactive.Signal[String]?
+  placeholder : String
+  on_select : ((String, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
 }
 
 pub struct HostModel {
@@ -352,6 +414,14 @@ pub(all) struct SwitchProps {
   default_checked : Bool
   on_change : ((Bool, @UiKitSpec.ActionSource) -> Unit)?
   disabled : Bool
+  testid : String
+}
+
+pub(all) struct TimeFieldProps {
+  time : @Reactive.Signal[@UiKitBehaviors.TimeOfDay]
+  use_24h : Bool
+  on_change : ((@UiKitBehaviors.TimeOfDay, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
   testid : String
 }
 

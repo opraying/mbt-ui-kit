@@ -590,6 +590,124 @@ pub fn otp_input_spec() -> ComponentSpec {
 }
 
 ///|
+/// Date/time/color/emoji batch (P6a batch 2): the remaining controlled
+/// composites migrated from `UiKitReactive` as typed registry entries.
+/// Date values cross the wire as ISO text (`YYYY-MM-DD`, `HH:MM`), which
+/// is also the shape the agent actions accept and return.
+pub fn calendar_grid_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::CalendarGrid",
+    js_name: "CalendarGrid",
+    meta: ComponentMeta::new(role="grid", states=["selected"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("calendar-root", part_key="calendar.root", role="grid"),
+      SlotSpec::new("calendar-day", part_key="calendar.day", role="gridcell"),
+    ],
+    props: [PropSpec::value("selected", ty=Text)],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: [
+      ActionSpec::new("prev_month", ret=Text),
+      ActionSpec::new("next_month", ret=Text),
+      ActionSpec::new("select_day", arg=Text, ret=Text),
+    ],
+  }
+}
+
+///|
+pub fn date_picker_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::DatePicker",
+    js_name: "DatePicker",
+    meta: ComponentMeta::new(
+      role="combobox",
+      states=["open", "selected"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new("date-trigger", part_key="select.trigger", role="button"),
+    ],
+    props: [PropSpec::value("selected", ty=Text)],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: [
+      ActionSpec::new("open", ret=Bool),
+      ActionSpec::new("close", ret=Bool),
+      ActionSpec::new("select_day", arg=Text, ret=Text),
+    ],
+  }
+}
+
+///|
+pub fn time_field_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::TimeField",
+    js_name: "TimeField",
+    meta: ComponentMeta::new(role="spinbutton", states=[], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("time-root", part_key="timefield.root", role="spinbutton"),
+      SlotSpec::new("time-value", part_key="timefield.value"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Text),
+      PropSpec::value("use_24h", ty=Bool),
+    ],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: [
+      ActionSpec::new("step_hour", arg=Int, ret=Text),
+      ActionSpec::new("step_minute", arg=Int, ret=Text),
+      ActionSpec::new("set_value", arg=Text, ret=Text),
+    ],
+  }
+}
+
+///|
+pub fn color_picker_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ColorPicker",
+    js_name: "ColorPicker",
+    meta: ComponentMeta::new(role="group", states=[], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("color-root", part_key="colorpicker.root"),
+      SlotSpec::new("color-swatch", part_key="colorpicker.swatch"),
+      SlotSpec::new("color-preview", part_key="colorpicker.preview"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Int),
+      PropSpec::value("swatches", ty=Json),
+    ],
+    events: [EventSpec::new("change", payload=Int)],
+    actions: [ActionSpec::new("set_value", arg=Int, ret=Int)],
+  }
+}
+
+///|
+pub fn emoji_picker_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::EmojiPicker",
+    js_name: "EmojiPicker",
+    meta: ComponentMeta::new(role="group", states=["selected"], focusable=true),
+    layer: Core,
+    slots: [
+      SlotSpec::new("emoji-root", part_key="card.root"),
+      SlotSpec::new("emoji-search", part_key="input.root", role="textbox"),
+      SlotSpec::new("emoji-tab", part_key="button.root.primary.sm", role="tab"),
+    ],
+    props: [
+      PropSpec::value("selected", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+    ],
+    events: [EventSpec::new("select", payload=Text)],
+    actions: [
+      ActionSpec::new("select", arg=Text, ret=Text),
+      ActionSpec::new("search", arg=Text, ret=Bool),
+    ],
+  }
+}
+
+///|
 pub fn checkbox_spec() -> ComponentSpec {
   {
     name: "ui-kit::Checkbox",

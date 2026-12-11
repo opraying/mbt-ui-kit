@@ -24,6 +24,8 @@ pub fn[PProps, Msg, R] breadcrumb(@Ui.ViewCtx[PProps], items? : Array[(String, S
 
 pub fn[PProps, Msg, R] button(@Ui.ViewCtx[PProps], String, variant? : String, size? : String, disabled? : Bool, on_press? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] calendar_grid(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] callout(@Ui.ViewCtx[PProps], title? : String, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] card(@Ui.ViewCtx[PProps], title? : String, detail? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -38,13 +40,19 @@ pub fn catalog_spec(String) -> @UiKitSpec.ComponentSpec
 
 pub fn[PProps, Msg, R] checkbox(@Ui.ViewCtx[PProps], checked? : Bool, label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] color_picker(@Ui.ViewCtx[PProps], @Reactive.Signal[UInt32], swatches? : Array[UInt32], on_change? : (UInt32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] combobox(@Ui.ViewCtx[PProps], options? : Array[(String, String)], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] command_palette(@Ui.ViewCtx[PProps], commands? : @json.Json, open? : Bool, query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] data_table(@Ui.ViewCtx[PProps], columns? : @json.Json, rows? : @json.Json, selected_id? : String, sort_column? : String, sort_dir? : String, on_sort? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] date_picker(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] emoji_picker(@Ui.ViewCtx[PProps], items? : Array[@UiKitBehaviors.EmojiItem], initial_recent? : Array[String], selected? : @Reactive.Signal[String], placeholder? : String, on_select? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] empty_state(@Ui.ViewCtx[PProps], title? : String, detail? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -93,6 +101,8 @@ pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[B
 pub fn[PProps, Msg, R] tabs(@Ui.ViewCtx[PProps], items? : Array[(String, String)], active? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] text_area(@Ui.ViewCtx[PProps], value? : String, placeholder? : String, disabled? : Bool, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] time_field(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? : Bool, on_change? : (@UiKitBehaviors.TimeOfDay) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] toast(@Ui.ViewCtx[PProps], title? : String, body? : String, open? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

@@ -36,6 +36,8 @@ pub const TOAST_FLICK : Double = 500.0
 
 pub const TOAST_SWIPE_SLOP : Double = 10.0
 
+pub fn all_emoji_categories() -> Array[EmojiCategory]
+
 pub fn calendar_first_shown(CalDate, Int32) -> CalDate
 
 pub let calendar_value_ts : String
@@ -62,9 +64,17 @@ pub let date_presets_ts : String
 
 pub fn days_in_month(Int32, Int32) -> Int32
 
+pub fn default_emoji_catalog() -> Array[EmojiItem]
+
+pub fn emoji_category_id(EmojiCategory) -> String
+
+pub fn emoji_category_label(EmojiCategory) -> String
+
 pub fn[S : Eq + Hash, M, C : Eq + Hash] explore_bfs(initial~ : S, initial_pending? : Array[C], messages~ : (S) -> Array[M], step~ : (S, M) -> (S, Array[C]), settle~ : (S, C) -> Array[M], invariant~ : (S) -> String?, transition? : (S, M, S) -> String?, max_depth? : Int32, max_states? : Int32) -> ExploreResult[S, M]
 
 pub fn[S : Eq + Hash, M] explore_bfs_pure(initial~ : S, messages~ : (S) -> Array[M], step~ : (S, M) -> S, invariant~ : (S) -> String?, transition? : (S, M, S) -> String?, max_depth? : Int32, max_states? : Int32) -> ExploreResult[S, M]
+
+pub fn filter_emojis(Array[EmojiItem], EmojiCategory, String) -> Array[EmojiItem]
 
 pub fn[T] filter_keep_ancestors(Array[TreeItem[T]], (TreeItem[T]) -> Bool) -> Map[String, Bool]
 
@@ -125,6 +135,8 @@ pub fn parse_number(String) -> Double?
 pub fn place_overlay(anchor~ : OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : OverlaySide, align? : OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> OverlayPlacement
 
 pub fn preview_value(ObjectValue, budget? : Int32) -> String
+
+pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
 
 pub fn resizable_drag(Array[Double], Double, Double, Double) -> Array[Double]
 
@@ -558,6 +570,23 @@ pub(all) enum DockPlacement {
 }
 pub fn DockPlacement::name(Self) -> String
 pub fn DockPlacement::parse(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EmojiCategory {
+  Smileys
+  Gestures
+  Objects
+  Symbols
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmojiItem {
+  glyph : String
+  name : String
+  category : EmojiCategory
+  keywords : Array[String]
+}
+pub fn EmojiItem::new(String, String, EmojiCategory, keywords? : Array[String]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ExploreResult[S, M] {

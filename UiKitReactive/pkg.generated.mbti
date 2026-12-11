@@ -16,7 +16,7 @@ pub fn[Msg, R] accordion_item(String, @Reactive.Signal[Bool], () -> @Ui.ViewNode
 
 pub fn[Msg, R] alert_dialog(@Reactive.Signal[Bool], title~ : String, description? : String, confirm_label? : String, cancel_label? : String, destructive? : Bool, close_on_backdrop? : Bool, on_confirm? : (() -> Unit)?, on_cancel? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn all_emoji_categories() -> Array[EmojiCategory]
+pub fn all_emoji_categories() -> Array[@UiKitBehaviors.EmojiCategory]
 
 pub fn append_terminal_line(Array[TerminalLine], TerminalLine, max_lines? : Int32) -> Array[TerminalLine]
 
@@ -94,17 +94,17 @@ pub fn[Msg, R] data_table(@UiKitBehaviors.TableColumns, () -> Array[DataTableRow
 
 pub fn[Msg, R] date_picker(@Reactive.Signal[@UiKitBehaviors.CalDate], palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((@UiKitBehaviors.CalDate) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn default_emoji_catalog() -> Array[EmojiItem]
+pub fn default_emoji_catalog() -> Array[@UiKitBehaviors.EmojiItem]
 
 pub fn[Msg, R] divider(id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn emoji_category_id(EmojiCategory) -> String
+pub fn emoji_category_id(@UiKitBehaviors.EmojiCategory) -> String
 
-pub fn emoji_category_label(EmojiCategory) -> String
+pub fn emoji_category_label(@UiKitBehaviors.EmojiCategory) -> String
 
-pub fn[Msg, R] emoji_picker(items? : Array[EmojiItem], initial_recent? : Array[String], selected? : @Reactive.Signal[String]?, placeholder? : String, on_select? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] emoji_picker(items? : Array[@UiKitBehaviors.EmojiItem], initial_recent? : Array[String], selected? : @Reactive.Signal[String]?, placeholder? : String, on_select? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn filter_emojis(Array[EmojiItem], EmojiCategory, String) -> Array[EmojiItem]
+pub fn filter_emojis(Array[@UiKitBehaviors.EmojiItem], @UiKitBehaviors.EmojiCategory, String) -> Array[@UiKitBehaviors.EmojiItem]
 
 pub fn format_number_text(Double) -> String
 
@@ -287,23 +287,6 @@ pub(all) struct DataTableRow {
   cells : Array[String]
 }
 pub fn DataTableRow::new(String, Array[String]) -> Self
-
-#derive(Eq, @debug.Debug)
-pub(all) enum EmojiCategory {
-  Smileys
-  Gestures
-  Objects
-  Symbols
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct EmojiItem {
-  glyph : String
-  name : String
-  category : EmojiCategory
-  keywords : Array[String]
-}
-pub fn EmojiItem::new(String, String, EmojiCategory, keywords? : Array[String]) -> Self
 
 pub(all) struct LazyGridConfig {
   columns : Int32
@@ -491,6 +474,10 @@ pub(all) enum Tone {
 
 // Type aliases
 pub using @UiKitBehaviors {type OverlayRect as AnchorRect}
+
+pub using @UiKitBehaviors {type EmojiCategory}
+
+pub using @UiKitBehaviors {type EmojiItem}
 
 pub using @UiKitBehaviors {type OverlayAlign}
 

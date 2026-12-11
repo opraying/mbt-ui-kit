@@ -1158,4 +1158,9 @@ pub using @UiKitAuthoring {
   number_input,
   secure_field,
   otp_input,
+  calendar_grid,
+  date_picker,
+  time_field,
+  color_picker,
+  emoji_picker,
 }

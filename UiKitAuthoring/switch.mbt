@@ -263,9 +263,8 @@ pub fn switch_def() -> ComponentDef[SwitchProps] {
 
 ///|
 /// A registry containing the built-in typed entries: the pilots
-/// (`Button`, `Switch`, `Dialog`) plus the P6a stateful-input batch
-/// (`SegmentedControl`, `StepperControl`, `NumberInput`, `SecureField`,
-/// `OtpInput`).
+/// (`Button`, `Switch`, `Dialog`) plus the P6a stateful batches
+/// (batch 1 inputs; batch 2 calendar/time/color/emoji).
 pub fn builtin_registry() -> ComponentRegistry {
   let registry = ComponentRegistry::new()
   match registry.add(button_def()) {
@@ -311,6 +310,31 @@ pub fn builtin_registry() -> ComponentRegistry {
     Ok(_) => ()
     Err(_) =>
       abort("UiKitAuthoring: builtin_registry failed to register OtpInput")
+  }
+  match registry.add(calendar_grid_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register CalendarGrid")
+  }
+  match registry.add(date_picker_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register DatePicker")
+  }
+  match registry.add(time_field_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register TimeField")
+  }
+  match registry.add(color_picker_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register ColorPicker")
+  }
+  match registry.add(emoji_picker_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register EmojiPicker")
   }
   registry
 }

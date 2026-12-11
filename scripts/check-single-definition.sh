@@ -39,7 +39,7 @@ facade="$(mktemp)"; dups="$(mktemp)"; trap 'rm -f "$facade" "$dups"' EXIT
 for pkg in "${OTHERS[@]}"; do
   # The authoring pilots are the canonical definitions re-exported by the facade.
   pub_fns "$pkg" | comm -12 - "$facade" | while read -r f; do
-    if [[ "$pkg" == UiKitAuthoring && ( "$f" == button || "$f" == switch || "$f" == dialog || "$f" == segmented_control || "$f" == stepper_control || "$f" == number_input || "$f" == secure_field || "$f" == otp_input ) ]]; then continue; fi
+    if [[ "$pkg" == UiKitAuthoring && ( "$f" == button || "$f" == switch || "$f" == dialog || "$f" == segmented_control || "$f" == stepper_control || "$f" == number_input || "$f" == secure_field || "$f" == otp_input || "$f" == calendar_grid || "$f" == date_picker || "$f" == time_field || "$f" == color_picker || "$f" == emoji_picker ) ]]; then continue; fi
     echo "$pkg.$f"
   done
   pub_fns "$pkg" | grep -E '^kit_' | grep -vE '^kit_env' | sed "s/^/$pkg./" || true

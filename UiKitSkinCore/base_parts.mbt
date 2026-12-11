@@ -316,6 +316,14 @@ fn base_component_parts() -> Map[String, String] {
   // Native kit extras
   parts["otp.slot"] = "w-9 h-10 items-center justify-center rounded-(--radius-control) bg-field border-(length:--border-w-control) border-input text-center text-sm font-mono font-bold text-foreground focus:border-primary focus:ring-1 focus:ring-ring"
   parts["calendar.root"] = "w-[264px] flex-col gap-2 p-3 rounded-(--radius-card) bg-card border-(length:--border-w-card) border-border"
+  // P6a batch2 slots (CalendarGrid/TimeField/ColorPicker): the layout
+  // classes the UiKitReactive originals carried as literals, now recipes.
+  parts["calendar.day"] = "flex-1 min-w-[40px] h-[32px] shrink-0 rounded-[6px] items-center justify-center"
+  parts["timefield.root"] = "px-2 py-1.5 rounded-(--radius-control) border border-input bg-field items-center gap-2 self-start"
+  parts["timefield.value"] = "text-[13px] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-foreground"
+  parts["colorpicker.root"] = "max-w-[22rem] gap-2.5 self-start items-start"
+  parts["colorpicker.swatch"] = "w-6 h-6 rounded-md"
+  parts["colorpicker.preview"] = "w-8 h-8 rounded-(--radius-control) border border-border shrink-0"
   // Catalog slot part keys (P4c): every slot a catalog component declares
   // has a base recipe, so the required list covers the whole registry.
   parts["breadcrumb.root"] = "flex-row flex-wrap items-center gap-1"

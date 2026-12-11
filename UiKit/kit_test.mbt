@@ -1,6 +1,6 @@
 ///|
 test "UiKit MVP components render with DesignSystemSpec classes and data-slot contracts" {
-  assert_eq(@UiKit.version(), "0.7.16")
+  assert_eq(@UiKit.version(), "0.7.18")
   let ds = @skins.apple_hig().design()
   let btn : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.button(
     "Save",
@@ -112,7 +112,7 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
 
 ///|
 test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence contracts" {
-  assert_eq(@UiKit.all_component_specs().length(), 55)
+  assert_eq(@UiKit.all_component_specs().length(), 60)
   assert_true(@UiKit.find_component_spec("Select") is Some(_))
   assert_true(
     @UiKit.component_catalog_json().stringify().contains("\"Dialog\""),

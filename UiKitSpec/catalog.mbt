@@ -816,7 +816,7 @@ pub fn nav_component_specs() -> Array[ComponentSpec] {
 }
 
 ///|
-/// Return all 55 `ComponentSpec` definitions (38 Core + 4 Navigation + 13 Layer 3 Widgets).
+/// Return all 60 `ComponentSpec` definitions (43 Core + 4 Navigation + 13 Layer 3 Widgets).
 pub fn all_component_specs() -> Array[ComponentSpec] {
   let specs : Array[ComponentSpec] = [
     button_spec(),
@@ -828,6 +828,11 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     number_input_spec(),
     secure_field_spec(),
     otp_input_spec(),
+    calendar_grid_spec(),
+    date_picker_spec(),
+    time_field_spec(),
+    color_picker_spec(),
+    emoji_picker_spec(),
     checkbox_spec(),
     tabs_spec(),
     input_spec(),

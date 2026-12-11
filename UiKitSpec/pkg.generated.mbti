@@ -51,6 +51,8 @@ pub fn breadcrumb_spec() -> ComponentSpec
 
 pub fn button_spec() -> ComponentSpec
 
+pub fn calendar_grid_spec() -> ComponentSpec
+
 pub fn callout_spec() -> ComponentSpec
 
 pub fn card_spec() -> ComponentSpec
@@ -58,6 +60,8 @@ pub fn card_spec() -> ComponentSpec
 pub fn checkbox_spec() -> ComponentSpec
 
 pub fn code_view_spec() -> ComponentSpec
+
+pub fn color_picker_spec() -> ComponentSpec
 
 pub fn combobox_spec() -> ComponentSpec
 
@@ -69,9 +73,13 @@ pub fn core_component_specs() -> Array[ComponentSpec]
 
 pub fn data_table_spec() -> ComponentSpec
 
+pub fn date_picker_spec() -> ComponentSpec
+
 pub fn dialog_spec() -> ComponentSpec
 
 pub fn diff_view_spec() -> ComponentSpec
+
+pub fn emoji_picker_spec() -> ComponentSpec
 
 pub fn empty_state_spec() -> ComponentSpec
 
@@ -152,6 +160,8 @@ pub fn system_only_control_specs() -> Array[NativeControlSpec]
 pub fn tabs_spec() -> ComponentSpec
 
 pub fn textarea_spec() -> ComponentSpec
+
+pub fn time_field_spec() -> ComponentSpec
 
 pub fn to_camel_case(String) -> String
 
