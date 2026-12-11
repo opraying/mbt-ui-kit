@@ -7,6 +7,7 @@ import {
   "moonbitlang/core/ref",
   "opraying/reactive/Reactive",
   "opraying/tailwind/TailwindTokens",
+  "opraying/ui-kit/UiKitBehaviors",
   "opraying/ui-kit/UiKitSkinCore",
   "opraying/ui-kit/UiKitSpec",
   "opraying/ui/Ui",
@@ -69,9 +70,39 @@ pub fn[PProps, Msg, R] mount_bag_named(@Ui.ViewCtx[PProps], String, RegistryEntr
 
 pub fn[PProps, Props, Msg, R] mount_component(@Ui.ViewCtx[PProps], RegistryEntry, @Ui.SlotKey[Props], Props, key? : String, on_emit? : (@Ui.Dyn) -> Msg?) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] number_input(@Ui.ViewCtx[PProps], @Reactive.Signal[Double], min? : Double?, max? : Double?, step? : Double, label? : String, disabled? : Bool, on_change? : (Double) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn number_input_def() -> ComponentDef[NumberInputProps]
+
+pub let number_input_props_key : @Ui.SlotKey[NumberInputProps]
+
+pub fn[PProps, Msg, R] otp_input(@Ui.ViewCtx[PProps], @UiKitBehaviors.OtpState, on_complete? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn otp_input_def() -> ComponentDef[OtpInputProps]
+
+pub let otp_input_props_key : @Ui.SlotKey[OtpInputProps]
+
 pub fn[Msg, R] pack_content(@Ui.ViewNode[Msg, R], @Ui.SlotKey[Msg]) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
 
+pub fn[PProps, Msg, R] secure_field(@Ui.ViewCtx[PProps], @Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn secure_field_def() -> ComponentDef[SecureFieldProps]
+
+pub let secure_field_props_key : @Ui.SlotKey[SecureFieldProps]
+
+pub fn[PProps, Msg, R] segmented_control(@Ui.ViewCtx[PProps], Array[(String, String)], @Reactive.Signal[String], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps]
+
+pub let segmented_control_props_key : @Ui.SlotKey[SegmentedControlProps]
+
 pub fn[Msg, R] slot_el(String, String, String, role? : String, state? : String, disabled? : Bool, checked? : Bool, testid? : String, key? : String) -> @Ui.ViewBuilder[Msg, R]
+
+pub fn[PProps, Msg, R] stepper_control(@Ui.ViewCtx[PProps], @Reactive.Signal[Int32], min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn stepper_control_def() -> ComponentDef[StepperControlProps]
+
+pub let stepper_control_props_key : @Ui.SlotKey[StepperControlProps]
 
 pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[Bool], default_checked? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -240,6 +271,25 @@ pub(all) enum KitInMsg {
   Noop
 }
 
+pub(all) struct NumberInputProps {
+  value : @Reactive.Signal[Double]
+  min : Double?
+  max : Double?
+  step : Double
+  label : String
+  disabled : Bool
+  on_change : ((Double, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
+pub(all) struct OtpInputProps {
+  state : @UiKitBehaviors.OtpState
+  on_complete : ((String, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Realization {
   Styled
@@ -263,8 +313,38 @@ pub(all) struct RegistryEntry {
   impls : ImplSet
 }
 
+pub(all) struct SecureFieldProps {
+  value : @Reactive.Signal[String]
+  label : String
+  placeholder : String
+  disabled : Bool
+  revealed : @Reactive.Signal[Bool]?
+  on_change : ((String, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
+pub(all) struct SegmentedControlProps {
+  segments : Array[(String, String)]
+  selected : @Reactive.Signal[String]
+  on_change : ((String, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
 pub struct Silent {
   // private fields
+}
+
+pub(all) struct StepperControlProps {
+  value : @Reactive.Signal[Int32]
+  min : Int32
+  max : Int32
+  step : Int32
+  label : String
+  on_change : ((Int32, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
 }
 
 pub(all) struct SwitchProps {

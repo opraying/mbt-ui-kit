@@ -13,6 +13,7 @@ import {
 import {
   "opraying/ui/UiTesting",
   "opraying/ui-kit/UiKitReactive",
+  "opraying/ui-kit/UiKitBehaviors",
   "moonbitlang/core/async",
 } for "test"
 

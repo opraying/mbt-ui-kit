@@ -434,6 +434,162 @@ pub fn switch_spec() -> ComponentSpec {
 }
 
 ///|
+/// Stateful input batch (P6a): the controlled-Signal composites migrated
+/// from `UiKitReactive` as typed registry entries (`UiKitAuthoring`).
+/// `segments` is the one JSON-wire prop (array of `[value, label]` pairs).
+pub fn segmented_control_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::SegmentedControl",
+    js_name: "SegmentedControl",
+    meta: ComponentMeta::new(
+      role="tablist",
+      states=["selected", "focus-visible"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new("segment-track", part_key="segment.track", role="tablist"),
+      SlotSpec::new("segment-root", part_key="segment.root", role="tab"),
+      SlotSpec::new("segment-label", part_key="segment.label"),
+    ],
+    props: [
+      PropSpec::value("segments", ty=Json),
+      PropSpec::value("selected", ty=Text),
+    ],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: [ActionSpec::new("select", arg=Text, ret=Text)],
+  }
+}
+
+///|
+pub fn stepper_control_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::StepperControl",
+    js_name: "StepperControl",
+    meta: ComponentMeta::new(
+      role="spinbutton",
+      states=["focus-visible"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "stepper-control",
+        part_key="stepper.control",
+        role="spinbutton",
+      ),
+      SlotSpec::new("stepper-button", part_key="stepper.button"),
+      SlotSpec::new("stepper-value-box", part_key="stepper.valueBox"),
+      SlotSpec::new("stepper-value-text", part_key="stepper.valueText"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Int),
+      PropSpec::value("min", ty=Int),
+      PropSpec::value("max", ty=Int),
+      PropSpec::value("step", ty=Int),
+      PropSpec::value("label", ty=Text),
+    ],
+    events: [EventSpec::new("change", payload=Int)],
+    actions: [
+      ActionSpec::new("increment", ret=Int),
+      ActionSpec::new("decrement", ret=Int),
+      ActionSpec::new("set_value", arg=Int, ret=Int),
+    ],
+  }
+}
+
+///|
+pub fn number_input_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::NumberInput",
+    js_name: "NumberInput",
+    meta: ComponentMeta::new(
+      role="spinbutton",
+      states=["disabled", "focus-visible"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "number-control",
+        part_key="stepper.control",
+        role="spinbutton",
+      ),
+      SlotSpec::new("number-button", part_key="stepper.button"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Float),
+      PropSpec::value("min", ty=Float),
+      PropSpec::value("max", ty=Float),
+      PropSpec::value("step", ty=Float),
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+    ],
+    events: [EventSpec::new("change", payload=Float)],
+    actions: [
+      ActionSpec::new("increment", ret=Float),
+      ActionSpec::new("decrement", ret=Float),
+      ActionSpec::new("set_value", arg=Float, ret=Float),
+    ],
+  }
+}
+
+///|
+pub fn secure_field_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::SecureField",
+    js_name: "SecureField",
+    meta: ComponentMeta::new(
+      role="textbox",
+      states=["disabled", "revealed", "focus-visible"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new("secure-field", part_key="input.root", role="textbox"),
+      SlotSpec::new(
+        "secure-toggle",
+        part_key="button.root.secondary.sm",
+        role="button",
+      ),
+    ],
+    props: [
+      PropSpec::value("value", ty=Text),
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("revealed", ty=Bool),
+    ],
+    events: [EventSpec::new("change", payload=Text)],
+    actions: [
+      ActionSpec::new("toggle_visibility", ret=Bool),
+      ActionSpec::new("set_value", arg=Text, ret=Text),
+    ],
+  }
+}
+
+///|
+pub fn otp_input_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::OtpInput",
+    js_name: "OtpInput",
+    meta: ComponentMeta::new(
+      role="textbox",
+      states=["complete", "focus-visible"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [SlotSpec::new("otp-slot", part_key="otp.slot", role="textbox")],
+    props: [
+      PropSpec::value("length", ty=Int),
+      PropSpec::value("alphanumeric", ty=Bool),
+    ],
+    events: [EventSpec::new("complete", payload=Text)],
+    actions: [],
+  }
+}
+
+///|
 pub fn checkbox_spec() -> ComponentSpec {
   {
     name: "ui-kit::Checkbox",

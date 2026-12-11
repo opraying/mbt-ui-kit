@@ -153,8 +153,11 @@ fn custom_design(name : String, track : String) -> @skin.Skin {
 ///|
 test "registry: builtin Switch registered once, duplicate and missing impl are Result errors (gate ③ validation)" {
   let registry = builtin_registry()
-  assert_eq(registry.names(), ["Button", "Switch", "Dialog"])
-  assert_eq(registry.specs().length(), 3)
+  assert_eq(registry.names(), [
+    "Button", "Switch", "Dialog", "SegmentedControl", "StepperControl", "NumberInput",
+    "SecureField", "OtpInput",
+  ])
+  assert_eq(registry.specs().length(), 8)
   assert_true(registry.get("Switch").is_some())
   // Slot part keys resolve against the Default design (spec §3.6).
   let design = @skin.default_skin()
@@ -1535,6 +1538,11 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     ("Button", [Styled, System]),
     ("Switch", [Styled, System]),
     ("Dialog", [Styled]),
+    ("SegmentedControl", [Styled]),
+    ("StepperControl", [Styled]),
+    ("NumberInput", [Styled]),
+    ("SecureField", [Styled]),
+    ("OtpInput", [Styled]),
   ]
   for row in expected {
     let (name, impls) = row
@@ -1555,7 +1563,13 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     design,
     reg,
     @spec.AgentRegistry::new(),
-    binding=BindingPolicy::system().with_override("Dialog", Styled),
+    binding=BindingPolicy::system()
+      .with_override("Dialog", Styled)
+      .with_override("SegmentedControl", Styled)
+      .with_override("StepperControl", Styled)
+      .with_override("NumberInput", Styled)
+      .with_override("SecureField", Styled)
+      .with_override("OtpInput", Styled),
   )
   assert_true(ok.validate() is Ok(_))
 }

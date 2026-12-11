@@ -262,8 +262,10 @@ pub fn switch_def() -> ComponentDef[SwitchProps] {
 }
 
 ///|
-/// A registry containing the built-in pilot components (`Button`, `Switch`,
-/// `Dialog`).
+/// A registry containing the built-in typed entries: the pilots
+/// (`Button`, `Switch`, `Dialog`) plus the P6a stateful-input batch
+/// (`SegmentedControl`, `StepperControl`, `NumberInput`, `SecureField`,
+/// `OtpInput`).
 pub fn builtin_registry() -> ComponentRegistry {
   let registry = ComponentRegistry::new()
   match registry.add(button_def()) {
@@ -280,6 +282,35 @@ pub fn builtin_registry() -> ComponentRegistry {
     Ok(_) => ()
     Err(_) =>
       abort("UiKitAuthoring: builtin_registry failed to register Dialog")
+  }
+  match registry.add(segmented_control_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort(
+        "UiKitAuthoring: builtin_registry failed to register SegmentedControl",
+      )
+  }
+  match registry.add(stepper_control_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort(
+        "UiKitAuthoring: builtin_registry failed to register StepperControl",
+      )
+  }
+  match registry.add(number_input_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register NumberInput")
+  }
+  match registry.add(secure_field_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register SecureField")
+  }
+  match registry.add(otp_input_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register OtpInput")
   }
   registry
 }

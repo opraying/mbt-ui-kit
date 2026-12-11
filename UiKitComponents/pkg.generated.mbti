@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/json",
   "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitBehaviors",
   "opraying/ui-kit/UiKitSkinCore",
   "opraying/ui-kit/UiKitSpec",
   "opraying/ui/Ui",
@@ -59,6 +60,10 @@ pub fn[PProps, Msg, R] nav_stack(@Ui.ViewCtx[PProps], title? : String, subtitle?
 
 pub fn[PProps, Msg, R] nav_tabs(@Ui.ViewCtx[PProps], items? : Array[(String, String)], active? : String, placement? : String, on_change? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] number_input(@Ui.ViewCtx[PProps], @Reactive.Signal[Double], min? : Double?, max? : Double?, step? : Double, label? : String, disabled? : Bool, on_change? : (Double) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] otp_input(@Ui.ViewCtx[PProps], @UiKitBehaviors.OtpState, on_complete? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] pagination(@Ui.ViewCtx[PProps], page? : Int32, total_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -66,6 +71,10 @@ pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, testid? : Stri
 pub fn[PProps, Msg, R] progress(@Ui.ViewCtx[PProps], value? : Double, indeterminate? : Bool, label? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, disabled? : Bool, on_change? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] secure_field(@Ui.ViewCtx[PProps], @Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] segmented_control(@Ui.ViewCtx[PProps], Array[(String, String)], @Reactive.Signal[String], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] select(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, placeholder? : String, open? : Bool, highlighted? : String, disabled? : Bool, on_open_change? : (Bool) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -76,6 +85,8 @@ pub fn[PProps, Msg, R] sheet(@Ui.ViewCtx[PProps], open? : Bool, side? : String, 
 pub fn[PProps, Msg, R] skeleton(@Ui.ViewCtx[PProps], variant? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] slider(@Ui.ViewCtx[PProps], value? : Double, min? : Double, max? : Double, disabled? : Bool, label? : String, on_change? : (Double) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] stepper_control(@Ui.ViewCtx[PProps], @Reactive.Signal[Int32], min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[Bool], default_checked? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

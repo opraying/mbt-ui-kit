@@ -7,7 +7,7 @@ test "P4c catalog: core + widget entries cover exactly the ComponentSpec catalog
   names.sort()
   spec_names.sort()
   assert_eq(names, spec_names)
-  assert_eq(names.length(), 50)
+  assert_eq(names.length(), 55)
 }
 
 ///|

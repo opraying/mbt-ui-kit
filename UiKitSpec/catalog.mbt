@@ -816,13 +816,18 @@ pub fn nav_component_specs() -> Array[ComponentSpec] {
 }
 
 ///|
-/// Return all 50 `ComponentSpec` definitions (33 Core + 4 Navigation + 13 Layer 3 Widgets).
+/// Return all 55 `ComponentSpec` definitions (38 Core + 4 Navigation + 13 Layer 3 Widgets).
 pub fn all_component_specs() -> Array[ComponentSpec] {
   let specs : Array[ComponentSpec] = [
     button_spec(),
     badge_spec(),
     card_spec(),
     switch_spec(),
+    segmented_control_spec(),
+    stepper_control_spec(),
+    number_input_spec(),
+    secure_field_spec(),
+    otp_input_spec(),
     checkbox_spec(),
     tabs_spec(),
     input_spec(),

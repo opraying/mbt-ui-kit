@@ -191,7 +191,7 @@ test "B-P0-08 generate_ts_jsx_ui derives typed handle methods from ActionSpec wi
 ///|
 test "Target-A host parity entries, generator, and drift checker" {
   let entries = @UiKitCodegen.host_parity_entries()
-  assert_eq(entries.length(), 50)
+  assert_eq(entries.length(), 55)
   let tags = entries.map(fn(e) { e.host_tag })
   let all_actions = @UiKitCodegen.canonical_host_actions()
   assert_eq(
@@ -201,7 +201,7 @@ test "Target-A host parity entries, generator, and drift checker" {
     ),
     [],
   )
-  // Current baseline minus 6 actions must flag exact 6 Wave-3 actions.
+  // Current baseline minus 7 actions must flag exact 6 Wave-3 actions plus toggle_visibility.
   let current_host_actions = [
     "open", "close", "toggle", "select", "set_value", "pop", "pop_to_root", "toggle_sidebar",
     "toggle_trailing",
@@ -210,10 +210,10 @@ test "Target-A host parity entries, generator, and drift checker" {
     supported_tags=tags,
     supported_actions=current_host_actions,
   )
-  assert_eq(drift.length(), 6)
+  assert_eq(drift.length(), 7)
   for
     missing in [
-      "press", "set_checked", "clear", "increment", "decrement", "dismiss",
+      "press", "set_checked", "clear", "increment", "decrement", "dismiss", "toggle_visibility",
     ] {
     assert_true(drift.contains("missing host action: \{missing}"))
   }

@@ -1146,5 +1146,16 @@ pub fn[PProps, Msg, R] nav_tabs(
 
 ///|
 /// The prefix-free single facade (§3.5 rule 2, P4b): `Button`, `Switch`
-/// and `Dialog` are the typed authoring entries.
-pub using @UiKitAuthoring {button, switch, dialog}
+/// and `Dialog` are the typed authoring pilots; the P6a stateful-input
+/// batch (`SegmentedControl`, `StepperControl`, `NumberInput`,
+/// `SecureField`, `OtpInput`) follows the same shape.
+pub using @UiKitAuthoring {
+  button,
+  switch,
+  dialog,
+  segmented_control,
+  stepper_control,
+  number_input,
+  secure_field,
+  otp_input,
+}

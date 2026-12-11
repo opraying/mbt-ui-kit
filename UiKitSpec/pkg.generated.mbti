@@ -107,6 +107,10 @@ pub fn nav_stack_spec() -> ComponentSpec
 
 pub fn nav_tabs_spec() -> ComponentSpec
 
+pub fn number_input_spec() -> ComponentSpec
+
+pub fn otp_input_spec() -> ComponentSpec
+
 pub fn pagination_spec() -> ComponentSpec
 
 pub fn parse_json_opt(String) -> @json.Json?
@@ -121,6 +125,10 @@ pub fn radio_group_spec() -> ComponentSpec
 
 pub fn rich_text_spec() -> ComponentSpec
 
+pub fn secure_field_spec() -> ComponentSpec
+
+pub fn segmented_control_spec() -> ComponentSpec
+
 pub fn select_spec() -> ComponentSpec
 
 pub fn separator_spec() -> ComponentSpec
@@ -134,6 +142,8 @@ pub fn slider_spec() -> ComponentSpec
 pub fn stacked_bar_spec() -> ComponentSpec
 
 pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
+
+pub fn stepper_control_spec() -> ComponentSpec
 
 pub fn switch_spec() -> ComponentSpec
 
