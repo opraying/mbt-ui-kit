@@ -127,13 +127,28 @@ pub fn with_kit_parts(spec : @tw.DesignSystemSpec) -> @tw.DesignSystemSpec {
   spec.extend_spec(name=spec.name, parts_patch=merged)
 }
 
+///|
 let kit_preset_default_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
+///|
 let kit_preset_shadcn_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
+///|
 let kit_preset_eightbit_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
+///|
 let kit_preset_cartridge_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
+///|
 let kit_preset_tokyo90s_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
+///|
 let kit_preset_material3_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
+///|
 let kit_preset_apple_hig_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
+
+///|
 let kit_preset_winui3_cache : Ref[@tw.DesignSystemSpec?] = Ref(None)
 
 ///|
@@ -170,10 +185,7 @@ fn build_kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
     Tokyo90s =>
       @tw.vaporwave_pixel_recipe()
       .semantic_design_system()
-      .extend_spec(
-        name="@ui-kit/tokyo90s",
-        parts_patch=default_kit_parts_cache,
-      )
+      .extend_spec(name="@ui-kit/tokyo90s", parts_patch=default_kit_parts_cache)
     Material3 =>
       @tw.material_tonal_recipe()
       .semantic_design_system()
@@ -191,10 +203,7 @@ fn build_kit_design_system(preset : KitPreset) -> @tw.DesignSystemSpec {
     WinUI3 =>
       @tw.fluent_mica_recipe()
       .semantic_design_system()
-      .extend_spec(
-        name="@ui-kit/winui3",
-        parts_patch=default_kit_parts_cache,
-      )
+      .extend_spec(name="@ui-kit/winui3", parts_patch=default_kit_parts_cache)
   }
 }
 
@@ -239,6 +248,7 @@ pub fn kit_design_system_by_name(name : String) -> @tw.DesignSystemSpec {
   }
 }
 
+///|
 let part_merge_cache : Map[(String, String), String] = Map([])
 
 ///|

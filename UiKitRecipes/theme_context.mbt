@@ -117,6 +117,7 @@ fn rgba_to_rgb24(rgba : UInt32) -> UInt32 {
   (rgba >> 8) & 0xFFFFFFU
 }
 
+///|
 let semantic_palette_cache : Ref[(String, Bool, SemanticPalette)?] = Ref(None)
 
 ///|
