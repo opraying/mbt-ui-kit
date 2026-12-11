@@ -353,25 +353,85 @@ fn realization_suffix_len_at(chars : Array[Char], i : Int32) -> Int32 {
 }
 
 ///|
-/// Remove the exact `|Styled` / `|System` mount-key suffix from EVERY
-/// `/`-separated path segment of `input`, so ancestor and descendant
-/// ids stay hierarchy-consistent across binding switches:
-/// `…/Dialog[|Styled]/Switch[|Styled]` → `…/Dialog[]/Switch[]`.
-/// A positional `#n` suffix reconciliation appends to a duplicate
-/// sibling's effective key is preserved (`Switch[|Styled#2]` →
-/// `Switch[#2]`), as is any explicit user key preceding the
-/// realization (`Switch[my-key|Styled]` → `Switch[my-key]`).
-fn strip_all_segment_realizations(input : String) -> String {
+/// Whether the path segment starting at `start` in `chars` names a
+/// component registered in `registry`. The segment name is the text
+/// from `start` up to the first `[` (every component segment is
+/// `Name[key]`) or `/` (a bracket-less segment such as the `root`
+/// prefix), so a user key containing `[` cannot fake a name: only the
+/// part before the first `[` is compared.
+fn segment_is_registered(
+  chars : Array[Char],
+  start : Int32,
+  registry : ComponentRegistry,
+) -> Bool {
+  let sb = StringBuilder()
+  let mut j = start
+  while j < chars.length() && chars[j] != '[' && chars[j] != '/' {
+    sb.write_char(chars[j])
+    j += 1
+  }
+  registry.contains(sb.to_string())
+}
+
+///|
+/// Remove the exact `|Styled` / `|System` mount-key suffix from every
+/// `/`-separated path segment whose component name is registered in
+/// `registry`, so ancestor and descendant ids stay
+/// hierarchy-consistent across binding switches:
+/// `…/Dialog[|Styled]/Switch[|Styled]` → `…/Dialog[]/Switch[]`
+/// (`Dialog` is a registered host, so its segment strips too).
+/// Segments belonging to components that are NOT in the registry are
+/// copied untouched — only this package's `mount_component` appends
+/// `|<Realization>` to a mount key, and only for registered hosts.
+/// That gating is what keeps a non-kit wrapper whose user key merely
+/// ENDS with the literal text `|System` (e.g. `Wrap[x|System]`)
+/// distinct from a sibling `Wrap[x]` (I4): stripping every segment
+/// would collapse both to `Wrap[x]` and one agent registration would
+/// overwrite the other. A positional `#n` suffix reconciliation
+/// appends to a duplicate sibling's effective key is preserved
+/// (`Switch[|Styled#2]` → `Switch[#2]`), as is any explicit user key
+/// preceding the realization (`Switch[my-key|Styled]` →
+/// `Switch[my-key]`); the `#<digits>` boundary conditions live in
+/// `realization_suffix_len_at`.
+fn strip_registered_segment_realizations(
+  input : String,
+  registry : ComponentRegistry,
+) -> String {
   let chars = input.to_array()
   let sb = StringBuilder()
   let mut i = 0
+  // The current segment is "registered" when its component name (the
+  // text before `[`) is in the registry; recomputed at each `/`
+  // boundary that is outside a `[...]` key (a user key containing `/`
+  // must not start a phantom segment).
+  let mut seg_registered = segment_is_registered(chars, 0, registry)
+  let mut in_key = false
   while i < chars.length() {
-    let skip = realization_suffix_len_at(chars, i)
-    if skip > 0 {
-      i += skip
-    } else {
-      sb.write_char(chars[i])
+    let c = chars[i]
+    if c == '[' {
+      in_key = true
+      sb.write_char(c)
       i += 1
+    } else if c == ']' {
+      in_key = false
+      sb.write_char(c)
+      i += 1
+    } else if c == '/' && !in_key {
+      sb.write_char(c)
+      i += 1
+      seg_registered = segment_is_registered(chars, i, registry)
+    } else {
+      let skip = if seg_registered {
+        realization_suffix_len_at(chars, i)
+      } else {
+        0
+      }
+      if skip > 0 {
+        i += skip
+      } else {
+        sb.write_char(c)
+        i += 1
+      }
     }
   }
   sb.to_string()
@@ -379,14 +439,20 @@ fn strip_all_segment_realizations(input : String) -> String {
 
 ///|
 /// Derive the agent instance id from the host's instance path (`h.id("")`),
-/// dropping the trailing `-` separator and — from every path segment —
-/// the `|<Realization>` mount-key suffix this package inserted (so the
-/// id is stable across binding switches, §4 duty 4, and a nested
-/// component's id matches its parent's shape: `…/Dialog[]/Switch[]`).
+/// dropping the trailing `-` separator and — from every segment whose
+/// component is registered in `registry` — the `|<Realization>`
+/// mount-key suffix this package inserted (so the id is stable across
+/// binding switches, §4 duty 4, and a nested component's id matches
+/// its parent's shape: `…/Dialog[]/Switch[]`). Segments of
+/// non-registered components keep their user keys verbatim, including
+/// a trailing `|Styled`/`|System`-looking suffix (I4).
 /// The `#n` positional suffix reconciliation appends to duplicate
 /// unkeyed siblings is preserved: two unkeyed `Switch`es derive
 /// `…/Switch[]` and `…/Switch[#2]`, never the same id.
-fn derive_agent_id(h : @Ui.ViewCtx[@Ui.Dyn]) -> String {
+fn derive_agent_id(
+  h : @Ui.ViewCtx[@Ui.Dyn],
+  registry : ComponentRegistry,
+) -> String {
   let raw = h.id("")
   let chars = raw.to_array()
   let mut end = chars.length()
@@ -397,7 +463,7 @@ fn derive_agent_id(h : @Ui.ViewCtx[@Ui.Dyn]) -> String {
   for i in 0..<end {
     sb.write_char(chars[i])
   }
-  strip_all_segment_realizations(sb.to_string())
+  strip_registered_segment_realizations(sb.to_string(), registry)
 }
 
 ///|
@@ -615,7 +681,7 @@ fn[Props] make_host(
       model.latest_props.val = hp.props_dyn
       ignore(model.props_sig.set(hp.props_dyn))
       if first_view {
-        let agent_id = derive_agent_id(h)
+        let agent_id = derive_agent_id(h, hp.env.registry)
         let target = make_agent_target(host_spec, agent_id, model.agent_hooks)
         model.agent_id.val = agent_id
         model.agent_target.val = Some(target)

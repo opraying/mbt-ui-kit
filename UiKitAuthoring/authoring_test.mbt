@@ -901,6 +901,123 @@ async test "agent ids: Dialog-content Switch and outer Switch are distinct, host
 }
 
 ///|
+pub enum WrapProbeMsg {
+  HidePlainWrap
+}
+
+///|
+pub struct WrapProbeModel {
+  env_ref : KitEnvRef
+  wrap : @Ui.UiComp[String, Unit, WrapProbeMsg, @Ui.NoEnv]
+  show_plain : Bool
+}
+
+///|
+/// A NON-kit wrapper component (never added to the `ComponentRegistry`)
+/// whose single child is a kit `Switch`. Its props are the inner
+/// Switch's testid, so one stored comp value serves both probe
+/// instances (distinguished by the mount `key` at the call site).
+fn make_wrap_probe() -> @Ui.UiComp[String, Unit, WrapProbeMsg, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "Wrap",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(h, _) { switch(h, default_checked=false, testid=h.props()) },
+  )
+}
+
+///|
+fn make_wrap_probe_app(
+  model : WrapProbeModel,
+) -> @Ui.UiComp[Unit, WrapProbeModel, WrapProbeMsg, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "WrapProbeApp",
+    init=fn(ctx) { ctx.set(model) },
+    update=fn(ctx, msg) {
+      match msg {
+        HidePlainWrap => ctx.set({ ..ctx.model(), show_plain: false, })
+      }
+    },
+    shares=[kit_env_share(fn(m : WrapProbeModel) { Some(m.env_ref) })],
+    view=fn(h, model) {
+      // I4 probe: two instances of the SAME non-registered wrapper,
+      // keyed "x|System" and "x". The first key merely ENDS with the
+      // literal text of a realization suffix; only registered hosts
+      // get their `|<Realization>` mount-key suffix stripped when
+      // deriving agent ids, so both Switches must keep distinct ids.
+      let kids : Array[@Ui.ViewNode[WrapProbeMsg, @Ui.NoEnv]] = [
+        h.child(model.wrap, "sw-in-system-wrap", key="x|System"),
+      ]
+      if model.show_plain {
+        kids.push(h.child(model.wrap, "sw-in-plain-wrap", key="x"))
+      }
+      kids.push(switch(h, default_checked=false, testid="sw-outer-probe"))
+      h.el("ui:vstack").children(kids)
+    },
+  )
+}
+
+///|
+async test "agent ids (I4): non-kit Wrap keyed x|System vs x keep distinct Switch ids; disposing the plain wrap keeps the others" {
+  let env = builtin_env(@recipes.kit_design_system(@recipes.KitPreset::Default))
+  let model : WrapProbeModel = {
+    env_ref: KitEnvRef::new(env),
+    wrap: make_wrap_probe(),
+    show_plain: true,
+  }
+  let root = @UiTesting.mount_test_root(make_wrap_probe_app(model), ())
+  root.settle()
+  // All three Switches render.
+  assert_true(root.html().contains("data-testid=\"sw-in-system-wrap\""))
+  assert_true(root.html().contains("data-testid=\"sw-in-plain-wrap\""))
+  assert_true(root.html().contains("data-testid=\"sw-outer-probe\""))
+  let sw_ids = env.agents.query(component="Switch").map(fn(s) { s.id })
+  // Count is exact: with the pre-I4 all-segment strip, the two wrapped
+  // Switches collided on one id and only 2 registrations survived.
+  assert_eq(sw_ids.length(), 3)
+  assert_false(sw_ids[0] == sw_ids[1])
+  assert_false(sw_ids[0] == sw_ids[2])
+  assert_false(sw_ids[1] == sw_ids[2])
+  let mut system_wrap_id = ""
+  let mut plain_wrap_id = ""
+  let mut outer_id = ""
+  for id in sw_ids {
+    if id.contains("Wrap[x|System]") {
+      system_wrap_id = id
+    } else if id.contains("Wrap[x]") {
+      plain_wrap_id = id
+    } else {
+      outer_id = id
+    }
+  }
+  assert_false(system_wrap_id.is_empty())
+  assert_false(plain_wrap_id.is_empty())
+  assert_false(outer_id.is_empty())
+  // The non-registered wrapper's user key survives verbatim...
+  assert_true(system_wrap_id.contains("Wrap[x|System]/Switch[]"))
+  assert_true(plain_wrap_id.contains("Wrap[x]/Switch[]"))
+  // ...while the registered Switch segment still strips |Styled.
+  assert_false(system_wrap_id.contains("|Styled"))
+  assert_false(plain_wrap_id.contains("|Styled"))
+  assert_false(outer_id.contains("Wrap["))
+  assert_true(outer_id.contains("/Switch[]"))
+  assert_false(outer_id.contains("|Styled"))
+  assert_false(outer_id.contains("|System"))
+  // Dispose the plain-key wrapper only: the x|System-wrapped Switch
+  // and the outer Switch stay registered and actionable.
+  root.send(WrapProbeMsg::HidePlainWrap)
+  root.settle()
+  let remaining = env.agents.query(component="Switch").map(fn(s) { s.id })
+  assert_eq(remaining.length(), 2)
+  assert_true(remaining.contains(system_wrap_id))
+  assert_true(remaining.contains(outer_id))
+  assert_false(remaining.contains(plain_wrap_id))
+  assert_eq(env.agents.act(system_wrap_id, "toggle"), Ok(Json::boolean(true)))
+  root.dispose()
+  assert_eq(env.agents.snapshot().length(), 0)
+}
+
+///|
 async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly one Switch agent at each step, act works" {
   let sig = @Reactive.Signal::new(false)
   let env_styled0 = builtin_env(

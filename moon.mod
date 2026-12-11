@@ -35,6 +35,6 @@ import {
   "opraying/tailwind@0.5.11",
   "opraying/fabric@0.5.21",
   "opraying/reactive@0.1.4",
-  "opraying/ui@0.5.7",
+  "opraying/ui@0.5.8",
   "opraying/ui-host@0.1.16",
 }
