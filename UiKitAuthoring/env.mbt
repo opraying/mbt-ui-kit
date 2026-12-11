@@ -264,19 +264,6 @@ pub fn[Model, Msg] kit_env_share(
 }
 
 ///|
-/// Local `forget_env` shim (P1 integration note): erases the phantom `R`
-/// capability of a view tree by round-tripping through the raw `VNode`.
-/// `opraying/ui` is gaining a real `ViewNode::forget_env` in parallel
-/// (spec §4, one of three small ui fixes); once that publishes, delete
-/// this helper and call `@Ui.ViewNode::forget_env` instead. Marked unsafe-
-/// by-design in the spec: only the erasure/content-slot layer may call it.
-pub fn[Msg, R] forget_env(
-  node : @Ui.ViewNode[Msg, R],
-) -> @Ui.ViewNode[Msg, @Ui.NoEnv] {
-  @Ui.ViewNode::from_vnode(node.to_vnode())
-}
-
-///|
 /// Bridge an erased content subtree into a kit-internal (`Silent`) tree:
 /// every message the content emits is carried as `Silent { fwd: Some(dyn) }`
 /// so the static host's view can re-emit it as `HostMsg::Forward` (§4 N13).
@@ -288,26 +275,24 @@ pub fn content_slot(
 
 ///|
 /// Pack an application content subtree for a content slot: map its messages
-/// through a fresh per-call `SlotKey[Msg]`, then erase `R` via the local
-/// `forget_env` shim. Pair with `content_on_emit` using the same key.
-///
-/// Integration note: correctness across parent re-renders relies on the
-/// parallel `opraying/ui` fix that refreshes a mounted child's `on_emit`
-/// during reconciliation (latest callback wins). Until that fix is in the
-/// pinned `opraying/ui`, content components must not be assumed to survive
-/// arbitrary parent re-renders (spec gate ⑤ depends on it; P1 defers it).
+/// through a fresh per-call `SlotKey[Msg]`, then erase the phantom `R` via
+/// `@Ui.ViewNode::forget_env` (published in `opraying/ui@0.5.5`; unsafe by
+/// intent — only this erasure layer may call it). Pair with
+/// `content_on_emit` using the same key. Correctness across parent
+/// re-renders relies on `opraying/ui@0.5.5` refreshing a mounted child's
+/// `on_emit` during reconciliation (latest closure wins on both the Child
+/// and bound paths; spec gate ⑤).
 pub fn[Msg, R] pack_content(
   content : @Ui.ViewNode[Msg, R],
   key : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv] {
-  forget_env(content).map(fn(m) { key.pack(m) })
+  @Ui.ViewNode::forget_env(content).map(fn(m) { key.pack(m) })
 }
 
 ///|
 /// Build the `on_emit` clawback for content packed with `pack_content`
 /// under the same per-call `SlotKey[Msg]`: unpacks the erased host event
-/// back into the application's `Msg`. See the integration note on
-/// `pack_content` (needs the `on_emit` coordination refresh in `opraying/ui`).
+/// back into the application's `Msg`.
 pub fn[Msg] content_on_emit(key : @Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg? {
   fn(dyn_msg) { key.unpack(dyn_msg) }
 }

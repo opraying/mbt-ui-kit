@@ -3,6 +3,8 @@ package "opraying/ui-kit/UiKitAuthoring"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitlang/core/ref",
   "opraying/reactive/Reactive",
   "opraying/tailwind/TailwindTokens",
   "opraying/ui-kit/UiKitSpec",
@@ -18,11 +20,15 @@ pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
-pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool) -> ComponentDef[Props]
+pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
 
-pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool) -> ComponentDef[Props]
+pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
 
-pub fn[Msg, R] forget_env(@Ui.ViewNode[Msg, R]) -> @Ui.ViewNode[Msg, @Ui.NoEnv]
+pub fn[PProps, Msg, R] dialog(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn dialog_def() -> ComponentDef[DialogProps]
+
+pub let dialog_props_key : @Ui.SlotKey[DialogProps]
 
 pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Model, Msg]
 
@@ -43,6 +49,17 @@ pub let switch_props_key : @Ui.SlotKey[SwitchProps]
 // Errors
 
 // Types and methods
+pub struct AgentHooks {
+  // private fields
+}
+pub fn AgentHooks::new(state~ : () -> Map[String, @json.Json], invoke~ : (String, @json.Json, @UiKitSpec.ActionSource) -> @UiKitSpec.AgentActionResult) -> Self
+
+pub struct AgentRegistrar {
+  // private fields
+}
+pub fn AgentRegistrar::new() -> Self
+pub fn AgentRegistrar::register(Self, AgentHooks) -> Unit
+
 pub struct BindingPolicy {
   // private fields
 }
@@ -70,6 +87,13 @@ pub fn ComponentRegistry::names(Self) -> Array[String]
 pub fn ComponentRegistry::new() -> Self
 pub fn ComponentRegistry::specs(Self) -> Array[@UiKitSpec.ComponentSpec]
 
+pub(all) struct DialogProps {
+  open : @Reactive.Signal[Bool]?
+  content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
+  on_close : ((@UiKitSpec.ActionSource) -> Unit)?
+  testid : String
+}
+
 pub struct HostModel {
   // private fields
 }
@@ -88,9 +112,9 @@ pub struct ImplSet {
   // private fields
 }
 pub fn ImplSet::declared(Self) -> Array[Realization]
-pub fn ImplSet::get(Self, Realization) -> ((KitEnv, () -> @Ui.Dyn) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]))?
+pub fn ImplSet::get(Self, Realization) -> ((KitEnv, () -> @Ui.Dyn, AgentRegistrar) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @ref.Ref[AgentHooks?]))?
 pub fn ImplSet::has(Self, Realization) -> Bool
-pub fn ImplSet::make(((KitEnv, () -> @Ui.Dyn) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]))?, ((KitEnv, () -> @Ui.Dyn) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]))?) -> Self
+pub fn ImplSet::make(((KitEnv, () -> @Ui.Dyn, AgentRegistrar) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @ref.Ref[AgentHooks?]))?, ((KitEnv, () -> @Ui.Dyn, AgentRegistrar) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @ref.Ref[AgentHooks?]))?) -> Self
 
 pub(all) struct KitEnv {
   design : @Reactive.Signal[@TailwindTokens.DesignSystemSpec]
@@ -158,8 +182,8 @@ pub(all) struct SwitchProps {
 // Type aliases
 pub type ErasedRenderFn = (@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
-pub type ErasedSetupFn = (KitEnv, () -> @Ui.Dyn) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+pub type ErasedSetupFn = (KitEnv, () -> @Ui.Dyn, AgentRegistrar) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @ref.Ref[AgentHooks?])
 
-pub type SetupFn[Props] = (KitEnv, () -> Props) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+pub type SetupFn[Props] = (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
 // Traits

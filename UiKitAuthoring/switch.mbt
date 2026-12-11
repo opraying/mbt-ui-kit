@@ -1,5 +1,5 @@
 ///|
-/// Pilot component: `Switch` (Styled impl only), following the controlled /
+/// Pilot component: `Switch` (Styled + System impls), following the controlled /
 /// uncontrolled pattern of spec §3.2. The internal signal for the
 /// uncontrolled case is created once in setup (inside the instance owner),
 /// never in render (§4 N9).
@@ -38,6 +38,94 @@ fn switch_props_eq(a : SwitchProps, b : SwitchProps) -> Bool {
 }
 
 ///|
+/// Current effective checked value from the latest props (controlled
+/// signal when present, otherwise the uncontrolled internal signal).
+fn switch_current(
+  props_of : () -> SwitchProps,
+  internal : @Reactive.Signal[Bool],
+) -> Bool {
+  let p = props_of()
+  p.checked.unwrap_or(internal).peek()
+}
+
+///|
+/// Drive a new checked value through the single change channel (§3.4):
+/// updates the internal signal only when uncontrolled, then invokes the
+/// latest `on_change` with `source`. Returns `false` (no change, no
+/// callback) when disabled. User clicks and agent `act()` both go through
+/// here, so their behavior cannot drift apart.
+fn switch_apply(
+  props_of : () -> SwitchProps,
+  internal : @Reactive.Signal[Bool],
+  next : Bool,
+  source : @spec.ActionSource,
+) -> Bool {
+  let latest = props_of()
+  if latest.disabled {
+    return false
+  }
+  match latest.checked {
+    Some(_) => ()
+    None => ignore(internal.set(next))
+  }
+  match latest.on_change {
+    Some(cb) => cb(next, source)
+    None => ()
+  }
+  true
+}
+
+///|
+/// Agent hooks for `Switch` (spec actions `toggle` / `set_checked`; the
+/// spec's `actions` field is still `Array[String]` in `UiKitSpec`, with
+/// typed `ActionSpec`s derived via `ComponentSpec::action_spec` — the
+/// host validates the action name against that list before delegating).
+fn switch_agent_hooks(
+  props_of : () -> SwitchProps,
+  internal : @Reactive.Signal[Bool],
+) -> AgentHooks {
+  AgentHooks::new(
+    state=fn() {
+      let p = props_of()
+      Map([
+        ("checked", Json::boolean(switch_current(props_of, internal))),
+        ("disabled", Json::boolean(p.disabled)),
+      ])
+    },
+    invoke=fn(action, payload, source) {
+      match action {
+        "set_checked" => {
+          let target : Bool? = match payload {
+            True => Some(true)
+            False => Some(false)
+            _ => None
+          }
+          match target {
+            Some(next) =>
+              if switch_apply(props_of, internal, next, source) {
+                Ok(Json::boolean(switch_current(props_of, internal)))
+              } else {
+                Denied("Switch is disabled")
+              }
+            None =>
+              InvalidAction("set_checked expects a bool payload for Switch")
+          }
+        }
+        "toggle" => {
+          let next = !switch_current(props_of, internal)
+          if switch_apply(props_of, internal, next, source) {
+            Ok(Json::boolean(switch_current(props_of, internal)))
+          } else {
+            Denied("Switch is disabled")
+          }
+        }
+        _ => InvalidAction("unsupported Switch action: " + action)
+      }
+    },
+  )
+}
+
+///|
 /// `Switch` setup (Styled): creates the uncontrolled internal signal once,
 /// then renders track+thumb via `slot_el` with classes from the current
 /// env design. The click handler reads the latest props through
@@ -45,6 +133,7 @@ fn switch_props_eq(a : SwitchProps, b : SwitchProps) -> Bool {
 fn switch_setup(
   _env : KitEnv,
   props_of : () -> SwitchProps,
+  registrar : AgentRegistrar,
 ) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SwitchProps) -> @Ui.ViewNode[
   Silent,
   @Ui.NoEnv,
@@ -53,6 +142,7 @@ fn switch_setup(
   let internal = @Reactive.Graph::default_graph().signal(
     initial.default_checked,
   )
+  registrar.register(switch_agent_hooks(props_of, internal))
   fn(_h, env2, _props) {
     let p = props_of()
     let design = env2.design.get()
@@ -75,19 +165,8 @@ fn switch_setup(
     ).attr("aria-checked", if cur { "true" } else { "false" })
     if !p.disabled {
       b = b.on_ex("click", fn(_) {
-        let latest = props_of()
-        if !latest.disabled {
-          let eff = latest.checked.unwrap_or(internal)
-          let next = !eff.peek()
-          match latest.checked {
-            Some(_) => ()
-            None => ignore(internal.set(next))
-          }
-          match latest.on_change {
-            Some(cb) => cb(next, @spec.ActionSource::User)
-            None => ()
-          }
-        }
+        let next = !switch_current(props_of, internal)
+        ignore(switch_apply(props_of, internal, next, @spec.ActionSource::User))
         None
       })
     }
@@ -98,25 +177,82 @@ fn switch_setup(
 }
 
 ///|
-/// The `Switch` component definition (Styled impl only in P1).
+/// `Switch` setup (System): emits the single native element
+/// `ui:custom:switch` (the macOS `NSSwitch` registration behind
+/// `Custom("switch")` lives in `opraying/ui-native` — a later integration
+/// step; here the System impl is the element-emitting setup). Checked /
+/// disabled travel as explicit bool props, and the click and agent paths
+/// share `switch_apply` with the Styled impl.
+fn switch_system_setup(
+  _env : KitEnv,
+  props_of : () -> SwitchProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SwitchProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  let initial = props_of()
+  let internal = @Reactive.Graph::default_graph().signal(
+    initial.default_checked,
+  )
+  registrar.register(switch_agent_hooks(props_of, internal))
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    let cur = p.checked.unwrap_or(internal).get()
+    let state = if cur { "checked" } else { "unchecked" }
+    let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
+    let mut b = slot_el(
+        "ui:custom:switch",
+        "switch-track",
+        "",
+        role="switch",
+        state~,
+        disabled=p.disabled,
+        checked=cur,
+        testid?=tid,
+      )
+      .attr("aria-checked", if cur { "true" } else { "false" })
+      .prop_bool("checked", cur)
+      .prop_bool("disabled", p.disabled)
+    if !p.disabled {
+      b = b.on_ex("click", fn(_) {
+        let next = !switch_current(props_of, internal)
+        ignore(switch_apply(props_of, internal, next, @spec.ActionSource::User))
+        None
+      })
+    }
+    b.to_node()
+  }
+}
+
+///|
+/// The `Switch` component definition (Styled + System impls; the binding
+/// in `KitEnv` selects between them without changing the component name).
 pub fn switch_def() -> ComponentDef[SwitchProps] {
   define_component_with_key(
     @spec.switch_spec(),
     switch_setup,
     switch_props_key,
-    impls=[Styled],
+    impls=[Styled, System],
     props_eq=switch_props_eq,
+    system_setup=switch_system_setup,
   )
 }
 
 ///|
-/// A registry containing the builtin pilot components (P1: just `Switch`).
+/// A registry containing the builtin pilot components (P1: `Switch` and
+/// `Dialog`).
 pub fn builtin_registry() -> ComponentRegistry {
   let registry = ComponentRegistry::new()
   match registry.add(switch_def()) {
     Ok(_) => ()
     Err(_) =>
       abort("UiKitAuthoring: builtin_registry failed to register Switch")
+  }
+  match registry.add(dialog_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Dialog")
   }
   registry
 }
