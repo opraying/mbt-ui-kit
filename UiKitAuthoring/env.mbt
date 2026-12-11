@@ -1,0 +1,313 @@
+///|
+/// Component-authoring environment (Component Authoring Spec §3.8):
+/// `KitEnv` (design/dark/window signals + binding policy + registry + agents)
+/// delivered to descendants through the module-level `kit_env_slot`
+/// `SharedSlot`, plus the `Silent` erased message type (§4 N13).
+///
+/// This package is a kernel package: zero `ui-host` / `ui-native` imports,
+/// zero FFI (AGENTS.md invariant).
+
+///|
+/// Erased inner message type for kit-internal trees. There is deliberately
+/// no public constructor: component authors cannot fabricate a `Silent`
+/// value to fire `.on(event, msg)` handlers. Kit-owned nodes carry
+/// `fwd=None`; the content-slot bridge (`content_slot`) carries `Some(dyn)`.
+pub struct Silent {
+  priv fwd : @Ui.Dyn?
+}
+
+///|
+/// Implementation binding (renderer realization) of a component (§3.5).
+/// The component name does not change between realizations; only this
+/// binding, carried in `KitEnv`, selects how it renders.
+#derive(Eq, Debug)
+pub(all) enum Realization {
+  Styled
+  System
+}
+
+///|
+/// Canonical segment name (`"Styled"` / `"System"`), used in mount keys.
+pub fn Realization::name(self : Realization) -> String {
+  match self {
+    Styled => "Styled"
+    System => "System"
+  }
+}
+
+///|
+/// Registration / binding validation failures. All authoring validation is
+/// reported through `Result` at construction time (spec §4 error channel);
+/// rendering never panics on a validated env.
+#derive(Eq, Debug)
+pub(all) enum RegisterError {
+  DuplicateName(String)
+  InvalidName(String)
+  UnknownComponent(String)
+  MissingImpl(String, Realization)
+  NoImplsDeclared(String)
+  UnknownPartKey(String)
+}
+
+///|
+/// Per-component implementation-binding policy: a default realization plus
+/// per-component-name overrides (§3.8). Immutable value; derive a new policy
+/// with `with_override` (typically inside an app `update`, storing the
+/// result in the app model).
+pub struct BindingPolicy {
+  priv default_realization : Realization
+  priv overrides : Map[String, Realization]
+}
+
+///|
+/// A binding policy with the given default realization and no overrides.
+pub fn BindingPolicy::new(
+  default_realization~ : Realization = Styled,
+  overrides~ : Map[String, Realization] = Map([]),
+) -> BindingPolicy {
+  { default_realization, overrides, }
+}
+
+///|
+/// The all-`Styled` policy (the P1 default).
+pub fn BindingPolicy::styled() -> BindingPolicy {
+  BindingPolicy::new(default_realization=Styled)
+}
+
+///|
+/// The all-`System` policy.
+pub fn BindingPolicy::system() -> BindingPolicy {
+  BindingPolicy::new(default_realization=System)
+}
+
+///|
+/// Resolve the realization for component `name`: per-name override if
+/// present, otherwise the policy default.
+pub fn BindingPolicy::binding_of(
+  self : BindingPolicy,
+  name : String,
+) -> Realization {
+  self.overrides.get(name).unwrap_or(self.default_realization)
+}
+
+///|
+/// Return a copy of this policy with `name` bound to `realization`.
+pub fn BindingPolicy::with_override(
+  self : BindingPolicy,
+  name : String,
+  realization : Realization,
+) -> BindingPolicy {
+  let overrides = self.overrides.copy()
+  overrides[name] = realization
+  { default_realization: self.default_realization, overrides, }
+}
+
+///|
+/// The kit rendering environment (§3.8). Dynamic parts are `Signal`s so a
+/// skin/dark change patches descendants without remounting; `binding`,
+/// `registry` and `agents` are structural and change only by deriving a new
+/// `KitEnv` (stored in the application model of the providing component).
+pub(all) struct KitEnv {
+  design : @Reactive.Signal[@tw.DesignSystemSpec]
+  dark : @Reactive.Signal[Bool]
+  window_active : @Reactive.Signal[Bool]
+  binding : BindingPolicy
+  registry : ComponentRegistry
+  agents : @spec.AgentRegistry
+}
+
+///|
+/// Build a `KitEnv` from plain values, allocating fresh unowned signals for
+/// `design` / `dark` / `window_active` (design equality is by spec name, so
+/// re-setting the same-named skin does not notify).
+pub fn KitEnv::new(
+  design : @tw.DesignSystemSpec,
+  registry : ComponentRegistry,
+  agents : @spec.AgentRegistry,
+  dark~ : Bool = false,
+  window_active~ : Bool = true,
+  binding~ : BindingPolicy = BindingPolicy::styled(),
+) -> KitEnv {
+  {
+    design: @Reactive.Signal::new_with(design, same=fn(a, b) {
+      a.name == b.name
+    }),
+    dark: @Reactive.Signal::new(dark),
+    window_active: @Reactive.Signal::new(window_active),
+    binding,
+    registry,
+    agents,
+  }
+}
+
+///|
+/// Resolve the realization bound for component `name` in this env.
+pub fn KitEnv::binding_of(self : KitEnv, name : String) -> Realization {
+  self.binding.binding_of(name)
+}
+
+///|
+/// Derive an env with component `name` bound to `realization`, validating
+/// against the registry: the component must exist and declare that impl.
+/// Returns `Err` (never panics) when the binding cannot be satisfied (§3.5
+/// coverage matrix: no silent fallback at render time).
+pub fn KitEnv::with_binding(
+  self : KitEnv,
+  name : String,
+  realization : Realization,
+) -> Result[KitEnv, RegisterError] {
+  match self.registry.get(name) {
+    Some(entry) =>
+      if entry.impls.has(realization) {
+        Ok({ ..self, binding: self.binding.with_override(name, realization), })
+      } else {
+        Err(MissingImpl(name, realization))
+      }
+    None => Err(UnknownComponent(name))
+  }
+}
+
+///|
+/// Validate this env's whole binding policy against its registry: every
+/// registered component must declare the realization its binding resolves
+/// to (default or override). Call at root-env construction time.
+pub fn KitEnv::validate_bindings(self : KitEnv) -> Result[Unit, RegisterError] {
+  for entry in self.registry.entries() {
+    let name = entry.spec.js_name
+    let realization = self.binding_of(name)
+    if !entry.impls.has(realization) {
+      return Err(MissingImpl(name, realization))
+    }
+  }
+  Ok(())
+}
+
+///|
+/// Upward message type of `kit_env_slot`. The kit env is read-only for
+/// descendants in P1; the variant exists so the slot type is concrete.
+#derive(Eq, Debug)
+pub(all) enum KitInMsg {
+  Noop
+}
+
+///|
+/// Physical-identity wrapper around the (possibly absent) `KitEnv` stored in
+/// an application model. Custom `Eq` (physical equality of the shared cell)
+/// and `Show` keep `#derive(Eq, Show)` and model codecs working on models
+/// that embed the env (§3.8, v7 review).
+pub struct KitEnvRef {
+  priv inner : Ref[KitEnv?]
+}
+
+///|
+/// Wrap `env` in a shareable reference cell.
+pub fn KitEnvRef::new(env : KitEnv) -> KitEnvRef {
+  { inner: Ref(Some(env)), }
+}
+
+///|
+/// An empty env reference (no provider value).
+pub fn KitEnvRef::empty() -> KitEnvRef {
+  { inner: Ref(None), }
+}
+
+///|
+/// The currently wrapped env, if any.
+pub fn KitEnvRef::env(self : KitEnvRef) -> KitEnv? {
+  self.inner.val
+}
+
+///|
+/// Replace the wrapped env in place (same `KitEnvRef` identity, so slot
+/// `same=physical_equal` still prunes — prefer deriving a new env value
+/// inside the provider's `update` instead).
+pub fn KitEnvRef::set_env(self : KitEnvRef, env : KitEnv?) -> Unit {
+  self.inner.val = env
+}
+
+///|
+pub impl Eq for KitEnvRef with fn equal(self : KitEnvRef, other : KitEnvRef) -> Bool {
+  physical_equal(self.inner, other.inner)
+}
+
+///|
+pub impl Show for KitEnvRef with fn output(self : KitEnvRef, logger) {
+  match self.inner.val {
+    Some(_) => logger.write_string("KitEnvRef(Some)")
+    None => logger.write_string("KitEnvRef(None)")
+  }
+}
+
+///|
+/// The one global kit-env slot. This MUST stay a module-level `pub let`:
+/// `SharedSlot::make_with` allocates a fresh id per call, so a factory
+/// function would give provider and readers different ids (§3.8).
+pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg] = @Ui.SharedSlot::make_with(
+  "ui-kit/env",
+  default=None,
+  same=physical_equal,
+)
+
+///|
+/// Bind `kit_env_slot` to a component's `Model` projection (§3.8). Attach
+/// the result via `shares=[kit_env_share(...)]` on the application root
+/// component (and on any subtree that overrides the env).
+///
+/// `project` must return a value already stored in the model (never build a
+/// fresh `KitEnv` per call): the slot's `same=physical_equal` prunes
+/// unchanged values, but a fresh wrapper per update would bump
+/// `shared_rev` and invalidate the whole tree's render cache.
+pub fn[Model, Msg] kit_env_share(
+  project : (Model) -> KitEnvRef?,
+) -> @Ui.SharedBinding[Model, Msg] {
+  kit_env_slot.bind(project~)
+}
+
+///|
+/// Local `forget_env` shim (P1 integration note): erases the phantom `R`
+/// capability of a view tree by round-tripping through the raw `VNode`.
+/// `opraying/ui` is gaining a real `ViewNode::forget_env` in parallel
+/// (spec §4, one of three small ui fixes); once that publishes, delete
+/// this helper and call `@Ui.ViewNode::forget_env` instead. Marked unsafe-
+/// by-design in the spec: only the erasure/content-slot layer may call it.
+pub fn[Msg, R] forget_env(
+  node : @Ui.ViewNode[Msg, R],
+) -> @Ui.ViewNode[Msg, @Ui.NoEnv] {
+  @Ui.ViewNode::from_vnode(node.to_vnode())
+}
+
+///|
+/// Bridge an erased content subtree into a kit-internal (`Silent`) tree:
+/// every message the content emits is carried as `Silent { fwd: Some(dyn) }`
+/// so the static host's view can re-emit it as `HostMsg::Forward` (§4 N13).
+pub fn content_slot(
+  content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv],
+) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+  content.map(fn(d) { { fwd: Some(d), } })
+}
+
+///|
+/// Pack an application content subtree for a content slot: map its messages
+/// through a fresh per-call `SlotKey[Msg]`, then erase `R` via the local
+/// `forget_env` shim. Pair with `content_on_emit` using the same key.
+///
+/// Integration note: correctness across parent re-renders relies on the
+/// parallel `opraying/ui` fix that refreshes a mounted child's `on_emit`
+/// during reconciliation (latest callback wins). Until that fix is in the
+/// pinned `opraying/ui`, content components must not be assumed to survive
+/// arbitrary parent re-renders (spec gate ⑤ depends on it; P1 defers it).
+pub fn[Msg, R] pack_content(
+  content : @Ui.ViewNode[Msg, R],
+  key : @Ui.SlotKey[Msg],
+) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv] {
+  forget_env(content).map(fn(m) { key.pack(m) })
+}
+
+///|
+/// Build the `on_emit` clawback for content packed with `pack_content`
+/// under the same per-call `SlotKey[Msg]`: unpacks the erased host event
+/// back into the application's `Msg`. See the integration note on
+/// `pack_content` (needs the `on_emit` coordination refresh in `opraying/ui`).
+pub fn[Msg] content_on_emit(key : @Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg? {
+  fn(dyn_msg) { key.unpack(dyn_msg) }
+}

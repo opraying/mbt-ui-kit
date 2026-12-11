@@ -1,0 +1,165 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitAuthoring"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/reactive/Reactive",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn builtin_env(@TailwindTokens.DesignSystemSpec) -> KitEnv
+
+pub fn builtin_registry() -> ComponentRegistry
+
+pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
+
+pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool) -> ComponentDef[Props]
+
+pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool) -> ComponentDef[Props]
+
+pub fn[Msg, R] forget_env(@Ui.ViewNode[Msg, R]) -> @Ui.ViewNode[Msg, @Ui.NoEnv]
+
+pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Model, Msg]
+
+pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
+
+pub fn[PProps, Props, Msg, R] mount_component(@Ui.ViewCtx[PProps], RegistryEntry, @Ui.SlotKey[Props], Props, key? : String, on_emit? : (@Ui.Dyn) -> Msg?) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] pack_content(@Ui.ViewNode[Msg, R], @Ui.SlotKey[Msg]) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
+
+pub fn[Msg, R] slot_el(String, String, String, role? : String, state? : String, disabled? : Bool, checked? : Bool, testid? : String, key? : String) -> @Ui.ViewBuilder[Msg, R]
+
+pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[Bool], default_checked? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn switch_def() -> ComponentDef[SwitchProps]
+
+pub let switch_props_key : @Ui.SlotKey[SwitchProps]
+
+// Errors
+
+// Types and methods
+pub struct BindingPolicy {
+  // private fields
+}
+pub fn BindingPolicy::binding_of(Self, String) -> Realization
+pub fn BindingPolicy::new(default_realization? : Realization, overrides? : Map[String, Realization]) -> Self
+pub fn BindingPolicy::styled() -> Self
+pub fn BindingPolicy::system() -> Self
+pub fn BindingPolicy::with_override(Self, String, Realization) -> Self
+
+pub struct ComponentDef[Props] {
+  // private fields
+}
+pub fn[Props] ComponentDef::declared_impls(Self[Props]) -> Array[Realization]
+pub fn[Props] ComponentDef::props_key(Self[Props]) -> @Ui.SlotKey[Props]
+pub fn[Props] ComponentDef::spec(Self[Props]) -> @UiKitSpec.ComponentSpec
+
+pub struct ComponentRegistry {
+  // private fields
+}
+pub fn[Props] ComponentRegistry::add(Self, ComponentDef[Props]) -> Result[Unit, RegisterError]
+pub fn ComponentRegistry::contains(Self, String) -> Bool
+pub fn ComponentRegistry::entries(Self) -> Array[RegistryEntry]
+pub fn ComponentRegistry::get(Self, String) -> RegistryEntry?
+pub fn ComponentRegistry::names(Self) -> Array[String]
+pub fn ComponentRegistry::new() -> Self
+pub fn ComponentRegistry::specs(Self) -> Array[@UiKitSpec.ComponentSpec]
+
+pub struct HostModel {
+  // private fields
+}
+
+pub enum HostMsg {
+  Tick
+  Forward(@Ui.Dyn)
+}
+
+pub(all) struct HostProps {
+  env : KitEnv
+  props_dyn : @Ui.Dyn
+}
+
+pub struct ImplSet {
+  // private fields
+}
+pub fn ImplSet::declared(Self) -> Array[Realization]
+pub fn ImplSet::get(Self, Realization) -> ((KitEnv, () -> @Ui.Dyn) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]))?
+pub fn ImplSet::has(Self, Realization) -> Bool
+pub fn ImplSet::make(((KitEnv, () -> @Ui.Dyn) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]))?, ((KitEnv, () -> @Ui.Dyn) -> ((@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]))?) -> Self
+
+pub(all) struct KitEnv {
+  design : @Reactive.Signal[@TailwindTokens.DesignSystemSpec]
+  dark : @Reactive.Signal[Bool]
+  window_active : @Reactive.Signal[Bool]
+  binding : BindingPolicy
+  registry : ComponentRegistry
+  agents : @UiKitSpec.AgentRegistry
+}
+pub fn KitEnv::binding_of(Self, String) -> Realization
+pub fn KitEnv::new(@TailwindTokens.DesignSystemSpec, ComponentRegistry, @UiKitSpec.AgentRegistry, dark? : Bool, window_active? : Bool, binding? : BindingPolicy) -> Self
+pub fn KitEnv::validate_bindings(Self) -> Result[Unit, RegisterError]
+pub fn KitEnv::with_binding(Self, String, Realization) -> Result[Self, RegisterError]
+
+pub struct KitEnvRef {
+  // private fields
+}
+pub fn KitEnvRef::empty() -> Self
+pub fn KitEnvRef::env(Self) -> KitEnv?
+pub fn KitEnvRef::new(KitEnv) -> Self
+pub fn KitEnvRef::set_env(Self, KitEnv?) -> Unit
+pub impl Eq for KitEnvRef
+pub impl Show for KitEnvRef
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KitInMsg {
+  Noop
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Realization {
+  Styled
+  System
+}
+pub fn Realization::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RegisterError {
+  DuplicateName(String)
+  InvalidName(String)
+  UnknownComponent(String)
+  MissingImpl(String, Realization)
+  NoImplsDeclared(String)
+  UnknownPartKey(String)
+}
+
+pub(all) struct RegistryEntry {
+  spec : @UiKitSpec.ComponentSpec
+  host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
+  impls : ImplSet
+}
+
+pub struct Silent {
+  // private fields
+}
+
+pub(all) struct SwitchProps {
+  checked : @Reactive.Signal[Bool]?
+  default_checked : Bool
+  on_change : ((Bool, @UiKitSpec.ActionSource) -> Unit)?
+  disabled : Bool
+  testid : String
+}
+
+// Type aliases
+pub type ErasedRenderFn = (@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+pub type ErasedSetupFn = (KitEnv, () -> @Ui.Dyn) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+pub type SetupFn[Props] = (KitEnv, () -> Props) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+// Traits

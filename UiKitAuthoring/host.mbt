@@ -1,0 +1,606 @@
+///|
+/// Static entry host + component registry (Component Authoring Spec §4
+/// N3/N6/N9/N11/N12). One non-generic `UiEmitComp` host is created per
+/// registered component and reused for every instance; per-instance setup
+/// runs once in `init` under an instance-owned `default_graph` root.
+///
+/// Host `Props` is erased to `@Ui.Dyn` carrying a `HostProps` box (via the
+/// module-level `host_props_key` below), which is what makes the render
+/// function receive the real runtime `h : ViewCtx[@Ui.Dyn]` exactly as spec'd.
+/// HostModel carries three fields beyond the spec's five (`latest_props`,
+/// `rev_sig`, `agent_id`/`agent_registered`): the spec fields are all
+/// present; the extras provide latest-callback reads (props_eq excludes
+/// callbacks), first-view effect tracking, and agent unregistration.
+
+///|
+/// Typed author setup: runs once per instance (inside the instance owner),
+/// reads current props through `props_of`, returns the render function.
+pub type SetupFn[Props] = (KitEnv, () -> Props) -> (
+  @Ui.ViewCtx[@Ui.Dyn],
+  KitEnv,
+  Props,
+) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+///|
+/// Type-erased setup stored in registry entries.
+pub type ErasedSetupFn = (KitEnv, () -> @Ui.Dyn) -> (
+  @Ui.ViewCtx[@Ui.Dyn],
+  KitEnv,
+  @Ui.Dyn,
+) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+///|
+/// Erased render function stored in the host model.
+pub type ErasedRenderFn = (@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+]
+
+///|
+/// Props transported into a host instance: the env resolved by the thin
+/// mount function plus the component's own props, packed (`@Ui.Dyn`).
+pub(all) struct HostProps {
+  env : KitEnv
+  props_dyn : @Ui.Dyn
+}
+
+///|
+/// Module-level key packing `HostProps` into the host's `@Ui.Dyn` props.
+let host_props_key : @Ui.SlotKey[HostProps] = @Ui.SlotKey::new()
+
+///|
+/// Host messages: `Tick` requests a re-render (Signal effect fired);
+/// `Forward(dyn)` re-emits a content-slot payload to the parent (§4 N11).
+pub enum HostMsg {
+  Tick
+  Forward(@Ui.Dyn)
+}
+
+///|
+/// Per-instance host state. `props_sig` carries the current erased props
+/// with `same=` set to the component's `props_eq`; `latest_h` is the most
+/// recent real `ViewCtx` (set by every `view`) used by the Signal effect
+/// to re-run the render function for dependency tracking.
+pub struct HostModel {
+  priv tick : Int32
+  priv props_sig : @Reactive.Signal[@Ui.Dyn]
+  priv render_fn : ErasedRenderFn
+  priv owner : @Reactive.Owner
+  priv latest_h : Ref[@Ui.ViewCtx[@Ui.Dyn]?]
+  priv latest_props : Ref[@Ui.Dyn]
+  priv rev_sig : @Reactive.Signal[Int32]
+  priv agent_id : Ref[String]
+  priv agent_registered : Ref[Bool]
+}
+
+///|
+/// Declared implementations of a component, erased. System impls are
+/// injected by peripheral packages later (P1 registers `Styled` only);
+/// a struct (rather than `Map[Realization, _]`) keeps the two slots
+/// explicit.
+pub struct ImplSet {
+  priv styled : ErasedSetupFn?
+  priv system : ErasedSetupFn?
+}
+
+///|
+/// Build an impl set from the available erased setups.
+pub fn ImplSet::make(
+  styled : ErasedSetupFn?,
+  system : ErasedSetupFn?,
+) -> ImplSet {
+  { styled, system, }
+}
+
+///|
+/// Whether impl `realization` is available.
+pub fn ImplSet::has(self : ImplSet, realization : Realization) -> Bool {
+  match realization {
+    Styled => self.styled is Some(_)
+    System => self.system is Some(_)
+  }
+}
+
+///|
+/// The erased setup for `realization`, if available.
+pub fn ImplSet::get(
+  self : ImplSet,
+  realization : Realization,
+) -> ErasedSetupFn? {
+  match realization {
+    Styled => self.styled
+    System => self.system
+  }
+}
+
+///|
+/// Declared realizations, in `[Styled, System]` order.
+pub fn ImplSet::declared(self : ImplSet) -> Array[Realization] {
+  let out : Array[Realization] = []
+  if self.styled is Some(_) {
+    out.push(Styled)
+  }
+  if self.system is Some(_) {
+    out.push(System)
+  }
+  out
+}
+
+///|
+/// Non-generic registry entry (§4): spec + the one static host + impls.
+/// `props_key` deliberately does not live here (it is not type-erased);
+/// it stays in `ComponentDef` and is passed to `mount_component`.
+pub(all) struct RegistryEntry {
+  spec : @spec.ComponentSpec
+  host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
+  impls : ImplSet
+}
+
+///|
+/// A pure component definition value (`define_component` result).
+/// `define_component` has no registry side effects; `props_key` is created
+/// here and stored in the def (P1: a module-level `pub let` per component
+/// is codegen's job later; `Switch` already uses one shared key).
+pub struct ComponentDef[Props] {
+  priv spec : @spec.ComponentSpec
+  priv setup_fn : SetupFn[Props]
+  priv impls_declared : Array[Realization]
+  priv props_eq : (Props, Props) -> Bool
+  priv props_key : @Ui.SlotKey[Props]
+}
+
+///|
+/// The component spec this def was declared with.
+pub fn[Props] ComponentDef::spec(
+  self : ComponentDef[Props],
+) -> @spec.ComponentSpec {
+  self.spec
+}
+
+///|
+/// The `SlotKey[Props]` packing this component's props (used by the thin
+/// mount function and by `ComponentRegistry::add` erasure).
+pub fn[Props] ComponentDef::props_key(
+  self : ComponentDef[Props],
+) -> @Ui.SlotKey[Props] {
+  self.props_key
+}
+
+///|
+/// Realizations the author declared (P1: the given setup registers as the
+/// `Styled` impl when `Styled` is declared).
+pub fn[Props] ComponentDef::declared_impls(
+  self : ComponentDef[Props],
+) -> Array[Realization] {
+  self.impls_declared.copy()
+}
+
+///|
+/// Declare a component (spec §4): a pure value bundling spec + setup +
+/// declared realizations + props equality. `props_eq` should compare
+/// config fields with `==`, `Signal` fields with `physical_equal`, and
+/// exclude callback fields (closures cannot derive `Eq`); the default is
+/// "never equal" (re-render on every props push).
+pub fn[Props] define_component(
+  spec : @spec.ComponentSpec,
+  setup : SetupFn[Props],
+  impls~ : Array[Realization] = [Styled],
+  props_eq~ : (Props, Props) -> Bool = fn(_, _) { false },
+) -> ComponentDef[Props] {
+  {
+    spec,
+    setup_fn: setup,
+    impls_declared: impls.copy(),
+    props_eq,
+    props_key: @Ui.SlotKey::new(),
+  }
+}
+
+///|
+/// Declare a component with a caller-supplied `props_key` (module-level
+/// `pub let` per component, the codegen shape). The thin mount function
+/// must pack props with this same key.
+pub fn[Props] define_component_with_key(
+  spec : @spec.ComponentSpec,
+  setup : SetupFn[Props],
+  props_key : @Ui.SlotKey[Props],
+  impls~ : Array[Realization] = [Styled],
+  props_eq~ : (Props, Props) -> Bool = fn(_, _) { false },
+) -> ComponentDef[Props] {
+  { spec, setup_fn: setup, impls_declared: impls.copy(), props_eq, props_key, }
+}
+
+///|
+/// Erase a typed setup into the registry's `ErasedSetupFn`, unpacking
+/// props @Ui.Dyns through `props_key` on both entry routes.
+fn[Props] erase_setup(
+  setup : SetupFn[Props],
+  props_key : @Ui.SlotKey[Props],
+) -> ErasedSetupFn {
+  fn(env, props_of_dyn) {
+    let props_of = fn() -> Props {
+      match props_key.unpack(props_of_dyn()) {
+        Some(p) => p
+        None =>
+          abort("UiKitAuthoring: props unpack failed (props_key mismatch)")
+      }
+    }
+    let render = setup(env, props_of)
+    fn(h, env2, props_dyn) {
+      match props_key.unpack(props_dyn) {
+        Some(p) => render(h, env2, p)
+        None =>
+          abort("UiKitAuthoring: props unpack failed (props_key mismatch)")
+      }
+    }
+  }
+}
+
+///|
+/// Derive the agent instance id from the host's instance path (`h.id("")`),
+/// dropping the trailing `-` separator and the `|Realization` mount-key
+/// segment so the id is stable across binding switches (§4 duty 4).
+fn derive_agent_id(h : @Ui.ViewCtx[@Ui.Dyn]) -> String {
+  let raw = h.id("")
+  let chars = raw.to_array()
+  let mut end = chars.length()
+  if end > 0 && chars[end - 1] == '-' {
+    end -= 1
+  }
+  let mut pipe = -1
+  for i in 0..<end {
+    if chars[i] == '|' {
+      pipe = i
+    }
+  }
+  let mut close = -1
+  if pipe >= 0 {
+    for j in (pipe + 1)..<end {
+      if chars[j] == ']' {
+        close = j
+        break
+      }
+    }
+  }
+  let sb = StringBuilder()
+  for i in 0..<end {
+    let drop = pipe >= 0 && close > pipe && i >= pipe && i < close
+    if !drop {
+      sb.write_char(chars[i])
+    }
+  }
+  sb.to_string()
+}
+
+///|
+/// Create the one static host component for a def. Called once per
+/// `ComponentRegistry::add`; every instance of the component mounts this
+/// same host value.
+fn[Props] make_host(
+  spec : @spec.ComponentSpec,
+  impls : ImplSet,
+  props_key : @Ui.SlotKey[Props],
+  props_eq : (Props, Props) -> Bool,
+) -> @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv] {
+  let erased_eq = fn(a : @Ui.Dyn, b : @Ui.Dyn) -> Bool {
+    match (props_key.unpack(a), props_key.unpack(b)) {
+      (Some(x), Some(y)) => props_eq(x, y)
+      _ => false
+    }
+  }
+  let host_spec = spec
+  let host_impls = impls
+  @Ui.UiEmitComp::make(
+    spec.js_name,
+    init=fn(ctx) {
+      let hp = match host_props_key.unpack(ctx.props()) {
+        Some(v) => v
+        None => abort("UiKitAuthoring: HostProps unpack failed in host init")
+      }
+      let env = hp.env
+      let realization = env.binding_of(host_spec.js_name)
+      let setup_erased = match host_impls.get(realization) {
+        Some(s) => s
+        None =>
+          abort(
+            "UiKitAuthoring: no " +
+            realization.name() +
+            " impl for " +
+            host_spec.js_name +
+            " (validate the KitEnv binding at construction)",
+          )
+      }
+      let latest_props : Ref[@Ui.Dyn] = Ref(hp.props_dyn)
+      let props_sig_cell : Ref[@Reactive.Signal[@Ui.Dyn]?] = Ref(None)
+      let rev_sig_cell : Ref[@Reactive.Signal[Int32]?] = Ref(None)
+      let graph = @Reactive.Graph::default_graph()
+      let (owner, render_fn) = graph.root(fn() {
+        props_sig_cell.val = Some(
+          graph.signal_with(hp.props_dyn, same=erased_eq),
+        )
+        rev_sig_cell.val = Some(graph.signal(0))
+        setup_erased(env, fn() { latest_props.val })
+      })
+      let model : HostModel = {
+        tick: 0,
+        props_sig: props_sig_cell.val.unwrap(),
+        render_fn,
+        owner,
+        latest_h: Ref(None),
+        latest_props,
+        rev_sig: rev_sig_cell.val.unwrap(),
+        agent_id: Ref(""),
+        agent_registered: Ref(false),
+      }
+      ctx.set(model)
+    },
+    update=fn(ctx, msg) {
+      match msg {
+        Tick => {
+          let m = ctx.model()
+          ctx.set({ ..m, tick: m.tick + 1, })
+        }
+        Forward(d) => ctx.emit(d)
+      }
+    },
+    subscriptions=fn(model, props_dyn) {
+      let env = match host_props_key.unpack(props_dyn) {
+        Some(hp) => hp.env
+        None =>
+          abort("UiKitAuthoring: HostProps unpack failed in subscriptions")
+      }
+      [
+        @Ui.SubItem::make_sync("kit-host-effect", fn(emit) {
+          let effect_owner = @Reactive.create_effect(fn() {
+            ignore(model.props_sig.get())
+            ignore(model.rev_sig.get())
+            match model.latest_h.val {
+              Some(h) => {
+                let _tracked = (model.render_fn)(h, env, model.latest_props.val)
+                let _ = _tracked
+                @Reactive.Graph::default_graph().unowned(fn() {
+                  emit(HostMsg::Tick)
+                })
+              }
+              None => ()
+            }
+          })
+          fn() {
+            effect_owner.dispose()
+            if model.agent_registered.val {
+              env.agents.unregister(model.agent_id.val)
+              model.agent_registered.val = false
+            }
+            model.owner.dispose()
+          }
+        }),
+      ]
+    },
+    view=fn(h, model) {
+      let first_view = model.latest_h.val is None
+      model.latest_h.val = Some(h)
+      let hp = match host_props_key.unpack(h.props()) {
+        Some(v) => v
+        None => abort("UiKitAuthoring: HostProps unpack failed in view")
+      }
+      model.latest_props.val = hp.props_dyn
+      ignore(model.props_sig.set(hp.props_dyn))
+      if first_view {
+        let agent_id = derive_agent_id(h)
+        model.agent_id.val = agent_id
+        model.agent_registered.val = true
+        let snapshot_spec = host_spec
+        hp.env.agents.register(
+          agent_id,
+          @spec.AgentTarget::new(
+            snapshot=fn() {
+              {
+                id: agent_id,
+                component: snapshot_spec.js_name,
+                role: snapshot_spec.meta.role,
+                label: "",
+                disabled: false,
+                state: Map([]),
+                actions: snapshot_spec.actions.copy(),
+              }
+            },
+            invoke=fn(action, _, _) {
+              @spec.AgentActionResult::InvalidAction(
+                "UiKitAuthoring P1 host does not wire agent actions yet: " +
+                action,
+              )
+            },
+          ),
+        )
+        ignore(model.rev_sig.set(1))
+      }
+      let node = (model.render_fn)(h, hp.env, hp.props_dyn)
+      node.map(fn(s : Silent) -> HostMsg {
+        match s.fwd {
+          Some(d) => Forward(d)
+          None => Tick
+        }
+      })
+    },
+  )
+}
+
+///|
+/// Instance-level component registry (§5.1): an explicit value created by
+/// the application and carried inside `KitEnv` — never a global.
+pub struct ComponentRegistry {
+  priv entries : Map[String, RegistryEntry]
+  priv order : Array[String]
+}
+
+///|
+/// An empty registry.
+pub fn ComponentRegistry::new() -> ComponentRegistry {
+  { entries: Map([]), order: [], }
+}
+
+///|
+/// Register `def`: validates (non-empty unique bare name, declared impls,
+/// slot part keys declared) and creates the component's one static host.
+/// The given setup is registered as the `Styled` impl when `Styled` is
+/// among the declared impls (P1); a declared-but-unavailable realization
+/// (e.g. `System`) fails later at `KitEnv` binding validation, as spec'd.
+pub fn[Props] ComponentRegistry::add(
+  self : ComponentRegistry,
+  def : ComponentDef[Props],
+) -> Result[Unit, RegisterError] {
+  let name = def.spec.js_name
+  if name.is_empty() {
+    return Err(InvalidName(name))
+  }
+  if self.entries.contains(name) {
+    return Err(DuplicateName(name))
+  }
+  if def.impls_declared.is_empty() {
+    return Err(NoImplsDeclared(name))
+  }
+  for slot in def.spec.slots {
+    if slot.part_key.is_empty() {
+      return Err(UnknownPartKey(slot.name))
+    }
+  }
+  let impls = ImplSet::make(
+    if def.impls_declared.contains(Styled) {
+      Some(erase_setup(def.setup_fn, def.props_key))
+    } else {
+      None
+    },
+    None,
+  )
+  let host = make_host(def.spec, impls, def.props_key, def.props_eq)
+  self.entries[name] = { spec: def.spec, host, impls, }
+  self.order.push(name)
+  Ok(())
+}
+
+///|
+/// Look up a registered entry by bare component name.
+pub fn ComponentRegistry::get(
+  self : ComponentRegistry,
+  name : String,
+) -> RegistryEntry? {
+  self.entries.get(name)
+}
+
+///|
+/// Whether a component with this bare name is registered.
+pub fn ComponentRegistry::contains(
+  self : ComponentRegistry,
+  name : String,
+) -> Bool {
+  self.entries.contains(name)
+}
+
+///|
+/// All entries, in registration order.
+pub fn ComponentRegistry::entries(
+  self : ComponentRegistry,
+) -> Array[RegistryEntry] {
+  let out : Array[RegistryEntry] = []
+  for name in self.order {
+    match self.entries.get(name) {
+      Some(e) => out.push(e)
+      None => ()
+    }
+  }
+  out
+}
+
+///|
+/// All registered specs, in registration order.
+pub fn ComponentRegistry::specs(
+  self : ComponentRegistry,
+) -> Array[@spec.ComponentSpec] {
+  self.entries().map(fn(e) { e.spec })
+}
+
+///|
+/// Registered bare component names, in registration order.
+pub fn ComponentRegistry::names(self : ComponentRegistry) -> Array[String] {
+  self.order.copy()
+}
+
+///|
+/// Visible diagnostic node for a mount that cannot proceed (missing
+/// `KitEnv` provider, or a binding with no declared impl). This is the
+/// only rendering-time fallback branch in the spec (§3.8).
+fn[PProps, Msg, R] diagnostic_node(
+  h : @Ui.ViewCtx[PProps],
+  message : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let _ = h
+  let b : @Ui.ViewBuilder[Msg, R] = slot_el(
+    "ui:label",
+    "kit-diagnostic",
+    "",
+    role="alert",
+  ).attr("data-kit-diagnostic", "true")
+  b.text_child(message)
+}
+
+///|
+/// Thin mount function (§4): reads the `KitEnv` from `h`, selects the
+/// realization by binding policy, and mounts the entry's static host via
+/// `child_on(...).relax()` so any application `Msg`/`R` works. The mount
+/// key carries the realization (`"<key>|<Realization>"`); switching the
+/// binding therefore remounts (instance state is lost — spec §3.5).
+/// Without a content slot, emitted host events are dropped
+/// (`on_emit` defaults to `fn(_) { None }`); content components pass
+/// `content_on_emit(key)` for the same per-call key used to pack content.
+/// This relies on the parallel `opraying/ui` reconciliation fix that
+/// refreshes `on_emit` on update (latest wins) — see `pack_content`.
+pub fn[PProps, Props, Msg, R] mount_component(
+  h : @Ui.ViewCtx[PProps],
+  entry : RegistryEntry,
+  props_key : @Ui.SlotKey[Props],
+  props : Props,
+  key? : String,
+  on_emit? : (@Ui.Dyn) -> Msg?,
+) -> @Ui.ViewNode[Msg, R] {
+  match h.read_shared(kit_env_slot) {
+    Some(env_ref) =>
+      match env_ref.env() {
+        Some(env) => {
+          let name = entry.spec.js_name
+          let realization = env.binding_of(name)
+          if !entry.impls.has(realization) {
+            diagnostic_node(
+              h,
+              "UiKitAuthoring: no " + realization.name() + " impl for " + name,
+            )
+          } else {
+            let mount_key = key.unwrap_or("") + "|" + realization.name()
+            let emit_fn = on_emit.unwrap_or(fn(_) { None })
+            h
+            .child_on(
+              entry.host,
+              host_props_key.pack({ env, props_dyn: props_key.pack(props), }),
+              on_emit=emit_fn,
+              key=mount_key,
+            )
+            .relax()
+          }
+        }
+        None =>
+          diagnostic_node(
+            h,
+            "UiKitAuthoring: KitEnv provider present but empty; " +
+            entry.spec.js_name +
+            " cannot render",
+          )
+      }
+    None =>
+      diagnostic_node(
+        h,
+        "UiKitAuthoring: no KitEnv provided (bind kit_env_share at the " +
+        "application root); " +
+        entry.spec.js_name +
+        " cannot render",
+      )
+  }
+}
