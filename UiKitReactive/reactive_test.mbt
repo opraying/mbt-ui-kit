@@ -21,57 +21,31 @@ test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
     tab,
     id="rx-tabs",
   )
-  let card_node : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.card(
+  let card_node : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.card(
+    [btn, sw, tb],
     title="Summary",
-    subtitle="Live kit card",
-    children=[btn, sw, tb],
-    id="rx-card",
+    detail="Live kit card",
+    testid="rx-card",
   )
   match card_node.to_vnode() {
     Element(tag~, ..) => assert_eq(tag, "ui:vstack")
     _ => abort("expected Element VNode for card")
   }
 
-  let cols = @UiKitBehaviors.TableColumns::new([
-    @UiKitBehaviors.ColumnSpec::new("name", "Name"),
+  let combo_state = @UiKitBehaviors.ComboboxState::new([
+    @UiKitBehaviors.SelectOption::new("alpha", "Alpha"),
   ])
-  let table_state = @UiKitBehaviors.TableSelectionState::new(
-    mode=@UiKitBehaviors.Row,
-  )
-  let dt : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.data_table(
-    cols,
-    fn() {
-      [
-        @UiKitReactive.DataTableRow::new("r1", ["Alpha"]),
-        @UiKitReactive.DataTableRow::new("r2", ["Beta"]),
-      ]
-    },
-    selection=Some(table_state),
-    id="rx-dt",
-  )
-  let cmd_state = @UiKitBehaviors.CommandPaletteState::new([
-    @UiKitBehaviors.CommandItem::new("open", "Open File", group="File"),
-  ])
-  let cmd_open = @Reactive.Signal::new(true)
-  let cp : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.command_palette(
-    cmd_state,
-    cmd_open,
-    id="rx-cmd",
+  let tf : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.token_field(
+    combo_state,
+    id="rx-tf",
   )
   let grid_view : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.lazy_grid(
     fn() { ["0", "1", "2", "3"] },
     render=fn(item, _idx) { @UiKitReactive.comp_text(item) },
     id="rx-grid",
   )
-  let tg : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.toggle_group(
-    [
-      @UiKitReactive.ToggleItem::new("a", "A"),
-      @UiKitReactive.ToggleItem::new("b", "B"),
-    ],
-    sel,
-    id="rx-tg",
-  )
-  for n in [dt, cp, grid_view, tg] {
+  let _ = sel
+  for n in [tf, grid_view] {
     let _ = n.to_vnode()
   }
 }
@@ -99,19 +73,19 @@ fn collect_classes_rec(vnode : @Ui.VNode[Unit], out : Array[String]) -> Unit {
 ///|
 test "UiKitReactive avatar, progress_bar, and checkbox emit semantic tokens without legacy aliases" {
   let chk = @UiKitReactive.owned_signal(true)
-  let av : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.avatar("MK", id="av")
+  let av : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.avatar("MK", testid="av")
   let pb : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.progress_bar(
     fn() { 60.0 },
     label="Build",
     id="pb",
   )
-  let cb : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.checkbox(
+  let sw : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.switch_control(
     "Enable",
     chk,
     id="cb",
   )
   let classes : Array[String] = []
-  for node in [av, pb, cb] {
+  for node in [av, pb, sw] {
     collect_classes_rec(node.to_vnode(), classes)
   }
   let joined = classes.join(" ")
@@ -148,13 +122,9 @@ fn collect_rendered_attrs_rec(
 ///|
 test "UiKitReactive converged controls delegate to @UiKit with data-slot and lift/press tokens" {
   let clicked = Ref(0)
-  let chk = @UiKitReactive.owned_signal(true)
   let sw = @UiKitReactive.owned_signal(false)
   let tab = @UiKitReactive.owned_signal(0)
   let acc = @UiKitReactive.owned_signal(false)
-  let rg = @UiKitReactive.owned_signal("a")
-  let tg = @UiKitReactive.owned_signal(["a"])
-  let pg = @UiKitReactive.owned_signal(1)
 
   let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.button(
     "Click",
@@ -178,14 +148,14 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
           on_press_cb=fn() { clicked.val += 1 },
           testid="conv-btn",
         ),
-        @UiKitReactive.card(title="Card", children=[], id="conv-card"),
-        @UiKitReactive.callout("Heads up", "Body", id="conv-callout"),
+        @UiKit.card([], title="Card", testid="conv-card"),
+        @UiKit.callout([], title="Heads up", testid="conv-callout"),
         @UiKitReactive.divider(id="conv-div"),
         @UiKitReactive.breadcrumb_bar(
           [("Home", fn() { () }), ("Sub", fn() { () })],
           id="conv-bc",
         ),
-        @UiKitReactive.checkbox("Chk", chk, id="conv-chk"),
+        @UiKit.checkbox(checked=true, label="Chk", testid="conv-chk"),
         @UiKitReactive.switch_control("Sw", sw, id="conv-sw"),
         @UiKitReactive.tabs_bar(
           [("one", "One"), ("two", "Two")],
@@ -198,13 +168,13 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
           fn() { @UiKitReactive.comp_text("Body") },
           id="conv-acc",
         ),
-        @UiKitReactive.radio_group([("a", "A"), ("b", "B")], rg, id="conv-rg"),
-        @UiKitReactive.toggle_group(
-          [@UiKitReactive.ToggleItem::new("a", "A")],
-          tg,
-          id="conv-tg",
+        @UiKit.radio_group(
+          [("a", "A"), ("b", "B")],
+          value="a",
+          testid="conv-rg",
         ),
-        @UiKitReactive.pagination(pg, 5, id="conv-pg"),
+        @UiKit.toggle_group([("a", "A")], active="a", testid="conv-tg"),
+        @UiKit.pagination(page=1, total_pages=5, testid="conv-pg"),
       ])
     },
   )
@@ -263,16 +233,9 @@ fn count_empty_labels_rec(node : @Ui.RenderedNode) -> Int32 {
 
 ///|
 test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero empty labels" {
-  let pop_open = @UiKitReactive.owned_signal(true)
-  let tip_open = @UiKitReactive.owned_signal(true)
   let toast_open = @UiKitReactive.owned_signal(true)
   let sel_open = @UiKitReactive.owned_signal(true)
   let sel_val = @UiKitReactive.owned_signal("a")
-  let tree_sel = @UiKitReactive.owned_signal(Some("root"))
-  let cols = @UiKitBehaviors.TableColumns::new([
-    @UiKitBehaviors.ColumnSpec::new("name", "Name"),
-    @UiKitBehaviors.ColumnSpec::new("role", "Role"),
-  ])
 
   let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
     "batch2-test",
@@ -280,18 +243,12 @@ test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero 
     update=fn(ctx, _ : Unit) { ctx.set(()) },
     view=fn(_, _) {
       @UiKitReactive.comp_col(children=[
-        @UiKitReactive.popover(
-          pop_open,
-          trigger=@UiKitReactive.comp_text("Trig"),
-          content=fn() { @UiKitReactive.comp_text("Pop") },
-          id="b2-pop",
+        @UiKit.popover(
+          [@UiKitReactive.comp_text("Pop")],
+          open=true,
+          testid="b2-pop",
         ),
-        @UiKitReactive.tooltip(
-          "Hint",
-          trigger=@UiKitReactive.comp_text("TipTrig"),
-          open=Some(tip_open),
-          id="b2-tip",
-        ),
+        @UiKit.tooltip("Hint", open=true, testid="b2-tip"),
         @UiKitReactive.toast_banner(
           toast_open,
           message=fn() { "Saved" },
@@ -306,26 +263,24 @@ test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero 
           open=Some(sel_open),
           id="b2-sel",
         ),
-        @UiKitReactive.tree_view(
-          fn() {
-            [
-              @UiKitBehaviors.TreeItem::new("root", "Root", "root", children=[
-                @UiKitBehaviors.TreeItem::new("leaf", "Leaf", "leaf"),
-              ]),
-            ]
-          },
-          tree_sel,
-          id="b2-tree",
+        @UiKit.tree_view(
+          [
+            {
+              id: "root",
+              label: "Root",
+              depth: 0,
+              has_children: true,
+              expanded: false,
+            },
+          ],
+          selected_id="root",
         ),
-        @UiKitReactive.data_table(
-          cols,
-          fn() {
-            [
-              @UiKitReactive.DataTableRow::new("r1", ["Ada", "Engineer"]),
-              @UiKitReactive.DataTableRow::new("r2", ["Grace", "Architect"]),
-            ]
-          },
-          id="b2-table",
+        @UiKit.data_table(
+          [{ id: "name", label: "Name", }, { id: "role", label: "Role", }],
+          [
+            { id: "r1", cells: ["Ada", "Engineer"], },
+            { id: "r2", cells: ["Grace", "Architect"], },
+          ],
         ),
       ])
     },
@@ -355,33 +310,37 @@ test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero 
 
 ///|
 test "UiKitReactive Batch 3 combobox, command_palette, and empty_state delegate to @UiKit with zero empty labels" {
-  let combo_state = @UiKitBehaviors.ComboboxState::new(
-    [
-      @UiKitBehaviors.SelectOption::new("alpha", "Alpha"),
-      @UiKitBehaviors.SelectOption::new("beta", "Beta"),
-    ],
-    selected=["alpha"],
-  )
-  combo_state.set_open(true)
-  let cmd_state = @UiKitBehaviors.CommandPaletteState::new([
-    @UiKitBehaviors.CommandItem::new(
-      "new-file",
-      "New File",
-      group="File",
-      subtitle="Create a new MoonBit source file",
-      shortcut="⌘N",
-    ),
-    @UiKitBehaviors.CommandItem::new("open-file", "Open File", group="File"),
-  ])
-  let cmd_open = @Reactive.Signal::new(true)
   let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
     "batch3-test",
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _ : Unit) { ctx.set(()) },
     view=fn(_, _) {
       @UiKitReactive.comp_col(children=[
-        @UiKitReactive.combobox(combo_state, id="b3-combo"),
-        @UiKitReactive.command_palette(cmd_state, cmd_open, id="b3-cmd"),
+        @UiKit.combobox(
+          [("alpha", "Alpha"), ("beta", "Beta")],
+          selected="alpha",
+          open=true,
+        ),
+        @UiKit.select_panel(
+          [("alpha", "Alpha"), ("beta", "Beta")],
+          selected_values=["alpha"],
+          show_check=true,
+        ),
+        @UiKit.menu(
+          [
+            @UiKit.MenuItemSpec::new("new-file", "New File", shortcut="⌘N"),
+            @UiKit.MenuItemSpec::new("open-file", "Open File"),
+          ],
+          open=true,
+          subtitles=Map([("new-file", "Create a new MoonBit source file")]),
+        ),
+        @UiKit.command_palette(
+          [
+            @UiKit.MenuItemSpec::new("new-file", "New File", shortcut="⌘N"),
+            @UiKit.MenuItemSpec::new("open-file", "Open File"),
+          ],
+          open=true,
+        ),
         @UiKit.empty_state(
           title="Nothing here",
           detail="Add items to continue",

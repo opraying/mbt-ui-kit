@@ -4,6 +4,11 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed / Phase B (0.7.24 — zero UiKitReactive duplicates)
+- Promote 13 stateful/slot components (`Card`, `AspectRatioBox`, `Popover`, `Tooltip`, `Checkbox`, `RadioGroup`, `TextArea`, `ToggleGroup`, `Pagination`, `Combobox`, `CommandPalette`, `DataTable`, `TreeView`) to typed `UiKitAuthoring` registry entries (`cache_view=true` on the pure-data entries; `cache_view=false` on content-slot and closure-backed entries).
+- Enrich pure-display `UiKitComponents` bag entries `Callout` (`body~`) and `Avatar` (`size_px?`, `bg?`), sink shared types (`Tone`, `ToggleItem`, `DataTableRow`, `TreeViewRow`, `tone_part_key`) to `UiKitBehaviors`, and add generic `tree_view_items` wrapper in `UiKitComponents`.
+- Delete all 16 remaining `UiKitReactive` duplicate functions (`badge`, `avatar`, `callout`, `card`, `aspect_ratio_box`, `checkbox`, `radio_group`, `text_area`, `toggle_group`, `pagination`, `popover`, `tooltip`, `combobox`, `command_palette`, `data_table`, `tree_view`), shrinking `scripts/single-definition/legacy-duplicates.txt` from `85` to `69` (`0` remaining `UiKitReactive` duplicates).
+
 ### Changed / Perf (0.7.23)
 - Eliminate 3× render amplification and mount double-flush in `UiKitAuthoring/host.mbt` (`in_view_sync` + `effect_node` single-render handoff and early `cached_view` short-circuit: 50 instances drop from 150 to 50 mount renders and 3 to 1 changed-props render).
 - Expose opt-in `cache_view~ : Bool = false` on `define_component` / `define_component_with_key` and enable `cache_view=true` across the 17 pure-data typed entries (`Button`, `Switch`, `SegmentedControl`, `StepperControl`, `NumberInput`, `SecureField`, `OtpInput`, `CalendarGrid`, `DatePicker`, `TimeField`, `ColorPicker`, `EmojiPicker`, `AlertDialog`, `TerminalView`, `MenuBar`, `ObjectInspector`, `NumberRoller`).

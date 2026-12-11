@@ -493,15 +493,20 @@ fn[Msg, R] render_markdown_block_view(
         ],
       )
     Callout(callout=callout_kind, spans~, ..) => {
-      let tone : @UiKitReactive.Tone = match callout_kind {
-        Note => Info
-        Tip => Success
-        Important | Warning => Warning
-        Caution => Danger
+      let tone = match callout_kind {
+        Note => "info"
+        Tip => "success"
+        Important | Warning => "warning"
+        Caution => "danger"
       }
-      @UiKitReactive.callout(
-        @markdown.callout_kind_name(callout_kind),
-        spans_plain_text(spans, cjk_spacing),
+      @UiKit.callout(
+        [
+          @UiKitReactive.comp_text(
+            spans_plain_text(spans, cjk_spacing),
+            class=@skin.part_class(@skin.default_design(), "callout.detail"),
+          ),
+        ],
+        title=@markdown.callout_kind_name(callout_kind),
         tone~,
       )
     }

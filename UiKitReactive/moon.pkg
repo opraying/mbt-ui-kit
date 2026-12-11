@@ -13,7 +13,6 @@ import {
 
 import {
   "opraying/ui/Ui",
-  "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKit",
   "opraying/ui-kit/UiKitReactive",
   "opraying/ui-kit/UiKitSkinCore",

@@ -18,23 +18,11 @@ pub fn all_emoji_categories() -> Array[@UiKitBehaviors.EmojiCategory]
 
 pub fn append_terminal_line(Array[@UiKitBehaviors.TerminalLine], @UiKitBehaviors.TerminalLine, max_lines? : Int32) -> Array[@UiKitBehaviors.TerminalLine]
 
-pub fn[Msg, R] aspect_ratio_box(ratio? : @UiKitBehaviors.AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] avatar(String, size? : Double, bg? : UInt32?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] badge(String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn bg_class(UInt32?) -> String
 
 pub fn[Msg, R] breadcrumb_bar(Array[(String, () -> Unit)], id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] callout(String, String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] card(title? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
-
-pub fn[Msg, R] checkbox(String, @Reactive.Signal[Bool], on_change? : ((Bool) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn clamp_number(Double, min? : Double?, max? : Double?) -> Double
 
@@ -43,10 +31,6 @@ pub fn code_tone_color(@UiKitBehaviors.CodeTone, @UiKitSkinCore.SemanticPalette)
 pub fn collapsing_header_height(Double, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double) -> Double
 
 pub fn collapsing_header_progress(Double, collapse_range? : Double) -> Double
-
-pub fn[Msg, R] combobox(@UiKitBehaviors.ComboboxState, placeholder? : String, palette? : @UiKitSkinCore.SemanticPalette?, on_select? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] command_palette(@UiKitBehaviors.CommandPaletteState, @Reactive.Signal[Bool], on_execute? : ((@UiKitBehaviors.CommandItem) -> Unit)?, palette? : @UiKitSkinCore.SemanticPalette?, placeholder? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] comp_box(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
@@ -73,8 +57,6 @@ pub fn[Msg, R] comp_with_identity(@Ui.ViewBuilder[Msg, R], String, String?, Stri
 pub fn compute_submenu_flip(@UiKitBehaviors.OverlayRect, submenu_w~ : Double, submenu_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, preferred? : @UiKitBehaviors.OverlaySide, offset? : Double, margin? : Double) -> SubmenuFlipResult
 
 pub fn[Msg, R] context_menu(@Reactive.Signal[Bool], anchor_rect~ : () -> @UiKitBehaviors.OverlayRect?, items~ : Array[@UiKitBehaviors.MenuEntry], target~ : @Ui.ViewNode[Msg, R], palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] data_table(@UiKitBehaviors.TableColumns, () -> Array[DataTableRow], selection? : @UiKitBehaviors.TableSelectionState?, row_height? : Double, viewport_height? : Double, palette? : @UiKitSkinCore.SemanticPalette?, on_sort? : ((String?, @UiKitBehaviors.SortDir?) -> Unit)?, on_row_click? : ((Int32, DataTableRow) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn default_emoji_catalog() -> Array[@UiKitBehaviors.EmojiItem]
 
@@ -118,8 +100,6 @@ pub fn[T : Eq] owned_signal(T) -> @Reactive.Signal[T]
 
 pub fn[T] owned_signal_with(T, same~ : (T, T) -> Bool) -> @Reactive.Signal[T]
 
-pub fn[Msg, R] pagination(@Reactive.Signal[Int32], Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((Int32) -> Unit)?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn pagination_tokens(Int32, Int32, visible_pages? : Int32) -> Array[PaginationToken]
 
 pub fn parse_ansi_terminal_line(String, default_tone? : @UiKitBehaviors.TerminalTone) -> @UiKitBehaviors.TerminalLine
@@ -130,15 +110,11 @@ pub fn part_class(String, extra? : String, design? : @TailwindTokens.DesignSyste
 
 pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
 
-pub fn[Msg, R] popover(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], content~ : () -> @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, match_anchor_width? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] progress_bar(() -> Double, max? : Double, label? : String, tone? : Tone, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] progress_bar(() -> Double, max? : Double, label? : String, tone? : @UiKitBehaviors.Tone, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] progress_ring(() -> Double, max? : Double, size? : Int32, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
-
-pub fn[Msg, R] radio_group(Array[(String, String)], @Reactive.Signal[String], direction? : String, on_change? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] reactive_dyn(() -> @Ui.ViewNode[Msg, R], key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -162,23 +138,15 @@ pub fn[Msg, R] switch_control(String, @Reactive.Signal[Bool], on_change? : ((Boo
 
 pub fn[Msg, R] tabs_bar(Array[(String, String)], @Reactive.Signal[Int32], id? : String, on_change? : ((Int32) -> Unit)?) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] text_area(@Reactive.Signal[String], label? : String, placeholder? : String, rows? : Int32, max_length? : Int32?, error_text? : () -> String?, palette? : @UiKitSkinCore.SemanticPalette?, on_input? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn text_color_class(UInt32?) -> String
 
-pub fn[Msg, R] toast_banner(@Reactive.Signal[Bool], message~ : () -> String, tone? : Tone, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] toggle_group(Array[ToggleItem], @Reactive.Signal[Array[String]], multiple? : Bool, disabled? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((Array[String]) -> Unit)?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toast_banner(@Reactive.Signal[Bool], message~ : () -> String, tone? : @UiKitBehaviors.Tone, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] token_field(@UiKitBehaviors.ComboboxState, placeholder? : String, palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((Array[String]) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn tone_part_key(Tone) -> String
+pub fn tone_part_key(@UiKitBehaviors.Tone) -> String
 
-pub fn tone_surface_class(Tone) -> String
-
-pub fn[Msg, R] tooltip(String, trigger~ : @Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool]?, group? : @UiKitBehaviors.TooltipGroup?, placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[T, Msg, R] tree_view(() -> Array[@UiKitBehaviors.TreeItem[T]], @Reactive.Signal[String?], expanded_ids? : @Reactive.Signal[Array[String]]?, query? : () -> String, palette? : @UiKitSkinCore.SemanticPalette?, on_select? : ((@UiKitBehaviors.TreeFlatRow[T]) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn tone_surface_class(@UiKitBehaviors.Tone) -> String
 
 pub fn value_kind_tone(@UiKitBehaviors.ValueKind) -> @UiKitBehaviors.CodeTone
 
@@ -200,12 +168,6 @@ pub(all) enum ButtonVariant {
   Ghost
   Destructive
 }
-
-pub(all) struct DataTableRow {
-  id : String
-  cells : Array[String]
-}
-pub fn DataTableRow::new(String, Array[String]) -> Self
 
 pub(all) struct LazyGridConfig {
   columns : Int32
@@ -330,23 +292,6 @@ pub(all) struct SubmenuFlipResult {
   growth_origin_x : Double
 }
 
-#derive(Eq, @debug.Debug)
-pub(all) struct ToggleItem {
-  id : String
-  label : String
-  disabled : Bool
-}
-pub fn ToggleItem::new(String, String, disabled? : Bool) -> Self
-
-#derive(Eq)
-pub(all) enum Tone {
-  Neutral
-  Info
-  Success
-  Warning
-  Danger
-}
-
 // Type aliases
 pub using @UiKitBehaviors {type OverlayRect as AnchorRect}
 
@@ -355,6 +300,8 @@ pub using @UiKitBehaviors {type AspectRatio}
 pub using @UiKitBehaviors {type AvatarItem}
 
 pub using @UiKitBehaviors {type CodeTone}
+
+pub using @UiKitBehaviors {type DataTableRow}
 
 pub using @UiKitBehaviors {type EmojiCategory}
 
@@ -381,5 +328,9 @@ pub using @UiKitBehaviors {type ShortcutEntry}
 pub using @UiKitBehaviors {type TerminalLine}
 
 pub using @UiKitBehaviors {type TerminalTone}
+
+pub using @UiKitBehaviors {type ToggleItem}
+
+pub using @UiKitBehaviors {type Tone}
 
 // Traits

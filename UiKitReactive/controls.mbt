@@ -3,34 +3,6 @@
 /// checkbox, switch, slider, tabs, accordion, form-bound inputs, and radio group.
 
 ///|
-pub fn[Msg, R] checkbox(
-  label : String,
-  checked : @Reactive.Signal[Bool],
-  on_change~ : ((Bool) -> Unit)? = None,
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  reactive_dyn(key="cb-" + id, fn() {
-    let cur = checked.get()
-    let tid = if id.is_empty() { None } else { Some(id) }
-    @UiKit.checkbox(
-      checked=cur,
-      label~,
-      design=@UiKitSkinCore.default_design(),
-      on_toggle_cb=fn() {
-        let next = !checked.peek()
-        ignore(checked.set(next))
-        match on_change {
-          Some(cb) => cb(next)
-          None => ()
-        }
-      },
-      extra_class="py-1 px-1 rounded-(--radius-control) hover:bg-hover self-start",
-      testid?=tid,
-    )
-  })
-}
-
-///|
 pub fn[Msg, R] switch_control(
   label : String,
   on : @Reactive.Signal[Bool],
@@ -180,40 +152,6 @@ pub fn[Msg, R] accordion_item(
       design=@UiKitSkinCore.default_design(),
       on_toggle_cb=fn(_) { ignore(open.set(!open.peek())) },
       extra_class="w-full",
-      testid?=tid,
-    )
-  })
-}
-
-///|
-pub fn[Msg, R] radio_group(
-  options : Array[(String, String)],
-  selected : @Reactive.Signal[String],
-  direction~ : String = "vertical",
-  on_change~ : ((String) -> Unit)? = None,
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let dir_extra = if direction == "horizontal" || direction == "row" {
-    "flex-row flex-wrap"
-  } else {
-    ""
-  }
-  let tid = if id.is_empty() { None } else { Some(id) }
-  let prefix = if id.is_empty() { None } else { Some(id) }
-  reactive_dyn(key="rg-" + id, fn() {
-    @UiKit.radio_group(
-      options[:],
-      value=selected.get(),
-      design=@UiKitSkinCore.default_design(),
-      on_change_cb=fn(val) {
-        ignore(selected.set(val))
-        match on_change {
-          Some(cb) => cb(val)
-          None => ()
-        }
-      },
-      item_testid_prefix?=prefix,
-      extra_class=dir_extra,
       testid?=tid,
     )
   })

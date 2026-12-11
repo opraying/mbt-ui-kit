@@ -342,3 +342,80 @@ pub fn number_roller_digit_offset_y(
     0.0
   }
 }
+
+///|
+/// Semantic tone shared across `Badge`, `Callout`, and `Toast`.
+#derive(Eq, Debug)
+pub(all) enum Tone {
+  Neutral
+  Info
+  Success
+  Warning
+  Danger
+}
+
+///|
+pub fn tone_part_key(tone : Tone) -> String {
+  match tone {
+    Neutral => "neutral"
+    Info => "info"
+    Success => "success"
+    Warning => "warning"
+    Danger => "danger"
+  }
+}
+
+///|
+/// Item descriptor for `ToggleGroup`.
+#derive(Eq, Debug)
+pub(all) struct ToggleItem {
+  id : String
+  label : String
+  disabled : Bool
+}
+
+///|
+pub fn ToggleItem::new(
+  id : String,
+  label : String,
+  disabled~ : Bool = false,
+) -> ToggleItem {
+  { id, label, disabled, }
+}
+
+///|
+/// Row descriptor for `DataTable`.
+#derive(Eq, Debug)
+pub(all) struct DataTableRow {
+  id : String
+  cells : Array[String]
+}
+
+///|
+pub fn DataTableRow::new(id : String, cells : Array[String]) -> DataTableRow {
+  { id, cells, }
+}
+
+///|
+/// Flat rendered row descriptor for `TreeView`.
+#derive(Eq, Debug)
+pub(all) struct TreeViewRow {
+  id : String
+  label : String
+  depth : Int32
+  has_children : Bool
+  expanded : Bool
+  disabled : Bool
+}
+
+///|
+pub fn TreeViewRow::new(
+  id : String,
+  label : String,
+  depth~ : Int32 = 0,
+  has_children~ : Bool = false,
+  expanded~ : Bool = false,
+  disabled~ : Bool = false,
+) -> TreeViewRow {
+  { id, label, depth, has_children, expanded, disabled, }
+}

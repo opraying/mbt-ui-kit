@@ -386,6 +386,74 @@ pub fn builtin_registry() -> ComponentRegistry {
     Err(_) =>
       abort("UiKitAuthoring: builtin_registry failed to register NumberRoller")
   }
+  match registry.add(card_def()) {
+    Ok(_) => ()
+    Err(_) => abort("UiKitAuthoring: builtin_registry failed to register Card")
+  }
+  match registry.add(aspect_ratio_box_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort(
+        "UiKitAuthoring: builtin_registry failed to register AspectRatioBox",
+      )
+  }
+  match registry.add(popover_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Popover")
+  }
+  match registry.add(tooltip_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Tooltip")
+  }
+  match registry.add(checkbox_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Checkbox")
+  }
+  match registry.add(radio_group_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register RadioGroup")
+  }
+  match registry.add(text_area_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register TextArea")
+  }
+  match registry.add(toggle_group_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register ToggleGroup")
+  }
+  match registry.add(pagination_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Pagination")
+  }
+  match registry.add(combobox_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register Combobox")
+  }
+  match registry.add(command_palette_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort(
+        "UiKitAuthoring: builtin_registry failed to register CommandPalette",
+      )
+  }
+  match registry.add(data_table_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register DataTable")
+  }
+  match registry.add(tree_view_def()) {
+    Ok(_) => ()
+    Err(_) =>
+      abort("UiKitAuthoring: builtin_registry failed to register TreeView")
+  }
   registry
 }
 

@@ -1,8 +1,10 @@
 // Built-in component catalog as registry entries (`opraying/ui-kit/UiKitComponents`, kernel).
 import {
   "opraying/ui/Ui",
+  "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKitSpec" @spec,
   "opraying/ui-kit/UiKitSkinCore" @skin,
+  "opraying/ui-kit/UiKitBehaviors" @behaviors,
   "opraying/ui-kit/UiKitAuthoring",
   "opraying/ui-kit/UiKit",
   "moonbitlang/core/debug",

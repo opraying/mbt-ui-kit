@@ -18,9 +18,9 @@ pub fn add_all(@UiKitAuthoring.ComponentRegistry, Array[@UiKitAuthoring.Componen
 
 pub fn[PProps, Msg, R] alert_dialog(@Ui.ViewCtx[PProps], open? : @Reactive.Signal[Bool], title? : String, description? : String, confirm_label? : String, cancel_label? : String, destructive? : Bool, close_on_backdrop? : Bool, on_confirm? : (@UiKitSpec.ActionSource) -> Unit, on_cancel? : (@UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] aspect_ratio_box(@Ui.ViewCtx[PProps], ratio? : Double, width? : Double, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] aspect_ratio_box(@Ui.ViewCtx[PProps], ratio? : Double, aspect? : @UiKitBehaviors.AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] avatar(@Ui.ViewCtx[PProps], initials? : String, size? : String, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] avatar(@Ui.ViewCtx[PProps], initials? : String, size? : String, size_px? : Double, bg? : UInt32, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] avatar_group(@Ui.ViewCtx[PProps], items? : Array[(String, String)], max_visible? : Int32, size? : Double, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -32,9 +32,9 @@ pub fn[PProps, Msg, R] button(@Ui.ViewCtx[PProps], String, variant? : String, si
 
 pub fn[PProps, Msg, R] calendar_grid(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] callout(@Ui.ViewCtx[PProps], title? : String, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] callout(@Ui.ViewCtx[PProps], title? : String, body? : String, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] card(@Ui.ViewCtx[PProps], title? : String, detail? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] card(@Ui.ViewCtx[PProps], title? : String, detail? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] carousel(@Ui.ViewCtx[PProps], Array[@Ui.ViewNode[Msg, R]], active_index? : @Reactive.Signal[Int32], looping? : Bool, show_dots? : Bool, on_change? : (Int32, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
@@ -46,7 +46,7 @@ pub fn catalog_registry() -> @UiKitAuthoring.ComponentRegistry
 
 pub fn catalog_spec(String) -> @UiKitSpec.ComponentSpec
 
-pub fn[PProps, Msg, R] checkbox(@Ui.ViewCtx[PProps], checked? : Bool, label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] checkbox(@Ui.ViewCtx[PProps], checked? : Bool, checked_sig? : @Reactive.Signal[Bool], label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] chip(@Ui.ViewCtx[PProps], String, selected? : Bool, on_press? : () -> Unit, on_change? : (Bool) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -56,11 +56,11 @@ pub fn[PProps, Msg, R] collapsing_header(@Ui.ViewCtx[PProps], String, @Reactive.
 
 pub fn[PProps, Msg, R] color_picker(@Ui.ViewCtx[PProps], @Reactive.Signal[UInt32], swatches? : Array[UInt32], on_change? : (UInt32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] combobox(@Ui.ViewCtx[PProps], options? : Array[(String, String)], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] combobox(@Ui.ViewCtx[PProps], state? : @UiKitBehaviors.ComboboxState, options? : Array[(String, String)], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] command_palette(@Ui.ViewCtx[PProps], commands? : @json.Json, open? : Bool, query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] command_palette(@Ui.ViewCtx[PProps], state? : @UiKitBehaviors.CommandPaletteState, open? : Bool, open_sig? : @Reactive.Signal[Bool], commands? : Array[@UiKitBehaviors.CommandItem], query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_execute? : (@UiKitBehaviors.CommandItem) -> Unit, on_dismiss? : () -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] data_table(@Ui.ViewCtx[PProps], columns? : @json.Json, rows? : @json.Json, selected_id? : String, sort_column? : String, sort_dir? : String, on_sort? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] data_table(@Ui.ViewCtx[PProps], columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selection? : @UiKitBehaviors.TableSelectionState, selected_id? : String, sort_column? : String, sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] date_picker(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -104,13 +104,13 @@ pub fn[PProps, Msg, R] object_inspector(@Ui.ViewCtx[PProps], @UiKitBehaviors.Obj
 
 pub fn[PProps, Msg, R] otp_input(@Ui.ViewCtx[PProps], @UiKitBehaviors.OtpState, on_complete? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] pagination(@Ui.ViewCtx[PProps], page? : Int32, total_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] pagination(@Ui.ViewCtx[PProps], page? : Int32, page_sig? : @Reactive.Signal[Int32], total_pages? : Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] progress(@Ui.ViewCtx[PProps], value? : Double, indeterminate? : Bool, label? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, disabled? : Bool, on_change? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, value_sig? : @Reactive.Signal[String], direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] secure_field(@Ui.ViewCtx[PProps], @Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -140,17 +140,21 @@ pub fn[PProps, Msg, R] tabs(@Ui.ViewCtx[PProps], items? : Array[(String, String)
 
 pub fn[PProps, Msg, R] terminal_view(@Ui.ViewCtx[PProps], @Reactive.Signal[Array[@UiKitBehaviors.TerminalLine]], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : (String, @UiKitSpec.ActionSource) -> Unit, on_clear? : (@UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] text_area(@Ui.ViewCtx[PProps], value? : String, placeholder? : String, disabled? : Bool, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] text_area(@Ui.ViewCtx[PProps], value? : String, value_sig? : @Reactive.Signal[String], label? : String, placeholder? : String, rows? : Int32, max_length? : Int32, error_text? : String, disabled? : Bool, on_input? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] time_field(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? : Bool, on_change? : (@UiKitBehaviors.TimeOfDay) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] toast(@Ui.ViewCtx[PProps], title? : String, body? : String, open? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] toggle_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], active? : String, selected_ids? : Array[String], disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] toggle_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], items? : Array[@UiKitBehaviors.ToggleItem], active? : String, selected_ids? : Array[String], selected_sig? : @Reactive.Signal[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] tooltip(@Ui.ViewCtx[PProps], text? : String, open? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn tone_part_key(@UiKitBehaviors.Tone) -> String
 
-pub fn[PProps, Msg, R] tree_view(@Ui.ViewCtx[PProps], rows? : @json.Json, selected_id? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] tooltip(@Ui.ViewCtx[PProps], text? : String, open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] tree_view(@Ui.ViewCtx[PProps], rows? : Array[@UiKitBehaviors.TreeViewRow], selected_id? : String, selected_sig? : @Reactive.Signal[String?], row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, T, Msg, R] tree_view_items(@Ui.ViewCtx[PProps], () -> Array[@UiKitBehaviors.TreeItem[T]], @Reactive.Signal[String?], expanded_ids? : @Reactive.Signal[Array[String]], query? : () -> String, on_select? : (@UiKitBehaviors.TreeFlatRow[T]) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] with_kit_ctx((@Ui.ViewCtx[@Ui.Dyn]) -> @Ui.ViewNode[Msg, R], key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
@@ -159,5 +163,12 @@ pub fn[Msg, R] with_kit_ctx((@Ui.ViewCtx[@Ui.Dyn]) -> @Ui.ViewNode[Msg, R], key?
 // Types and methods
 
 // Type aliases
+pub using @UiKitBehaviors {type DataTableRow}
+
+pub using @UiKitBehaviors {type ToggleItem}
+
+pub using @UiKitBehaviors {type Tone}
+
+pub using @UiKitBehaviors {type TreeViewRow}
 
 // Traits

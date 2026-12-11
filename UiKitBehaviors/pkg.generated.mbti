@@ -224,6 +224,8 @@ pub fn toast_swipe_enabled(String) -> Bool
 
 pub fn toast_swipe_offset(String, Double) -> (Double, Double)
 
+pub fn tone_part_key(Tone) -> String
+
 pub fn toward_submenu(AimRect, AimPoint, AimPoint) -> Bool
 
 pub fn[T] tree_path_to(Array[TreeItem[T]], String) -> Array[String]
@@ -519,6 +521,13 @@ pub fn Countdown::reset(Self, Double) -> Unit
 pub fn Countdown::resume_countdown(Self) -> Unit
 pub fn Countdown::running(Self) -> Bool
 pub fn Countdown::stop(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DataTableRow {
+  id : String
+  cells : Array[String]
+}
+pub fn DataTableRow::new(String, Array[String]) -> Self
 
 #derive(Eq, Hash, @debug.Debug)
 pub(all) struct DateAt {
@@ -1709,6 +1718,23 @@ pub fn ToastQueue::set_paused(Self, String, Bool) -> Unit
 pub fn ToastQueue::tick(Self, Double) -> Array[String]
 pub fn ToastQueue::visible_ids(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug)
+pub(all) struct ToggleItem {
+  id : String
+  label : String
+  disabled : Bool
+}
+pub fn ToggleItem::new(String, String, disabled? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Tone {
+  Neutral
+  Info
+  Success
+  Warning
+  Danger
+}
+
 pub struct TooltipGroup {
   warmup_ms : Double
   cooldown_ms : Double
@@ -1778,6 +1804,17 @@ pub(all) struct TreeMove {
   select_index : Int32
   toggle_id : String?
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TreeViewRow {
+  id : String
+  label : String
+  depth : Int32
+  has_children : Bool
+  expanded : Bool
+  disabled : Bool
+}
+pub fn TreeViewRow::new(String, String, depth? : Int32, has_children? : Bool, expanded? : Bool, disabled? : Bool) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TypeaheadItem {

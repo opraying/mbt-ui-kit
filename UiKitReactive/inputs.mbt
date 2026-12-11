@@ -91,7 +91,7 @@ pub fn[Msg, R] select_dropdown(
 }
 
 ///|
-pub fn[Msg, R] combobox(
+fn[Msg, R] combobox_internal(
   state : @UiKitBehaviors.ComboboxState,
   placeholder~ : String = "Search...",
   palette~ : @UiKitSkinCore.SemanticPalette? = None,
@@ -266,7 +266,7 @@ pub fn[Msg, R] token_field(
       class="w-full p-2 rounded-[8px] border border-border bg-card gap-2",
       children=[
         chips_row,
-        combobox(
+        combobox_internal(
           state,
           placeholder~,
           palette=Some(pal),
@@ -276,89 +276,4 @@ pub fn[Msg, R] token_field(
       ],
     )
   })
-}
-
-///|
-pub fn[Msg, R] text_area(
-  value : @Reactive.Signal[String],
-  label~ : String = "",
-  placeholder~ : String = "",
-  rows~ : Int32 = 4,
-  max_length~ : Int32? = None,
-  error_text~ : () -> String? = fn() { None },
-  palette~ : @UiKitSkinCore.SemanticPalette? = None,
-  on_input~ : ((String) -> Unit)? = None,
-  id~ : String = "kit-textarea",
-) -> @Ui.ViewNode[Msg, R] {
-  let _ = palette
-  let min_h = (rows.max(2) * 20 + 16).to_double()
-  let header_nodes : Array[@Ui.ViewNode[Msg, R]] = []
-  if label != "" {
-    header_nodes.push(
-      comp_text(label, class="text-[12px] font-semibold text-foreground"),
-    )
-  }
-  match max_length {
-    Some(max_len) =>
-      header_nodes.push(
-        comp_dyn_text(
-          fn() { "\{value.get().length()}/\{max_len}" },
-          class="text-[12px] font-mono text-muted-foreground",
-        ),
-      )
-    None => ()
-  }
-  let children : Array[@Ui.ViewNode[Msg, R]] = []
-  if !header_nodes.is_empty() {
-    children.push(
-      comp_row(
-        class="w-full items-center justify-between",
-        children=header_nodes,
-      ),
-    )
-  }
-  let mut raw_inp = comp_with_identity(
-      @Ui.ViewBuilder::make("ui:text_field"),
-      id + "-input",
-      None,
-      None,
-    )
-    .attr("role", "textbox")
-    .prop_str("value", value.peek())
-    .prop_str("class", part_class("field.multi", extra="h-auto"))
-    .prop_bool("multiline", true)
-    .prop_num("min_height", min_h)
-    .dyn_attr("ui_prop:value", fn() { value.get() })
-    .on_ex("input", fn(ev) {
-      let raw = ev.value()
-      let next = match max_length {
-        Some(limit) if raw.length() > limit => raw[:limit].to_owned()
-        _ => raw
-      }
-      ignore(value.set(next))
-      match on_input {
-        Some(cb) => cb(next)
-        None => ()
-      }
-      None
-    })
-  if !placeholder.is_empty() {
-    raw_inp = raw_inp
-      .attr("placeholder", placeholder)
-      .prop_str("placeholder", placeholder)
-  }
-  children.push(raw_inp.to_node())
-  children.push(
-    reactive_show(
-      fn() { error_text() is Some(_) },
-      fn() {
-        comp_dyn_text(
-          fn() { error_text().unwrap_or("") },
-          class=part_class("label.regular.danger.xs"),
-        )
-      },
-      key="ta-err-" + id,
-    ),
-  )
-  comp_col(id~, class=part_class("field.column"), children~)
 }

@@ -72,36 +72,36 @@ fn bag_app(
 }
 
 ///|
-async test "P4c bag entry: Checkbox click and agent toggle share one channel (sync, emit, refresh)" {
+async test "P4c bag entry: Chip click and agent toggle share one channel (sync, emit, refresh)" {
   let env = @UiKitComponents.catalog_env(@skins.default_skin())
   let model : BagAppModel = {
     env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     bag: @spec.PropBag::of([
       ("label", Str("Notify")),
-      ("checked", Bool(false)),
+      ("selected", Bool(false)),
       ("testid", Str("cb")),
     ]),
     log: Ref([]),
   }
-  let root = @UiTesting.mount_test_root(bag_app("Checkbox", model), ())
+  let root = @UiTesting.mount_test_root(bag_app("Chip", model), ())
   root.settle()
   assert_true(root.text().contains("Notify"))
   root.fire(@UiTesting.Locator::test_id("cb"), "click")
   root.settle()
   assert_eq(model.log.val, [
-    "sync:checked=Bool(true)", "emit:change[Bool(true)]", "refresh",
+    "sync:selected=Bool(true)", "emit:press[]", "emit:change[Bool(true)]", "refresh",
   ])
   model.log.val.clear()
   let snap = env.agents.snapshot()[0]
-  assert_eq(snap.component, "Checkbox")
+  assert_eq(snap.component, "Chip")
   assert_eq(snap.state.get("label"), Some(Json::string("Notify")))
   assert_eq(env.agents.act(snap.id, "toggle"), Ok(Json::string("true")))
   assert_eq(model.log.val, [
-    "sync:checked=Bool(true)", "emit:change[Bool(true)]", "refresh",
+    "sync:selected=Bool(true)", "emit:change[Bool(true)]", "refresh",
   ])
   // Owner applies the state; the same instance re-renders with it.
   model.log.val.clear()
-  root.send(BagAppMsg::Set(model.bag.set("checked", Bool(true))))
+  root.send(BagAppMsg::Set(model.bag.set("selected", Bool(true))))
   root.settle()
   assert_eq(env.agents.act(snap.id, "toggle"), Ok(Json::string("false")))
   assert_eq(env.agents.snapshot().map(fn(s) { s.id }), [snap.id])
@@ -226,12 +226,7 @@ fn perf_app(n : Int32) -> @Ui.UiComp[Unit, PerfModel, (Int32, Bool), @Ui.NoEnv] 
       let rows : Array[@Ui.ViewNode[(Int32, Bool), @Ui.NoEnv]] = []
       for i, c in model.checked {
         rows.push(
-          @UiKitComponents.checkbox(
-            h,
-            checked=c,
-            label="Row \{i}",
-            key="row-\{i}",
-          ),
+          @UiKitComponents.chip(h, "Row \{i}", selected=c, key="row-\{i}"),
         )
       }
       h.el("ui:vstack").children(rows)

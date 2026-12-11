@@ -157,9 +157,11 @@ test "registry: builtin Switch registered once, duplicate and missing impl are R
     "Button", "Switch", "Dialog", "SegmentedControl", "StepperControl", "NumberInput",
     "SecureField", "OtpInput", "CalendarGrid", "DatePicker", "TimeField", "ColorPicker",
     "EmojiPicker", "AlertDialog", "TerminalView", "Carousel", "CollapsingHeader",
-    "HoverCard", "MenuBar", "ObjectInspector", "Collapsible", "NumberRoller",
+    "HoverCard", "MenuBar", "ObjectInspector", "Collapsible", "NumberRoller", "Card",
+    "AspectRatioBox", "Popover", "Tooltip", "Checkbox", "RadioGroup", "TextArea",
+    "ToggleGroup", "Pagination", "Combobox", "CommandPalette", "DataTable", "TreeView",
   ])
-  assert_eq(registry.specs().length(), 22)
+  assert_eq(registry.specs().length(), 35)
   assert_true(registry.get("Switch").is_some())
   // Slot part keys resolve against the Default design (spec §3.6).
   let design = @skin.default_skin()
@@ -1559,6 +1561,19 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     ("ObjectInspector", [Styled]),
     ("Collapsible", [Styled]),
     ("NumberRoller", [Styled]),
+    ("Card", [Styled]),
+    ("AspectRatioBox", [Styled]),
+    ("Popover", [Styled]),
+    ("Tooltip", [Styled]),
+    ("Checkbox", [Styled]),
+    ("RadioGroup", [Styled]),
+    ("TextArea", [Styled]),
+    ("ToggleGroup", [Styled]),
+    ("Pagination", [Styled]),
+    ("Combobox", [Styled]),
+    ("CommandPalette", [Styled]),
+    ("DataTable", [Styled]),
+    ("TreeView", [Styled]),
   ]
   for row in expected {
     let (name, impls) = row
@@ -1599,7 +1614,20 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
       .with_override("MenuBar", Styled)
       .with_override("ObjectInspector", Styled)
       .with_override("Collapsible", Styled)
-      .with_override("NumberRoller", Styled),
+      .with_override("NumberRoller", Styled)
+      .with_override("Card", Styled)
+      .with_override("AspectRatioBox", Styled)
+      .with_override("Popover", Styled)
+      .with_override("Tooltip", Styled)
+      .with_override("Checkbox", Styled)
+      .with_override("RadioGroup", Styled)
+      .with_override("TextArea", Styled)
+      .with_override("ToggleGroup", Styled)
+      .with_override("Pagination", Styled)
+      .with_override("Combobox", Styled)
+      .with_override("CommandPalette", Styled)
+      .with_override("DataTable", Styled)
+      .with_override("TreeView", Styled),
   )
   assert_true(ok.validate() is Ok(_))
 }

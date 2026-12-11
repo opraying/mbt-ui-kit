@@ -39,25 +39,7 @@ pub fn part_class(
 }
 
 ///|
-#derive(Eq)
-pub(all) enum Tone {
-  Neutral
-  Info
-  Success
-  Warning
-  Danger
-}
-
-///|
-pub fn tone_part_key(tone : Tone) -> String {
-  match tone {
-    Neutral => "neutral"
-    Info => "info"
-    Success => "success"
-    Warning => "warning"
-    Danger => "danger"
-  }
-}
+pub using @UiKitBehaviors {type Tone, tone_part_key}
 
 ///|
 pub fn tone_surface_class(tone : Tone) -> String {

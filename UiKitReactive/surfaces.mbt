@@ -3,43 +3,6 @@
 /// (`holt/ui/components`) styled via semantic tokens & `DesignSystemSpec`.
 
 ///|
-pub fn[Msg, R] card(
-  title~ : String = "",
-  subtitle~ : String = "",
-  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
-  class~ : String = "",
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let tid = if id.is_empty() { None } else { Some(id) }
-  @UiKit.card(
-    children[:],
-    design=@UiKitSkinCore.default_design(),
-    title~,
-    detail=subtitle,
-    extra_class=class,
-    testid?=tid,
-  )
-}
-
-///|
-pub fn[Msg, R] callout(
-  title : String,
-  body : String,
-  tone~ : Tone = Info,
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let tkey = tone_part_key(tone)
-  let tid = if id.is_empty() { None } else { Some(id) }
-  @UiKit.callout(
-    [comp_text(body, class=part_class("callout.detail"))],
-    title~,
-    tone=tkey,
-    design=@UiKitSkinCore.default_design(),
-    testid?=tid,
-  )
-}
-
-///|
 pub fn[Msg, R] divider(id~ : String = "") -> @Ui.ViewNode[Msg, R] {
   let tid = if id.is_empty() { None } else { Some(id) }
   @UiKit.separator(

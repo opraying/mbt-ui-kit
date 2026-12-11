@@ -20,6 +20,12 @@ pub fn alert_dialog_def() -> ComponentDef[AlertDialogProps]
 
 pub let alert_dialog_props_key : @Ui.SlotKey[AlertDialogProps]
 
+pub fn[PProps, Msg, R] aspect_ratio_box(@Ui.ViewCtx[PProps], ratio? : Double, aspect? : @UiKitBehaviors.AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn aspect_ratio_box_def() -> ComponentDef[AspectRatioBoxProps]
+
+pub let aspect_ratio_box_props_key : @Ui.SlotKey[AspectRatioBoxProps]
+
 pub fn bag_command(String, @UiKitSpec.PropBag, String, String) -> Result[BagOutcome, BagCommandError]
 
 pub fn bag_pairs(@UiKitSpec.PropBag, String) -> Array[(String, String)]
@@ -50,11 +56,23 @@ pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps]
 
 pub let calendar_grid_props_key : @Ui.SlotKey[CalendarGridProps]
 
+pub fn[PProps, Msg, R] card(@Ui.ViewCtx[PProps], title? : String, detail? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn card_def() -> ComponentDef[CardProps]
+
+pub let card_props_key : @Ui.SlotKey[CardProps]
+
 pub fn[PProps, Msg, R] carousel(@Ui.ViewCtx[PProps], Array[@Ui.ViewNode[Msg, R]], active_index? : @Reactive.Signal[Int32], looping? : Bool, show_dots? : Bool, on_change? : (Int32, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn carousel_def() -> ComponentDef[CarouselProps]
 
 pub let carousel_props_key : @Ui.SlotKey[CarouselProps]
+
+pub fn[PProps, Msg, R] checkbox(@Ui.ViewCtx[PProps], checked? : Bool, checked_sig? : @Reactive.Signal[Bool], label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn checkbox_def() -> ComponentDef[CheckboxProps]
+
+pub let checkbox_props_key : @Ui.SlotKey[CheckboxProps]
 
 pub fn[PProps, Msg, R] collapsible(@Ui.ViewCtx[PProps], String, open? : @Reactive.Signal[Bool], content~ : @Ui.ViewNode[Msg, R], subtitle? : String, disabled? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
@@ -74,11 +92,29 @@ pub fn color_picker_def() -> ComponentDef[ColorPickerProps]
 
 pub let color_picker_props_key : @Ui.SlotKey[ColorPickerProps]
 
+pub fn[PProps, Msg, R] combobox(@Ui.ViewCtx[PProps], state? : @UiKitBehaviors.ComboboxState, options? : Array[(String, String)], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn combobox_def() -> ComponentDef[ComboboxProps]
+
+pub let combobox_props_key : @Ui.SlotKey[ComboboxProps]
+
+pub fn[PProps, Msg, R] command_palette(@Ui.ViewCtx[PProps], state? : @UiKitBehaviors.CommandPaletteState, open? : Bool, open_sig? : @Reactive.Signal[Bool], commands? : Array[@UiKitBehaviors.CommandItem], query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_execute? : (@UiKitBehaviors.CommandItem) -> Unit, on_dismiss? : () -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn command_palette_def() -> ComponentDef[CommandPaletteProps]
+
+pub let command_palette_props_key : @Ui.SlotKey[CommandPaletteProps]
+
 pub fn component_fn_name(String) -> (String, String)
 
 pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+
+pub fn[PProps, Msg, R] data_table(@Ui.ViewCtx[PProps], columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selection? : @UiKitBehaviors.TableSelectionState, selected_id? : String, sort_column? : String, sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn data_table_def() -> ComponentDef[DataTableProps]
+
+pub let data_table_props_key : @Ui.SlotKey[DataTableProps]
 
 pub fn[PProps, Msg, R] date_picker(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -158,6 +194,24 @@ pub let otp_input_props_key : @Ui.SlotKey[OtpInputProps]
 
 pub fn[Msg, R] pack_content(@Ui.ViewNode[Msg, R], @Ui.SlotKey[Msg]) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
 
+pub fn[PProps, Msg, R] pagination(@Ui.ViewCtx[PProps], page? : Int32, page_sig? : @Reactive.Signal[Int32], total_pages? : Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn pagination_def() -> ComponentDef[PaginationProps]
+
+pub let pagination_props_key : @Ui.SlotKey[PaginationProps]
+
+pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn popover_def() -> ComponentDef[PopoverProps]
+
+pub let popover_props_key : @Ui.SlotKey[PopoverProps]
+
+pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, value_sig? : @Reactive.Signal[String], direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn radio_group_def() -> ComponentDef[RadioGroupProps]
+
+pub let radio_group_props_key : @Ui.SlotKey[RadioGroupProps]
+
 pub fn[PProps, Msg, R] secure_field(@Ui.ViewCtx[PProps], @Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn secure_field_def() -> ComponentDef[SecureFieldProps]
@@ -190,13 +244,37 @@ pub fn terminal_view_def() -> ComponentDef[TerminalViewProps]
 
 pub let terminal_view_props_key : @Ui.SlotKey[TerminalViewProps]
 
+pub fn[PProps, Msg, R] text_area(@Ui.ViewCtx[PProps], value? : String, value_sig? : @Reactive.Signal[String], label? : String, placeholder? : String, rows? : Int32, max_length? : Int32, error_text? : String, disabled? : Bool, on_input? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn text_area_def() -> ComponentDef[TextAreaProps]
+
+pub let text_area_props_key : @Ui.SlotKey[TextAreaProps]
+
 pub fn[PProps, Msg, R] time_field(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? : Bool, on_change? : (@UiKitBehaviors.TimeOfDay) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn time_field_def() -> ComponentDef[TimeFieldProps]
 
 pub let time_field_props_key : @Ui.SlotKey[TimeFieldProps]
 
+pub fn[PProps, Msg, R] toggle_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], items? : Array[@UiKitBehaviors.ToggleItem], active? : String, selected_ids? : Array[String], selected_sig? : @Reactive.Signal[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps]
+
+pub let toggle_group_props_key : @Ui.SlotKey[ToggleGroupProps]
+
 pub fn toggle_in_array(Array[String], String) -> (Array[String], Bool)
+
+pub fn[PProps, Msg, R] tooltip(@Ui.ViewCtx[PProps], text? : String, open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn tooltip_def() -> ComponentDef[TooltipProps]
+
+pub let tooltip_props_key : @Ui.SlotKey[TooltipProps]
+
+pub fn[PProps, Msg, R] tree_view(@Ui.ViewCtx[PProps], rows? : Array[@UiKitBehaviors.TreeViewRow], selected_id? : String, selected_sig? : @Reactive.Signal[String?], row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn tree_view_def() -> ComponentDef[TreeViewProps]
+
+pub let tree_view_props_key : @Ui.SlotKey[TreeViewProps]
 
 pub fn validate_component_name(String) -> Result[Unit, RegisterError]
 
@@ -226,6 +304,15 @@ pub(all) struct AlertDialogProps {
   close_on_backdrop : Bool
   on_confirm : ((@UiKitSpec.ActionSource) -> Unit)?
   on_cancel : ((@UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
+pub(all) struct AspectRatioBoxProps {
+  ratio : Double
+  width : Double
+  children : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
+  extra_class : String
   id : String
   testid : String
 }
@@ -300,12 +387,32 @@ pub(all) struct CalendarGridProps {
   testid : String
 }
 
+pub(all) struct CardProps {
+  title : String?
+  detail : String?
+  children : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
+  extra_class : String
+  id : String
+  testid : String
+}
+
 pub(all) struct CarouselProps {
   slides : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
   active_index : @Reactive.Signal[Int32]?
   looping : Bool
   show_dots : Bool
   on_change : ((Int32, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
+pub(all) struct CheckboxProps {
+  label : String
+  checked : Bool
+  checked_sig : @Reactive.Signal[Bool]?
+  disabled : Bool
+  on_change : ((Bool) -> Unit)?
+  extra_class : String
   id : String
   testid : String
 }
@@ -341,6 +448,37 @@ pub(all) struct ColorPickerProps {
   testid : String
 }
 
+pub(all) struct ComboboxProps {
+  state : @UiKitBehaviors.ComboboxState?
+  options : Array[(String, String)]
+  query : String
+  placeholder : String
+  open : Bool
+  selected : String
+  on_query : ((String) -> Unit)?
+  on_select : ((String) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
+
+pub(all) struct CommandPaletteProps {
+  state : @UiKitBehaviors.CommandPaletteState?
+  open : Bool
+  open_sig : @Reactive.Signal[Bool]?
+  commands : Array[@UiKitBehaviors.CommandItem]
+  query : String
+  placeholder : String
+  highlighted : String
+  on_query : ((String) -> Unit)?
+  on_select : ((String) -> Unit)?
+  on_execute : ((@UiKitBehaviors.CommandItem) -> Unit)?
+  on_dismiss : (() -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
+
 pub struct ComponentDef[Props] {
   // private fields
 }
@@ -359,6 +497,26 @@ pub fn ComponentRegistry::get(Self, String) -> RegistryEntry?
 pub fn ComponentRegistry::names(Self) -> Array[String]
 pub fn ComponentRegistry::new() -> Self
 pub fn ComponentRegistry::specs(Self) -> Array[@UiKitSpec.ComponentSpec]
+
+pub(all) struct DataTableProps {
+  columns : Array[(String, String)]
+  rows : Array[@UiKitBehaviors.DataTableRow]
+  table_columns : @UiKitBehaviors.TableColumns?
+  rows_fn : (() -> Array[@UiKitBehaviors.DataTableRow])?
+  selection : @UiKitBehaviors.TableSelectionState?
+  selected_id : String
+  sort_column : String
+  sort_dir : String
+  row_height : Double?
+  viewport_height : Double?
+  on_sort : ((String) -> Unit)?
+  on_sort_dir : ((String?, @UiKitBehaviors.SortDir?) -> Unit)?
+  on_select : ((String) -> Unit)?
+  on_row_click : ((Int32, @UiKitBehaviors.DataTableRow) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
 
 pub(all) struct DatePickerProps {
   selected : @Reactive.Signal[@UiKitBehaviors.CalDate]
@@ -502,6 +660,46 @@ pub(all) struct OtpInputProps {
   testid : String
 }
 
+pub(all) struct PaginationProps {
+  page : Int32
+  page_sig : @Reactive.Signal[Int32]?
+  total_pages : Int32
+  visible_pages : Int32
+  disabled : Bool
+  prev_label : String
+  next_label : String
+  on_change : ((Int32) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
+
+pub(all) struct PopoverProps {
+  open : Bool
+  open_sig : @Reactive.Signal[Bool]?
+  trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
+  content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
+  placement : @UiKitBehaviors.OverlaySide
+  align : @UiKitBehaviors.OverlayAlign
+  offset : Double
+  on_open_change : ((Bool, @UiKitSpec.ActionSource) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
+
+pub(all) struct RadioGroupProps {
+  options : Array[(String, String)]
+  value : String
+  value_sig : @Reactive.Signal[String]?
+  direction : String
+  disabled : Bool
+  on_change : ((String) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Realization {
   Styled
@@ -579,10 +777,63 @@ pub(all) struct TerminalViewProps {
   testid : String
 }
 
+pub(all) struct TextAreaProps {
+  value : String
+  value_sig : @Reactive.Signal[String]?
+  label : String
+  placeholder : String
+  rows : Int32
+  max_length : Int32?
+  error_text : String
+  disabled : Bool
+  on_input : ((String) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
+
 pub(all) struct TimeFieldProps {
   time : @Reactive.Signal[@UiKitBehaviors.TimeOfDay]
   use_24h : Bool
   on_change : ((@UiKitBehaviors.TimeOfDay, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
+pub(all) struct ToggleGroupProps {
+  items : Array[@UiKitBehaviors.ToggleItem]
+  active : String
+  selected_ids : Array[String]
+  selected_sig : @Reactive.Signal[Array[String]]?
+  multiple : Bool
+  disabled : Bool
+  fill : Bool
+  on_toggle : ((String) -> Unit)?
+  on_change : ((Array[String]) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
+
+pub(all) struct TooltipProps {
+  text : String
+  open : Bool?
+  open_sig : @Reactive.Signal[Bool]?
+  trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
+  placement : @UiKitBehaviors.OverlaySide
+  extra_class : String
+  id : String
+  testid : String
+}
+
+pub(all) struct TreeViewProps {
+  rows : Array[@UiKitBehaviors.TreeViewRow]
+  selected_id : String
+  selected_sig : @Reactive.Signal[String?]?
+  row_testid_prefix : String
+  on_toggle : ((String) -> Unit)?
+  on_select : ((String) -> Unit)?
+  extra_class : String
   id : String
   testid : String
 }
