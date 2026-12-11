@@ -4,6 +4,11 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Added / Changed (P4c/P5 — 0.7.13)
+- `define_bag_component(..., command?)`: third-party entries supply their own agent-action interpreter (`BagCommandFn`); default `bag_command`.
+- Base part table covers every catalog slot part key (19 added: `breadcrumb.root/item/separator`, `pagination.button`, `empty_state.*`, `nav.*`, `icon.root`, `chart.root`, `math.root`, `richtext.root`, `markdown.root`); test: the required list contains every registry slot key and every builtin skin validates the full registry (P5 "required list = registry-derived").
+- Performance (P5): bag entries reuse their last view on equal props (opt-in `cache_view`, sound because `BagCtx` reads callbacks at event time; typed pilots keep re-rendering so the latest callbacks win). A parent re-render with equal props now costs 0 entry renders (was 3 per instance); an idle settle 0 (was 2 per instance). Counters `bag_setup_count()` / `bag_render_count()` and a baseline test (50 instances: 50 setups, 150 mount renders, 3 renders per changed instance, 0 on equal props) — a regression fails CI.
+
 ### Added / Changed (P3, P4b, P4c — 0.7.12)
 - **Component facade `UiKitComponents`** (renamed from `UiKitCatalog`, kernel): prefix-free thin functions for every prop-bag catalog component (`badge`, `card`, `checkbox`, `tabs`, `input`, `text_area`, `select`, `combobox`, `data_table`, `nav_stack`, …) plus `button` / `switch` / `dialog` re-exported from `UiKitAuthoring`. Each mounts the entry registered under the component name in the nearest `KitEnv` (fallback: the static catalog entry); typed `Unit` callbacks. `UiKitAuthoring.mount_bag_named` added.
 - **P3 single-definition gate** `scripts/check-single-definition.sh` (in `ci.sh`): one public entry per component (the facade); legacy duplicates on a shrink-only ratchet (`scripts/single-definition/legacy-duplicates.txt`, 73 today); `UiKit` and `UiKitBase` frozen (public function lists may only shrink); no `kit_` / `macos_` public functions. `.github/pull_request_template.md` points new components to `define_component`.

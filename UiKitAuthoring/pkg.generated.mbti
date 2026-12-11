@@ -19,6 +19,10 @@ pub fn bag_pairs(@UiKitSpec.PropBag, String) -> Array[(String, String)]
 
 pub let bag_props_key : @Ui.SlotKey[BagProps]
 
+pub fn bag_render_count() -> Int32
+
+pub fn bag_setup_count() -> Int32
+
 pub fn bag_str_array(@UiKitSpec.PropBag, String) -> Array[String]
 
 pub fn bag_text_opt(@UiKitSpec.PropBag, String) -> String?
@@ -41,7 +45,7 @@ pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @U
 
 pub fn default_kit_env() -> KitEnv
 
-pub fn define_bag_component(@UiKitSpec.ComponentSpec, (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv], system? : (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[BagProps]
+pub fn define_bag_component(@UiKitSpec.ComponentSpec, (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv], system? : (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv], command? : (String, @UiKitSpec.PropBag, String, String) -> Result[BagOutcome, BagCommandError]) -> ComponentDef[BagProps]
 
 pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv]) -> ComponentDef[Props]
 
@@ -272,6 +276,8 @@ pub(all) struct SwitchProps {
 }
 
 // Type aliases
+pub type BagCommandFn = (String, @UiKitSpec.PropBag, String, String) -> Result[BagOutcome, BagCommandError]
+
 pub type BagRender = (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
 pub type ErasedRenderFn = (@Ui.ViewCtx[@Ui.Dyn], KitEnv, @Ui.Dyn) -> @Ui.ViewNode[Silent, @Ui.NoEnv]

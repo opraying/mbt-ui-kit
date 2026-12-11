@@ -192,13 +192,23 @@ pub fn BagCtx::inert(_self : BagCtx) -> Silent {
 pub type BagRender = (BagCtx) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
 ///|
+/// A component-command interpreter: `(tag, bag, action, arg)` to an outcome.
+pub type BagCommandFn = (String, @spec.PropBag, String, String) -> Result[
+  BagOutcome,
+  BagCommandError,
+]
+
+///|
 fn bag_setup(
   render : BagRender,
   spec : @spec.ComponentSpec,
+  command : BagCommandFn,
 ) -> SetupFn[BagProps] {
   fn(_env, props_of, registrar) {
-    registrar.register(bag_agent_hooks(spec.js_name, props_of))
+    bag_setups.val += 1
+    registrar.register(bag_agent_hooks(spec.js_name, props_of, command))
     fn(_h, env2, _p) {
+      bag_renders.val += 1
       let p = props_of()
       let design = match p.design {
         Some(d) => d
@@ -211,30 +221,37 @@ fn bag_setup(
 
 ///|
 /// Define a bag entry for `spec` with a Styled render (and optionally a
-/// System render).
+/// System render). `command` interprets agent actions (default:
+/// `bag_command`, the built-in catalog interpreter); third-party
+/// components supply their own for custom actions.
 pub fn define_bag_component(
   spec : @spec.ComponentSpec,
   styled : BagRender,
   system? : BagRender,
+  command? : BagCommandFn,
 ) -> ComponentDef[BagProps] {
-  match system {
+  let command = command.unwrap_or(bag_command)
+  let def = match system {
     Some(sys) =>
       define_component_with_key(
         spec,
-        bag_setup(styled, spec),
+        bag_setup(styled, spec, command),
         bag_props_key,
         impls=[Styled, System],
         props_eq=bag_props_eq,
-        system_setup=bag_setup(sys, spec),
+        system_setup=bag_setup(sys, spec, command),
       )
     None =>
       define_component_with_key(
         spec,
-        bag_setup(styled, spec),
+        bag_setup(styled, spec, command),
         bag_props_key,
         props_eq=bag_props_eq,
       )
   }
+  // Bag renders read callbacks through `BagCtx` at event time, so the
+  // host may reuse its last view on equal props (P5).
+  { ..def, cache_view: true, }
 }
 
 ///|
@@ -250,7 +267,11 @@ fn json_arg_string(payload : Json) -> String {
 }
 
 ///|
-fn bag_agent_hooks(tag : String, props_of : () -> BagProps) -> AgentHooks {
+fn bag_agent_hooks(
+  tag : String,
+  props_of : () -> BagProps,
+  command : BagCommandFn,
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       match props_of().bag.to_json() {
@@ -260,7 +281,7 @@ fn bag_agent_hooks(tag : String, props_of : () -> BagProps) -> AgentHooks {
     },
     invoke=fn(action, payload, _source) {
       let p = props_of()
-      match bag_command(tag, p.bag, action, json_arg_string(payload)) {
+      match command(tag, p.bag, action, json_arg_string(payload)) {
         Ok(out) => {
           out.apply_to(p)
           Ok(Json::string(out.result))
@@ -646,4 +667,24 @@ pub fn bag_command(
         UnsupportedCommand("unsupported component command \{action} on \{tag}"),
       )
   }
+}
+
+///|
+let bag_setups : Ref[Int32] = Ref(0)
+
+///|
+let bag_renders : Ref[Int32] = Ref(0)
+
+///|
+/// Process-wide count of bag-entry instance setups (one per mounted
+/// instance; P5 performance baseline).
+pub fn bag_setup_count() -> Int32 {
+  bag_setups.val
+}
+
+///|
+/// Process-wide count of bag-entry renders (P5 performance baseline: a
+/// props change re-renders only the affected instance).
+pub fn bag_render_count() -> Int32 {
+  bag_renders.val
 }

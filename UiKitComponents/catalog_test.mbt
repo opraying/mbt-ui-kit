@@ -204,3 +204,67 @@ async test "P4b thin functions: with a catalog env every instance is an agent wi
   )
   root.dispose()
 }
+
+///|
+pub struct PerfModel {
+  checked : Array[Bool]
+}
+
+///|
+fn perf_app(n : Int32) -> @Ui.UiComp[Unit, PerfModel, (Int32, Bool), @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "PerfApp",
+    init=fn(ctx) { ctx.set({ checked: Array::make(n, false), }) },
+    update=fn(ctx, msg) {
+      let next = ctx.model().checked.copy()
+      if msg.0 >= 0 {
+        next[msg.0] = msg.1
+      }
+      ctx.set({ checked: next, })
+    },
+    view=fn(h, model) {
+      let rows : Array[@Ui.ViewNode[(Int32, Bool), @Ui.NoEnv]] = []
+      for i, c in model.checked {
+        rows.push(
+          @UiKitComponents.checkbox(
+            h,
+            checked=c,
+            label="Row \{i}",
+            key="row-\{i}",
+          ),
+        )
+      }
+      h.el("ui:vstack").children(rows)
+    },
+  )
+}
+
+///|
+async test "P5 perf baseline: one setup per instance; a props change re-renders only that instance" {
+  let n = 50
+  let s0 = @UiKitAuthoring.bag_setup_count()
+  let r0 = @UiKitAuthoring.bag_render_count()
+  let root = @UiTesting.mount_test_root(perf_app(n), ())
+  root.settle()
+  // Baseline (P5): one setup per instance; three entry renders per
+  // instance at mount (view, tracking effect, first-view Tick).
+  assert_eq(@UiKitAuthoring.bag_setup_count() - s0, n)
+  assert_eq(@UiKitAuthoring.bag_render_count() - r0, 3 * n)
+  // An idle settle renders nothing.
+  let rr = @UiKitAuthoring.bag_render_count()
+  root.settle()
+  assert_eq(@UiKitAuthoring.bag_render_count() - rr, 0)
+  // One instance's props change: only that instance renders (view +
+  // effect + Tick), no new setups.
+  let r1 = @UiKitAuthoring.bag_render_count()
+  root.send((7, true))
+  root.settle()
+  assert_eq(@UiKitAuthoring.bag_render_count() - r1, 3)
+  assert_eq(@UiKitAuthoring.bag_setup_count() - s0, n)
+  // Parent re-render with equal props: zero entry renders (props_eq short-circuit).
+  let r2 = @UiKitAuthoring.bag_render_count()
+  root.send((-1, false))
+  root.settle()
+  assert_eq(@UiKitAuthoring.bag_render_count() - r2, 0)
+  root.dispose()
+}

@@ -123,6 +123,10 @@ pub struct HostModel {
   priv agent_target : Ref[@spec.AgentTarget?]
   priv agent_hooks : Ref[AgentHooks?]
   priv latest_env : Ref[KitEnv]
+  /// Last view output with the tick it was rendered at (P5): a parent
+  /// re-render with equal props, the same env and no pending Tick reuses
+  /// it instead of re-running the render.
+  priv cached_view : Ref[(Int32, @Ui.ViewNode[HostMsg, @Ui.NoEnv])?]
 }
 
 ///|
@@ -200,6 +204,10 @@ pub struct ComponentDef[Props] {
   priv impls_declared : Array[Realization]
   priv props_eq : (Props, Props) -> Bool
   priv props_key : @Ui.SlotKey[Props]
+  /// Reuse the last view output on equal props (only sound when the
+  /// render's event handlers read the latest props at event time, as
+  /// prop-bag entries do through `BagCtx`).
+  priv cache_view : Bool
 }
 
 ///|
@@ -252,6 +260,7 @@ pub fn[Props] define_component(
     impls_declared: impls.copy(),
     props_eq,
     props_key: @Ui.SlotKey::new(),
+    cache_view: false,
   }
 }
 
@@ -276,6 +285,7 @@ pub fn[Props] define_component_with_key(
     impls_declared: impls.copy(),
     props_eq,
     props_key,
+    cache_view: false,
   }
 }
 
@@ -556,6 +566,7 @@ fn[Props] make_host(
   impls : ImplSet,
   props_key : @Ui.SlotKey[Props],
   props_eq : (Props, Props) -> Bool,
+  cache_view : Bool,
 ) -> @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv] {
   let erased_eq = fn(a : @Ui.Dyn, b : @Ui.Dyn) -> Bool {
     match (props_key.unpack(a), props_key.unpack(b)) {
@@ -616,6 +627,7 @@ fn[Props] make_host(
         agent_target: Ref(None),
         agent_hooks,
         latest_env: Ref(env),
+        cached_view: Ref(None),
       }
       ctx.set(model)
     },
@@ -686,9 +698,19 @@ fn[Props] make_host(
       let old_env = model.latest_env.val
       let env_changed = kit_env_changed(old_env, hp.env)
       let agents_changed = !physical_equal(old_env.agents, hp.env.agents)
+      let props_same = cache_view &&
+        erased_eq(model.latest_props.val, hp.props_dyn)
       model.latest_env.val = hp.env
+      // Always keep the latest props: callbacks are excluded from props_eq
+      // and must be the newest ones (N7).
       model.latest_props.val = hp.props_dyn
       ignore(model.props_sig.set(hp.props_dyn))
+      if !first_view && !env_changed && props_same {
+        match model.cached_view.val {
+          Some((t, node)) if t == model.tick => return node
+          _ => ()
+        }
+      }
       if first_view {
         let agent_id = derive_agent_id(h, hp.env.registry)
         let target = make_agent_target(host_spec, agent_id, model.agent_hooks)
@@ -725,13 +747,15 @@ fn[Props] make_host(
           }
         }
       }
-      let node = (model.render_fn)(h, hp.env, hp.props_dyn)
-      node.map(fn(s : Silent) -> HostMsg {
+      let node = (model.render_fn)(h, hp.env, model.latest_props.val)
+      let mapped = node.map(fn(s : Silent) -> HostMsg {
         match s.fwd {
           Some(d) => Forward(d)
           None => Tick
         }
       })
+      model.cached_view.val = Some((model.tick, mapped))
+      mapped
     },
   )
   host
@@ -870,7 +894,13 @@ pub fn[Props] ComponentRegistry::add(
       _ => None
     },
   )
-  let host = make_host(def.spec, impls, def.props_key, def.props_eq)
+  let host = make_host(
+    def.spec,
+    impls,
+    def.props_key,
+    def.props_eq,
+    def.cache_view,
+  )
   self.entries[name] = { spec: def.spec, host, impls, }
   self.order.push(name)
   Ok(())

@@ -316,6 +316,27 @@ fn base_component_parts() -> Map[String, String] {
   // Native kit extras
   parts["otp.slot"] = "w-9 h-10 items-center justify-center rounded-(--radius-control) bg-field border-(length:--border-w-control) border-input text-center text-sm font-mono font-bold text-foreground focus:border-primary focus:ring-1 focus:ring-ring"
   parts["calendar.root"] = "w-[264px] flex-col gap-2 p-3 rounded-(--radius-card) bg-card border-(length:--border-w-card) border-border"
+  // Catalog slot part keys (P4c): every slot a catalog component declares
+  // has a base recipe, so the required list covers the whole registry.
+  parts["breadcrumb.root"] = "flex-row flex-wrap items-center gap-1"
+  parts["breadcrumb.item"] = "h-6 px-1 flex-row items-center rounded-sm"
+  parts["breadcrumb.separator"] = "text-xs text-muted-foreground"
+  parts["pagination.button"] = "h-8 min-w-8 px-2 flex-row items-center justify-center rounded-md border border-border bg-card text-sm text-foreground hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+  parts["empty_state.root"] = "flex-col items-center justify-center gap-2 p-6"
+  parts["empty_state.title"] = "text-sm font-semibold text-foreground"
+  parts["empty_state.detail"] = "text-xs text-muted-foreground"
+  parts["nav.header"] = "w-full shrink-0 flex-row items-center gap-2 px-3 h-11 border-b border-border bg-background"
+  parts["nav.content"] = "w-full flex-1 min-h-0 flex-col"
+  parts["nav.screen"] = "w-full flex-1 min-h-0 flex-col"
+  parts["nav.tabs"] = "w-full shrink-0 flex-row items-center gap-1 px-2 border-b border-border bg-background"
+  parts["nav.sidebar"] = "h-full shrink-0 flex-col border-r border-border bg-card"
+  parts["nav.trailing"] = "h-full shrink-0 flex-col border-l border-border bg-card"
+  parts["nav.toolbar"] = "w-full shrink-0 flex-row items-center gap-2 px-2 h-10"
+  parts["icon.root"] = "flex-row items-center justify-center shrink-0"
+  parts["chart.root"] = "flex-col gap-2"
+  parts["math.root"] = "flex-row items-center"
+  parts["richtext.root"] = "flex-col gap-2 text-sm text-foreground"
+  parts["markdown.root"] = "flex-col gap-3 text-sm text-foreground"
   parts
 }
 

@@ -28,6 +28,9 @@ import {
   "opraying/ui-kit/UiKitIcons" @icons,
   "opraying/ui-kit/UiKitComponents",
   "opraying/ui-kit/UiKitSpec" @spec,
+  "opraying/ui-kit/UiKitSkinCore" @skin,
+  "opraying/ui-kit/UiKitSkinBuiltin" @skins,
+  "opraying/ui-kit/UiKitAuthoring",
 } for "test"
 
 supported_targets = "native+js"
