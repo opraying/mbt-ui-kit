@@ -228,7 +228,11 @@ fn segmented_control_setup(
         @skin.part_class(design, "segment.label", extra="text-foreground")
       }
       let btn_cls = if on {
-        @skin.part_class(design, "segment.root", extra="bg-primary shadow-sm")
+        @skin.part_class(
+          design,
+          "segment.root",
+          extra="selected:bg-primary shadow-sm",
+        )
       } else {
         @skin.part_class(design, "segment.root")
       }
