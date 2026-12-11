@@ -4,6 +4,9 @@
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (0.7.27 — align ui-host@0.1.38)
+- Bump `opraying/ui-host` dependency from `0.1.37` to `0.1.38` (`Custom` view `mark_dirty` layout cache parity fix).
+
 ### Changed / Phase D2 (0.7.26 — UiKitComponents decoupled from frozen UiKit)
 - Decouple `UiKitComponents` from frozen `opraying/ui-kit/UiKit` by porting the 20 bag-renderer helpers as private `prim_*` primitives in `UiKitComponents/primitives.mbt` and removing `"opraying/ui-kit/UiKit"` from `UiKitComponents/moon.pkg`.
 - Harden `scripts/check-core-imports.sh` so neither `UiKitAuthoring` nor `UiKitComponents` can re-import frozen `UiKit` / `UiKitBase`.
