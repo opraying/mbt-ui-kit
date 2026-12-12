@@ -32,9 +32,9 @@ description = "Zero-FFI cross-platform headless UI behaviors, ui-sdk.dev-inspire
 
 import {
   "opraying/colors@0.4.2",
-  "opraying/tailwind@0.5.11",
-  "opraying/fabric@0.5.24",
-  "opraying/reactive@0.1.6",
+  "opraying/tailwind@0.5.12",
+  "opraying/fabric@0.5.25",
+  "opraying/reactive@0.1.7",
   "opraying/ui@0.6.0",
-  "opraying/ui-host@0.1.42",
+  "opraying/ui-host@0.1.67",
 }
