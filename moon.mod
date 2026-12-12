@@ -4,7 +4,7 @@
 
 name = "opraying/ui-kit"
 
-version = "0.7.32"
+version = "0.7.33"
 
 repository = "https://github.com/opraying/mbt-ui-kit"
 
@@ -31,10 +31,10 @@ supported_targets = "native+js"
 description = "Zero-FFI cross-platform headless UI behaviors, ui-sdk.dev-inspired Primitive Spec & Agent Bridge, 236-key DesignSystemSpec part recipes, and portable component kit for MoonBit (native + js)"
 
 import {
-  "opraying/colors@0.4.2",
-  "opraying/tailwind@0.5.12",
-  "opraying/fabric@0.5.25",
-  "opraying/reactive@0.1.7",
-  "opraying/ui@0.6.0",
-  "opraying/ui-host@0.1.68",
+  "opraying/colors@0.4.3",
+  "opraying/tailwind@0.5.13",
+  "opraying/fabric@0.5.26",
+  "opraying/reactive@0.1.8",
+  "opraying/ui@0.6.1",
+  "opraying/ui-host@0.1.69",
 }
