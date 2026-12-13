@@ -1,39 +1,62 @@
 # opraying/ui-kit
 
-Zero-FFI, dual-target (`native + js`) headless UI behaviors, `ui-sdk.dev`-inspired Primitive Spec & Agent Bridge, the skin contract (`UiKitSkinCore` base part table + `Skin`, explicit `KitEnv` theme — no ambient globals), headless `UiKitBase` primitives, and portable `UiKit` / `UiKitReactive` component kits shared by **Holt** (`verx/base`, `holt/ui/components`, `holt/core/style/theme`), **`opraying/ui-native`**, and **Design System Studio** (`opraying/design-studio`).
+Zero-FFI, dual-target (`native+js`) headless UI behaviors, primitive specs & agent bridge, skin contract (`UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`), component authoring (`UiKitAuthoring`), and portable component catalog (`UiKitComponents`, `UiKitReactive`).
 
-## Component layer (P3)
+- **Supported targets**: `native+js`
 
-Use the prefix-free thin functions in `opraying/ui-kit/UiKitComponents` (`button`, `switch`, `dialog`, `checkbox`, `tabs`, `select`, …). Each is one registry entry (`define_component` / `define_bag_component`) shared by MoonBit callers, guest hosts and agent actions. `UiKit` (stateless renderers) and `UiKitBase` (headless primitives) are **frozen**: maintenance only, no new public functions (CI gate `scripts/check-single-definition.sh`). New components: see `.github/pull_request_template.md`.
+## Packages
 
-## Package Architecture
+| Package | Role |
+| --- | --- |
+| `opraying/ui-kit/UiKitComponents` | Prefix-free component facade (`button`, `switch`, `dialog`, `tabs`, `select`, …) and catalog registry (`catalog_registry()`, `catalog_env(skin)`, `catalog_spec(name)`) |
+| `opraying/ui-kit/UiKitAuthoring` | Component authoring (`define_component`, `define_component_with_key`, `define_bag_component`), `KitEnv`, `KitEnvRef`, `kit_env_share`, `ComponentRegistry`, `mount_component` |
+| `opraying/ui-kit/UiKitBehaviors` | Pure interaction state machines (`ComboboxState`, `CommandPaletteState`, `TableColumns`, `TableSelectionState`, `OtpState`, `CalDate`, …) |
+| `opraying/ui-kit/UiKitSpec` | `ComponentSpec`, `PropSpec`, `EventSpec`, `SlotSpec`, `AgentRegistry`, `ActionSource` |
+| `opraying/ui-kit/UiKitSkinCore` | `Skin`, `SkinPalette`, `SemanticPalette`, `base_parts`, `part_class`, `compile_part`, `palette_from_tokens` |
+| `opraying/ui-kit/UiKitSkinBuiltin` | Lazy builtin skins (`default_skin`, `shadcn`, `material3`, `apple_hig`, `winui3`, `eightbit`, `cartridge`, `tokyo90s`, `find_skin`) |
+| `opraying/ui-kit/UiKitSkinTesting` | `check_skin(skin)` skin admission checks (`UnknownPartKey`, `EmptyPart`, `UncompiledPart`, `UnitlessBracketLength`) |
+| `opraying/ui-kit/UiKitReactive` | `@Reactive.Signal`-driven composite controls |
+| `opraying/ui-kit/UiKitSystem`, `UiKitChart`, `UiKitIcons`, `UiKitMarkdown`, `UiKitRichtext`, `UiKitRichtextKernel`, `UiKitEditor`, `UiKitHighlight`, `UiKitWidgets`, `UiKitMacos`..`UiKitWatch`, `UiKitCodegen` | System controls, charts, icons, markdown/rich text, editor, and platform widget packs |
+| `opraying/ui-kit/UiKit`, `UiKitBase` | **Frozen** stateless renderers and `"ui:*"` primitives (prefer `UiKitComponents`) |
 
-| Package | Responsibility |
-| :--- | :--- |
-| **`UiKitBehaviors`** | Ring-0 pure headless interaction state machines (`Combobox`, `Command`, `Date`, `Dock`, `MenuAim`, `ObjectModel`, `Otp`, `Select`, `Sidebar`, `Split`, `TableAxis`, `TableColumns`, `TableSelection`, `Tooltip`, `Tree`, `ColorModel`). |
-| **`UiKitSpec`** | Framework-agnostic `ComponentSpec`, `PropSpec`, `EventSpec`, `SlotSpec`, `ComponentMeta` (`role`, `states`, `focusable`, `native_widget`), and `ui-sdk.dev`-inspired `AgentBridge` (`snapshot()` / `act()` / `query()` with `ActionSource::{User, Agent, Programmatic}`). |
-| **`UiKitSkinCore`** | Skin contract + Default base: `Skin { name, base, parts, palette }`, `SemanticPalette` / `SkinPalette` (mandatory, never inferred from a name), the base part table = required part-key list, `part_class` / `compile_part`, `palette_from_tokens`. No ambient theme: themed rendering reads `KitEnv` (`skin` / `dark` / `window_active` signals). |
-| **`UiKitSkinBuiltin`** | The eight builtin skins as lazy entries (`builtin_skins()`, `find_skin(name)`, `shadcn()`, `material3()`, …); listing constructs nothing. |
-| **`UiKitSkinTesting`** | `check_skin(skin)`: unknown overlay keys, empty / uncompiled parts, unitless bracket lengths. |
-| **`UiKitBase`** | Headless accessible primitives migrated from retired `holt/ui/base` using canonical `"ui:*"` tags (`zero` FFI, `zero` host/ui-native/Holt dependencies). |
-| **`UiKit`** | Unified public entrypoint (`version()`, preset re-exports) and stateless `@Ui.ViewNode` components (`button`, `badge`, `card`, `switch_toggle`, `checkbox`, `tabs`, …) emitting `data-slot`, `data-state`, ARIA roles, and token-driven lift/press physics (`UiKit/lib.mbt`). |
-| **`UiKitReactive`** | Full portable `@Reactive.Signal` component library (22+ component modules migrated from Holt) using semantic Tailwind tokens (`text-foreground`, `bg-card`, `border-border`, `bg-primary`, `text-muted-foreground`) and `px` lengths. |
-| **`UiKitCodegen`** | Recipe pack & codegen helpers. |
+## Usage
 
-## Verification
+Add to `moon.mod`:
 
-```bash
-moon fmt && moon info && ./scripts/check-version.sh UiKit/lib.mbt
-moon test --target native
-moon test --target js
+```json
+"import": {
+  "opraying/ui-kit": "0.7.33"
+}
 ```
 
-`./scripts/ci.sh` is the full gate. Commands and invariants are in [`AGENTS.md`](AGENTS.md).
+Use `UiKitComponents` with an explicit `KitEnv` provided via `kit_env_share`:
 
-## Changelog
+```moonbit
+let env_ref = @UiKitAuthoring.KitEnvRef::new(
+  @UiKitComponents.catalog_env(@UiKitSkinBuiltin.shadcn()),
+)
 
-See [`CHANGELOG.md`](CHANGELOG.md).
+let app = @Ui.UiComp::make(
+  "Demo",
+  shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+  init=fn(ctx) { ctx.set(()) },
+  update=fn(ctx, _) { ctx.set(()) },
+  view=fn(h, _) {
+    @UiKitComponents.card(
+      h,
+      title="Actions",
+      children=[@UiKitComponents.button(h, "Save", variant="primary")],
+    )
+  },
+)
+```
 
-## License
+## Runtime Caveats
 
-Apache-2.0 (see [LICENSE](LICENSE)).
+- There are no ambient theme globals: themed components read `KitEnv` (`skin`, `dark`, `window_active` signals) from `kit_env_share`.
+- Builtin skins in `UiKitSkinBuiltin` are lazy; listing `builtin_skins()` constructs no `Skin` until `entry.skin()` is called.
+- `UiKit` and `UiKitBase` are frozen for compatibility; use `UiKitComponents` and `UiKitAuthoring` for new code.
+
+## Changelog & License
+
+See [CHANGELOG.md](CHANGELOG.md) and [LICENSE](LICENSE) (Apache-2.0).
