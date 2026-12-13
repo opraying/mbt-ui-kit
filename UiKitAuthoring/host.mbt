@@ -194,6 +194,7 @@ pub(all) struct RegistryEntry {
   spec : @spec.ComponentSpec
   host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
   impls : ImplSet
+  bag_command : BagCommandFn?
 }
 
 ///|
@@ -212,6 +213,7 @@ pub struct ComponentDef[Props] {
   /// render's event handlers read the latest props at event time, as
   /// prop-bag entries do through `BagCtx`).
   priv cache_view : Bool
+  priv bag_command : BagCommandFn?
 }
 
 ///|
@@ -266,6 +268,7 @@ pub fn[Props] define_component(
     props_eq,
     props_key: @Ui.SlotKey::new(),
     cache_view,
+    bag_command: None,
   }
 }
 
@@ -292,6 +295,7 @@ pub fn[Props] define_component_with_key(
     props_eq,
     props_key,
     cache_view,
+    bag_command: None,
   }
 }
 
@@ -943,7 +947,12 @@ pub fn[Props] ComponentRegistry::add(
     def.props_eq,
     def.cache_view,
   )
-  self.entries[name] = { spec: def.spec, host, impls, }
+  self.entries[name] = {
+    spec: def.spec,
+    host,
+    impls,
+    bag_command: def.bag_command,
+  }
   self.order.push(name)
   Ok(())
 }

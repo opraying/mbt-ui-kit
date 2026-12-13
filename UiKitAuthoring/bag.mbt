@@ -251,7 +251,7 @@ pub fn define_bag_component(
   }
   // Bag renders read callbacks through `BagCtx` at event time, so the
   // host may reuse its last view on equal props (P5).
-  { ..def, cache_view: true, }
+  { ..def, cache_view: true, bag_command: Some(command), }
 }
 
 ///|
