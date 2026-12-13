@@ -344,8 +344,8 @@ pub fn BagCtx::inert(Self) -> Silent
 pub fn BagCtx::num(Self, String, default? : Double) -> Double
 pub fn BagCtx::palette(Self) -> @UiKitSkinCore.SemanticPalette
 pub fn BagCtx::refresh(Self) -> Unit
-pub fn BagCtx::slot(Self, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?
-pub fn BagCtx::slot_or_empty(Self, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+pub fn BagCtx::slot(Self, String, class? : String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?
+pub fn BagCtx::slot_or_empty(Self, String, class? : String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 pub fn BagCtx::str(Self, String, default? : String) -> String
 pub fn BagCtx::sync(Self, String, @UiKitSpec.PropValue) -> Unit
 pub fn BagCtx::testid(Self) -> String?
@@ -362,14 +362,14 @@ pub(all) struct BagProps {
   bag : @UiKitSpec.PropBag
   design : @TailwindTokens.DesignSystemSpec?
   slots : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
-  slot_outlet : ((String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?)?
+  slot_outlet : ((String, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?)?
   has_slot_fn : ((String) -> Bool)?
   slot_rev : Int32
   emit : (String, Array[@UiKitSpec.PropValue]) -> Unit
   sync : (String, @UiKitSpec.PropValue) -> Unit
   refresh : () -> Unit
 }
-pub fn BagProps::new(@UiKitSpec.PropBag, design? : @TailwindTokens.DesignSystemSpec, slots? : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]], slot_outlet? : (String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?, has_slot_fn? : (String) -> Bool, slot_rev? : Int32, emit? : (String, Array[@UiKitSpec.PropValue]) -> Unit, sync? : (String, @UiKitSpec.PropValue) -> Unit, refresh? : () -> Unit) -> Self
+pub fn BagProps::new(@UiKitSpec.PropBag, design? : @TailwindTokens.DesignSystemSpec, slots? : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]], slot_outlet? : (String, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?, has_slot_fn? : (String) -> Bool, slot_rev? : Int32, emit? : (String, Array[@UiKitSpec.PropValue]) -> Unit, sync? : (String, @UiKitSpec.PropValue) -> Unit, refresh? : () -> Unit) -> Self
 
 pub struct BindingPolicy {
   // private fields

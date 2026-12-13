@@ -17,7 +17,7 @@ pub(all) struct BagProps {
   bag : @spec.PropBag
   design : @tw.DesignSystemSpec?
   slots : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
-  slot_outlet : ((String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?)?
+  slot_outlet : ((String, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?)?
   has_slot_fn : ((String) -> Bool)?
   slot_rev : Int32
   emit : (String, Array[@spec.PropValue]) -> Unit
@@ -31,7 +31,7 @@ pub fn BagProps::new(
   bag : @spec.PropBag,
   design? : @tw.DesignSystemSpec,
   slots~ : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = Map([]),
-  slot_outlet? : (String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?,
+  slot_outlet? : (String, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?,
   has_slot_fn? : (String) -> Bool,
   slot_rev~ : Int32 = 0,
   emit? : (String, Array[@spec.PropValue]) -> Unit,
@@ -183,30 +183,44 @@ pub fn BagCtx::extra_class(self : BagCtx) -> String {
 
 ///|
 /// Resolve a named child slot across both Mode 3 (`BagProps.slots`) and
-/// Mode 1/2 (`BagProps.slot_outlet`), bridging Mode 3 subtrees via
-/// `content_slot` so parent messages continue to bubble cleanly.
+/// Mode 1/2 (`BagProps.slot_outlet`), forwarding optional container layout
+/// `class` across Mode 3 wrappers and Mode 1/2 slot outlets/hosts.
 pub fn BagCtx::slot(
   self : BagCtx,
   name : String,
+  class~ : String = "",
 ) -> @Ui.ViewNode[Silent, @Ui.NoEnv]? {
   let p = (self.props_of)()
   match p.slots.get(name) {
-    Some(n) => Some(content_slot(n))
+    Some(n) => {
+      let inner = content_slot(n)
+      if class.is_empty() {
+        Some(inner)
+      } else {
+        Some(
+          @Ui.ViewBuilder::make("ui:vstack")
+          .prop_str("class", class)
+          .children([inner]),
+        )
+      }
+    }
     None =>
       match p.slot_outlet {
-        Some(f) => f(name)
+        Some(f) => f(name, class)
         None => None
       }
   }
 }
 
 ///|
-/// Resolve a named child slot or `@Ui.ViewNode::empty()` when absent.
+/// Resolve a named child slot (with optional container `class`) or
+/// `@Ui.ViewNode::empty()` when absent.
 pub fn BagCtx::slot_or_empty(
   self : BagCtx,
   name : String,
+  class~ : String = "",
 ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
-  self.slot(name).unwrap_or(@Ui.ViewNode::empty())
+  self.slot(name, class~).unwrap_or(@Ui.ViewNode::empty())
 }
 
 ///|
