@@ -137,6 +137,8 @@ pub(all) struct SlotSpec {
   part_key : String
   /// Optional ARIA role for this slot.
   role : String
+  /// Opt-out of skin `part_key` validation for unstyled/third-party slots.
+  unstyled : Bool
 }
 
 ///|
@@ -144,8 +146,16 @@ pub fn SlotSpec::new(
   name : String,
   part_key~ : String = "",
   role~ : String = "",
+  unstyled~ : Bool = false,
 ) -> SlotSpec {
-  { name, part_key, role, }
+  { name, part_key, role, unstyled, }
+}
+
+///|
+/// Construct an unstyled third-party component slot that does not require a
+/// built-in `DesignSystemSpec` `part_key`.
+pub fn SlotSpec::unstyled(name : String, role~ : String = "") -> SlotSpec {
+  { name, part_key: "", role, unstyled: true, }
 }
 
 ///|
@@ -278,13 +288,15 @@ pub fn ComponentSpec::guest_slot_names(self : ComponentSpec) -> Array[String] {
 ///|
 pub fn ComponentSpec::to_json(self : ComponentSpec) -> Json {
   let slots = self.slots.map(fn(s) {
-    Json::object(
-      Map([
-        ("name", Json::string(s.name)),
-        ("partKey", Json::string(s.part_key)),
-        ("role", Json::string(s.role)),
-      ]),
-    )
+    let entries : Array[(String, Json)] = [
+      ("name", Json::string(s.name)),
+      ("partKey", Json::string(s.part_key)),
+      ("role", Json::string(s.role)),
+    ]
+    if s.unstyled {
+      entries.push(("unstyled", Json::boolean(true)))
+    }
+    Json::object(Map::from_array(entries))
   })
   let props = self.props.map(fn(p) {
     Json::object(

@@ -211,7 +211,7 @@ pub fn KitEnv::validate_parts(self : KitEnv) -> Result[Unit, RegisterError] {
   let design = self.design_peek()
   for entry in self.registry.entries() {
     for slot in entry.spec.slots {
-      if @skin.part_class(design, slot.part_key).is_empty() {
+      if !slot.unstyled && @skin.part_class(design, slot.part_key).is_empty() {
         return Err(
           UnknownPartKey(
             entry.spec.js_name + "." + slot.name + "=" + slot.part_key,

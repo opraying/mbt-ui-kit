@@ -927,7 +927,7 @@ pub fn[Props] ComponentRegistry::add(
     return Err(NoImplsDeclared(name))
   }
   for slot in def.spec.slots {
-    if slot.part_key.is_empty() {
+    if !slot.unstyled && slot.part_key.is_empty() {
       return Err(UnknownPartKey(slot.name))
     }
   }

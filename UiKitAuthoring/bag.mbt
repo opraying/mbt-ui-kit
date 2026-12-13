@@ -164,6 +164,56 @@ pub fn BagCtx::num(
 }
 
 ///|
+/// Integer prop of the rendered bag (accepts numeric or numeric-string props).
+pub fn BagCtx::int(self : BagCtx, key : String, default~ : Int32 = 0) -> Int32 {
+  match self.props.num_opt(key) {
+    Some(n) => n.to_int()
+    None => default
+  }
+}
+
+///|
+/// Structured JSON prop of the rendered bag (parses `Str` JSON payloads or returns `Json` directly).
+pub fn BagCtx::json(self : BagCtx, key : String) -> Json? {
+  self.props.json(key)
+}
+
+///|
+/// String-array prop decoded from a JSON array (empty when absent or invalid).
+pub fn BagCtx::str_array(self : BagCtx, key : String) -> Array[String] {
+  match self.props.json(key) {
+    Some(Array(xs)) => {
+      let out : Array[String] = []
+      for item in xs {
+        if item is String(s) {
+          out.push(s)
+        }
+      }
+      out
+    }
+    _ => []
+  }
+}
+
+///|
+/// Two-element string pair array decoded from a JSON array of `[a, b]` pairs.
+pub fn BagCtx::pairs(self : BagCtx, key : String) -> Array[(String, String)] {
+  match self.props.json(key) {
+    Some(Array(rows)) => {
+      let out : Array[(String, String)] = []
+      for row in rows {
+        match row {
+          Array([String(a), String(b), ..]) => out.push((a, b))
+          _ => ()
+        }
+      }
+      out
+    }
+    _ => []
+  }
+}
+
+///|
 /// Non-empty string prop of the rendered bag.
 pub fn BagCtx::text_opt(self : BagCtx, key : String) -> String? {
   bag_text_opt(self.props, key)

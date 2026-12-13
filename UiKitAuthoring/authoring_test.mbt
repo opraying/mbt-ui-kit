@@ -1883,3 +1883,82 @@ async test "BagCtx::slot and mount_bag_named_slots project Mode 3 named slots wi
   assert_true(root.text().contains("HUD-v2"))
   root.dispose()
 }
+
+///|
+async test "SlotSpec::unstyled bypasses part_key validation and BagCtx typed extractors decode props" {
+  let design = @skin.default_skin()
+  let unstyled_spec : @spec.ComponentSpec = {
+    name: "acme::CustomCanvas",
+    js_name: "acme:CustomCanvas",
+    meta: @spec.ComponentMeta::new(role="region"),
+    layer: Core,
+    slots: [@spec.SlotSpec::unstyled("canvas", role="img")],
+    props: [
+      @spec.PropSpec::value("fps", ty=Int),
+      @spec.PropSpec::value("tags", ty=Text),
+      @spec.PropSpec::value("opts", ty=Text),
+      @spec.PropSpec::value("cfg", ty=Text),
+    ],
+    events: [],
+    actions: [],
+  }
+  let seen = Ref("")
+  let unstyled_def = @UiKitAuthoring.define_bag_component(unstyled_spec, fn(c) {
+    let fps = c.int("fps", default=30)
+    let tags = c.str_array("tags").join("|")
+    let pairs = c.pairs("opts").map(fn(p) { "\{p.0}=\{p.1}" }).join(",")
+    let cfg_ok = match c.json("cfg") {
+      Some(Object(m)) =>
+        match m.get("hi") {
+          Some(True) => "true"
+          _ => "false"
+        }
+      _ => "none"
+    }
+    seen.val = "\{fps};\{tags};\{pairs};\{cfg_ok}"
+    @Ui.ViewBuilder::make("ui:label").prop_str("text", seen.val).to_node()
+  })
+  let reg = @UiKitAuthoring.ComponentRegistry::new()
+  assert_true(reg.add(unstyled_def) is Ok(_))
+  let env = @UiKitAuthoring.KitEnv::new(design, reg, @spec.AgentRegistry::new())
+  assert_true(env.validate() is Ok(_))
+
+  // SlotSpec::new("bad", part_key="") without unstyled=true still rejects UnknownPartKey.
+  let empty_part_spec = {
+    ..unstyled_spec,
+    name: "acme::EmptyPart",
+    js_name: "acme:EmptyPart",
+    slots: [@spec.SlotSpec::new("bad", part_key="")],
+  }
+  let empty_def = @UiKitAuthoring.define_bag_component(empty_part_spec, fn(_) {
+    @Ui.ViewNode::empty()
+  })
+  assert_true(reg.add(empty_def) is Err(UnknownPartKey(_)))
+
+  let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+  let entry = reg.get("acme:CustomCanvas").unwrap()
+  let comp : @Ui.UiComp[Unit, Unit, @UiKitAuthoring.Silent, @Ui.NoEnv] = @Ui.UiComp::make(
+    "UnstyledHost",
+    shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _m) { ctx.set(()) },
+    view=fn(h, _) {
+      @UiKitAuthoring.mount_bag(
+        h,
+        entry,
+        @UiKitAuthoring.BagProps::new(
+          @spec.PropBag::of([
+            ("fps", Str("60")),
+            ("tags", Str("[\"hdr\",\"ai\"]")),
+            ("opts", Str("[[\"a\",\"Alpha\"],[\"b\",\"Beta\"]]")),
+            ("cfg", Str("{\"hi\":true}")),
+          ]),
+        ),
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(comp, ())
+  root.settle()
+  assert_eq(seen.val, "60;hdr|ai;a=Alpha,b=Beta;true")
+  root.dispose()
+}

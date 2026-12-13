@@ -341,12 +341,16 @@ pub fn BagCtx::emit(Self, String, Array[@UiKitSpec.PropValue]) -> Unit
 pub fn BagCtx::extra_class(Self) -> String
 pub fn BagCtx::has_slot(Self, String) -> Bool
 pub fn BagCtx::inert(Self) -> Silent
+pub fn BagCtx::int(Self, String, default? : Int32) -> Int32
+pub fn BagCtx::json(Self, String) -> @json.Json?
 pub fn BagCtx::num(Self, String, default? : Double) -> Double
+pub fn BagCtx::pairs(Self, String) -> Array[(String, String)]
 pub fn BagCtx::palette(Self) -> @UiKitSkinCore.SemanticPalette
 pub fn BagCtx::refresh(Self) -> Unit
 pub fn BagCtx::slot(Self, String, class? : String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?
 pub fn BagCtx::slot_or_empty(Self, String, class? : String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 pub fn BagCtx::str(Self, String, default? : String) -> String
+pub fn BagCtx::str_array(Self, String) -> Array[String]
 pub fn BagCtx::sync(Self, String, @UiKitSpec.PropValue) -> Unit
 pub fn BagCtx::testid(Self) -> String?
 pub fn BagCtx::text_opt(Self, String) -> String?

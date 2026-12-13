@@ -398,8 +398,10 @@ pub(all) struct SlotSpec {
   name : String
   part_key : String
   role : String
+  unstyled : Bool
 }
-pub fn SlotSpec::new(String, part_key? : String, role? : String) -> Self
+pub fn SlotSpec::new(String, part_key? : String, role? : String, unstyled? : Bool) -> Self
+pub fn SlotSpec::unstyled(String, role? : String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ValueType {
