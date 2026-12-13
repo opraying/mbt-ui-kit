@@ -19,6 +19,7 @@ pub(all) struct BagProps {
   slots : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
   slot_outlet : ((String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?)?
   has_slot_fn : ((String) -> Bool)?
+  slot_rev : Int32
   emit : (String, Array[@spec.PropValue]) -> Unit
   sync : (String, @spec.PropValue) -> Unit
   refresh : () -> Unit
@@ -32,6 +33,7 @@ pub fn BagProps::new(
   slots~ : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = Map([]),
   slot_outlet? : (String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?,
   has_slot_fn? : (String) -> Bool,
+  slot_rev~ : Int32 = 0,
   emit? : (String, Array[@spec.PropValue]) -> Unit,
   sync? : (String, @spec.PropValue) -> Unit,
   refresh? : () -> Unit,
@@ -42,6 +44,7 @@ pub fn BagProps::new(
     slots,
     slot_outlet,
     has_slot_fn,
+    slot_rev,
     emit: emit.unwrap_or(fn(_, _) { () }),
     sync: sync.unwrap_or(fn(_, _) { () }),
     refresh: refresh.unwrap_or(fn() { () }),
@@ -58,6 +61,7 @@ fn bag_props_eq(a : BagProps, b : BagProps) -> Bool {
     return false
   }
   a.bag == b.bag &&
+  a.slot_rev == b.slot_rev &&
   (match (a.design, b.design) {
     (None, None) => true
     (Some(x), Some(y)) => x.name == y.name

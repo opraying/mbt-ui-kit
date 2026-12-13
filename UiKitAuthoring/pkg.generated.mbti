@@ -364,11 +364,12 @@ pub(all) struct BagProps {
   slots : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
   slot_outlet : ((String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?)?
   has_slot_fn : ((String) -> Bool)?
+  slot_rev : Int32
   emit : (String, Array[@UiKitSpec.PropValue]) -> Unit
   sync : (String, @UiKitSpec.PropValue) -> Unit
   refresh : () -> Unit
 }
-pub fn BagProps::new(@UiKitSpec.PropBag, design? : @TailwindTokens.DesignSystemSpec, slots? : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]], slot_outlet? : (String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?, has_slot_fn? : (String) -> Bool, emit? : (String, Array[@UiKitSpec.PropValue]) -> Unit, sync? : (String, @UiKitSpec.PropValue) -> Unit, refresh? : () -> Unit) -> Self
+pub fn BagProps::new(@UiKitSpec.PropBag, design? : @TailwindTokens.DesignSystemSpec, slots? : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]], slot_outlet? : (String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?, has_slot_fn? : (String) -> Bool, slot_rev? : Int32, emit? : (String, Array[@UiKitSpec.PropValue]) -> Unit, sync? : (String, @UiKitSpec.PropValue) -> Unit, refresh? : () -> Unit) -> Self
 
 pub struct BindingPolicy {
   // private fields
