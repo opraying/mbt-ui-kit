@@ -828,7 +828,10 @@ fn is_namespace_ident(s : StringView) -> Bool {
     return false
   }
   for c in s {
-    if !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') {
+    if !((c >= 'a' && c <= 'z') ||
+      (c >= '0' && c <= '9') ||
+      c == '-' ||
+      c == '_') {
       return false
     }
   }
@@ -853,7 +856,7 @@ fn split_component_name(name : String) -> (String, String) {
 /// Naming rules (§3.5 rule 4). Bare PascalCase names are reserved for the
 /// built-in catalog (`@UiKitSpec.find_component_spec`); every other
 /// component must be namespaced `<ns>:<Name>` (`ns` lowercase
-/// `[a-z][a-z0-9-]*`, `Name` PascalCase). `kit:` is rejected: it is the
+/// `[a-z][a-z0-9_-]*`, `Name` PascalCase). `kit:` is rejected: it is the
 /// retired wire prefix, not a namespace (§3.5 rule 1).
 pub fn validate_component_name(name : String) -> Result[Unit, RegisterError] {
   let (ns, base) = split_component_name(name)

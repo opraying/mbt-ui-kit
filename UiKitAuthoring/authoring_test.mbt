@@ -1270,6 +1270,7 @@ test "P1 naming rules: bare names reserved for built-ins, third parties namespac
   assert_true(v("Switch") is Ok(_))
   assert_true(v("acme:Counter") is Ok(_))
   assert_true(v("my-co:FancyCard2") is Ok(_))
+  assert_true(v("acme_camera_ai:CameraScanner") is Ok(_))
   assert_true(v("Counter") is Err(InvalidName(_)))
   assert_true(v("kit:Button") is Err(InvalidName(_)))
   assert_true(v("ui:Button") is Err(InvalidName(_)))
