@@ -1790,3 +1790,96 @@ test "0.7.25: cache_view=false Dialog under synchronous on_dirty flush does not 
   assert_true(renders.val <= 6)
   tree.dispose()
 }
+
+///|
+priv enum HudSlotMsg {
+  HudClicked
+  SetBadge(String)
+}
+
+///|
+async test "BagCtx::slot and mount_bag_named_slots project Mode 3 named slots with event bubbling and re-renders" {
+  let spec : @spec.ComponentSpec = {
+    name: "acme::SlotScanner",
+    js_name: "acme:SlotScanner",
+    meta: @spec.ComponentMeta::new(role="region"),
+    layer: Core,
+    slots: [@spec.SlotSpec::new("hud", part_key="dialog.panel")],
+    props: [@spec.PropSpec::value("show_hud", ty=Bool)],
+    events: [],
+    actions: [],
+  }
+  let def = @UiKitAuthoring.define_bag_component(spec, fn(c) {
+    let hud_nodes : Array[@Ui.ViewNode[@UiKitAuthoring.Silent, @Ui.NoEnv]] = if c.has_slot(
+        "hud",
+      ) &&
+      c.bool("show_hud", default=true) {
+      [c.slot_or_empty("hud")]
+    } else {
+      []
+    }
+    @Ui.ViewBuilder::make("ui:zstack")
+    .prop_str("testid", "scanner-zstack")
+    .children([
+      @Ui.ViewBuilder::make("ui:custom:camera_preview").to_node(),
+      @Ui.ViewBuilder::make("ui:vstack")
+      .prop_str("testid", "scanner-hud-wrap")
+      .children(hud_nodes),
+    ])
+  })
+  let reg = @UiKitAuthoring.ComponentRegistry::new()
+  assert_true(reg.add(def) is Ok(_))
+  let entry = reg.get("acme:SlotScanner").unwrap()
+  let env_ref = @UiKitAuthoring.KitEnvRef::new(
+    @UiKitAuthoring.KitEnv::new(
+      @skin.default_skin(),
+      reg,
+      @spec.AgentRegistry::new(),
+    ),
+  )
+  let hud_clicks = Ref(0)
+  let comp : @Ui.UiComp[Unit, String, HudSlotMsg, @Ui.NoEnv] = @Ui.UiComp::make(
+    "HudSlotApp",
+    shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+    init=fn(ctx) { ctx.set("HUD-v1") },
+    update=fn(ctx, msg) {
+      match msg {
+        HudClicked => {
+          hud_clicks.val += 1
+          ctx.set(ctx.model())
+        }
+        SetBadge(next) => ctx.set(next)
+      }
+    },
+    view=fn(h, label) {
+      @UiKitAuthoring.mount_bag_named_slots(
+        h,
+        "acme:SlotScanner",
+        entry,
+        @UiKitAuthoring.BagProps::new(
+          @spec.PropBag::of([("show_hud", Bool(true))]),
+        ),
+        [
+          (
+            "hud",
+            @Ui.ViewBuilder::make("ui:button")
+            .attr("data-testid", "hud-btn")
+            .prop_str("testid", "hud-btn")
+            .on_ex("click", fn(_) { Some(HudClicked) })
+            .text_child(label),
+          ),
+        ],
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(comp, ())
+  root.settle()
+  assert_true(root.text().contains("HUD-v1"))
+  root.fire(@UiTesting.Locator::test_id("hud-btn"), "click")
+  root.settle()
+  assert_eq(hud_clicks.val, 1)
+  root.send(SetBadge("HUD-v2"))
+  root.settle()
+  assert_true(root.text().contains("HUD-v2"))
+  root.dispose()
+}

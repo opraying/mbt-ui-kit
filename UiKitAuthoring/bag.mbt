@@ -16,16 +16,22 @@
 pub(all) struct BagProps {
   bag : @spec.PropBag
   design : @tw.DesignSystemSpec?
+  slots : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
+  slot_outlet : ((String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?)?
+  has_slot_fn : ((String) -> Bool)?
   emit : (String, Array[@spec.PropValue]) -> Unit
   sync : (String, @spec.PropValue) -> Unit
   refresh : () -> Unit
 }
 
 ///|
-/// Build `BagProps` with no-op sinks by default.
+/// Build `BagProps` with no-op sinks and empty named slots by default.
 pub fn BagProps::new(
   bag : @spec.PropBag,
   design? : @tw.DesignSystemSpec,
+  slots~ : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = Map([]),
+  slot_outlet? : (String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?,
+  has_slot_fn? : (String) -> Bool,
   emit? : (String, Array[@spec.PropValue]) -> Unit,
   sync? : (String, @spec.PropValue) -> Unit,
   refresh? : () -> Unit,
@@ -33,6 +39,9 @@ pub fn BagProps::new(
   {
     bag,
     design,
+    slots,
+    slot_outlet,
+    has_slot_fn,
     emit: emit.unwrap_or(fn(_, _) { () }),
     sync: sync.unwrap_or(fn(_, _) { () }),
     refresh: refresh.unwrap_or(fn() { () }),
@@ -45,12 +54,16 @@ pub let bag_props_key : @Ui.SlotKey[BagProps] = @Ui.SlotKey::new()
 
 ///|
 fn bag_props_eq(a : BagProps, b : BagProps) -> Bool {
+  if !a.slots.is_empty() || !b.slots.is_empty() {
+    return false
+  }
   a.bag == b.bag &&
   (match (a.design, b.design) {
     (None, None) => true
     (Some(x), Some(y)) => x.name == y.name
     _ => false
-  })
+  }) &&
+  (a.slot_outlet is Some(_)) == (b.slot_outlet is Some(_))
 }
 
 ///|
@@ -162,6 +175,48 @@ pub fn BagCtx::testid(self : BagCtx) -> String? {
 /// The guest styling extra `class` prop.
 pub fn BagCtx::extra_class(self : BagCtx) -> String {
   self.props.str("class")
+}
+
+///|
+/// Resolve a named child slot across both Mode 3 (`BagProps.slots`) and
+/// Mode 1/2 (`BagProps.slot_outlet`), bridging Mode 3 subtrees via
+/// `content_slot` so parent messages continue to bubble cleanly.
+pub fn BagCtx::slot(
+  self : BagCtx,
+  name : String,
+) -> @Ui.ViewNode[Silent, @Ui.NoEnv]? {
+  let p = (self.props_of)()
+  match p.slots.get(name) {
+    Some(n) => Some(content_slot(n))
+    None =>
+      match p.slot_outlet {
+        Some(f) => f(name)
+        None => None
+      }
+  }
+}
+
+///|
+/// Resolve a named child slot or `@Ui.ViewNode::empty()` when absent.
+pub fn BagCtx::slot_or_empty(
+  self : BagCtx,
+  name : String,
+) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+  self.slot(name).unwrap_or(@Ui.ViewNode::empty())
+}
+
+///|
+/// Whether the named child slot has attached content in Mode 3 (`BagProps.slots`)
+/// or Mode 1/2 (`BagProps.has_slot_fn`).
+pub fn BagCtx::has_slot(self : BagCtx, name : String) -> Bool {
+  let p = (self.props_of)()
+  if p.slots.contains(name) {
+    return true
+  }
+  match p.has_slot_fn {
+    Some(f) => f(name)
+    None => false
+  }
 }
 
 ///|
@@ -327,6 +382,59 @@ pub fn[PProps, Msg, R] mount_bag_named(
     None => fallback
   }
   mount_component(h, entry, bag_props_key, props, key?)
+}
+
+///|
+/// Mount a bag entry with named Mode-3 content slots, packing each slot's
+/// subtree via `pack_content` + `content_on_emit(ck)`.
+pub fn[PProps, Msg, R] mount_bag_slots(
+  h : @Ui.ViewCtx[PProps],
+  entry : RegistryEntry,
+  props : BagProps,
+  slots : Array[(String, @Ui.ViewNode[Msg, R])],
+  key? : String,
+  content_key? : @Ui.SlotKey[Msg],
+) -> @Ui.ViewNode[Msg, R] {
+  let ck : @Ui.SlotKey[Msg] = match content_key {
+    Some(k) => k
+    None => @Ui.SlotKey::new()
+  }
+  let packed : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = Map([])
+  props.slots.each(fn(k, v) { packed[k] = v })
+  for pair in slots {
+    packed[pair.0] = pack_content(pair.1, ck)
+  }
+  mount_component(
+    h,
+    entry,
+    bag_props_key,
+    { ..props, slots: packed, },
+    key?,
+    on_emit=content_on_emit(ck),
+  )
+}
+
+///|
+/// Mount the bag entry registered as `name` in the env (falling back to
+/// `fallback`) together with named Mode-3 content slots.
+pub fn[PProps, Msg, R] mount_bag_named_slots(
+  h : @Ui.ViewCtx[PProps],
+  name : String,
+  fallback : RegistryEntry,
+  props : BagProps,
+  slots : Array[(String, @Ui.ViewNode[Msg, R])],
+  key? : String,
+  content_key? : @Ui.SlotKey[Msg],
+) -> @Ui.ViewNode[Msg, R] {
+  let entry = match h.read_shared(kit_env_slot) {
+    Some(env_ref) =>
+      match env_ref.env() {
+        Some(env) => env.registry.get(name).unwrap_or(fallback)
+        None => fallback
+      }
+    None => fallback
+  }
+  mount_bag_slots(h, entry, props, slots, key?, content_key?)
 }
 
 ///|
