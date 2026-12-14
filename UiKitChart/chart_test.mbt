@@ -75,7 +75,9 @@ test "Natural cubic curve and Line/Area/Bar/Pie/Axis HDB1 batch builders" {
     curve=@chart.CurveKind::Natural,
   )
   assert_true(@UiCanvas.draw_batch_is_hdb1(line_b))
-  assert_true(@UiCanvas.draw_batch_decode(line_b).unwrap().length() > 15)
+  // Save, one stroked path per defined run (the NaN splits two), Restore.
+  let line_cmds = @UiCanvas.draw_batch_decode(line_b).unwrap()
+  assert_eq(line_cmds.filter(fn(c) { c is StrokePath(_, _, _) }).length(), 2)
 
   let area_b = @chart.build_area_batch(
     rect,
@@ -85,7 +87,8 @@ test "Natural cubic curve and Line/Area/Bar/Pie/Axis HDB1 batch builders" {
     curve=@chart.CurveKind::Monotone,
   )
   assert_true(@UiCanvas.draw_batch_is_hdb1(area_b))
-  assert_true(@UiCanvas.draw_batch_decode(area_b).unwrap().length() > 10)
+  let area_cmds = @UiCanvas.draw_batch_decode(area_b).unwrap()
+  assert_eq(area_cmds.filter(fn(c) { c is FillPath(_, _, _) }).length(), 1)
 
   let bars : Array[@chart.BarDatum] = [
     { label: "A", value: 30.0, color: @color.Color::from_rgb_hex(0x2563EBU), },
@@ -103,7 +106,8 @@ test "Natural cubic curve and Line/Area/Bar/Pie/Axis HDB1 batch builders" {
   ])
   let pie_b = @chart.build_pie_batch(100.0, 100.0, 30.0, 80.0, slices)
   assert_true(@UiCanvas.draw_batch_is_hdb1(pie_b))
-  assert_true(@UiCanvas.draw_batch_decode(pie_b).unwrap().length() > 20)
+  let pie_cmds = @UiCanvas.draw_batch_decode(pie_b).unwrap()
+  assert_eq(pie_cmds.filter(fn(c) { c is FillPath(_, _, _) }).length(), 2)
 
   let out = @UiCanvas.DrawBatchBuilder::new()
   @chart.emit_grid_ops(

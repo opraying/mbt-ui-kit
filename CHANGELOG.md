@@ -20,6 +20,10 @@ _Milestone m0: pin-update, unpublished._
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Changed (UiKitChart)
+
+- `emit_line_ops` strokes each defined run as one round-joined HDB1 `StrokePath`; area and pie fills are one `FillPath` each instead of scanline rects.
+
 ### Changed (0.7.28 — align fabric@0.5.24 + ui-host@0.1.42 & harmonize overlay/row transitions)
 - Bump `opraying/fabric` to `0.5.24` and `opraying/ui-host` to `0.1.42`.
 - Harmonize `transition-all duration-200` on `menu.panel`, `combobox.panel`, `toast.root`, `alertdialog.panel`, `hovercard.panel`, `command.panel` and `transition-colors duration-150` on `menu.item`, `accordion.trigger`, `tool.button`, `table.row`, `tree.row`, `sidebar.item` across `UiKitSkinCore` and `UiKitSkinBuiltin`.
@@ -185,6 +189,5 @@ Breaking changes accumulate here until the batched 0.8.0 release (spec §8 relea
 - **`UiKitRecipes`**: Ported 236-key component part recipes SSOT from `holt/core/style/design_parts.mbt` and bound all 8 presets (`default`, `shadcn`, `8bit`, `cartridge`, `tokyo90s`, `material3`, `apple-hig`, `winui3`) + 4 HOLT families via `opraying/tailwind@0.5.0`.
 - **`UiKit`**: Added unified entrypoint and first 6 portable `@Ui.ViewNode` components (`button`, `badge`, `card`, `switch_toggle`, `checkbox`, `tabs`) wired to `UiKitSpec` + `UiKitRecipes`.
 - **`staging/holt-import/`**: Imported Holt `core/element`, `ui/base`, `ui/components`, `ui/icons`, and `guest/ui/default/src/kit` as reference baseline for incremental migration.
-
 
 

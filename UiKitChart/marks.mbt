@@ -339,46 +339,15 @@ fn fill_polygon_hdb1(
   b : Double,
   a : Double,
 ) -> Unit {
-  let n = pts.length()
-  if n < 3 {
+  if pts.length() < 3 {
     return
   }
-  let mut min_y = pts[0].1
-  let mut max_y = pts[0].1
-  for p in pts {
-    if p.1 < min_y {
-      min_y = p.1
-    }
-    if p.1 > max_y {
-      max_y = p.1
-    }
+  let path : Array[@UiCanvas.PathVerb] = [MoveTo(pts[0].0, pts[0].1)]
+  for i in 1..<pts.length() {
+    path.push(LineTo(pts[i].0, pts[i].1))
   }
-  let y_start = min_y.floor().to_int()
-  let y_end = max_y.ceil().to_int()
-  for yi in y_start..<y_end {
-    let sy = yi.to_double() + 0.5
-    let xs : Array[Double] = []
-    for i in 0..<n {
-      let pa = pts[i]
-      let pb = pts[(i + 1) % n]
-      let y0 = pa.1
-      let y1 = pb.1
-      if (y0 <= sy && y1 > sy) || (y1 <= sy && y0 > sy) {
-        let t = (sy - y0) / (y1 - y0)
-        xs.push(pa.0 + t * (pb.0 - pa.0))
-      }
-    }
-    xs.sort()
-    let mut k = 0
-    while k + 1 < xs.length() {
-      let x0 = xs[k]
-      let x1 = xs[k + 1]
-      if x1 > x0 {
-        out.fill_rect(x0, yi.to_double(), x1 - x0, 1.05, r, g, b, a~)
-      }
-      k += 2
-    }
-  }
+  path.push(Close)
+  out.fill_path(path, Solid(r, g, b, a))
 }
 
 ///|
@@ -403,19 +372,15 @@ pub fn emit_line_ops(
     }
     if pts.length() >= 2 {
       let flat = flatten_curve_points(pts[0], compute_curve(pts, curve))
+      let path : Array[@UiCanvas.PathVerb] = [MoveTo(flat[0].0, flat[0].1)]
       for k in 1..<flat.length() {
-        out.draw_line(
-          flat[k - 1].0,
-          flat[k - 1].1,
-          flat[k].0,
-          flat[k].1,
-          stroke_width,
-          r,
-          g,
-          b,
-          a~,
-        )
+        path.push(LineTo(flat[k].0, flat[k].1))
       }
+      out.stroke_path(
+        path,
+        @UiCanvas.StrokeStyle::new(stroke_width, cap=Round, join=Round),
+        Solid(r, g, b, a),
+      )
     }
   })
 }
