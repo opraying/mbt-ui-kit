@@ -67,7 +67,7 @@ pub fn[Msg, R] header_bar(
     spacing=8.0,
     align=Center,
     justify=SpaceBetween,
-    class="w-full h-[46] px-3 bg-surface border-b border-line",
+    class="w-full h-[46px] px-3 bg-surface border-b border-line",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -96,7 +96,7 @@ pub fn[Msg, R] adw_preferences_group(
       @UiKitSystem.label(title, class="text-xs font-bold text-label"),
       @UiKitSystem.vstack(
         spacing=4.0,
-        class="w-full rounded-[10] bg-surface border border-line p-2 gap-1",
+        class="w-full rounded-[10px] bg-surface border border-line p-2 gap-1",
         children,
       ),
     ],
@@ -124,7 +124,7 @@ pub fn[Msg, R] adw_action_row(
   row_button_opt(
     on_press?,
     on_click?,
-    class="w-full px-3 py-2 rounded-[8] flex-row items-center justify-between gap-2 hover:bg-hover",
+    class="w-full px-3 py-2 rounded-[8px] flex-row items-center justify-between gap-2 hover:bg-hover",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -153,7 +153,7 @@ pub fn[Msg, R] adw_toast_banner(
       row_button_opt(
         on_press?=on_action,
         on_click?,
-        class="px-2.5 h-[24] rounded-full bg-elevated border border-line items-center justify-center hover:bg-hover",
+        class="px-2.5 h-[24px] rounded-full bg-elevated border border-line items-center justify-center hover:bg-hover",
         [
           @UiKitSystem.label(
             action_label,

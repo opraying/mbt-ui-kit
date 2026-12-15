@@ -65,7 +65,7 @@ pub fn[Msg, R] material_top_bar(
     height=56.0,
     align=Center,
     justify=SpaceBetween,
-    class="w-full h-[56] px-4 bg-surface border-b border-line",
+    class="w-full h-[56px] px-4 bg-surface border-b border-line",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -88,7 +88,7 @@ pub fn[Msg, R] fab_action(
   row_button_opt(
     on_press?,
     on_click?,
-    class="h-[48] px-4 rounded-[16] bg-accent shadow-md items-center justify-center self-start",
+    class="h-[48px] px-4 rounded-[16px] bg-accent shadow-md items-center justify-center self-start",
     key?,
     testid?=effective_testid(testid, id),
     [@UiKitSystem.label(label, class="text-sm font-bold text-on-accent")],
@@ -121,16 +121,16 @@ pub fn[Msg, R] bottom_navigation_bar(
       .attr("role", "tab")
       .dyn_attr("class", fn() {
         if active_id.get() == item_key {
-          "flex-1 h-[44] rounded-full bg-selection items-center justify-center"
+          "flex-1 h-[44px] rounded-full bg-selection items-center justify-center"
         } else {
-          "flex-1 h-[44] rounded-full bg-transparent hover:bg-hover items-center justify-center"
+          "flex-1 h-[44px] rounded-full bg-transparent hover:bg-hover items-center justify-center"
         }
       })
       .dyn_attr("ui_prop:class", fn() {
         if active_id.get() == item_key {
-          "flex-1 h-[44] rounded-full bg-selection items-center justify-center"
+          "flex-1 h-[44px] rounded-full bg-selection items-center justify-center"
         } else {
-          "flex-1 h-[44] rounded-full bg-transparent hover:bg-hover items-center justify-center"
+          "flex-1 h-[44px] rounded-full bg-transparent hover:bg-hover items-center justify-center"
         }
       })
       .on_ex("click", fn(_) {
@@ -148,7 +148,7 @@ pub fn[Msg, R] bottom_navigation_bar(
     spacing=8.0,
     align=Center,
     justify=SpaceAround,
-    class="w-full h-[60] px-3 bg-surface border-t border-line",
+    class="w-full h-[60px] px-3 bg-surface border-t border-line",
     key?,
     testid?=effective_testid(testid, id),
     btns,
@@ -174,7 +174,7 @@ pub fn[Msg, R] snackbar_card(
       row_button_opt(
         on_press?=on_action,
         on_click?,
-        class="px-2.5 h-[28] rounded-[6] items-center justify-center hover:bg-hover",
+        class="px-2.5 h-[28px] rounded-[6px] items-center justify-center hover:bg-hover",
         [
           @UiKitSystem.label(
             action_label,
@@ -187,7 +187,7 @@ pub fn[Msg, R] snackbar_card(
   @UiKitSystem.hstack(
     spacing=12.0,
     align=Center,
-    class="w-full px-3.5 py-2.5 rounded-[8] bg-elevated border border-line shadow-md",
+    class="w-full px-3.5 py-2.5 rounded-[8px] bg-elevated border border-line shadow-md",
     key?,
     testid?=effective_testid(testid, id),
     children,

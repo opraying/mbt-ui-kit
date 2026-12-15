@@ -271,7 +271,7 @@ pub fn[Msg, R] rich_editor_view(
     children=[
       @UiKitReactive.comp_text(
         "Attributed edit — bold / italic as real spans",
-        class="text-[12] font-semibold text-muted",
+        class="text-[12px] font-semibold text-muted",
       ),
       rich_editor_viewport(
         ctrl,
@@ -396,17 +396,17 @@ pub fn[Msg, R] diff_view(
         children=[
           @UiKitReactive.comp_text(
             ln_str,
-            class="text-[12] font-mono w-8 text-right",
+            class="text-[12px] font-mono w-8 text-right",
             color=Some(pal.muted),
           ),
           @UiKitReactive.comp_text(
             prefix,
-            class="text-[12] font-mono w-5 shrink-0",
+            class="text-[12px] font-mono w-5 shrink-0",
             color=Some(fg_hex),
           ),
           @UiKitReactive.comp_text(
             r.text,
-            class="text-[12] font-mono flex-1",
+            class="text-[12px] font-mono flex-1",
             color=Some(fg_hex),
           ),
         ],
@@ -484,7 +484,7 @@ fn[Msg, R] render_markdown_block_view(
     }
     Quote(spans~, ..) =>
       @UiKitReactive.comp_col(
-        class="bg-surface border-l-2 border-line rounded-[6] px-3 py-2",
+        class="bg-surface border-l-2 border-line rounded-[6px] px-3 py-2",
         children=[
           @UiKitReactive.comp_text(
             spans_plain_text(spans, cjk_spacing),
@@ -513,13 +513,16 @@ fn[Msg, R] render_markdown_block_view(
     Code(text~, language~, ..) => {
       let lang = if language != "" { language } else { "plain" }
       @UiKitReactive.comp_col(
-        class="bg-surface border border-line rounded-[8] p-2.5 gap-1",
+        class="bg-surface border border-line rounded-[8px] p-2.5 gap-1",
         children=[
           @UiKitReactive.comp_text(
             lang,
-            class="text-[12] text-muted font-semibold",
+            class="text-[12px] text-muted font-semibold",
           ),
-          @UiKitReactive.comp_text(text, class="text-[12] font-mono text-label"),
+          @UiKitReactive.comp_text(
+            text,
+            class="text-[12px] font-mono text-label",
+          ),
         ],
       )
     }
@@ -530,9 +533,9 @@ fn[Msg, R] render_markdown_block_view(
         let cell_nodes : Array[@Ui.ViewNode[Msg, R]] = []
         for cell in row_cells {
           let cls = if cell.header {
-            "flex-1 text-[12] font-bold text-label"
+            "flex-1 text-[12px] font-bold text-label"
           } else {
-            "flex-1 text-[12] text-muted"
+            "flex-1 text-[12px] text-muted"
           }
           cell_nodes.push(
             @UiKitReactive.comp_text(
@@ -543,7 +546,7 @@ fn[Msg, R] render_markdown_block_view(
         }
         row_nodes.push(
           @UiKitReactive.comp_row(
-            class="w-full gap-2 px-2 py-1 bg-surface border border-line rounded-[6]",
+            class="w-full gap-2 px-2 py-1 bg-surface border border-line rounded-[6px]",
             children=cell_nodes,
           ),
         )
@@ -552,19 +555,19 @@ fn[Msg, R] render_markdown_block_view(
     }
     Details(summary~, body~, ..) =>
       @UiKitReactive.comp_col(
-        class="bg-surface border border-line rounded-[8] p-3 gap-1",
+        class="bg-surface border border-line rounded-[8px] p-3 gap-1",
         children=[
           @UiKitReactive.comp_text(
             spans_plain_text(summary, cjk_spacing),
             class="text-sm font-semibold text-label",
           ),
-          @UiKitReactive.comp_text(body, class="text-[12] text-muted"),
+          @UiKitReactive.comp_text(body, class="text-[12px] text-muted"),
         ],
       )
     Math(source~, ..) =>
       @UiKitReactive.comp_text(
         source,
-        class="text-sm font-mono text-label bg-surface px-2 py-1 rounded-[6]",
+        class="text-sm font-mono text-label bg-surface px-2 py-1 rounded-[6px]",
       )
   }
 }

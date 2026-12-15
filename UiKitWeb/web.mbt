@@ -29,7 +29,7 @@ pub fn[Msg, R] browser_nav_bar(
     spacing=16.0,
     align=Center,
     justify=SpaceBetween,
-    class="w-full h-[52] px-4 bg-surface border-b border-line",
+    class="w-full h-[52px] px-4 bg-surface border-b border-line",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -62,9 +62,48 @@ pub fn[Msg, R] responsive_container(
 }
 
 ///|
+/// Semantic navigation link (`NativeKind::Link` -> `<a>`) for browser bars and menus.
+pub fn[Msg, R] nav_link(
+  label : String,
+  href~ : String,
+  on_press? : Msg,
+  active~ : Bool = false,
+  key? : String,
+  testid? : String,
+  id~ : String = "",
+) -> @Ui.ViewNode[Msg, R] {
+  let cls = if active {
+    "px-2 py-1 rounded-[4px] text-xs font-bold text-label bg-selection"
+  } else {
+    "px-2 py-1 rounded-[4px] text-xs text-muted hover:text-label hover:bg-hover"
+  }
+  let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::Link.tag())
+    .attr("href", href)
+    .attr("class", cls)
+    .prop_str("class", cls)
+  if active {
+    b = b.attr("aria-current", "page")
+  }
+  match key {
+    Some(k) => b = b.key(k)
+    None => ()
+  }
+  match effective_testid(testid, id) {
+    Some(t) => b = b.attr("data-testid", t)
+    None => ()
+  }
+  match on_press {
+    Some(msg) => b = b.on_ex("click", fn(_) { Some(msg) })
+    None => ()
+  }
+  b.children([@UiKitSystem.label(label)])
+}
+
+///|
 /// Web breadcrumb navigation strip.
 pub fn[Msg, R] breadcrumb_strip(
   items : ArrayView[(String, () -> Unit)],
+  hrefs? : ArrayView[String],
   on_navigate? : (String) -> Msg,
   key? : String,
   testid? : String,
@@ -77,17 +116,39 @@ pub fn[Msg, R] breadcrumb_strip(
       children.push(@UiKitSystem.label("/", class="text-xs text-muted"))
     }
     let last = i == items.length() - 1
-    let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::RowButton.tag())
-      .attr("role", "link")
-      .attr("class", "px-1.5 py-0.5 rounded-[4] hover:bg-hover")
-      .prop_str("class", "px-1.5 py-0.5 rounded-[4] hover:bg-hover")
-      .on_ex("click", fn(_) {
-        cb()
-        match on_navigate {
-          Some(f) => Some(f(label))
-          None => None
-        }
-      })
+    let has_href = match hrefs {
+      Some(hs) if i < hs.length() && !hs[i].is_empty() && hs[i] != "#" => true
+      _ => false
+    }
+    let mut b = if has_href {
+      let href = match hrefs {
+        Some(hs) => hs[i]
+        None => "/"
+      }
+      @Ui.ViewBuilder::make(@UiHostCore.NativeKind::Link.tag())
+      .attr("href", href)
+      .attr("class", "px-1.5 py-0.5 rounded-[4px] hover:bg-hover")
+      .prop_str("class", "px-1.5 py-0.5 rounded-[4px] hover:bg-hover")
+    } else {
+      @Ui.ViewBuilder::make(@UiHostCore.NativeKind::Button.tag())
+      .attr("type", "button")
+      .attr(
+        "class", "px-1.5 py-0.5 rounded-[4px] hover:bg-hover border-0 bg-transparent cursor-pointer",
+      )
+      .prop_str(
+        "class", "px-1.5 py-0.5 rounded-[4px] hover:bg-hover border-0 bg-transparent cursor-pointer",
+      )
+    }
+    b = b.on_ex("click", fn(_) {
+      cb()
+      match on_navigate {
+        Some(f) => Some(f(label))
+        None => None
+      }
+    })
+    if last {
+      b = b.attr("aria-current", "page")
+    }
     b = b.key("crumb-\{i}")
     children.push(
       b.children([
@@ -126,7 +187,7 @@ pub fn[Msg, R] sticky_footer_bar(
     spacing=16.0,
     align=Center,
     justify=SpaceBetween,
-    class="w-full h-[44] px-4 bg-surface border-t border-line",
+    class="w-full h-[44px] px-4 bg-surface border-t border-line",
     key?,
     testid?=effective_testid(testid, id),
     children,

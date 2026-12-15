@@ -42,7 +42,7 @@ pub fn[Msg, R] metric_card(
     @UiKitReactive.comp_row(class="w-full items-center justify-between gap-2", children=[
       @UiKitReactive.comp_text(
         label,
-        class="text-[12] font-semibold",
+        class="text-[12px] font-semibold",
         color=Some(pal.muted),
       ),
       @UiKitReactive.comp_dyn_text(
@@ -54,7 +54,11 @@ pub fn[Msg, R] metric_card(
   ]
   if detail != "" {
     body.push(
-      @UiKitReactive.comp_text(detail, class="text-[12]", color=Some(pal.muted)),
+      @UiKitReactive.comp_text(
+        detail,
+        class="text-[12px]",
+        color=Some(pal.muted),
+      ),
     )
   }
   for c in children {
@@ -256,13 +260,13 @@ pub fn[Msg, R] stacked_bar(
               ),
               @UiKitReactive.comp_text(
                 seg.label,
-                class="text-[12]",
+                class="text-[12px]",
                 color=Some(pal.label),
               ),
             ]),
             @UiKitReactive.comp_text(
               val_txt,
-              class="text-[12] font-mono",
+              class="text-[12px] font-mono",
               color=Some(pal.muted),
             ),
           ],
@@ -675,7 +679,7 @@ pub fn[Msg, R] pie_chart(
         ),
         @UiKitReactive.comp_text(
           item.0,
-          class="text-[12]",
+          class="text-[12px]",
           color=Some(pal.muted),
         ),
       ]),

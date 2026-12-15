@@ -40,6 +40,7 @@ fn[Msg] dump_vnode(
           Some(f) => walk(f)
           None => ()
         }
+      ClientOnly(fallback~, ..) => walk(fallback)
     }
   }
   walk(vn.to_vnode())

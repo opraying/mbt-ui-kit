@@ -110,9 +110,9 @@ pub fn[Msg, R] source_list_item(
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let row_cls = if selected {
-    "w-full h-[28] px-2.5 rounded-[6] flex-row items-center justify-between gap-2 bg-selection"
+    "w-full h-[28px] px-2.5 rounded-[6px] flex-row items-center justify-between gap-2 bg-selection"
   } else {
-    "w-full h-[28] px-2.5 rounded-[6] flex-row items-center justify-between gap-2 bg-transparent hover:bg-hover"
+    "w-full h-[28px] px-2.5 rounded-[6px] flex-row items-center justify-between gap-2 bg-transparent hover:bg-hover"
   }
   let label_cls = if selected {
     "text-xs font-bold text-label truncate"
@@ -182,7 +182,7 @@ pub fn[Msg, R] status_bar(
     spacing=8.0,
     align=Center,
     justify=SpaceBetween,
-    class="w-full h-[24] px-3 bg-surface border-t border-line",
+    class="w-full h-[24px] px-3 bg-surface border-t border-line",
     key?,
     testid?=effective_testid(testid, id),
     [

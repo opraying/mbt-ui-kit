@@ -231,7 +231,7 @@ fn segmented_control_setup(
         @skin.part_class(
           design,
           "segment.root",
-          extra="selected:bg-primary shadow-sm",
+          extra="bg-primary hover:bg-primary selected:bg-primary shadow-sm",
         )
       } else {
         @skin.part_class(design, "segment.root")

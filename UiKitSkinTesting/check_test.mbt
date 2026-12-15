@@ -45,3 +45,31 @@ test "the SkinCore base table itself has no unitless bracket lengths" {
     }
   }
 }
+
+///|
+test "all 8 builtin skins generate non-empty valid TailwindSheet CSS and variables" {
+  let entries = @skins.builtin_skins()
+  assert_eq(entries.length(), 8)
+  for e in entries {
+    let skin = e.skin()
+    let design = skin.design()
+    let sheet = @Tailwind.TailwindSheet::new(design~)
+    assert_eq(@UiKitSkinTesting.check_skin(skin), [])
+    for k in @skin.required_part_keys() {
+      let cls = @skin.part_class(design, k)
+      let compiled = sheet.compiler.compile(cls)
+      if compiled.rules.is_empty() {
+        fail(e.name + " part " + k + " compiled to 0 CSS rules: " + cls)
+      }
+      sheet.add_compiled(compiled)
+    }
+    let vars_css = design.to_css_variables_stylesheet()
+    let sheet_css = sheet.to_css()
+    assert_true(vars_css.contains(":root"))
+    assert_true(vars_css.contains("--"))
+    assert_true(sheet.rule_count() > 200)
+    assert_true(sheet_css.length() > 1000)
+    assert_true(sheet_css.contains("{"))
+    assert_true(sheet_css.contains("}"))
+  }
+}

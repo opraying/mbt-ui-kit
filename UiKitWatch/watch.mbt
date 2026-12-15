@@ -43,7 +43,7 @@ pub fn[Msg, R] watch_face_stack(
   @UiKitSystem.vstack(
     spacing=6.0,
     align=Center,
-    class="w-full p-2.5 rounded-[16] bg-surface border border-line gap-1.5 items-center",
+    class="w-full p-2.5 rounded-[16px] bg-surface border border-line gap-1.5 items-center",
     key?,
     testid?=effective_testid(testid, id),
     body,
@@ -62,7 +62,7 @@ pub fn[Msg, R] complication_badge(
   @UiKitSystem.vstack(
     spacing=2.0,
     align=Center,
-    class="px-2.5 py-1.5 rounded-[12] bg-elevated border border-line items-center gap-0.5",
+    class="px-2.5 py-1.5 rounded-[12px] bg-elevated border border-line items-center gap-0.5",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -84,7 +84,7 @@ pub fn[Msg, R] rotary_crown_picker(
   @UiKitSystem.vstack(
     spacing=2.0,
     align=Center,
-    class="w-full px-3 py-2 rounded-[14] bg-elevated border border-accent items-center gap-0.5",
+    class="w-full px-3 py-2 rounded-[14px] bg-elevated border border-accent items-center gap-0.5",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -128,7 +128,7 @@ pub fn[Msg, R] glance_card(
   }
   @UiKitSystem.vstack(
     spacing=4.0,
-    class="w-full p-2.5 rounded-[14] bg-surface border border-line gap-1",
+    class="w-full p-2.5 rounded-[14px] bg-surface border border-line gap-1",
     key?,
     testid?=effective_testid(testid, id),
     children,

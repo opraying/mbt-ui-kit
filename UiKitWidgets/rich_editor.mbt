@@ -300,7 +300,7 @@ pub fn[Msg, R] rich_editor_viewport(
             children=[
               @UiKitReactive.comp_text(
                 metrics.preedit_text,
-                class="text-[12] font-mono underline",
+                class="text-[12px] font-mono underline",
                 color=Some(pal.accent),
               ),
             ],

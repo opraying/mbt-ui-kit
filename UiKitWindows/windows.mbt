@@ -66,7 +66,7 @@ pub fn[Msg, R] mica_header(
     spacing=8.0,
     align=Center,
     justify=SpaceBetween,
-    class="w-full h-[40] px-3 bg-surface border-b border-line",
+    class="w-full h-[40px] px-3 bg-surface border-b border-line",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -88,7 +88,7 @@ pub fn[Msg, R] command_bar(
     height=40.0,
     spacing=8.0,
     align=Center,
-    class="w-full h-[40] px-3 bg-elevated border-b border-line",
+    class="w-full h-[40px] px-3 bg-elevated border-b border-line",
     key?,
     testid?=effective_testid(testid, id),
     children,
@@ -110,9 +110,9 @@ pub fn[Msg, R] navigation_view_item(
     on_press?,
     on_click?,
     class=if selected {
-      "w-full h-[34] px-2.5 rounded-[4] bg-selection flex-row items-center gap-2"
+      "w-full h-[34px] px-2.5 rounded-[4px] bg-selection flex-row items-center gap-2"
     } else {
-      "w-full h-[34] px-2.5 rounded-[4] bg-transparent hover:bg-hover flex-row items-center gap-2"
+      "w-full h-[34px] px-2.5 rounded-[4px] bg-transparent hover:bg-hover flex-row items-center gap-2"
     },
     key?,
     testid?=effective_testid(testid, id),
@@ -121,9 +121,9 @@ pub fn[Msg, R] navigation_view_item(
         width=3.0,
         height=16.0,
         class=if selected {
-          "w-[3] h-[16] rounded-full bg-accent"
+          "w-[3px] h-[16px] rounded-full bg-accent"
         } else {
-          "w-[3] h-[16] rounded-full bg-transparent"
+          "w-[3px] h-[16px] rounded-full bg-transparent"
         },
         [],
       ),
@@ -150,7 +150,7 @@ pub fn[Msg, R] info_bar(
 ) -> @Ui.ViewNode[Msg, R] {
   @UiKitSystem.vstack(
     spacing=2.0,
-    class="w-full px-3 py-2 rounded-[4] bg-surface border border-line gap-0.5",
+    class="w-full px-3 py-2 rounded-[4px] bg-surface border border-line gap-0.5",
     key?,
     testid?=effective_testid(testid, id),
     [

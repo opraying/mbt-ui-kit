@@ -74,7 +74,7 @@ pub fn[Msg, R] safe_area_header(
         spacing=8.0,
         align=Center,
         justify=SpaceBetween,
-        class="w-full h-[44] px-4",
+        class="w-full h-[44px] px-4",
         [
           @UiKitSystem.hstack(spacing=8.0, align=Center, leading),
           @UiKitSystem.label(title, class="text-sm font-bold text-label"),
@@ -109,9 +109,11 @@ pub fn[Msg, R] tab_bar(
     let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::RowButton.tag())
       .key(item_key)
       .attr("role", "tab")
-      .attr("class", "flex-1 h-[44] items-center justify-center rounded-[8]")
+      .attr(
+        "class", "flex-1 h-[44px] items-center justify-center rounded-[8px]",
+      )
       .prop_str(
-        "class", "flex-1 h-[44] items-center justify-center rounded-[8]",
+        "class", "flex-1 h-[44px] items-center justify-center rounded-[8px]",
       )
       .on_ex("click", fn(_) {
         ignore(active_id.set(item_key))
@@ -157,7 +159,7 @@ pub fn[Msg, R] grouped_section(
       @UiKitSystem.label(title, class="text-xs font-semibold text-muted px-2"),
       @UiKitSystem.vstack(
         spacing=4.0,
-        class="w-full rounded-[12] bg-surface border border-line p-2 gap-1",
+        class="w-full rounded-[12px] bg-surface border border-line p-2 gap-1",
         children,
       ),
     ],
@@ -186,7 +188,7 @@ pub fn[Msg, R] navigation_row(
   row_button_opt(
     on_press?,
     on_click?,
-    class="w-full h-[40] px-3 rounded-[8] flex-row items-center justify-between gap-2 bg-transparent hover:bg-hover",
+    class="w-full h-[40px] px-3 rounded-[8px] flex-row items-center justify-between gap-2 bg-transparent hover:bg-hover",
     key?,
     testid?=effective_testid(testid, id),
     [
@@ -219,7 +221,7 @@ pub fn[Msg, R] action_sheet_group(
   }
   @UiKitSystem.vstack(
     spacing=6.0,
-    class="w-full rounded-[14] bg-surface border border-line p-2 gap-1.5",
+    class="w-full rounded-[14px] bg-surface border border-line p-2 gap-1.5",
     key?,
     testid?=effective_testid(testid, id),
     body,

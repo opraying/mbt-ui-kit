@@ -155,7 +155,7 @@ pub fn[Msg, R] code_view(
           tok_views.push(
             @UiKitReactive.comp_text(
               tok.text,
-              class="text-[12] font-mono",
+              class="text-[12px] font-mono",
               color=Some(@UiKitReactive.code_tone_color(tok.tone, pal)),
             ),
           )
@@ -170,7 +170,7 @@ pub fn[Msg, R] code_view(
             children=[
               @UiKitReactive.comp_text(
                 "\{ln}",
-                class="text-[12] font-mono w-8 text-right",
+                class="text-[12px] font-mono w-8 text-right",
                 color=Some(pal.muted),
               ),
               @UiKitReactive.comp_row(
