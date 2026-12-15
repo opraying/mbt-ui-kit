@@ -322,7 +322,7 @@ pub fn part_class(
     match part_merge_cache.get(ck) {
       Some(hit) => hit
       None => {
-        let merged = @tw_merge.cn_merge(base + " " + extra)
+        let merged = merge_part_classes(base, extra)
         if part_merge_cache.length() >= 1024 {
           part_merge_cache.clear()
         }

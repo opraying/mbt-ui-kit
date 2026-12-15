@@ -165,16 +165,23 @@ fn switch_setup(
     let track_cls = @skin.part_class(design, "switch.track") +
       (if cur { " justify-end" } else { " justify-start" })
     let thumb_cls = @skin.part_class(design, "switch.thumb")
+    let a11y_label = if !p.testid.is_empty() {
+      p.testid
+    } else {
+      "Toggle switch"
+    }
     let mut b = slot_el(
-      "ui:row_button",
-      "switch-track",
-      track_cls,
-      role="switch",
-      state~,
-      disabled=p.disabled,
-      checked=cur,
-      testid?=tid,
-    ).attr("aria-checked", if cur { "true" } else { "false" })
+        "ui:row_button",
+        "switch-track",
+        track_cls,
+        role="switch",
+        state~,
+        disabled=p.disabled,
+        checked=cur,
+        testid?=tid,
+      )
+      .attr("aria-checked", if cur { "true" } else { "false" })
+      .attr("aria-label", a11y_label)
     if !p.disabled {
       b = b.on_ex("click", fn(_) {
         let next = !switch_current(props_of, internal)
@@ -217,6 +224,11 @@ fn switch_system_setup(
     let cur = p.checked.unwrap_or(internal).get()
     let state = if cur { "checked" } else { "unchecked" }
     let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
+    let a11y_label = if !p.testid.is_empty() {
+      p.testid
+    } else {
+      "Toggle switch"
+    }
     let mut b = slot_el(
         "ui:custom:switch",
         "switch-track",
@@ -228,6 +240,7 @@ fn switch_system_setup(
         testid?=tid,
       )
       .attr("aria-checked", if cur { "true" } else { "false" })
+      .attr("aria-label", a11y_label)
       .prop_bool("checked", cur)
       .prop_bool("disabled", p.disabled)
     if !p.disabled {
