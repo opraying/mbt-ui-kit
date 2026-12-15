@@ -1354,13 +1354,29 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
 }
 
 ///|
-pub fn find_component_spec(js_name : String) -> ComponentSpec? {
-  for s in all_component_specs() {
-    if s.js_name == js_name {
-      return Some(s)
+let component_spec_index : Ref[Map[String, ComponentSpec]?] = { val: None }
+
+///|
+fn get_component_spec_index() -> Map[String, ComponentSpec] {
+  match component_spec_index.val {
+    Some(m) => m
+    None => {
+      let specs = all_component_specs()
+      let m : Map[String, ComponentSpec] = Map([], capacity=specs.length())
+      for s in specs {
+        if !m.contains(s.js_name) {
+          m[s.js_name] = s
+        }
+      }
+      component_spec_index.val = Some(m)
+      m
     }
   }
-  None
+}
+
+///|
+pub fn find_component_spec(js_name : String) -> ComponentSpec? {
+  get_component_spec_index().get(js_name)
 }
 
 ///|

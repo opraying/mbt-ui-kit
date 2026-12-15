@@ -891,12 +891,13 @@ pub fn component_fn_name(name : String) -> (String, String) {
 pub struct ComponentRegistry {
   priv entries : Map[String, RegistryEntry]
   priv order : Array[String]
+  priv fn_names : Map[String, Bool]
 }
 
 ///|
 /// An empty registry.
 pub fn ComponentRegistry::new() -> ComponentRegistry {
-  { entries: Map([]), order: [], }
+  { entries: Map([]), order: [], fn_names: Map([]) }
 }
 
 ///|
@@ -918,10 +919,9 @@ pub fn[Props] ComponentRegistry::add(
     return Err(DuplicateName(name))
   }
   let (ns, fn_name) = component_fn_name(name)
-  for other in self.order {
-    if component_fn_name(other) == (ns, fn_name) {
-      return Err(DuplicateName(name + " (function name " + fn_name + ")"))
-    }
+  let fn_key = ns + "\u{0000}" + fn_name
+  if self.fn_names.contains(fn_key) {
+    return Err(DuplicateName(name + " (function name " + fn_name + ")"))
   }
   if def.impls_declared.is_empty() {
     return Err(NoImplsDeclared(name))
@@ -957,6 +957,7 @@ pub fn[Props] ComponentRegistry::add(
     bag_command: def.bag_command,
   }
   self.order.push(name)
+  self.fn_names[fn_key] = true
   Ok(())
 }
 
