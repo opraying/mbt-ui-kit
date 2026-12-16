@@ -1,3 +1,5 @@
+// DEPRECATED: Chart primitives migrated to `opraying/charts/ChartsCore` (`native+js`).
+// Retained temporarily with doc-level deprecation while `UiKitWidgets` transitions.
 // Portable chart scales, downsampling, curves, and HDB1 batch builders (`native+js`).
 import {
   "opraying/colors/Colors" @color,

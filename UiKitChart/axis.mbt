@@ -1,4 +1,5 @@
 ///|
+/// DEPRECATED: Moved to `opraying/charts/ChartsCore`. Use `opraying/charts/ChartsCore` for new code.
 /// Axis, tick marks, labels, and gridline `@UiCanvas.DrawBatchBuilder` HDB1 emitters.
 #derive(Eq, Debug)
 pub(all) struct PlotRect {

@@ -1,4 +1,5 @@
 ///|
+/// DEPRECATED: Moved to `opraying/charts/ChartsCore`. Use `opraying/charts/ChartsCore` for new code.
 #derive(Eq, Debug)
 pub(all) struct Span {
   lo : Double

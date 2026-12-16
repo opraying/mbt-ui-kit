@@ -1,4 +1,5 @@
 ///|
+/// DEPRECATED: Moved to `opraying/charts/ChartsCore`. Use `opraying/charts/ChartsCore` for new code.
 /// Chart marks (`Line`, `Area`, `Bar`, `Pie`) with NaN gap handling,
 /// Natural & Monotone cubic curves, and canonical HDB1 `@UiCanvas.DrawBatchBuilder` emitters.
 #derive(Eq, Debug)

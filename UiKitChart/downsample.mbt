@@ -1,4 +1,5 @@
 ///|
+/// DEPRECATED: Moved to `opraying/charts/ChartsCore`. Use `opraying/charts/ChartsCore` for new code.
 /// High-density time-series downsampling (`downsample_minmax` and `downsample_lttb`)
 /// with NaN-gap preservation.
 fn is_finite_num(v : Double) -> Bool {
