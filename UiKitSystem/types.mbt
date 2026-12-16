@@ -192,7 +192,7 @@ fn system_chrome_wire(
     Some(s) => Some(s.to_fabric())
     None => None
   }
-  @UiHostCore.encode_chrome_mode(
+  @FabricStyle.encode_chrome_mode(
     @FabricStyle.ChromeMode::System(
       @FabricStyle.SystemChromeSpec::new(kind, control_size?=sz),
     ),

@@ -12,7 +12,7 @@ fn[Msg, R] apply_style_props(
     Some(c) if !c.is_empty() => {
       b = b.prop_str("class", c)
       if !c.contains("appearance-auto") {
-        b = b.prop_str("chrome", @UiHostCore.encode_chrome_mode(Styled))
+        b = b.prop_str("chrome", @FabricStyle.encode_chrome_mode(Styled))
       }
     }
     _ => ()
