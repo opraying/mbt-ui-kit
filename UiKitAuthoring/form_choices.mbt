@@ -202,6 +202,7 @@ fn checkbox_setup(
       [
         slot_el("ui:label", "checkbox-mark", mark_cls, state~)
         .prop_str("text", "✓")
+        .prop_num("font_size", 10.0)
         .text_child("✓"),
       ]
     } else {
