@@ -16,7 +16,7 @@ Zero-FFI, dual-target (`native+js`) headless UI behaviors, primitive specs & age
 | `opraying/ui-kit/UiKitSkinBuiltin` | Lazy builtin skins (`default_skin`, `shadcn`, `material3`, `apple_hig`, `winui3`, `eightbit`, `cartridge`, `tokyo90s`, `find_skin`) |
 | `opraying/ui-kit/UiKitSkinTesting` | `check_skin(skin)` skin admission checks (`UnknownPartKey`, `EmptyPart`, `UncompiledPart`, `UnitlessBracketLength`) |
 | `opraying/ui-kit/UiKitReactive` | `@Reactive.Signal`-driven composite controls |
-| `opraying/ui-kit/UiKitSystem`, `UiKitIcons`, `UiKitMarkdown`, `UiKitRichtext`, `UiKitRichtextKernel`, `UiKitEditor`, `UiKitHighlight`, `UiKitWidgets`, `UiKitMacos`..`UiKitWatch`, `UiKitCodegen` | System controls, icons, markdown/rich text, editor, and platform widget packs |
+| `opraying/ui-kit/UiKitSystem`, `UiKitIcons`, `UiKitWidgets`, `UiKitMacos`..`UiKitWatch`, `UiKitCodegen` | System controls, icons, widgets, and platform widget packs |
 | `opraying/ui-kit/UiKit`, `UiKitBase` | **Frozen** stateless renderers and `"ui:*"` primitives (prefer `UiKitComponents`) |
 
 ## Usage

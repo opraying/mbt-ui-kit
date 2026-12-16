@@ -65,8 +65,6 @@ pub fn checkbox_spec() -> ComponentSpec
 
 pub fn chip_spec() -> ComponentSpec
 
-pub fn code_view_spec() -> ComponentSpec
-
 pub fn collapsible_spec() -> ComponentSpec
 
 pub fn collapsing_header_spec() -> ComponentSpec
@@ -86,8 +84,6 @@ pub fn data_table_spec() -> ComponentSpec
 pub fn date_picker_spec() -> ComponentSpec
 
 pub fn dialog_spec() -> ComponentSpec
-
-pub fn diff_view_spec() -> ComponentSpec
 
 pub fn emoji_picker_spec() -> ComponentSpec
 
@@ -110,10 +106,6 @@ pub fn kbd_spec() -> ComponentSpec
 pub fn key_value_table_spec() -> ComponentSpec
 
 pub fn link_view_spec() -> ComponentSpec
-
-pub fn markdown_document_spec() -> ComponentSpec
-
-pub fn math_formula_spec() -> ComponentSpec
 
 pub fn menu_bar_spec() -> ComponentSpec
 
@@ -150,8 +142,6 @@ pub fn popover_spec() -> ComponentSpec
 pub fn progress_spec() -> ComponentSpec
 
 pub fn radio_group_spec() -> ComponentSpec
-
-pub fn rich_text_spec() -> ComponentSpec
 
 pub fn secure_field_spec() -> ComponentSpec
 

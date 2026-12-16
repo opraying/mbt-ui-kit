@@ -34,8 +34,6 @@ test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for all 
   assert_true(a.contains("createElement(\"NavSplit\")"))
   assert_true(a.contains("createElement(\"Icon\")"))
   assert_true(a.contains("createElement(\"BarChart\")"))
-  assert_true(a.contains("createElement(\"DiffView\")"))
-  assert_true(a.contains("createElement(\"MarkdownDocument\")"))
   assert_true(a.contains("JSON_WIRE_BarChart"))
   assert_true(a.contains("JSON_WIRE_StackedBar"))
   assert_true(a.contains("bindNavStackHandle"))
@@ -191,7 +189,7 @@ test "B-P0-08 generate_ts_jsx_ui derives typed handle methods from ActionSpec wi
 ///|
 test "Target-A host parity entries, generator, and drift checker" {
   let entries = @UiKitCodegen.host_parity_entries()
-  assert_eq(entries.length(), 74)
+  assert_eq(entries.length(), 69)
   let tags = entries.map(fn(e) { e.host_tag })
   let all_actions = @UiKitCodegen.canonical_host_actions()
   assert_eq(

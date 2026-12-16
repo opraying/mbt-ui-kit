@@ -54,7 +54,7 @@ fn render_tree_snap(view : @Ui.ViewNode[Unit, @Ui.NoEnv]) -> String {
 }
 
 ///|
-test "UiKitWidgets icon_view, charts, code_view, markdown_document, and rich_editor render HDB1" {
+test "UiKitWidgets icon_view and charts render HDB1" {
   let snap_icon = render_tree_snap(
     @widgets.icon_by_name("search", size=20.0, prefer_native_symbol=true),
   )
@@ -62,68 +62,9 @@ test "UiKitWidgets icon_view, charts, code_view, markdown_document, and rich_edi
   assert_true(snap_icon.contains("prop:batch=bytes("))
   assert_true(snap_icon.contains("iconName=search"))
 
-  let hl = @widgets.highlight_code_lines(
-    ["let x = 42 // comment", "fn main() {}"],
-    language="mbt",
-  )
-  assert_eq(hl.length(), 2)
-  assert_true(hl[0].length() >= 3)
-
-  let snap_md = render_tree_snap(
-    @widgets.markdown_document(
-      "# Hello\n\n中文English混合 with $x^2 + 1$\n\n```mbt\nlet a = 1\n",
-      streaming=true,
-      cjk_spacing=true,
-    ),
-  )
-  assert_true(snap_md.contains("Hello"))
-  assert_true(snap_md.contains("let a = 1"))
-
-  let snap_math = render_tree_snap(@widgets.math_formula_view("\\frac{a}{b}"))
-  assert_true(snap_math.contains("mathTex="))
-  assert_true(snap_math.contains("prop:batch=bytes("))
-
-  let ed = @widgets.RichEditorController::from_markdown("Hello")
-  assert_true(ed.insert_text(" World"))
-  assert_true(ed.to_markdown().contains("World"))
-  assert_true(ed.undo())
-  assert_true(ed.redo())
-
-  let code_ed = @widgets.CodeEditorController::from_string(
-    "fn a() {}\nfn b() {}\n",
-  )
-  code_ed.insert("// ")
-  assert_true(code_ed.text().has_prefix("// "))
-  assert_true(code_ed.undo())
-  assert_true(code_ed.toggle_fold(0, 1))
-
-  let snap_diff = render_tree_snap(
-    @widgets.diff_view("line1\nline2\n", "line1\nline2b\n"),
-  )
-  assert_true(snap_diff.contains("line1"))
-
-  let ctrl = @editor.RichEditorController::from_markdown(
-    "# Title\n\nHello **world**",
-    viewport_width=480.0,
-    line_height=20.0,
-  )
-  let m1 = @widgets.compute_rich_viewport_metrics(ctrl, 0.0, 200.0)
-  assert_eq(m1.blocks.length(), 2)
-  let snap_rv = render_tree_snap(@widgets.rich_text_view("# Hi\n\n**ok**"))
-  assert_true(snap_rv.contains("Hi"))
   let _ : @Ui.ViewNode[Unit, @Ui.NoEnv] = @widgets.icon_view(
     @icons.IconId::Check,
     size=16.0,
-  )
-  let snap_cv = render_tree_snap(@widgets.code_view("let x = 1\n"))
-  assert_true(snap_cv.contains("tag:ui:scroll") || snap_cv.contains("child:"))
-  let snap_ed_v = render_tree_snap(
-    @widgets.rich_editor_viewport(
-      @editor.RichEditorController::from_markdown("Hello"),
-    ),
-  )
-  assert_true(
-    snap_ed_v.contains("child:") || snap_ed_v.contains("tag:ui:vstack"),
   )
   let snap_mc = render_tree_snap(@widgets.metric_card("FPS", fn() { "60" }))
   assert_true(snap_mc.contains("FPS"))

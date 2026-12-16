@@ -3,13 +3,8 @@ package "opraying/ui-kit/UiKitWidgets"
 
 import {
   "moonbitlang/core/debug",
-  "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKitAuthoring",
-  "opraying/ui-kit/UiKitBehaviors",
-  "opraying/ui-kit/UiKitEditor",
   "opraying/ui-kit/UiKitIcons",
-  "opraying/ui-kit/UiKitRichtext",
-  "opraying/ui-kit/UiKitRichtextKernel",
   "opraying/ui-kit/UiKitSkinCore",
   "opraying/ui/Ui",
 }
@@ -23,45 +18,23 @@ pub fn bar_heights(Array[Double?], Double, max_val? : Double?, log_scale? : Bool
 
 pub fn clamp_frame_window(Int32, FrameWindow) -> FrameWindow
 
-pub fn[Msg, R] code_view(String, language? : String, line_height? : Double, viewport_height? : Double, highlight_line? : Int32?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn compute_rich_viewport_metrics(@UiKitEditor.RichEditorController, Double, Double, overscan? : Double) -> RichEditorViewportMetrics
-
-pub fn[Msg, R] diff_view(String, String, context_lines? : Int32, palette? : @UiKitSkinCore.SemanticPalette?, dark? : Bool, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn[Msg, R] drawing_batch_canvas(Bytes, Double, Double, class? : String, extra_props? : Array[(String, String)], on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn frame_scale(Array[FrameBar], FrameWindow, budget? : Double) -> Double
 
 pub fn[Msg, R] frame_timeline(Array[FrameBar], Array[SeriesTone], FrameWindow, budget? : Double, selected_index? : Int32?, on_pick? : ((Int32) -> Unit)?, height? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn highlight_code_lines(Array[String], language? : String, budget_ms? : Double) -> Array[Array[CodeToken]]
-
 pub fn[Msg, R] icon_by_name(String, size? : Double, color? : UInt32?, fallback? : @UiKitIcons.IconId, prefer_native_symbol? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] icon_view(@UiKitIcons.IconId, size? : Double, color? : UInt32?, stroke_width? : Double, prefer_native_symbol? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] markdown_document(String, streaming? : Bool, cjk_spacing? : Bool, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] math_formula_view(String, font_size? : Double, display? : Bool, color? : UInt32?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] metric_card(String, () -> String, detail? : String, tone? : SeriesTone, palette? : @UiKitSkinCore.SemanticPalette?, on_press? : (() -> Unit)?, selected? : Bool, children? : Array[@Ui.ViewNode[Msg, R]], id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn pan_frame_window(Int32, FrameWindow, Int32) -> FrameWindow
 
-pub fn[Msg, R] rich_editor_view(String, (String) -> Unit, on_undo? : (() -> Unit)?, on_redo? : (() -> Unit)?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] rich_editor_viewport(@UiKitEditor.RichEditorController, scroll_top? : @Reactive.Signal[Double]?, viewport_width? : Double, viewport_height? : Double, on_change? : ((String) -> Unit)?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn rich_selected_markdown(String, @UiKitRichtext.ReportedSelection, format? : @UiKitRichtext.TextSelectionFormat) -> String
-
-pub fn[Msg, R] rich_text_view(String, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn segment_weights(Array[Double], max_val? : Double?, min_share? : Double) -> (Array[Double], Double)
 
 pub fn[Msg, R] stacked_bar(Array[StackedSegment], max_val? : Double?, legend? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn tokenize_code_line(String) -> Array[CodeToken]
 
 pub fn widget_bag_defs() -> Array[@UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]]
 
@@ -70,25 +43,6 @@ pub fn zoom_frame_window(Int32, FrameWindow, Double, anchor? : Int32?) -> FrameW
 // Errors
 
 // Types and methods
-pub struct CodeEditorController {
-  buffer : @UiKitEditor.TextBuffer
-  display : @UiKitEditor.DisplayMap
-  selections : @UiKitEditor.SelectionSet
-}
-pub fn CodeEditorController::backspace(Self) -> Unit
-pub fn CodeEditorController::from_string(String, language? : String, wrap_cols? : Int32?) -> Self
-pub fn CodeEditorController::insert(Self, String) -> Unit
-pub fn CodeEditorController::redo(Self) -> Bool
-pub fn CodeEditorController::text(Self) -> String
-pub fn CodeEditorController::toggle_fold(Self, Int32, Int32) -> Bool
-pub fn CodeEditorController::undo(Self) -> Bool
-
-#derive(Eq, @debug.Debug)
-pub(all) struct CodeToken {
-  text : String
-  tone : @UiKitBehaviors.CodeTone
-}
-
 #derive(Eq, @debug.Debug)
 pub(all) struct FrameBar {
   stages : Array[Double]
@@ -98,49 +52,6 @@ pub(all) struct FrameBar {
 pub(all) struct FrameWindow {
   start : Int32
   count : Int32
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct RichBlockViewModel {
-  index : Int32
-  kind : String
-  heading_level : Int32
-  start_pos : Int32
-  end_pos : Int32
-  y : Double
-  height : Double
-  spans : Array[RichSpanRun]
-}
-
-pub struct RichEditorController {
-  mut state : @UiKitRichtextKernel.EditorState
-}
-pub fn RichEditorController::from_markdown(String) -> Self
-pub fn RichEditorController::insert_text(Self, String) -> Bool
-pub fn RichEditorController::redo(Self) -> Bool
-pub fn RichEditorController::to_markdown(Self) -> String
-pub fn RichEditorController::undo(Self) -> Bool
-
-#derive(Eq, @debug.Debug)
-pub(all) struct RichEditorViewportMetrics {
-  total_height : Double
-  visible_start : Int32
-  visible_end : Int32
-  caret_rect : @UiKitEditor.CaretRect?
-  selection_rects : Array[@UiKitEditor.CaretRect]
-  composing : Bool
-  preedit_text : String
-  surrounding_range : (Int32, Int32, String)
-  blocks : Array[RichBlockViewModel]
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct RichSpanRun {
-  text : String
-  bold : Bool
-  italic : Bool
-  code : Bool
-  link : String?
 }
 
 #derive(Eq, @debug.Debug)

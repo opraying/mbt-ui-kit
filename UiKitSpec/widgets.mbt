@@ -88,110 +88,12 @@ pub fn stacked_bar_spec() -> ComponentSpec {
 }
 
 ///|
-pub fn code_view_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::CodeView",
-    js_name: "CodeView",
-    layer: Widget,
-    meta: ComponentMeta::new(role="code"),
-    slots: [SlotSpec::new("code-root", part_key="code.root", role="code")],
-    props: [
-      PropSpec::value("code", ty=Text),
-      PropSpec::value("language", ty=Text),
-      PropSpec::value("line_height", ty=Float),
-      PropSpec::value("viewport_height", ty=Float),
-      PropSpec::value("highlight_line", ty=Int),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn diff_view_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::DiffView",
-    js_name: "DiffView",
-    layer: Widget,
-    meta: ComponentMeta::new(role="region"),
-    slots: [SlotSpec::new("diff-root", part_key="code.root", role="region")],
-    props: [
-      PropSpec::value("before", ty=Text),
-      PropSpec::value("after", ty=Text),
-      PropSpec::value("context_lines", ty=Int),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn math_formula_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::MathFormula",
-    js_name: "MathFormula",
-    layer: Widget,
-    meta: ComponentMeta::new(role="math"),
-    slots: [SlotSpec::new("math-canvas", part_key="math.root", role="math")],
-    props: [
-      PropSpec::value("formula", ty=Text),
-      PropSpec::value("font_size", ty=Float),
-      PropSpec::value("display", ty=Bool),
-      PropSpec::value("color", ty=Text),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn rich_text_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::RichText",
-    js_name: "RichText",
-    layer: Widget,
-    meta: ComponentMeta::new(role="document"),
-    slots: [
-      SlotSpec::new("richtext-root", part_key="richtext.root", role="document"),
-    ],
-    props: [PropSpec::value("markdown", ty=Text)],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn markdown_document_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::MarkdownDocument",
-    js_name: "MarkdownDocument",
-    layer: Widget,
-    meta: ComponentMeta::new(role="document"),
-    slots: [
-      SlotSpec::new("markdown-root", part_key="markdown.root", role="document"),
-    ],
-    props: [
-      PropSpec::value("source", ty=Text),
-      PropSpec::value("streaming", ty=Bool),
-      PropSpec::value("cjk_spacing", ty=Bool),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-/// Return all 9 Layer 3 composite widget specs (`layer: Widget`).
+/// Return all 4 Layer 3 composite widget specs (`layer: Widget`).
 pub fn widget_component_specs() -> Array[ComponentSpec] {
   [
     icon_spec(),
     metric_card_spec(),
     bar_chart_spec(),
     stacked_bar_spec(),
-    code_view_spec(),
-    diff_view_spec(),
-    math_formula_spec(),
-    rich_text_spec(),
-    markdown_document_spec(),
   ]
 }

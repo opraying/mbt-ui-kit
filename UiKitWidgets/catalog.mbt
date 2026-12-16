@@ -1,8 +1,6 @@
 ///|
-/// Layer-3 widget catalog entries (§4, P4c): `Icon`, `MetricCard`, the
-/// charts, `CodeView`, `DiffView`, `MathFormula`, `RichText` and
-/// `MarkdownDocument` as prop-bag registry entries, so guest hosts and
-/// MoonBit callers share one implementation.
+/// Layer-3 widget catalog entries (§4, P4c): `Icon`, `MetricCard`, and `BarChart` / `StackedBar`
+/// as prop-bag registry entries, so guest hosts and MoonBit callers share one implementation.
 
 ///|
 fn bag_series_tone(raw : String) -> SeriesTone {
@@ -173,49 +171,6 @@ pub fn widget_bag_defs() -> Array[
         bag_json_stacked_segments(c.props, "segments"),
         max_val=c.props.num_opt("max_val"),
         legend=c.bool("legend", default=true),
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("CodeView", fn(c) {
-      let hl = match c.props.num_opt("highlight_line") {
-        Some(n) => Some(n.to_int())
-        None => None
-      }
-      code_view(
-        c.str("code"),
-        language=c.str("language", default="text"),
-        line_height=c.num("line_height", default=20.0),
-        viewport_height=c.num("viewport_height", default=240.0),
-        highlight_line=hl,
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("DiffView", fn(c) {
-      diff_view(
-        c.str("before"),
-        c.str("after"),
-        context_lines=c.num("context_lines", default=3.0).to_int(),
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("MathFormula", fn(c) {
-      math_formula_view(
-        c.str("formula"),
-        font_size=c.num("font_size", default=18.0),
-        display=c.bool("display", default=true),
-        color=bag_hex_u32_opt(c.str("color")),
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("RichText", fn(c) {
-      rich_text_view(c.str("markdown"), id=c.str("testid"))
-    }),
-    widget_bag("MarkdownDocument", fn(c) {
-      markdown_document(
-        c.str("source"),
-        streaming=c.bool("streaming"),
-        cjk_spacing=c.bool("cjk_spacing"),
-        class=c.str("class"),
         id=c.str("testid"),
       )
     }),
