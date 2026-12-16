@@ -39,8 +39,6 @@ pub fn all_canonical_actions() -> Array[String]
 
 pub fn all_component_specs() -> Array[ComponentSpec]
 
-pub fn area_chart_spec() -> ComponentSpec
-
 pub fn aspect_ratio_box_spec() -> ComponentSpec
 
 pub fn avatar_group_spec() -> ComponentSpec
@@ -48,8 +46,6 @@ pub fn avatar_group_spec() -> ComponentSpec
 pub fn avatar_spec() -> ComponentSpec
 
 pub fn badge_spec() -> ComponentSpec
-
-pub fn band_bar_chart_spec() -> ComponentSpec
 
 pub fn bar_chart_spec() -> ComponentSpec
 
@@ -113,8 +109,6 @@ pub fn kbd_spec() -> ComponentSpec
 
 pub fn key_value_table_spec() -> ComponentSpec
 
-pub fn line_chart_spec() -> ComponentSpec
-
 pub fn link_view_spec() -> ComponentSpec
 
 pub fn markdown_document_spec() -> ComponentSpec
@@ -150,8 +144,6 @@ pub fn otp_input_spec() -> ComponentSpec
 pub fn pagination_spec() -> ComponentSpec
 
 pub fn parse_json_opt(String) -> @json.Json?
-
-pub fn pie_chart_spec() -> ComponentSpec
 
 pub fn popover_spec() -> ComponentSpec
 

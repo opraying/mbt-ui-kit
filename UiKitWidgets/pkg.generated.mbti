@@ -6,7 +6,6 @@ import {
   "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKitAuthoring",
   "opraying/ui-kit/UiKitBehaviors",
-  "opraying/ui-kit/UiKitChart",
   "opraying/ui-kit/UiKitEditor",
   "opraying/ui-kit/UiKitIcons",
   "opraying/ui-kit/UiKitRichtext",
@@ -17,10 +16,6 @@ import {
 
 // Values
 pub const MAX_FRAME_WINDOW : Int32 = 300
-
-pub fn[Msg, R] area_chart(Array[Double], Array[Double], width? : Double, height? : Double, curve? : @UiKitChart.CurveKind, max_points? : Int32, tone? : SeriesTone, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] band_bar_chart(Array[(String, Double, SeriesTone)], width? : Double, height? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] bar_chart(Array[Double?], max_val? : Double?, height? : Double, slots? : Int32, tone? : SeriesTone, log_scale? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -46,8 +41,6 @@ pub fn[Msg, R] icon_by_name(String, size? : Double, color? : UInt32?, fallback? 
 
 pub fn[Msg, R] icon_view(@UiKitIcons.IconId, size? : Double, color? : UInt32?, stroke_width? : Double, prefer_native_symbol? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] line_chart(Array[Double], Array[Double], width? : Double, height? : Double, curve? : @UiKitChart.CurveKind, max_points? : Int32, tone? : SeriesTone, stroke_width? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn[Msg, R] markdown_document(String, streaming? : Bool, cjk_spacing? : Bool, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] math_formula_view(String, font_size? : Double, display? : Bool, color? : UInt32?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
@@ -55,8 +48,6 @@ pub fn[Msg, R] math_formula_view(String, font_size? : Double, display? : Bool, c
 pub fn[Msg, R] metric_card(String, () -> String, detail? : String, tone? : SeriesTone, palette? : @UiKitSkinCore.SemanticPalette?, on_press? : (() -> Unit)?, selected? : Bool, children? : Array[@Ui.ViewNode[Msg, R]], id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn pan_frame_window(Int32, FrameWindow, Int32) -> FrameWindow
-
-pub fn[Msg, R] pie_chart(Array[(String, Double, SeriesTone)], size? : Double, inner_ratio? : Double, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] rich_editor_view(String, (String) -> Unit, on_undo? : (() -> Unit)?, on_redo? : (() -> Unit)?, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 

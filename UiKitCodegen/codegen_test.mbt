@@ -33,11 +33,11 @@ test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for all 
   assert_true(a.contains("createElement(\"NavTabs\")"))
   assert_true(a.contains("createElement(\"NavSplit\")"))
   assert_true(a.contains("createElement(\"Icon\")"))
-  assert_true(a.contains("createElement(\"LineChart\")"))
+  assert_true(a.contains("createElement(\"BarChart\")"))
   assert_true(a.contains("createElement(\"DiffView\")"))
   assert_true(a.contains("createElement(\"MarkdownDocument\")"))
-  assert_true(a.contains("JSON_WIRE_LineChart"))
-  assert_true(a.contains("JSON_WIRE_PieChart"))
+  assert_true(a.contains("JSON_WIRE_BarChart"))
+  assert_true(a.contains("JSON_WIRE_StackedBar"))
   assert_true(a.contains("bindNavStackHandle"))
   assert_true(a.contains("bindNavSplitHandle"))
   assert_true(a.contains("serializeKitProps"))
@@ -191,7 +191,7 @@ test "B-P0-08 generate_ts_jsx_ui derives typed handle methods from ActionSpec wi
 ///|
 test "Target-A host parity entries, generator, and drift checker" {
   let entries = @UiKitCodegen.host_parity_entries()
-  assert_eq(entries.length(), 78)
+  assert_eq(entries.length(), 74)
   let tags = entries.map(fn(e) { e.host_tag })
   let all_actions = @UiKitCodegen.canonical_host_actions()
   assert_eq(
@@ -229,7 +229,7 @@ test "Target-A host parity entries, generator, and drift checker" {
     mbt_a.contains("pub let kit_host_canonical_actions : Array[String]"),
   )
   assert_true(mbt_a.contains("host_tag: \"DataTable\""))
-  assert_true(mbt_a.contains("host_tag: \"LineChart\""))
+  assert_true(mbt_a.contains("host_tag: \"BarChart\""))
   assert_true(mbt_a.contains("json_wire_props: [\"columns\", \"rows\"]"))
   assert_true(mbt_a.contains("(\"set_checked\", \"bool\", \"bool\")"))
   assert_true(mbt_a.contains("(\"set_value\", \"float\", \"float\")"))

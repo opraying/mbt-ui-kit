@@ -11,11 +11,11 @@ test "core_component_specs serialize to structured JSON" {
 }
 
 ///|
-test "all_component_specs covers all 78 UiKitHost specs across Core, Navigation, and Widget layers" {
+test "all_component_specs covers all 74 UiKitHost specs across Core, Navigation, and Widget layers" {
   let all = @UiKitSpec.all_component_specs()
-  assert_eq(all.length(), 78)
+  assert_eq(all.length(), 74)
   assert_eq(@UiKitSpec.nav_component_specs().length(), 4)
-  assert_eq(@UiKitSpec.widget_component_specs().length(), 13)
+  assert_eq(@UiKitSpec.widget_component_specs().length(), 9)
   assert_eq(@UiKitSpec.native_control_specs().length(), 16)
   assert_eq(@UiKitSpec.button_spec().layer, @UiKitSpec.ComponentLayer::Core)
   assert_eq(
@@ -26,8 +26,8 @@ test "all_component_specs covers all 78 UiKitHost specs across Core, Navigation,
   let expected = [
     "Breadcrumb", "Pagination", "EmptyState", "Combobox", "CommandPalette", "DataTable",
     "TreeView", "Field", "TextArea", "NavStack", "NavScreen", "NavTabs", "NavSplit",
-    "Icon", "MetricCard", "BarChart", "StackedBar", "LineChart", "AreaChart", "PieChart",
-    "BandBarChart", "CodeView", "DiffView", "MathFormula", "RichText", "MarkdownDocument",
+    "Icon", "MetricCard", "BarChart", "StackedBar", "CodeView", "DiffView", "MathFormula",
+    "RichText", "MarkdownDocument",
   ]
   for name in expected {
     let spec = @UiKitSpec.find_component_spec(name).unwrap()
@@ -125,7 +125,7 @@ test "AgentRegistry unregister purges order; unregister_if only removes the exac
 }
 
 ///|
-test "B-P0-08 all 91 actions across 78 specs are canonical snake_case ActionSpecs" {
+test "B-P0-08 all 91 actions across 74 specs are canonical snake_case ActionSpecs" {
   let specs = @UiKitSpec.all_component_specs()
   let mut total_actions = 0
   for s in specs {
@@ -203,13 +203,13 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
   for s in @UiKitSpec.all_component_specs() {
     json_wire_count += s.json_wire_prop_keys().length()
   }
-  assert_eq(json_wire_count, 24)
+  assert_eq(json_wire_count, 18)
 }
 
 ///|
-test "P4c spec count redefinition: 78 catalog components; Native* merged as System realizations" {
+test "P4c spec count redefinition: 74 catalog components; Native* merged as System realizations" {
   let catalog = @UiKitSpec.all_component_specs()
-  assert_eq(catalog.length(), 78)
+  assert_eq(catalog.length(), 74)
   let realized : Array[String] = []
   for s in @UiKitSpec.native_control_specs() {
     match s.realizes() {

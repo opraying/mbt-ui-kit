@@ -69,35 +69,6 @@ test "UiKitWidgets icon_view, charts, code_view, markdown_document, and rich_edi
   assert_eq(hl.length(), 2)
   assert_true(hl[0].length() >= 3)
 
-  let snap_line = render_tree_snap(
-    @widgets.line_chart(
-      [0.0, 1.0, 2.0, 3.0, 4.0],
-      [10.0, 25.0, 15.0, 40.0, 32.0],
-      max_points=4,
-    ),
-  )
-  assert_true(snap_line.contains("prop:batch=bytes("))
-
-  let snap_area = render_tree_snap(
-    @widgets.area_chart([0.0, 1.0, 2.0], [5.0, 15.0, 8.0]),
-  )
-  assert_true(snap_area.contains("prop:batch=bytes("))
-
-  let snap_band = render_tree_snap(
-    @widgets.band_bar_chart([
-      ("Q1", 12.0, SeriesAccent),
-      ("Q2", 24.0, SeriesSuccess),
-    ]),
-  )
-  assert_true(snap_band.contains("prop:batch=bytes("))
-
-  let snap_pie = render_tree_snap(
-    @widgets.pie_chart([("A", 60.0, SeriesAccent), ("B", 40.0, SeriesWarning)]),
-  )
-  assert_true(snap_pie.contains("prop:batch=bytes("))
-  assert_true(snap_pie.contains("A"))
-  assert_true(snap_pie.contains("B"))
-
   let snap_md = render_tree_snap(
     @widgets.markdown_document(
       "# Hello\n\n中文English混合 with $x^2 + 1$\n\n```mbt\nlet a = 1\n",

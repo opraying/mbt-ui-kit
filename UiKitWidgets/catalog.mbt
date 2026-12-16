@@ -17,14 +17,6 @@ fn bag_series_tone(raw : String) -> SeriesTone {
 }
 
 ///|
-fn bag_curve_kind(raw : String) -> @chart.CurveKind {
-  match raw {
-    "monotone" => Monotone
-    _ => Linear
-  }
-}
-
-///|
 fn bag_hex_nibble(c : Char) -> UInt32? {
   if c >= '0' && c <= '9' {
     Some((c.to_int() - '0'.to_int()).reinterpret_as_uint())
@@ -75,49 +67,6 @@ fn bag_json_opt_numbers(
     match item {
       Number(n, ..) => out.push(Some(n))
       Null => out.push(None)
-      _ => ()
-    }
-  }
-  out
-}
-
-///|
-fn bag_json_numbers(props : @UiKitSpec.PropBag, key : String) -> Array[Double] {
-  let out : Array[Double] = []
-  guard props.json(key) is Some(Array(arr)) else { return out }
-  for item in arr {
-    match item {
-      Number(n, ..) => out.push(n)
-      _ => ()
-    }
-  }
-  out
-}
-
-///|
-fn bag_json_chart_slices(
-  props : @UiKitSpec.PropBag,
-  key : String,
-) -> Array[(String, Double, SeriesTone)] {
-  let out : Array[(String, Double, SeriesTone)] = []
-  guard props.json(key) is Some(Array(arr)) else { return out }
-  for item in arr {
-    match item {
-      Object(obj) => {
-        let lbl = match obj.get("label") {
-          Some(String(s)) => s
-          _ => ""
-        }
-        let val = match obj.get("value") {
-          Some(Number(n, ..)) => n
-          _ => 0.0
-        }
-        let tone_str = match obj.get("tone") {
-          Some(String(s)) => s
-          _ => "accent"
-        }
-        out.push((lbl, val, bag_series_tone(tone_str)))
-      }
       _ => ()
     }
   }
@@ -224,47 +173,6 @@ pub fn widget_bag_defs() -> Array[
         bag_json_stacked_segments(c.props, "segments"),
         max_val=c.props.num_opt("max_val"),
         legend=c.bool("legend", default=true),
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("LineChart", fn(c) {
-      line_chart(
-        bag_json_numbers(c.props, "xs"),
-        bag_json_numbers(c.props, "ys"),
-        width=c.num("width", default=260.0),
-        height=c.num("height", default=120.0),
-        curve=bag_curve_kind(c.str("curve")),
-        max_points=c.num("max_points", default=120.0).to_int().max(2),
-        tone=bag_series_tone(c.str("tone")),
-        stroke_width=c.num("stroke_width", default=2.0),
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("AreaChart", fn(c) {
-      area_chart(
-        bag_json_numbers(c.props, "xs"),
-        bag_json_numbers(c.props, "ys"),
-        width=c.num("width", default=260.0),
-        height=c.num("height", default=120.0),
-        curve=bag_curve_kind(c.str("curve")),
-        max_points=c.num("max_points", default=120.0).to_int().max(2),
-        tone=bag_series_tone(c.str("tone")),
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("PieChart", fn(c) {
-      pie_chart(
-        bag_json_chart_slices(c.props, "slices"),
-        size=c.num("size", default=120.0),
-        inner_ratio=c.num("inner_ratio", default=0.0),
-        id=c.str("testid"),
-      )
-    }),
-    widget_bag("BandBarChart", fn(c) {
-      band_bar_chart(
-        bag_json_chart_slices(c.props, "items"),
-        width=c.num("width", default=260.0),
-        height=c.num("height", default=120.0),
         id=c.str("testid"),
       )
     }),

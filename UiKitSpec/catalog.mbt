@@ -1278,7 +1278,7 @@ pub fn nav_component_specs() -> Array[ComponentSpec] {
 }
 
 ///|
-/// Return all 78 `ComponentSpec` definitions (61 Core + 4 Navigation + 13 Layer 3 Widgets).
+/// Return all 74 `ComponentSpec` definitions (61 Core + 4 Navigation + 9 Layer 3 Widgets).
 pub fn all_component_specs() -> Array[ComponentSpec] {
   let specs : Array[ComponentSpec] = [
     button_spec(),

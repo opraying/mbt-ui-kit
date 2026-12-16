@@ -1,6 +1,6 @@
 ///|
 /// Layer 3 Composite Widget `ComponentSpec` definitions (`layer: Widget`).
-/// Covers the 13 composite visualization, icon, code, math, and rich-document
+/// Covers the 9 composite visualization, icon, code, math, and rich-document
 /// widgets implemented in `UiKitWidgets` and hosted via `UiKitHostRegistry`.
 
 ///|
@@ -81,87 +81,6 @@ pub fn stacked_bar_spec() -> ComponentSpec {
       PropSpec::value("segments", ty=Structured("StackedSegmentItem[]")),
       PropSpec::value("max_val", ty=Float),
       PropSpec::value("legend", ty=Bool),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn line_chart_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::LineChart",
-    js_name: "LineChart",
-    layer: Widget,
-    meta: ComponentMeta::new(role="img"),
-    slots: [SlotSpec::new("chart-canvas", part_key="chart.root", role="img")],
-    props: [
-      PropSpec::value("xs", ty=Structured("number[]")),
-      PropSpec::value("ys", ty=Structured("number[]")),
-      PropSpec::value("width", ty=Float),
-      PropSpec::value("height", ty=Float),
-      PropSpec::value("curve", ty=Text),
-      PropSpec::value("max_points", ty=Int),
-      PropSpec::value("tone", ty=Text),
-      PropSpec::value("stroke_width", ty=Float),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn area_chart_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::AreaChart",
-    js_name: "AreaChart",
-    layer: Widget,
-    meta: ComponentMeta::new(role="img"),
-    slots: [SlotSpec::new("chart-canvas", part_key="chart.root", role="img")],
-    props: [
-      PropSpec::value("xs", ty=Structured("number[]")),
-      PropSpec::value("ys", ty=Structured("number[]")),
-      PropSpec::value("width", ty=Float),
-      PropSpec::value("height", ty=Float),
-      PropSpec::value("curve", ty=Text),
-      PropSpec::value("max_points", ty=Int),
-      PropSpec::value("tone", ty=Text),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn pie_chart_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::PieChart",
-    js_name: "PieChart",
-    layer: Widget,
-    meta: ComponentMeta::new(role="img"),
-    slots: [SlotSpec::new("chart-canvas", part_key="chart.root", role="img")],
-    props: [
-      PropSpec::value("slices", ty=Structured("ChartSliceItem[]")),
-      PropSpec::value("size", ty=Float),
-      PropSpec::value("inner_ratio", ty=Float),
-    ],
-    events: [],
-    actions: [],
-  }
-}
-
-///|
-pub fn band_bar_chart_spec() -> ComponentSpec {
-  {
-    name: "ui-kit::BandBarChart",
-    js_name: "BandBarChart",
-    layer: Widget,
-    meta: ComponentMeta::new(role="img"),
-    slots: [SlotSpec::new("chart-canvas", part_key="chart.root", role="img")],
-    props: [
-      PropSpec::value("items", ty=Structured("ChartSliceItem[]")),
-      PropSpec::value("width", ty=Float),
-      PropSpec::value("height", ty=Float),
     ],
     events: [],
     actions: [],
@@ -262,17 +181,13 @@ pub fn markdown_document_spec() -> ComponentSpec {
 }
 
 ///|
-/// Return all 13 Layer 3 composite widget specs (`layer: Widget`).
+/// Return all 9 Layer 3 composite widget specs (`layer: Widget`).
 pub fn widget_component_specs() -> Array[ComponentSpec] {
   [
     icon_spec(),
     metric_card_spec(),
     bar_chart_spec(),
     stacked_bar_spec(),
-    line_chart_spec(),
-    area_chart_spec(),
-    pie_chart_spec(),
-    band_bar_chart_spec(),
     code_view_spec(),
     diff_view_spec(),
     math_formula_spec(),

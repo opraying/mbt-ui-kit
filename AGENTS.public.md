@@ -7,7 +7,7 @@
 ## Packages
 
 - Core (`native+js`): `UiKitComponents` (primary catalog facade), `UiKitAuthoring`, `UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`, `UiKitReactive`, `UiKitCodegen`.
-- Peripheral (`native+js`): `UiKitSystem`, `UiKitChart` _(deprecated — moved to `opraying/charts/ChartsCore`)_, `UiKitIcons`, `UiKitMarkdown`, `UiKitRichtext`, `UiKitRichtextKernel`, `UiKitEditor`, `UiKitHighlight`, `UiKitWidgets`, `UiKitMacos`, `UiKitIos`, `UiKitAndroid`, `UiKitLinux`, `UiKitWindows`, `UiKitWeb`, `UiKitWatch`.
+- Peripheral (`native+js`): `UiKitSystem`, `UiKitIcons`, `UiKitMarkdown`, `UiKitRichtext`, `UiKitRichtextKernel`, `UiKitEditor`, `UiKitHighlight`, `UiKitWidgets`, `UiKitMacos`, `UiKitIos`, `UiKitAndroid`, `UiKitLinux`, `UiKitWindows`, `UiKitWeb`, `UiKitWatch`.
 - Frozen (`native+js`): `UiKit`, `UiKitBase` (maintenance only).
 
 ## Common Usage Patterns
