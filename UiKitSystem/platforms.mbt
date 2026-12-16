@@ -1,6 +1,13 @@
 ///|
 /// Per-OS idiomatic standalone native widget presets (`macOS AppKit`, `iOS UIKit`,
 /// `Android Views`, `Linux GTK4`, `Windows Win32`).
+///
+/// DEPRECATED (Phase K2): Prefer the per-OS packages
+/// `opraying/ui-kit/UiKitMacos`, `opraying/ui-kit/UiKitIos`,
+/// `opraying/ui-kit/UiKitAndroid`, `opraying/ui-kit/UiKitLinux`, and
+/// `opraying/ui-kit/UiKitWindows`. Compiler `#deprecated` attributes on these
+/// 35 legacy aliases are deferred until `UiNativeSystem/reexports.mbt` and
+/// `verx-mbt/native/reexports.mbt` migrate off `pub using @UiKitSystem { ... }`.
 
 ///|
 pub fn[Msg, R] push_button(
