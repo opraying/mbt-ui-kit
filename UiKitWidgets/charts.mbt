@@ -67,7 +67,7 @@ pub fn[Msg, R] metric_card(
   let bg = if selected { pal.raised } else { pal.panel }
   @UiKitReactive.comp_pressable(
     id~,
-    class="flex-1 p-3 rounded-xl gap-1.5",
+    class="flex-1 flex-col items-start p-3 rounded-xl gap-1.5",
     bg=Some(bg),
     on_click=on_press,
     children=body,

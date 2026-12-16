@@ -343,7 +343,7 @@ fn combobox_setup(
             @skin.part_class(
               design,
               "input.root",
-              extra="flex-1 h-[24px] text-[12px] text-foreground",
+              extra="flex-1 min-w-0 h-[24px] px-0 border-0 bg-transparent shadow-none text-[12px] text-foreground",
             ),
             role="textbox",
             testid="\{combo_id}-input",

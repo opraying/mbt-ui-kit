@@ -7,6 +7,8 @@ import {
   "opraying/ui-kit/UiKitSkinCore" @skin,
   "opraying/ui-kit/UiKitBehaviors" @behaviors,
   "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitIcons",
+  "opraying/ui-kit/UiKitWidgets",
   "moonbitlang/core/debug",
 }
 

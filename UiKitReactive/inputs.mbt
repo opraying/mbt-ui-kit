@@ -112,7 +112,7 @@ fn[Msg, R] combobox_internal(
         comp_input(
           value=state.query,
           placeholder~,
-          class="flex-1 h-[24px] text-[12px] text-foreground",
+          class="flex-1 min-w-0 h-[24px] px-0 border-0 bg-transparent shadow-none text-[12px] text-foreground",
           on_input=Some(fn(v) {
             state.set_query(v)
             ignore(open_sig.set(true))

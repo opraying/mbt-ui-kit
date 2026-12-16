@@ -90,17 +90,27 @@ fn make_authoring_demo_comp(
       // `env.with_binding("Switch", System)`-derived env.
       let system = h.child(model.system_panel, ())
       // (c) Dialog whose content button increments the counter label.
-      let content_btn : @Ui.ViewNode[AuthoringDemoMsg, @Ui.NoEnv] = @UiKitAuthoring.slot_el(
-          "ui:row_button",
-          "content-button",
-          "",
-          testid="demo-increment-btn",
-        )
-        .on_ex("click", fn(_) { Some(AuthoringDemoMsg::Increment) })
-        .text_child("Increment")
-      let content : @Ui.ViewNode[AuthoringDemoMsg, @Ui.NoEnv] = @Ui.ViewNode::fragment([
-          content_btn,
-          h.text("Dialog content"),
+      let content = @UiNative.vstack(
+        spacing=10.0,
+        padding=@UiHostCore.Insets::all(14.0),
+        fill_cross=true,
+        [
+          @UiNative.label(
+            "Dialog content",
+            font_size=14.0,
+            weight=Semibold,
+            color=Primary,
+          ),
+          @UiNative.label(
+            "This button dispatches Increment to the parent model.",
+            font_size=12.0,
+            color=Secondary,
+          ),
+          @UiNative.button(
+            "Increment",
+            on_press=AuthoringDemoMsg::Increment,
+            testid="demo-increment-btn",
+          ),
         ],
       )
       let dialog : @Ui.ViewNode[AuthoringDemoMsg, @Ui.NoEnv] = @UiKitAuthoring.dialog(
@@ -110,26 +120,81 @@ fn make_authoring_demo_comp(
         on_close=fn(_) { ignore(model.dialog_open.set(false)) },
         testid="demo-dialog",
       )
-      let open_btn : @Ui.ViewNode[AuthoringDemoMsg, @Ui.NoEnv] = @UiKitAuthoring.slot_el(
-          "ui:row_button",
-          "open-dialog-button",
-          "",
-          testid="demo-open-dialog-btn",
-        )
-        .on_ex("click", fn(_) { Some(AuthoringDemoMsg::OpenDialog) })
-        .text_child("Open dialog")
-      h
-      .el("ui:vstack")
-      .children([
-        h.text("Authoring demo"),
-        h.text("Styled switch"),
-        styled,
-        h.text("System switch (NSSwitch)"),
-        system,
-        h.text("Count: \{model.count}"),
-        open_btn,
-        dialog,
-      ])
+      let switches_card = @UiNative.vstack(
+        spacing=12.0,
+        padding=@UiHostCore.Insets::all(16.0),
+        fill_cross=true,
+        surface=Card,
+        corner_radius=10.0,
+        [
+          @UiNative.hstack(spacing=12.0, align=Center, [
+            @UiNative.label("Styled switch", color=Primary),
+            @UiNative.spacer(),
+            styled,
+          ]),
+          @UiNative.divider(),
+          @UiNative.hstack(spacing=12.0, align=Center, [
+            @UiNative.label("System switch (NSSwitch)", color=Primary),
+            @UiNative.spacer(),
+            system,
+          ]),
+        ],
+      )
+      let counter_card = @UiNative.hstack(
+        spacing=12.0,
+        padding=@UiHostCore.Insets::all(16.0),
+        align=Center,
+        fill_cross=true,
+        surface=Card,
+        corner_radius=10.0,
+        [
+          @UiNative.label(
+            "Count: \{model.count}",
+            font_size=14.0,
+            weight=Medium,
+            color=Primary,
+          ),
+          @UiNative.spacer(),
+          @UiNative.button(
+            "Open dialog",
+            on_press=AuthoringDemoMsg::OpenDialog,
+            testid="demo-open-dialog-btn",
+          ),
+        ],
+      )
+      @UiNative.vstack(
+        spacing=14.0,
+        padding=@UiHostCore.Insets::make(
+          top=10.0,
+          bottom=20.0,
+          left=20.0,
+          right=20.0,
+        ),
+        fill_cross=true,
+        grow=true,
+        surface=Window,
+        titlebar_safe_area=true,
+        window_drag=true,
+        [
+          @UiNative.vstack(spacing=2.0, [
+            @UiNative.label(
+              "Authoring Demo",
+              font_size=18.0,
+              weight=Semibold,
+              color=Primary,
+            ),
+            @UiNative.label(
+              "KitEnv subtree override: Styled vs System (NSSwitch)",
+              font_size=12.0,
+              color=Secondary,
+            ),
+          ]),
+          @UiNative.divider(),
+          switches_card,
+          counter_card,
+          dialog,
+        ],
+      )
     },
   )
 }
@@ -160,7 +225,7 @@ pub fn authoring_demo_app() -> @Ui.UiComp[
       @Reactive.Signal::new(true),
     ),
     styled_sig: @Reactive.Signal::new(true),
-    dialog_open: @Reactive.Signal::new(true),
+    dialog_open: @Reactive.Signal::new(false),
     count: 0,
   }
   make_authoring_demo_comp(model)

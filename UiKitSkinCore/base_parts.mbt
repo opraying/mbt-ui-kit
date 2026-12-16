@@ -261,8 +261,8 @@ fn base_component_parts() -> Map[String, String] {
   parts["progress.indicatorIndeterminate"] = "h-full rounded-full bg-primary animate-pulse"
   // Spinner
   parts["spinner.row"] = "flex-row items-center gap-2"
-  parts["spinner.sm"] = "w-3.5 h-3.5 shrink-0 rounded-sm bg-primary animate-spin"
-  parts["spinner.md"] = "w-5 h-5 shrink-0 rounded-sm bg-primary animate-spin"
+  parts["spinner.sm"] = "w-3.5 h-3.5 shrink-0 items-center justify-center animate-spin"
+  parts["spinner.md"] = "w-5 h-5 shrink-0 items-center justify-center animate-spin"
   // Callout
   parts["callout.neutral"] = "w-full flex-col gap-1 rounded-(--radius-panel) corner-continuous border-(length:--border-w-control) border-border bg-card px-3.5 py-2.5"
   parts["callout.info"] = "w-full flex-col gap-1 rounded-(--radius-panel) corner-continuous border-(length:--border-w-control) border-info bg-info-soft px-3.5 py-2.5"
@@ -291,7 +291,7 @@ fn base_component_parts() -> Map[String, String] {
   // Accordion (card-styled disclosure matching Studio Inspector Rail)
   parts["accordion.root"] = "w-full flex-col gap-2.5"
   parts["accordion.item"] = "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border-soft bg-card [backdrop-filter:var(--surface-backdrop)] shadow-xs"
-  parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
+  parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between gap-3 bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
   parts["accordion.content"] = "w-full flex-col"
   parts["accordion.title"] = "text-xs font-semibold text-foreground"
   parts["accordion.mark"] = "text-xs font-mono font-bold text-muted-foreground"
@@ -356,12 +356,12 @@ fn base_component_parts() -> Map[String, String] {
   parts["hovercard.panel"] = "w-60 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) flex-col gap-1 transition-all duration-200"
   parts["menubar.root"] = "h-[34px] px-2 gap-1 flex-row items-center rounded-(--radius-control) border border-border bg-card self-start"
   parts["menubar.item"] = "h-[26px] px-2.5 rounded-[5px] flex-row items-center justify-center hover:bg-hover shrink-0"
-  parts["inspector.root"] = "w-full max-h-72 p-2 rounded-lg gap-0.5 flex-col bg-panel"
+  parts["inspector.root"] = "w-full min-w-[420px] max-h-72 p-2 rounded-lg gap-0.5 flex-col bg-panel"
   parts["inspector.row"] = "w-full px-2 py-1 rounded flex-row items-center justify-between gap-2 bg-card"
   parts["collapsible.root"] = "w-full rounded-(--radius-control) border border-border bg-card overflow-hidden flex-col"
   parts["collapsible.content"] = "w-full px-3 py-2.5 border-t border-border bg-background flex-col"
   parts["roller.root"] = "flex-row items-center shrink-0"
-  parts["roller.digit"] = "w-[14px] h-[28px] overflow-hidden shrink-0 items-center justify-center"
+  parts["roller.digit"] = "w-[14px] h-[28px] overflow-hidden shrink-0 items-center justify-start"
   parts["statcard.root"] = "flex-1 w-auto p-6 rounded-(--radius-card) bg-card text-card-foreground border border-border shadow-(--shadow-card) flex-col gap-1 min-w-0"
   parts["statcard.title"] = "text-xs font-semibold text-muted-foreground"
   parts["statcard.value"] = "text-2xl font-bold text-foreground"
@@ -370,7 +370,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["link.root"] = "flex-row items-center gap-1 px-1.5 py-0.5 rounded-[4px] hover:bg-hover self-start"
   parts["link.label"] = "text-[12px] font-medium text-primary underline"
   parts["avatargroup.root"] = "flex-row items-center self-start"
-  parts["avatargroup.overflow"] = "rounded-full border-2 border-canvas bg-elevated items-center justify-center shrink-0 -ml-2"
+  parts["avatargroup.overflow"] = "w-8 h-8 rounded-full border-2 border-canvas bg-elevated items-center justify-center shrink-0 -ml-2"
   parts["glasscard.root"] = "rounded-[16px] p-4 gap-3 border border-border/50 bg-card [backdrop-filter:var(--surface-backdrop)] flex-col"
   parts["glasscard.title"] = "text-sm font-bold text-foreground"
   parts["aspectratio.root"] = "rounded-(--radius-control) border border-border bg-card overflow-hidden items-center justify-center shrink-0"
@@ -385,7 +385,7 @@ fn base_component_parts() -> Map[String, String] {
 fn workbench_parts() -> Map[String, String] {
   Map([
     (
-      "table.root", "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden",
+      "table.root", "w-full min-w-[420px] flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden",
     ),
     (
       "table.header", "w-full flex-row items-center bg-panel border-b border-border px-3 h-(--control-h-sm)",

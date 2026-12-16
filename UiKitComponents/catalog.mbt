@@ -531,7 +531,13 @@ fn render_spinner(c : BagCtx) -> KitNode {
     .prop_str("class", @skin.part_class(c.design, "spinner.md"))
     .prop_num("width", sz.to_double())
     .prop_num("height", sz.to_double())
-    .to_node()
+    .children([
+      @UiKitWidgets.icon_view(
+        @UiKitIcons.IconId::Loader,
+        size=sz.to_double(),
+        palette=Some(c.palette()),
+      ),
+    ])
   let mut row = @Ui.ViewBuilder::make("ui:hstack")
     .attr("data-slot", "spinner-row")
     .attr("role", "status")
