@@ -1354,7 +1354,7 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
 }
 
 ///|
-let component_spec_index : Ref[Map[String, ComponentSpec]?] = { val: None }
+let component_spec_index : Ref[Map[String, ComponentSpec]?] = { val: None, }
 
 ///|
 fn get_component_spec_index() -> Map[String, ComponentSpec] {

@@ -897,7 +897,7 @@ pub struct ComponentRegistry {
 ///|
 /// An empty registry.
 pub fn ComponentRegistry::new() -> ComponentRegistry {
-  { entries: Map([]), order: [], fn_names: Map([]) }
+  { entries: Map([]), order: [], fn_names: Map([]), }
 }
 
 ///|

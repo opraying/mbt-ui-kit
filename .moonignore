@@ -14,6 +14,7 @@
 **/.DS_Store
 /scripts/
 /examples/
+/cmd/
 /staging/
 /flake.nix
 /flake.lock
