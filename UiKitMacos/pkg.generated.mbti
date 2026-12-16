@@ -2,7 +2,7 @@
 package "opraying/ui-kit/UiKitMacos"
 
 import {
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/ui-kit/UiKitSystem",
   "opraying/ui/Ui",
 }

@@ -2,7 +2,7 @@
 
 ## Architecture
 
-`opraying/ui-kit` separates pure interaction state machines (`UiKitBehaviors`), declarative specs (`UiKitSpec`), explicit token skins (`UiKitSkinCore` / `UiKitSkinBuiltin`), and component authoring (`UiKitAuthoring`) from `UiKitComponents`. Core kernel packages have zero FFI and zero `opraying/ui-host` dependencies; peripheral widget packages build on `opraying/ui-host`.
+`opraying/ui-kit` separates pure interaction state machines (`UiKitBehaviors`), declarative specs (`UiKitSpec`), explicit token skins (`UiKitSkinCore` / `UiKitSkinBuiltin`), and component authoring (`UiKitAuthoring`) from `UiKitComponents`. Core kernel packages have zero FFI and zero `opraying/ui-core`/`opraying/ui-host` dependencies; peripheral widget packages build on pure `opraying/ui-core` (zero `ui-host` / OS FFI).
 
 ## Packages
 

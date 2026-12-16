@@ -1,7 +1,7 @@
 // Standalone OS-native system controls (`opraying/ui-kit/UiKitSystem`, `native+js`, zero `ui-native` dep).
 import {
   "opraying/fabric/FabricStyle",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/ui/Ui",
 }
 

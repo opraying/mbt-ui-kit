@@ -2,7 +2,7 @@
 import {
   "opraying/reactive/Reactive",
   "opraying/ui/Ui",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/ui-kit/UiKitSystem",
 }
 

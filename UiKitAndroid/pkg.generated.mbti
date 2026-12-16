@@ -3,7 +3,7 @@ package "opraying/ui-kit/UiKitAndroid"
 
 import {
   "opraying/reactive/Reactive",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/ui/Ui",
 }
 

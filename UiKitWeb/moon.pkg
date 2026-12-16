@@ -1,7 +1,7 @@
 // Web-idiomatic components (`opraying/ui-kit/UiKitWeb`, `native+js`, zero C FFI).
 import {
   "opraying/ui/Ui",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/ui-kit/UiKitSystem",
 }
 

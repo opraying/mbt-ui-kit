@@ -2,11 +2,11 @@
 import {
   "opraying/colors/Colors" @color,
   "opraying/ui-kit/UiKitMarkdown" @markdown,
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
 }
 
 import {
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
   "opraying/ui-kit/UiKitRichtext" @richtext,
 } for "test"
 

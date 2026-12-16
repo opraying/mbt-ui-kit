@@ -14,7 +14,7 @@ cd "${DIR}"
 KERNEL=(UiKitSpec UiKitBehaviors UiKitBase UiKit UiKitReactive UiKitAuthoring UiKitCodegen UiKitSkinCore UiKitSkinBuiltin UiKitSkinTesting UiKitComponents)
 
 # Modules a kernel package may never import (host SDKs and FFI bindings).
-FORBIDDEN_MODULES='opraying/(ui-host|ui-native|ui-hermes|objc2|win32|linux|jni|js|webgpu|webaudio|hermes|caps|caps-native|caps-hermes)/'
+FORBIDDEN_MODULES='opraying/(ui-host|ui-core|ui-native|ui-hermes|objc2|win32|linux|jni|js|webgpu|webaudio|hermes|caps|caps-native|caps-hermes)/'
 
 fail=0
 is_kernel() {

@@ -3,7 +3,7 @@ package "opraying/ui-kit/UiKitIos"
 
 import {
   "opraying/reactive/Reactive",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/ui-kit/UiKitSystem",
   "opraying/ui/Ui",
 }

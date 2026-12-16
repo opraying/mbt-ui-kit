@@ -4,7 +4,7 @@ package "opraying/ui-kit/UiKitIcons"
 import {
   "moonbitlang/core/debug",
   "opraying/colors/Colors",
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
 }
 
 // Values
