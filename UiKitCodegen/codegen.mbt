@@ -7,12 +7,21 @@
 /// Generate a concise Markdown reference of all registered `UiKitSpec` primitives,
 /// their ARIA roles, slots, part keys, props, events, and agent actions.
 pub fn generate_agent_skill_md() -> String {
+  generate_agent_skill_md_for_specs(@spec.all_component_specs())
+}
+
+///|
+/// Generate a Markdown reference for an arbitrary list of `ComponentSpec`s.
+pub fn generate_agent_skill_md_for_specs(
+  specs : Array[@spec.ComponentSpec],
+  title~ : String = "`opraying/ui-kit` Component & Agent Skill Index",
+) -> String {
   let sb = StringBuilder()
-  sb.write_string("# `opraying/ui-kit` Component & Agent Skill Index\n\n")
+  sb.write_string("# \{title}\n\n")
   sb.write_string(
     "All primitives emit `data-slot`, `data-state`, ARIA roles, and resolve Tailwind classes from `DesignSystemSpec`.\n\n",
   )
-  for s in @spec.all_component_specs() {
+  for s in specs {
     sb.write_string("## `\{s.js_name}` (`\{s.name}`)\n")
     sb.write_string("- **Host Tag**: `\{s.host_tag()}`\n")
     if !s.meta.role.is_empty() {

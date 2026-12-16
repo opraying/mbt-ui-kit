@@ -14,11 +14,17 @@ pub fn check_host_parity(supported_tags~ : Array[String], supported_actions~ : A
 
 pub fn generate_agent_skill_md() -> String
 
+pub fn generate_agent_skill_md_for_specs(Array[@UiKitSpec.ComponentSpec], title? : String) -> String
+
 pub fn generate_mbt_host_parity_table() -> String
 
 pub fn generate_ts_effect_ui() -> String
 
+pub fn generate_ts_effect_ui_for_specs(Array[@UiKitSpec.ComponentSpec], vocabulary_name? : String) -> String
+
 pub fn generate_ts_jsx_ui() -> String
+
+pub fn generate_ts_jsx_ui_for_specs(Array[@UiKitSpec.ComponentSpec], jsx_import_from? : String, tree_import_from? : String) -> String
 
 pub fn generate_ts_native_controls() -> String
 

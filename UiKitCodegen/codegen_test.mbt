@@ -255,3 +255,48 @@ test "generate_ts_native_controls emits deterministic Layer 4 bindings for 16 na
   assert_true(a.contains("native: \"popup\""))
   assert_true(a.contains("native: \"glass\""))
 }
+
+///|
+test "plugin codegen emitters support namespaced ComponentSpec entries" {
+  let specs : Array[@spec.ComponentSpec] = [
+    {
+      name: "charts::BarChart",
+      js_name: "charts:BarChart",
+      meta: @spec.ComponentMeta::new(role="img"),
+      layer: Core,
+      slots: [],
+      props: [
+        @spec.PropSpec::value("entries", ty=Text),
+        @spec.PropSpec::value("width", ty=Float),
+      ],
+      events: [],
+      actions: [],
+    },
+  ]
+  let jsx = @UiKitCodegen.generate_ts_jsx_ui_for_specs(
+    specs,
+    jsx_import_from="verx/jsx/ui-host",
+    tree_import_from="verx/jsx/ui-tree",
+  )
+  assert_true(jsx.contains("from \"verx/jsx/ui-host\""))
+  assert_true(jsx.contains("from \"verx/jsx/ui-tree\""))
+  assert_true(
+    jsx.contains("export function ChartsBarChart(props: ChartsBarChartProps): UiNode"),
+  )
+  assert_true(jsx.contains("createElement(\"charts:BarChart\")"))
+  assert_true(jsx.contains("\"charts:BarChart\""))
+  let eff = @UiKitCodegen.generate_ts_effect_ui_for_specs(
+    specs,
+    vocabulary_name="opraying-charts",
+  )
+  assert_true(eff.contains("export const name = \"opraying-charts\";"))
+  assert_true(eff.contains("ChartsBarChart: \"charts:BarChart\""))
+  assert_true(eff.contains("readonly ChartsBarChart:"))
+  let md = @UiKitCodegen.generate_agent_skill_md_for_specs(
+    specs,
+    title="`opraying/charts` Components",
+  )
+  assert_true(md.contains("# `opraying/charts` Components"))
+  assert_true(md.contains("## `charts:BarChart` (`charts::BarChart`)"))
+  assert_true(md.contains("- **Host Tag**: `charts:BarChart`"))
+}
