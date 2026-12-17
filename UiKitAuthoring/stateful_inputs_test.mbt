@@ -17,7 +17,7 @@ pub struct BatchModel {
 }
 
 ///|
-fn make_batch_model(env : KitEnv) -> BatchModel {
+fn make_batch_model(env : @UiKitAuthoring.KitEnv) -> BatchModel {
   {
     env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     seg_sig: @Reactive.Signal::new("a"),
@@ -88,7 +88,10 @@ fn make_batch_comp(
 }
 
 ///|
-fn find_snap(env : KitEnv, component : String) -> @spec.AgentNodeSnapshot {
+fn find_snap(
+  env : @UiKitAuthoring.KitEnv,
+  component : String,
+) -> @spec.AgentNodeSnapshot {
   for s in env.agents.snapshot() {
     if s.component == component {
       return s
@@ -99,7 +102,7 @@ fn find_snap(env : KitEnv, component : String) -> @spec.AgentNodeSnapshot {
 
 ///|
 async test "batch1: user events drive each entry's signal and on_change" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model = make_batch_model(env)
   let root = @UiTesting.mount_test_root(make_batch_comp(model), ())
   root.settle()
@@ -144,7 +147,7 @@ async test "batch1: user events drive each entry's signal and on_change" {
 
 ///|
 async test "batch1: agent act drives the same channel (and clamps)" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model = make_batch_model(env)
   let root = @UiTesting.mount_test_root(make_batch_comp(model), ())
   root.settle()

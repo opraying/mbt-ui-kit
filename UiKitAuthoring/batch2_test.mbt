@@ -15,7 +15,7 @@ pub struct Batch2Model {
 }
 
 ///|
-fn make_batch2_model(env : KitEnv) -> Batch2Model {
+fn make_batch2_model(env : @UiKitAuthoring.KitEnv) -> Batch2Model {
   {
     env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     date_sig: @Reactive.Signal::new(@UiKitBehaviors.CalDate::new(2026, 12, 15)),
@@ -79,7 +79,7 @@ fn make_batch2_comp(
 
 ///|
 async test "batch2: calendar nav + day select, datepicker open/select closes" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model = make_batch2_model(env)
   let root = @UiTesting.mount_test_root(make_batch2_comp(model), ())
   root.settle()
@@ -113,7 +113,7 @@ async test "batch2: calendar nav + day select, datepicker open/select closes" {
 
 ///|
 async test "batch2: agent actions for calendar/date/time/color/emoji" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model = make_batch2_model(env)
   let root = @UiTesting.mount_test_root(make_batch2_comp(model), ())
   root.settle()
@@ -198,7 +198,7 @@ async test "batch2: agent actions for calendar/date/time/color/emoji" {
 
 ///|
 async test "batch2: time/color/emoji user events" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model = make_batch2_model(env)
   let root = @UiTesting.mount_test_root(make_batch2_comp(model), ())
   root.settle()

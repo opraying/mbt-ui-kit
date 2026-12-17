@@ -13,18 +13,18 @@
 pub enum AppMsg {
   Bump
   SwapChecked
-  SetEnv(KitEnvRef)
+  SetEnv(@UiKitAuthoring.KitEnvRef)
 }
 
 ///|
 pub struct PanelModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   sig : @Reactive.Signal[Bool]
 }
 
 ///|
 pub struct AppModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   checked_sig : @Reactive.Signal[Bool]
   alt_sig : @Reactive.Signal[Bool]
   use_alt : Bool
@@ -38,7 +38,7 @@ pub struct AppModel {
 
 ///|
 fn app_model(
-  env_ref : KitEnvRef,
+  env_ref : @UiKitAuthoring.KitEnvRef,
   checked_sig : @Reactive.Signal[Bool],
   alt_sig : @Reactive.Signal[Bool],
 ) -> AppModel {
@@ -62,7 +62,7 @@ fn make_app_comp(
   share~ : Bool = true,
 ) -> @Ui.UiComp[Unit, AppModel, AppMsg, @Ui.NoEnv] {
   let shares : Array[@Ui.SharedBinding[AppModel, AppMsg]] = if share {
-    [kit_env_share(fn(m : AppModel) { Some(m.env_ref) })]
+    [@UiKitAuthoring.kit_env_share(fn(m : AppModel) { Some(m.env_ref) })]
   } else {
     []
   }
@@ -84,9 +84,9 @@ fn make_app_comp(
       ]
       if model.controlled {
         kids.push(
-          switch(
+          @UiKitAuthoring.switch(
             h,
-            checked?=Some(active),
+            checked=active,
             on_change=fn(next, src) {
               model.last_change.val = Some(next)
               model.last_source.val = Some(src.name())
@@ -98,7 +98,7 @@ fn make_app_comp(
         )
       } else {
         kids.push(
-          switch(
+          @UiKitAuthoring.switch(
             h,
             default_checked=false,
             on_change=fn(next, src) {
@@ -121,18 +121,20 @@ fn make_app_comp(
 
 ///|
 fn make_panel(
-  env_ref : KitEnvRef,
+  env_ref : @UiKitAuthoring.KitEnvRef,
   sig : @Reactive.Signal[Bool],
 ) -> @Ui.UiComp[Unit, PanelModel, Unit, @Ui.NoEnv] {
   @Ui.UiComp::make(
     "Panel",
     init=fn(ctx) { ctx.set({ env_ref, sig, }) },
     update=fn(ctx, _) { ctx.set(ctx.model()) },
-    shares=[kit_env_share(fn(m : PanelModel) { Some(m.env_ref) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : PanelModel) { Some(m.env_ref) }),
+    ],
     view=fn(h, model) {
-      switch(
+      @UiKitAuthoring.switch(
         h,
-        checked?=Some(model.sig),
+        checked=model.sig,
         on_change=fn(next, _) { ignore(model.sig.set(next)) },
         testid="panel-switch",
       )
@@ -152,7 +154,7 @@ fn custom_design(name : String, track : String) -> @skin.Skin {
 
 ///|
 test "registry: builtin Switch registered once, duplicate and missing impl are Result errors (gate ③ validation)" {
-  let registry = builtin_registry()
+  let registry = @UiKitAuthoring.builtin_registry()
   assert_eq(registry.names(), [
     "Button", "Switch", "Dialog", "SegmentedControl", "StepperControl", "NumberInput",
     "SecureField", "OtpInput", "CalendarGrid", "DatePicker", "TimeField", "ColorPicker",
@@ -162,14 +164,21 @@ test "registry: builtin Switch registered once, duplicate and missing impl are R
     "ToggleGroup", "Pagination", "Combobox", "CommandPalette", "DataTable", "TreeView",
   ])
   assert_eq(registry.specs().length(), 35)
-  assert_true(registry.get("Switch").is_some())
+  assert_true(registry.get("Switch") is Some(_))
   // Slot part keys resolve against the Default design (spec §3.6).
   let design = @skin.default_skin()
   for slot in registry.specs()[0].slots {
     assert_true(!@skin.part_class(design.design(), slot.part_key).is_empty())
   }
-  assert_eq(registry.add(switch_def()), Err(DuplicateName("Switch")))
-  let env = KitEnv::new(design, registry, @spec.AgentRegistry::new())
+  assert_eq(
+    registry.add(@UiKitAuthoring.switch_def()),
+    Err(DuplicateName("Switch")),
+  )
+  let env = @UiKitAuthoring.KitEnv::new(
+    design,
+    registry,
+    @spec.AgentRegistry::new(),
+  )
   assert_eq(env.binding_of("Switch"), Styled)
   match env.with_binding("Switch", System) {
     Ok(_) => ()
@@ -187,31 +196,36 @@ test "registry: builtin Switch registered once, duplicate and missing impl are R
     Err(e) => assert_eq(e, UnknownComponent("Nope"))
     Ok(_) => abort("expected UnknownComponent")
   }
-  let bad = { ..env, binding: BindingPolicy::system(), }
+  let bad = { ..env, binding: @UiKitAuthoring.BindingPolicy::system(), }
   // Switch declares System (passes); Dialog is Styled-only (fails).
   assert_eq(bad.validate_bindings(), Err(MissingImpl("Dialog", System)))
 }
 
 ///|
 test "binding policy: default plus per-name override, KitEnvRef physical Eq/Show" {
-  let policy = BindingPolicy::styled().with_override("Switch", System)
+  let policy = @UiKitAuthoring.BindingPolicy::styled().with_override(
+    "Switch",
+    System,
+  )
   assert_eq(policy.binding_of("Switch"), System)
   assert_eq(policy.binding_of("Button"), Styled)
-  let env = builtin_env(@skin.default_skin())
-  let a = KitEnvRef::new(env)
-  let b = KitEnvRef::new(env)
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let a = @UiKitAuthoring.KitEnvRef::new(env)
+  let b = @UiKitAuthoring.KitEnvRef::new(env)
   assert_true(a == a)
   assert_false(a == b)
   assert_true("\{a}".contains("KitEnvRef(Some)"))
-  assert_true("\{KitEnvRef::empty()}".contains("KitEnvRef(None)"))
+  assert_true(
+    "\{@UiKitAuthoring.KitEnvRef::empty()}".contains("KitEnvRef(None)"),
+  )
 }
 
 ///|
 async test "gate 1+2: click reaches app callback; controlled Signal swap retracks (old signal dead)" {
   let sig_a = @Reactive.Signal::new(false)
   let sig_b = @Reactive.Signal::new(true)
-  let env = builtin_env(@skin.default_skin())
-  let model = app_model(KitEnvRef::new(env), sig_a, sig_b)
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env), sig_a, sig_b)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   assert_true(root.html().contains("data-state=\"unchecked\""))
@@ -238,8 +252,11 @@ async test "gate 1+2: click reaches app callback; controlled Signal swap retrack
 ///|
 async test "gate 2: uncontrolled internal state survives props updates; latest callback wins" {
   let sig = @Reactive.Signal::new(false)
-  let env = builtin_env(@skin.default_skin())
-  let model = { ..app_model(KitEnvRef::new(env), sig, sig), controlled: false, }
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let model = {
+    ..app_model(@UiKitAuthoring.KitEnvRef::new(env), sig, sig),
+    controlled: false,
+  }
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   assert_true(root.html().contains("data-state=\"unchecked\""))
@@ -268,8 +285,8 @@ async test "gate 2: uncontrolled internal state survives props updates; latest c
 ///|
 async test "gate 3: kit_env_share propagation — model env swap and design Signal mutation" {
   let sig = @Reactive.Signal::new(false)
-  let env = builtin_env(@skin.default_skin())
-  let model = app_model(KitEnvRef::new(env), sig, sig)
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   assert_false(root.html().contains("track-marker-dark"))
@@ -288,7 +305,7 @@ async test "gate 3: kit_env_share propagation — model env swap and design Sign
       same=fn(a, b) { a.name == b.name },
     ),
   }
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env2)))
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env2)))
   root.settle()
   assert_true(root.html().contains("track-marker-light"))
   root.dispose()
@@ -297,8 +314,10 @@ async test "gate 3: kit_env_share propagation — model env swap and design Sign
 ///|
 async test "gate 3 (no settle): env swap retracks effect to new design Signal; agent moves to new registry only" {
   let sig = @Reactive.Signal::new(false)
-  let env_old = builtin_env(custom_design("authoring-old", "track-old"))
-  let model = app_model(KitEnvRef::new(env_old), sig, sig)
+  let env_old = @UiKitAuthoring.builtin_env(
+    custom_design("authoring-old", "track-old"),
+  )
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env_old), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   assert_true(root.html().contains("track-old"))
@@ -314,7 +333,7 @@ async test "gate 3 (no settle): env swap retracks effect to new design Signal; a
     skin: new_design,
     agents: @spec.AgentRegistry::new(),
   }
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env_new)))
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env_new)))
   // No settle from here: `send` rendered once with the new env, but the
   // checks below mutate Signals only — a stale effect subscription to
   // the OLD env would show up immediately (settle would mask it by
@@ -337,8 +356,10 @@ async test "gate 3 (no settle): env swap retracks effect to new design Signal; a
 ///|
 async test "fresh-registry env swap remounts host via ui unpack-failure remount; new design visible (no silent prop drop)" {
   let sig = @Reactive.Signal::new(false)
-  let env1 = builtin_env(custom_design("authoring-fresh1", "track-fresh1"))
-  let model = app_model(KitEnvRef::new(env1), sig, sig)
+  let env1 = @UiKitAuthoring.builtin_env(
+    custom_design("authoring-fresh1", "track-fresh1"),
+  )
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env1), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   assert_true(root.html().contains("track-fresh1"))
@@ -353,8 +374,10 @@ async test "fresh-registry env swap remounts host via ui unpack-failure remount;
   // are module-level shared and succeed across registries — the outer
   // per-host props slot is the remount trigger (see the uncontrolled
   // reseed test below for the observable remount proof).
-  let env2 = builtin_env(custom_design("authoring-fresh2", "track-fresh2"))
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env2)))
+  let env2 = @UiKitAuthoring.builtin_env(
+    custom_design("authoring-fresh2", "track-fresh2"),
+  )
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env2)))
   root.settle()
   assert_true(root.html().contains("track-fresh2"))
   assert_false(root.html().contains("track-fresh1"))
@@ -376,9 +399,11 @@ async test "fresh-registry env swap remounts host via ui unpack-failure remount;
 ///|
 async test "fresh-registry swap truly remounts: uncontrolled state reseeds (in-place env retarget would preserve it)" {
   let sig = @Reactive.Signal::new(false)
-  let env1 = builtin_env(custom_design("authoring-reseed1", "track-reseed1"))
+  let env1 = @UiKitAuthoring.builtin_env(
+    custom_design("authoring-reseed1", "track-reseed1"),
+  )
   let model = {
-    ..app_model(KitEnvRef::new(env1), sig, sig),
+    ..app_model(@UiKitAuthoring.KitEnvRef::new(env1), sig, sig),
     controlled: false,
   }
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
@@ -395,8 +420,10 @@ async test "fresh-registry swap truly remounts: uncontrolled state reseeds (in-p
   // would stay checked=true under the new design. A real remount
   // (ui@0.5.7 opt-in unpack-failure dispose + remount) recreates the setup,
   // reseeding internal state from default_checked=false.
-  let env2 = builtin_env(custom_design("authoring-reseed2", "track-reseed2"))
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env2)))
+  let env2 = @UiKitAuthoring.builtin_env(
+    custom_design("authoring-reseed2", "track-reseed2"),
+  )
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env2)))
   root.settle()
   assert_true(root.html().contains("track-reseed2"))
   assert_false(root.html().contains("track-reseed1"))
@@ -424,13 +451,15 @@ async test "fresh-registry swap truly remounts: uncontrolled state reseeds (in-p
 async test "gate 3: subtree kit_env_share override shadows the root env" {
   let root_sig = @Reactive.Signal::new(false)
   let panel_sig = @Reactive.Signal::new(true)
-  let env = builtin_env(@skin.default_skin())
-  let panel_env = builtin_env(
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let panel_env = @UiKitAuthoring.builtin_env(
     custom_design("authoring-panel", "track-marker-panel"),
   )
   let model = {
-    ..app_model(KitEnvRef::new(env), root_sig, root_sig),
-    panel: Some(make_panel(KitEnvRef::new(panel_env), panel_sig)),
+    ..app_model(@UiKitAuthoring.KitEnvRef::new(env), root_sig, root_sig),
+    panel: Some(
+      make_panel(@UiKitAuthoring.KitEnvRef::new(panel_env), panel_sig),
+    ),
   }
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
@@ -445,8 +474,8 @@ async test "gate 3: subtree kit_env_share override shadows the root env" {
 ///|
 async test "agent: snapshot present on first view, id without realization segment, unregistered on dispose" {
   let sig = @Reactive.Signal::new(false)
-  let env = builtin_env(@skin.default_skin())
-  let model = app_model(KitEnvRef::new(env), sig, sig)
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   let snaps = env.agents.snapshot()
@@ -468,7 +497,7 @@ pub enum TwoSwitchMsg {
 
 ///|
 pub struct TwoSwitchModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   show_second : Bool
 }
 
@@ -484,15 +513,19 @@ fn make_two_switch_app(
         HideSecond => ctx.set({ ..ctx.model(), show_second: false, })
       }
     },
-    shares=[kit_env_share(fn(m : TwoSwitchModel) { Some(m.env_ref) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : TwoSwitchModel) { Some(m.env_ref) }),
+    ],
     view=fn(h, model) {
       // Both Switches are unkeyed: reconciliation appends "#2" to the
       // second sibling's mount key.
       let kids : Array[@Ui.ViewNode[TwoSwitchMsg, @Ui.NoEnv]] = [
-        switch(h, default_checked=false, testid="sw-first"),
+        @UiKitAuthoring.switch(h, default_checked=false, testid="sw-first"),
       ]
       if model.show_second {
-        kids.push(switch(h, default_checked=true, testid="sw-second"))
+        kids.push(
+          @UiKitAuthoring.switch(h, default_checked=true, testid="sw-second"),
+        )
       }
       h.el("ui:vstack").children(kids)
     },
@@ -501,9 +534,9 @@ fn make_two_switch_app(
 
 ///|
 async test "agent ids: two unkeyed Switches get distinct ids (#2 preserved); disposing one leaves the other registered" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model : TwoSwitchModel = {
-    env_ref: KitEnvRef::new(env),
+    env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     show_second: true,
   }
   let root = @UiTesting.mount_test_root(make_two_switch_app(model), ())
@@ -538,7 +571,7 @@ async test "agent ids: two unkeyed Switches get distinct ids (#2 preserved); dis
 ///|
 test "no provider: the slot default (Default base env) renders styled; empty provider is a diagnostic" {
   let sig = @Reactive.Signal::new(false)
-  let model = app_model(KitEnvRef::empty(), sig, sig)
+  let model = app_model(@UiKitAuthoring.KitEnvRef::empty(), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model, share=false), ())
   let html = root.html()
   assert_false(html.contains("data-kit-diagnostic"))
@@ -553,7 +586,7 @@ test "no provider: the slot default (Default base env) renders styled; empty pro
     ),
   )
   // A provider bound to an empty ref is an app bug: explicit diagnostic.
-  let model2 = app_model(KitEnvRef::empty(), sig, sig)
+  let model2 = app_model(@UiKitAuthoring.KitEnvRef::empty(), sig, sig)
   let root2 = @UiTesting.mount_test_root(make_app_comp(model2), ())
   let html2 = root2.html()
   assert_true(html2.contains("data-kit-diagnostic"))
@@ -566,8 +599,8 @@ async test "gate 4: Switch snapshot identical across Styled/System bindings; ele
   let design = @skin.default_skin()
   // --- Styled binding ---
   let sig_s = @Reactive.Signal::new(false)
-  let env_s = builtin_env(design)
-  let model_s = app_model(KitEnvRef::new(env_s), sig_s, sig_s)
+  let env_s = @UiKitAuthoring.builtin_env(design)
+  let model_s = app_model(@UiKitAuthoring.KitEnvRef::new(env_s), sig_s, sig_s)
   let root_s = @UiTesting.mount_test_root(make_app_comp(model_s), ())
   root_s.settle()
   let snap_s = env_s.agents.snapshot()[0]
@@ -608,12 +641,12 @@ async test "gate 4: Switch snapshot identical across Styled/System bindings; ele
   root_s.dispose()
   // --- System binding (env.with_binding override) ---
   let sig_m = @Reactive.Signal::new(false)
-  let env_m0 = builtin_env(design)
+  let env_m0 = @UiKitAuthoring.builtin_env(design)
   let env_m = match env_m0.with_binding("Switch", System) {
     Ok(e) => e
     Err(_) => abort("expected Ok binding Switch to System")
   }
-  let model_m = app_model(KitEnvRef::new(env_m), sig_m, sig_m)
+  let model_m = app_model(@UiKitAuthoring.KitEnvRef::new(env_m), sig_m, sig_m)
   let root_m = @UiTesting.mount_test_root(make_app_comp(model_m), ())
   root_m.settle()
   let snap_m = env_m.agents.snapshot()[0]
@@ -693,7 +726,7 @@ pub enum DialogTestMsg {
 
 ///|
 pub struct DialogTestModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   open_sig : @Reactive.Signal[Bool]
   count : Int32
   clicks : Ref[Array[String]]
@@ -749,7 +782,9 @@ fn make_dialog_app(
         }
       }
     },
-    shares=[kit_env_share(fn(m : DialogTestModel) { Some(m.env_ref) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : DialogTestModel) { Some(m.env_ref) }),
+    ],
     view=fn(h, model) {
       // Content button captures the render-time count; after bumps the
       // freshly packed content must deliver the LATEST tag (on_emit
@@ -761,7 +796,7 @@ fn make_dialog_app(
       // host nesting. The app layer must NOT call forget_env itself —
       // only pack_content (Authoring-internal) may.
       let tag = "clicked-at-\{model.count}"
-      let btn_inner : @Ui.ViewNode[DialogTestMsg, @Ui.NoEnv] = slot_el(
+      let btn_inner : @Ui.ViewNode[DialogTestMsg, @Ui.NoEnv] = @UiKitAuthoring.slot_el(
           "ui:row_button",
           "content-button",
           "",
@@ -769,7 +804,7 @@ fn make_dialog_app(
         )
         .on_ex("click", fn(_) { Some(ContentClicked(tag)) })
         .to_node()
-      let nested = switch(
+      let nested = @UiKitAuthoring.switch(
         h,
         default_checked=false,
         on_change=fn(next, _) { model.clicks.val.push("nested:\{next}") },
@@ -782,10 +817,10 @@ fn make_dialog_app(
           cap,
         ],
       )
-      let dlg : @Ui.ViewNode[DialogTestMsg, String] = dialog(
+      let dlg : @Ui.ViewNode[DialogTestMsg, String] = @UiKitAuthoring.dialog(
         h,
         content,
-        open?=Some(model.open_sig),
+        open=model.open_sig,
         on_close=fn(src) { model.clicks.val.push("closed:\{src.name()}") },
         testid="dlg",
       )
@@ -798,9 +833,9 @@ fn make_dialog_app(
 
 ///|
 async test "gate 5: Dialog content slot survives multiple parent re-renders; latest on_emit wins; nested component + agent close work" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model : DialogTestModel = {
-    env_ref: KitEnvRef::new(env),
+    env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     open_sig: @Reactive.Signal::new(true),
     count: 0,
     clicks: Ref([]),
@@ -851,25 +886,22 @@ async test "gate 5: Dialog content slot survives multiple parent re-renders; lat
 }
 
 ///|
-pub enum NestedMsg {
-  NNop
-}
-
-///|
 pub struct NestedModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   open_sig : @Reactive.Signal[Bool]
 }
 
 ///|
 fn make_nested_switch_app(
   model : NestedModel,
-) -> @Ui.UiComp[Unit, NestedModel, NestedMsg, @Ui.NoEnv] {
+) -> @Ui.UiComp[Unit, NestedModel, Unit, @Ui.NoEnv] {
   @Ui.UiComp::make(
     "NestedSwitchApp",
     init=fn(ctx) { ctx.set(model) },
     update=fn(ctx, _) { ctx.set(ctx.model()) },
-    shares=[kit_env_share(fn(m : NestedModel) { Some(m.env_ref) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : NestedModel) { Some(m.env_ref) }),
+    ],
     view=fn(h, model) {
       // Outer Switch (sibling of the Dialog) and a same-name Switch
       // nested in the Dialog's content slot. With ui@0.5.7 the nested
@@ -877,9 +909,22 @@ fn make_nested_switch_app(
       // (`…/Dialog[…]/Switch[…]`), so the two derive distinct agent
       // ids even though realization stripping removes `|Styled` /
       // `|System` from every path segment.
-      let outer = switch(h, default_checked=false, testid="outer-sw")
-      let nested = switch(h, default_checked=false, testid="nested-sw2")
-      let dlg = dialog(h, nested, open?=Some(model.open_sig), testid="dlg2")
+      let outer = @UiKitAuthoring.switch(
+        h,
+        default_checked=false,
+        testid="outer-sw",
+      )
+      let nested = @UiKitAuthoring.switch(
+        h,
+        default_checked=false,
+        testid="nested-sw2",
+      )
+      let dlg = @UiKitAuthoring.dialog(
+        h,
+        nested,
+        open=model.open_sig,
+        testid="dlg2",
+      )
       h.el("ui:vstack").children([outer, dlg])
     },
   )
@@ -887,9 +932,9 @@ fn make_nested_switch_app(
 
 ///|
 async test "agent ids: Dialog-content Switch and outer Switch are distinct, host-nested, no realization segment anywhere (I3)" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model : NestedModel = {
-    env_ref: KitEnvRef::new(env),
+    env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     open_sig: @Reactive.Signal::new(true),
   }
   let root = @UiTesting.mount_test_root(make_nested_switch_app(model), ())
@@ -931,7 +976,7 @@ pub enum WrapProbeMsg {
 
 ///|
 pub struct WrapProbeModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   wrap : @Ui.UiComp[String, Unit, WrapProbeMsg, @Ui.NoEnv]
   show_plain : Bool
 }
@@ -946,7 +991,9 @@ fn make_wrap_probe() -> @Ui.UiComp[String, Unit, WrapProbeMsg, @Ui.NoEnv] {
     "Wrap",
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _) { ctx.set(()) },
-    view=fn(h, _) { switch(h, default_checked=false, testid=h.props()) },
+    view=fn(h, _) {
+      @UiKitAuthoring.switch(h, default_checked=false, testid=h.props())
+    },
   )
 }
 
@@ -962,7 +1009,9 @@ fn make_wrap_probe_app(
         HidePlainWrap => ctx.set({ ..ctx.model(), show_plain: false, })
       }
     },
-    shares=[kit_env_share(fn(m : WrapProbeModel) { Some(m.env_ref) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : WrapProbeModel) { Some(m.env_ref) }),
+    ],
     view=fn(h, model) {
       // I4 probe: two instances of the SAME non-registered wrapper,
       // keyed "x|System" and "x". The first key merely ENDS with the
@@ -975,7 +1024,13 @@ fn make_wrap_probe_app(
       if model.show_plain {
         kids.push(h.child(model.wrap, "sw-in-plain-wrap", key="x"))
       }
-      kids.push(switch(h, default_checked=false, testid="sw-outer-probe"))
+      kids.push(
+        @UiKitAuthoring.switch(
+          h,
+          default_checked=false,
+          testid="sw-outer-probe",
+        ),
+      )
       h.el("ui:vstack").children(kids)
     },
   )
@@ -983,9 +1038,9 @@ fn make_wrap_probe_app(
 
 ///|
 async test "agent ids (I4): non-kit Wrap keyed x|System vs x keep distinct Switch ids; disposing the plain wrap keeps the others" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model : WrapProbeModel = {
-    env_ref: KitEnvRef::new(env),
+    env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     wrap: make_wrap_probe(),
     show_plain: true,
   }
@@ -1044,12 +1099,12 @@ async test "agent ids (I4): non-kit Wrap keyed x|System vs x keep distinct Switc
 ///|
 async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly one Switch agent at each step, act works" {
   let sig = @Reactive.Signal::new(false)
-  let env_styled0 = builtin_env(@skin.default_skin())
+  let env_styled0 = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let env_system = match env_styled0.with_binding("Switch", System) {
     Ok(e) => e
     Err(_) => abort("expected Ok binding Switch to System")
   }
-  let model = app_model(KitEnvRef::new(env_styled0), sig, sig)
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env_styled0), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   // Step 1: Styled (initial binding).
@@ -1064,7 +1119,7 @@ async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly
   root.settle()
   assert_true(sig.peek())
   // Step 2: System (same root, derived env sharing registry+agents).
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env_system)))
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env_system)))
   root.settle()
   assert_true(root.html().contains("ui:custom:switch"))
   let snaps2 = env_system.agents.query(component="Switch")
@@ -1076,7 +1131,7 @@ async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly
   assert_false(sig.peek())
   assert_eq(model.last_source.val, Some("agent"))
   // Step 3: back to Styled (the original env value).
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env_styled0)))
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env_styled0)))
   root.settle()
   assert_true(root.html().contains("switch-thumb"))
   let snaps3 = env_styled0.agents.query(component="Switch")
@@ -1094,8 +1149,10 @@ async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly
 ///|
 async test "B3: env swap away and back to the original env leaves no duplicate agent snapshots (order clean)" {
   let sig = @Reactive.Signal::new(false)
-  let env_orig = builtin_env(custom_design("authoring-back1", "track-back1"))
-  let model = app_model(KitEnvRef::new(env_orig), sig, sig)
+  let env_orig = @UiKitAuthoring.builtin_env(
+    custom_design("authoring-back1", "track-back1"),
+  )
+  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env_orig), sig, sig)
   let root = @UiTesting.mount_test_root(make_app_comp(model), ())
   root.settle()
   assert_eq(env_orig.agents.snapshot().length(), 1)
@@ -1103,7 +1160,7 @@ async test "B3: env swap away and back to the original env leaves no duplicate a
   // Away: derived env with a NEW agents registry (same component
   // registry/host, so the live instance migrates its registration).
   let env_away = { ..env_orig, agents: @spec.AgentRegistry::new(), }
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env_away)))
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env_away)))
   root.settle()
   assert_eq(env_orig.agents.snapshot().length(), 0)
   assert_eq(env_away.agents.snapshot().length(), 1)
@@ -1111,7 +1168,7 @@ async test "B3: env swap away and back to the original env leaves no duplicate a
   // Back to the original env value: registration migrates back.
   // With the order-purge bug this re-register duplicated the order
   // entry and the snapshot listed the Switch twice.
-  root.send(AppMsg::SetEnv(KitEnvRef::new(env_orig)))
+  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env_orig)))
   root.settle()
   assert_eq(env_away.agents.snapshot().length(), 0)
   assert_eq(env_orig.agents.snapshot().length(), 1)
@@ -1149,7 +1206,7 @@ fn per_render_button(
     },
     update=fn(ctx, m) { ctx.emit(m) },
     view=fn(_, _) {
-      slot_el("ui:row_button", "per-render", "", testid=tid)
+      @UiKitAuthoring.slot_el("ui:row_button", "per-render", "", testid=tid)
       .on_ex("click", fn(_) { Some(msg) })
       .text_child(tid)
     },
@@ -1159,14 +1216,19 @@ fn per_render_button(
 
 ///|
 async test "gate 5: per-render components inside Dialog content deliver across parent re-renders with a stable content_key" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let open = @Reactive.Signal::new(true)
   let inits = Ref(0)
   let scoped_builds = Ref(0)
   let log : Ref[Array[String]] = Ref([])
-  let app : @Ui.UiComp[Unit, (KitEnvRef, Int32), String, @Ui.NoEnv] = @Ui.UiComp::make(
+  let app : @Ui.UiComp[
+    Unit,
+    (@UiKitAuthoring.KitEnvRef, Int32),
+    String,
+    @Ui.NoEnv,
+  ] = @Ui.UiComp::make(
     "PerRenderContentApp",
-    init=fn(ctx) { ctx.set((KitEnvRef::new(env), 0)) },
+    init=fn(ctx) { ctx.set((@UiKitAuthoring.KitEnvRef::new(env), 0)) },
     update=fn(ctx, msg) {
       let (r, n) = ctx.model()
       if msg == "bump" {
@@ -1176,13 +1238,17 @@ async test "gate 5: per-render components inside Dialog content deliver across p
         ctx.set((r, n))
       }
     },
-    shares=[kit_env_share(fn(m : (KitEnvRef, Int32)) { Some(m.0) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : (@UiKitAuthoring.KitEnvRef, Int32)) {
+        Some(m.0)
+      }),
+    ],
     view=fn(h, m) {
       let plain = fn(
         tid : String,
         msg : String,
       ) -> @Ui.ViewNode[String, @Ui.NoEnv] {
-        slot_el("ui:row_button", "plain", "", testid=tid)
+        @UiKitAuthoring.slot_el("ui:row_button", "plain", "", testid=tid)
         .on_ex("click", fn(_) { Some(msg) })
         .text_child(tid)
       }
@@ -1203,7 +1269,12 @@ async test "gate 5: per-render components inside Dialog content deliver across p
       .children([
         h.text("n=\{m.1}"),
         plain("bump", "bump"),
-        dialog(h, content, open?=Some(open), content_key=per_render_content_key),
+        @UiKitAuthoring.dialog(
+          h,
+          content,
+          open~,
+          content_key=per_render_content_key,
+        ),
       ])
     },
   )
@@ -1292,9 +1363,12 @@ test "P1 KitEnv::validate checks bindings and slot part keys against the design"
     slots: [@spec.SlotSpec::new("root", part_key="swtich.root")],
   }
   let reg = @UiKitAuthoring.ComponentRegistry::new()
-  let def = @UiKitAuthoring.define_component(bad_spec, fn(_, _, _) {
-    fn(_, _, _) { @UiKitAuthoring.slot_el("ui:vstack", "root", "").to_node() }
-  })
+  let def : @UiKitAuthoring.ComponentDef[Unit] = @UiKitAuthoring.define_component(
+    bad_spec,
+    fn(_, _, _) {
+      fn(_, _, _) { @UiKitAuthoring.slot_el("ui:vstack", "root", "").to_node() }
+    },
+  )
   assert_true(reg.add(def) is Ok(_))
   let env2 = @UiKitAuthoring.KitEnv::new(
     design,
@@ -1323,7 +1397,7 @@ pub enum ButtonAppMsg {
 
 ///|
 pub struct ButtonAppModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   label : String
   disabled : Bool
   log : Ref[Array[String]]
@@ -1342,7 +1416,9 @@ fn button_app(
         SetDisabled(d) => ctx.set({ ..ctx.model(), disabled: d, })
       }
     },
-    shares=[kit_env_share(fn(m : ButtonAppModel) { Some(m.env_ref) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : ButtonAppModel) { Some(m.env_ref) }),
+    ],
     view=fn(h, model) {
       let log = model.log
       h
@@ -1363,10 +1439,10 @@ fn button_app(
 
 ///|
 async test "P2 Button pilot: Styled press via click and agent share one channel; props update keeps the instance" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   assert_true(env.validate() is Ok(_))
   let model : ButtonAppModel = {
-    env_ref: KitEnvRef::new(env),
+    env_ref: @UiKitAuthoring.KitEnvRef::new(env),
     label: "Save",
     disabled: false,
     log: Ref([]),
@@ -1406,14 +1482,15 @@ async test "P2 Button pilot: Styled press via click and agent share one channel;
 ///|
 async test "P2 Button pilot: System binding emits ui:button with the same snapshot" {
   let design = @skin.default_skin()
-  let env_s = builtin_env(design)
-  let env_m = match builtin_env(design).with_binding("Button", System) {
+  let env_s = @UiKitAuthoring.builtin_env(design)
+  let env_m = match
+    @UiKitAuthoring.builtin_env(design).with_binding("Button", System) {
     Ok(e) => e
     Err(_) => abort("expected Button to declare a System impl")
   }
-  let mk = fn(env : KitEnv) -> ButtonAppModel {
+  let mk = fn(env : @UiKitAuthoring.KitEnv) -> ButtonAppModel {
     {
-      env_ref: KitEnvRef::new(env),
+      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
       label: "Go",
       disabled: false,
       log: Ref([]),
@@ -1446,7 +1523,7 @@ async test "P2 Button pilot: System binding emits ui:button with the same snapsh
 
 ///|
 pub struct PresenceAppModel {
-  env_ref : KitEnvRef
+  env_ref : @UiKitAuthoring.KitEnvRef
   open : @Reactive.Signal[Bool]
   animated : Bool
 }
@@ -1459,7 +1536,9 @@ fn presence_app(
     "PresenceApp",
     init=fn(ctx) { ctx.set(m) },
     update=fn(ctx, _) { ctx.set(ctx.model()) },
-    shares=[kit_env_share(fn(m : PresenceAppModel) { Some(m.env_ref) })],
+    shares=[
+      @UiKitAuthoring.kit_env_share(fn(m : PresenceAppModel) { Some(m.env_ref) }),
+    ],
     view=fn(h, model) {
       @UiKitAuthoring.dialog(
         h,
@@ -1474,10 +1553,14 @@ fn presence_app(
 
 ///|
 async test "P2 Dialog Presence: animated enter/exit phases advance on transition end" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let open = @Reactive.Signal::new(false)
   let root = @UiTesting.mount_test_root(
-    presence_app({ env_ref: KitEnvRef::new(env), open, animated: true, }),
+    presence_app({
+      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+      open,
+      animated: true,
+    }),
     (),
   )
   root.settle()
@@ -1514,10 +1597,14 @@ async test "P2 Dialog Presence: animated enter/exit phases advance on transition
 
 ///|
 async test "P2 Dialog Presence: non-animated edges are immediate" {
-  let env = builtin_env(@skin.default_skin())
+  let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let open = @Reactive.Signal::new(false)
   let root = @UiTesting.mount_test_root(
-    presence_app({ env_ref: KitEnvRef::new(env), open, animated: false, }),
+    presence_app({
+      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+      open,
+      animated: false,
+    }),
     (),
   )
   root.settle()
@@ -1538,8 +1625,8 @@ async test "P2 Dialog Presence: non-animated edges are immediate" {
 
 ///|
 test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing System impl is a construction-time Err" {
-  let reg = builtin_registry()
-  let expected : Array[(String, Array[Realization])] = [
+  let reg = @UiKitAuthoring.builtin_registry()
+  let expected : Array[(String, Array[@UiKitAuthoring.Realization])] = [
     ("Button", [Styled, System]),
     ("Switch", [Styled, System]),
     ("Dialog", [Styled]),
@@ -1584,18 +1671,18 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     }
   }
   let design = @skin.default_skin()
-  let env = KitEnv::new(
+  let env = @UiKitAuthoring.KitEnv::new(
     design,
     reg,
     @spec.AgentRegistry::new(),
-    binding=BindingPolicy::system(),
+    binding=@UiKitAuthoring.BindingPolicy::system(),
   )
   assert_eq(env.validate(), Err(MissingImpl("Dialog", System)))
-  let ok = KitEnv::new(
+  let ok = @UiKitAuthoring.KitEnv::new(
     design,
     reg,
     @spec.AgentRegistry::new(),
-    binding=BindingPolicy::system()
+    binding=@UiKitAuthoring.BindingPolicy::system()
       .with_override("Dialog", Styled)
       .with_override("SegmentedControl", Styled)
       .with_override("StepperControl", Styled)

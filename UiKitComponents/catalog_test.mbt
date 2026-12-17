@@ -2,7 +2,7 @@
 test "P4c catalog: core registry = typed pilots + bag entries, all from the spec catalog" {
   let reg = @UiKitComponents.catalog_registry()
   let names = reg.names()
-  assert_eq(names[:3].to_array(), ["Button", "Switch", "Dialog"])
+  assert_eq(names[:3].to_owned(), ["Button", "Switch", "Dialog"])
   assert_eq(names.length(), 65)
   for n in names {
     assert_true(
