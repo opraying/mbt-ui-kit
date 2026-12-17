@@ -43,12 +43,26 @@ fn recipe_skin(
   name : String,
   recipe : @tw.StyleRecipe,
   family : @tw.SemanticFamily,
+  parts~ : Map[String, String] = Map([]),
 ) -> @skin.Skin {
   @skin.Skin::new(
     name,
     base=recipe.semantic_design_system(),
+    parts~,
     palette=@skin.family_palette(family),
   )
+}
+
+///|
+/// Apple HIG overlay: glass `card` is a translucent material, so the switch
+/// knob (`bg-card` in the base table) would show the track through it. HIG
+/// switch knobs are opaque white in both appearances.
+fn apple_hig_parts() -> Map[String, String] {
+  Map([
+    (
+      "switch.thumb", "w-[20px] h-[20px] rounded-full bg-white shadow-sm transition-all duration-150",
+    ),
+  ])
 }
 
 ///|
@@ -105,6 +119,7 @@ let entries : Array[SkinEntry] = [
         "@ui-kit/apple-hig",
         @tw.cupertino_glass_recipe(),
         @tw.SemanticFamily::Apple,
+        parts=apple_hig_parts(),
       )
     },
   ),

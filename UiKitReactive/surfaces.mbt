@@ -54,7 +54,10 @@ pub fn[Msg, R] progress_bar(
         Warning => 0xf59e0bU
         Info | Neutral => pal.accent
       }
-      (bg_class(Some(fill_color)), bg_class(Some(pal.border)))
+      (
+        bg_class(Some(fill_color)),
+        bg_class(Some(progress_track_tint(fill_color, pal.surface))),
+      )
     }
     None => {
       let f = match tone {
@@ -97,6 +100,21 @@ pub fn[Msg, R] progress_bar(
       track,
     ])
   }
+}
+
+///|
+/// Progress track colour: the fill tinted ~22% over the surface (the
+/// shadcn `primary/20` / M3 tinted-track convention). Using `pal.border`
+/// made strong-outline skins (8bit: black / yellow) read as a filled bar.
+fn progress_track_tint(fill : UInt32, surface : UInt32) -> UInt32 {
+  fn ch(c : UInt32, shift : Int32) -> Int32 {
+    ((c >> shift) & 0xFFU).reinterpret_as_int()
+  }
+  fn mix(shift : Int32) -> UInt32 {
+    ((ch(fill, shift) * 22 + ch(surface, shift) * 78 + 50) / 100).reinterpret_as_uint() <<
+    shift
+  }
+  mix(16) | mix(8) | mix(0)
 }
 
 ///|
@@ -159,7 +177,12 @@ pub fn[Msg, R] progress_ring(
   reactive_dyn(key="ring-" + id, fn() {
     let denom = if max > 0.0 { max } else { 100.0 }
     let frac = (value() / denom).max(0.0).min(1.0)
-    let rgba = render_ring_rgba(size, frac, pal.accent, pal.border)
+    let rgba = render_ring_rgba(
+      size,
+      frac,
+      pal.accent,
+      progress_track_tint(pal.accent, pal.surface),
+    )
     comp_canvas(size, size, rgba=Some((size, size, rgba)), id~)
   })
 }

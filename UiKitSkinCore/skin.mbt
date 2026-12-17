@@ -212,15 +212,37 @@ pub fn family_palette(family : @tw.SemanticFamily) -> SkinPalette {
 }
 
 ///|
+/// Alpha-composite an RGBA token (`0xRRGGBBAA`) over an opaque RGB24
+/// backdrop. Palette slots are opaque RGB24, so translucent material tokens
+/// (glass skins: `line` = black @ 10%) must be flattened rather than having
+/// their alpha byte dropped (which turns black @ 10% into solid black).
+fn flatten_rgba_over(rgba : UInt32, under : UInt32) -> UInt32 {
+  let a = (rgba & 0xFFU).reinterpret_as_int()
+  if a >= 255 {
+    return rgba_to_rgb24(rgba)
+  }
+  fn ch(c : UInt32, shift : Int32) -> Int32 {
+    ((c >> shift) & 0xFFU).reinterpret_as_int()
+  }
+  fn mix(src : Int32, dst : Int32, a : Int32) -> UInt32 {
+    ((src * a + dst * (255 - a) + 127) / 255).reinterpret_as_uint()
+  }
+  (mix(ch(rgba, 24), ch(under, 16), a) << 16) |
+  (mix(ch(rgba, 16), ch(under, 8), a) << 8) |
+  mix(ch(rgba, 8), ch(under, 0), a)
+}
+
+///|
 fn token_rgb(
   spec : @tw.DesignSystemSpec,
   names : Array[String],
   dark : Bool,
   fallback : UInt32,
+  under~ : UInt32,
 ) -> UInt32 {
   for n in names {
     match spec.resolve_color(n, dark~) {
-      Some(c) => return rgba_to_rgb24(c)
+      Some(c) => return flatten_rgba_over(c, under)
       None => ()
     }
   }
@@ -230,34 +252,45 @@ fn token_rgb(
 ///|
 /// Derive a palette from a design system's own color tokens (for skin
 /// authors who want their palette to follow their tokens). Missing tokens
-/// fall back to the stock `Apple` family colors slot by slot.
+/// fall back to the stock `Apple` family colors slot by slot. Translucent
+/// tokens are composited over the (opaque) canvas.
 pub fn palette_from_tokens(spec : @tw.DesignSystemSpec) -> SkinPalette {
   let fb = family_palette(@tw.SemanticFamily::Apple)
   fn side(dark : Bool) -> SemanticPalette {
     let f = fb.for_dark(dark)
+    let base : UInt32 = if dark { 0x000000U } else { 0xFFFFFFU }
+    let under = token_rgb(spec, ["background"], dark, f.canvas, under=base)
     {
-      canvas: token_rgb(spec, ["background"], dark, f.canvas),
-      surface: token_rgb(spec, ["card", "background"], dark, f.surface),
+      canvas: under,
+      surface: token_rgb(spec, ["card", "background"], dark, f.surface, under~),
       panel: token_rgb(
         spec,
         ["panel", "secondary", "elevated", "muted"],
         dark,
         f.panel,
+        under~,
       ),
-      raised: token_rgb(spec, ["popover", "secondary"], dark, f.raised),
-      label: token_rgb(spec, ["foreground"], dark, f.label),
-      muted: token_rgb(spec, ["muted-foreground"], dark, f.muted),
-      accent: token_rgb(spec, ["primary"], dark, f.accent),
+      raised: token_rgb(spec, ["popover", "secondary"], dark, f.raised, under~),
+      label: token_rgb(spec, ["foreground"], dark, f.label, under~),
+      muted: token_rgb(spec, ["muted-foreground"], dark, f.muted, under~),
+      accent: token_rgb(spec, ["primary"], dark, f.accent, under~),
       inactive_accent: token_rgb(
         spec,
         ["inactive-accent", "muted-foreground"],
         dark,
         f.inactive_accent,
+        under~,
       ),
-      on_accent: token_rgb(spec, ["primary-foreground"], dark, f.on_accent),
-      border: token_rgb(spec, ["border"], dark, f.border),
-      danger: token_rgb(spec, ["destructive"], dark, f.danger),
-      success: token_rgb(spec, ["success"], dark, f.success),
+      on_accent: token_rgb(
+        spec,
+        ["primary-foreground"],
+        dark,
+        f.on_accent,
+        under~,
+      ),
+      border: token_rgb(spec, ["border"], dark, f.border, under~),
+      danger: token_rgb(spec, ["destructive"], dark, f.danger, under~),
+      success: token_rgb(spec, ["success"], dark, f.success, under~),
     }
   }
   { light: side(false), dark: side(true), }

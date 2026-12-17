@@ -180,7 +180,7 @@ fn base_component_parts() -> Map[String, String] {
   // Field & CodeInput
   parts["field.column"] = "w-full flex-col gap-1.5"
   parts["field.single"] = "w-full h-9 px-3 justify-center rounded-(--radius-control) corner-continuous bg-field border-(length:--border-w-control) border-input text-sm text-foreground shadow-(--shadow-field) focus:border-primary focus:shadow-(--shadow-field-focus) disabled:opacity-50"
-  parts["field.multi"] = "w-full h-[72px] px-3 py-2 rounded-(--radius-control) corner-continuous bg-field border-(length:--border-w-control) border-input text-sm text-foreground shadow-(--shadow-field) focus:border-primary focus:shadow-(--shadow-field-focus) disabled:opacity-50"
+  parts["field.multi"] = "w-full h-[72px] px-3 py-2 rounded-(--radius-panel) corner-continuous bg-field border-(length:--border-w-control) border-input text-sm text-foreground shadow-(--shadow-field) focus:border-primary focus:shadow-(--shadow-field-focus) disabled:opacity-50"
   parts["code.root"] = "w-full px-3 py-1.5 rounded-[14px] corner-continuous bg-background border-(length:--border-w-control) border-border font-mono text-xs text-foreground focus:border-primary"
   // Menu & ContextMenu
   parts["menu.anchor"] = "relative"
