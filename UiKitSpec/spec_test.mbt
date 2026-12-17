@@ -209,29 +209,42 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
 test "P4c spec count redefinition: 69 catalog components; Native* merged as System realizations" {
   let catalog = @UiKitSpec.all_component_specs()
   assert_eq(catalog.length(), 69)
+  // Styled ⊇ System: every native control realizes at least one catalog
+  // component, and each such component lists it among its System controls.
   let realized : Array[String] = []
   for s in @UiKitSpec.native_control_specs() {
-    match s.realizes() {
-      Some(name) => {
-        let spec = @UiKitSpec.find_component_spec(name).unwrap()
-        assert_eq(
-          spec.system_control().map(fn(c) { c.js_name }),
-          Some(s.js_name),
-        )
+    let names = s.realized_components()
+    assert_true(names.length() > 0)
+    assert_eq(s.realizes(), names.get(0))
+    for name in names {
+      let spec = @UiKitSpec.find_component_spec(name).unwrap()
+      assert_true(
+        spec.system_controls().map(fn(c) { c.js_name }).contains(s.js_name),
+      )
+      if !realized.contains(name) {
         realized.push(name)
       }
-      None => ()
     }
   }
-  assert_eq(realized.length(), 10)
-  assert_eq(@UiKitSpec.system_only_control_specs().map(fn(s) { s.js_name }), [
-    "NativeStepper", "NativeSearchField", "NativeSecureField", "NativeDatePicker",
-    "NativeColorWell", "NativeGlass",
+  assert_eq(@UiKitSpec.system_only_control_specs().length(), 0)
+  assert_eq(@UiKitSpec.native_control_specs().length(), 16)
+  assert_eq(realized.length(), 18)
+  // Many-to-many: one component, several natives (primary first) and
+  // one native, several components.
+  let input = @UiKitSpec.find_component_spec("Input").unwrap()
+  assert_eq(input.system_controls().map(fn(c) { c.js_name }), [
+    "NativeTextField", "NativeSearchField",
   ])
-  // Components = catalog; system-only primitives are not components.
   assert_eq(
-    realized.length() + @UiKitSpec.system_only_control_specs().length(),
-    16,
+    input.system_control().map(fn(c) { c.js_name }),
+    Some("NativeTextField"),
+  )
+  assert_eq(
+    @UiKitSpec.find_component_spec("ToggleGroup")
+    .unwrap()
+    .system_control()
+    .map(fn(c) { c.js_name }),
+    Some("NativeSegmented"),
   )
   assert_eq(
     @UiKitSpec.find_component_spec("Badge").unwrap().system_control(),

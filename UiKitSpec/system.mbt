@@ -207,26 +207,40 @@ pub fn native_control_specs() -> Array[NativeControlSpec] {
 }
 
 ///|
-/// P4c spec merge (§3.5): a `Native*` control that is the OS-native
-/// (System binding) realization of a catalog component is not a separate
-/// component — it is that component's System realization. The rest are
-/// system-only primitives without a cross-platform counterpart.
+/// P4c spec merge (§3.5), Styled ⊇ System: every `Native*` control is the
+/// OS-native (System binding) realization of a catalog component that also
+/// has a Styled (self-drawn) realization — never a separate component.
+/// One native control may realize several components (`NativeSegmented` →
+/// `SegmentedControl` / `ToggleGroup`) and one component may be realized by
+/// several native controls (`Input` → `NativeTextField` / `NativeSearchField`
+/// via `kind="search"`); the first pair for a name is its primary mapping.
+/// See `scratchpad/platform-native-matrix.md` (mbt-platforms) for the
+/// per-platform inventory.
 let native_realizes_table : Array[(String, String)] = [
   ("NativeButton", "Button"),
   ("NativeSwitch", "Switch"),
   ("NativeCheckbox", "Checkbox"),
   ("NativeRadio", "RadioGroup"),
   ("NativeSlider", "Slider"),
+  ("NativeStepper", "StepperControl"),
+  ("NativeStepper", "NumberInput"),
+  ("NativeSegmented", "SegmentedControl"),
   ("NativeSegmented", "ToggleGroup"),
   ("NativeSelect", "Select"),
   ("NativeTextField", "Input"),
+  ("NativeSearchField", "Input"),
+  ("NativeSecureField", "SecureField"),
   ("NativeTextArea", "TextArea"),
   ("NativeProgress", "Progress"),
+  ("NativeDatePicker", "DatePicker"),
+  ("NativeDatePicker", "TimeField"),
+  ("NativeColorWell", "ColorPicker"),
+  ("NativeGlass", "GlassCard"),
 ]
 
 ///|
-/// The catalog component this native control realizes (System binding),
-/// or `None` for a system-only primitive.
+/// The primary catalog component this native control realizes (System
+/// binding), or `None` for a system-only primitive.
 pub fn NativeControlSpec::realizes(self : NativeControlSpec) -> String? {
   for pair in native_realizes_table {
     if pair.0 == self.js_name {
@@ -237,13 +251,17 @@ pub fn NativeControlSpec::realizes(self : NativeControlSpec) -> String? {
 }
 
 ///|
-/// The OS-native control spec realizing this component under the System
-/// binding, if any.
-pub fn ComponentSpec::system_control(
-  self : ComponentSpec,
-) -> NativeControlSpec? {
+/// Every catalog component this native control realizes, primary first.
+pub fn NativeControlSpec::realized_components(
+  self : NativeControlSpec,
+) -> Array[String] {
+  native_realizes_table.filter(fn(p) { p.0 == self.js_name }).map(fn(p) { p.1 })
+}
+
+///|
+fn native_control_by_name(name : String) -> NativeControlSpec? {
   for s in native_control_specs() {
-    if s.realizes() == Some(self.js_name) {
+    if s.js_name == name {
       return Some(s)
     }
   }
@@ -251,7 +269,35 @@ pub fn ComponentSpec::system_control(
 }
 
 ///|
+/// Every OS-native control that can realize this component under the System
+/// binding, primary first (empty: Styled-only component).
+pub fn ComponentSpec::system_controls(
+  self : ComponentSpec,
+) -> Array[NativeControlSpec] {
+  let out : Array[NativeControlSpec] = []
+  for pair in native_realizes_table {
+    if pair.1 == self.js_name {
+      match native_control_by_name(pair.0) {
+        Some(s) => out.push(s)
+        None => ()
+      }
+    }
+  }
+  out
+}
+
+///|
+/// The primary OS-native control spec realizing this component under the
+/// System binding, if any.
+pub fn ComponentSpec::system_control(
+  self : ComponentSpec,
+) -> NativeControlSpec? {
+  self.system_controls().get(0)
+}
+
+///|
 /// Native controls with no catalog counterpart (system-only primitives).
+/// Styled ⊇ System: kept empty by the spec tests.
 pub fn system_only_control_specs() -> Array[NativeControlSpec] {
   native_control_specs().filter(fn(s) { s.realizes() is None })
 }

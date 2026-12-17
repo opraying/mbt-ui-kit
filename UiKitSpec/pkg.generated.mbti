@@ -290,6 +290,7 @@ pub fn ComponentSpec::guest_slot_names(Self) -> Array[String]
 pub fn ComponentSpec::host_tag(Self) -> String
 pub fn ComponentSpec::json_wire_prop_keys(Self) -> Array[String]
 pub fn ComponentSpec::system_control(Self) -> NativeControlSpec?
+pub fn ComponentSpec::system_controls(Self) -> Array[NativeControlSpec]
 pub fn ComponentSpec::to_json(Self) -> @json.Json
 pub fn ComponentSpec::wire_prop_keys(Self) -> Array[String]
 
@@ -307,6 +308,7 @@ pub(all) struct NativeControlSpec {
   props : Array[PropSpec]
   events : Array[EventSpec]
 }
+pub fn NativeControlSpec::realized_components(Self) -> Array[String]
 pub fn NativeControlSpec::realizes(Self) -> String?
 
 #derive(Eq, @debug.Debug)
