@@ -274,12 +274,60 @@ fn segmented_control_setup(
 }
 
 ///|
+/// `SegmentedControl` setup (System): the native `ui:segmented`
+/// (NSSegmentedControl / UISegmentedControl; emulated where the platform has
+/// none). Segments travel as `items`, the held key as `selected`; the native
+/// control reports the chosen key on `"change"`, which goes through the same
+/// `segmented_apply` as Styled clicks (user selections always fire, as there).
+fn segmented_control_system_setup(
+  _env : KitEnv,
+  props_of : () -> SegmentedControlProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SegmentedControlProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  registrar.register(segmented_agent_hooks(props_of))
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    let cur = p.selected.get()
+    slot_el(
+      "ui:segmented",
+      "segment-track",
+      system_realization_class,
+      role="tablist",
+      testid?=slot_testid(p.id, p.testid),
+    )
+    .prop_str("items", native_items_wire(p.segments))
+    .prop_str("selected", cur)
+    .on_ex("change", fn(payload) {
+      let key = payload.value()
+      if props_of().segments.any(fn(pair) { pair.0 == key }) {
+        ignore(
+          segmented_apply(
+            props_of,
+            key,
+            @spec.ActionSource::User,
+            fire_same=true,
+          ),
+        )
+      }
+      None
+    })
+    .to_node()
+  }
+}
+
+///|
+/// The `SegmentedControl` component definition (Styled + System).
 pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps] {
   define_component_with_key(
     @spec.segmented_control_spec(),
     segmented_control_setup,
     segmented_control_props_key,
+    impls=[Styled, System],
     props_eq=segmented_control_props_eq,
+    system_setup=segmented_control_system_setup,
     cache_view=true,
   )
 }

@@ -395,3 +395,133 @@ async test "P2 RadioGroup System: one native radio per option, same snapshot, cl
   assert_eq(log.val, ["balanced", "accurate"])
   root.dispose()
 }
+
+///|
+async test "P2 SegmentedControl System: native ui:segmented, same snapshot, change + agent share one channel" {
+  let mk = fn(binding : @UiKitAuthoring.Realization) {
+    let env0 = @UiKitAuthoring.builtin_env(@skin.default_skin())
+    let env = match env0.with_binding("SegmentedControl", binding) {
+      Ok(e) => e
+      Err(_) => abort("SegmentedControl must declare Styled and System")
+    }
+    let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+    let sig = @Reactive.Signal::new("day")
+    let log : Ref[Array[String]] = Ref([])
+    let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "P2SegApp",
+      shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _ : Unit) { ctx.set(()) },
+      view=fn(h, _) {
+        h
+        .el("ui:vstack")
+        .children([
+          @UiKitAuthoring.segmented_control(
+            h,
+            [("day", "Day"), ("week", "Week"), ("month", "Month")],
+            sig,
+            on_change=fn(v) { log.val.push(v) },
+            id="p2-seg",
+          ),
+        ])
+      },
+    )
+    (env, sig, log, @UiTesting.mount_test_root(comp, ()))
+  }
+  let (env_s, _, _, root_s) = mk(Styled)
+  root_s.settle()
+  assert_false(root_s.html().contains("ui:segmented"))
+  let snap_s = env_s.agents.snapshot()[0]
+  root_s.dispose()
+  let (env_m, sig, log, root) = mk(System)
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("ui:segmented"))
+  assert_true(html.contains("appearance-auto"))
+  assert_false(html.contains("segment-label"))
+  let snap = env_m.agents.snapshot()[0]
+  assert_eq(snap.id, snap_s.id)
+  assert_eq(snap.component, snap_s.component)
+  assert_eq(snap.state, snap_s.state)
+  assert_eq(snap.actions, snap_s.actions)
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-seg"),
+    "change",
+    @Ui.DomEventPayload::make(value="week"),
+  )
+  root.settle()
+  assert_eq(sig.peek(), "week")
+  assert_eq(log.val, ["week"])
+  // Unknown keys reported by a host are ignored.
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-seg"),
+    "change",
+    @Ui.DomEventPayload::make(value="bogus"),
+  )
+  root.settle()
+  assert_eq(sig.peek(), "week")
+  assert_eq(
+    env_m.agents.act(snap.id, "select", payload=Json::string("month")),
+    Ok(Json::string("month")),
+  )
+  assert_eq(sig.peek(), "month")
+  assert_eq(log.val, ["week", "month"])
+  root.dispose()
+}
+
+///|
+async test "P2 ToggleGroup System: single-select is native ui:segmented; multiple falls back to Styled" {
+  let env0 = @UiKitAuthoring.builtin_env(@skin.default_skin())
+  let env = match env0.with_binding("ToggleGroup", System) {
+    Ok(e) => e
+    Err(_) => abort("ToggleGroup must declare Styled and System")
+  }
+  let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+  let single = @Reactive.Signal::new(["notes"])
+  let multi = @Reactive.Signal::new(["a"])
+  let log : Ref[Array[String]] = Ref([])
+  let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "P2ToggleApp",
+    shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _ : Unit) { ctx.set(()) },
+    view=fn(h, _) {
+      h
+      .el("ui:vstack")
+      .children([
+        @UiKitAuthoring.toggle_group(
+          h,
+          options=[("notes", "Notes"), ("proofs", "Proofs")],
+          selected_sig=single,
+          on_change=fn(v) { log.val.push(v.join(",")) },
+          id="p2-tg",
+        ),
+        @UiKitAuthoring.toggle_group(
+          h,
+          options=[("a", "A"), ("b", "B")],
+          selected_sig=multi,
+          multiple=true,
+          id="p2-tgm",
+        ),
+      ])
+    },
+  )
+  let root = @UiTesting.mount_test_root(comp, ())
+  root.settle()
+  let html = root.html()
+  assert_eq(html.split("ui:segmented").count() - 1 >= 1, true)
+  // The multiple group renders Styled toggle items.
+  assert_true(html.contains("p2-tgm-b"))
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-tg"),
+    "change",
+    @Ui.DomEventPayload::make(value="proofs"),
+  )
+  root.settle()
+  assert_eq(single.peek(), ["proofs"])
+  assert_eq(log.val, ["proofs"])
+  root.fire(@UiTesting.Locator::test_id("p2-tgm-b"), "click")
+  root.settle()
+  assert_eq(multi.peek(), ["a", "b"])
+  root.dispose()
+}

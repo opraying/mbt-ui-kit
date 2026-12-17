@@ -961,56 +961,58 @@ fn toggle_group_apply(
 }
 
 ///|
-fn toggle_group_setup(
-  _env : KitEnv,
+/// Agent hooks shared by both `ToggleGroup` realizations (one channel).
+fn toggle_group_agent_hooks(props_of : () -> ToggleGroupProps) -> AgentHooks {
+  AgentHooks::new(
+    state=fn() {
+      let p = props_of()
+      let cur_ids = match p.selected_sig {
+        Some(s) => s.peek()
+        None =>
+          if !p.selected_ids.is_empty() {
+            p.selected_ids
+          } else if !p.active.is_empty() {
+            [p.active]
+          } else {
+            []
+          }
+      }
+      Map([
+        ("active", Json::string(p.active)),
+        ("selected_ids", Json::array(cur_ids.map(Json::string))),
+        ("disabled", Json::boolean(p.disabled)),
+      ])
+    },
+    invoke=fn(action, payload, _source) {
+      let p = props_of()
+      if p.disabled {
+        return Denied("ToggleGroup is disabled")
+      }
+      match action {
+        "toggle" =>
+          match payload {
+            String(item_id) =>
+              Ok(
+                Json::string(toggle_group_apply(props_of, item_id).to_string()),
+              )
+            _ => InvalidAction("toggle expects item id string")
+          }
+        _ => InvalidAction("unsupported ToggleGroup action: " + action)
+      }
+    },
+  )
+}
+
+///|
+/// The Styled `ToggleGroup` view (skin-drawn toggle buttons); also the
+/// System realization's fallback for `multiple`, which native segmented
+/// controls do not portably support.
+fn toggle_group_styled_view(
   props_of : () -> ToggleGroupProps,
-  registrar : AgentRegistrar,
 ) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, ToggleGroupProps) -> @Ui.ViewNode[
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(
-    AgentHooks::new(
-      state=fn() {
-        let p = props_of()
-        let cur_ids = match p.selected_sig {
-          Some(s) => s.peek()
-          None =>
-            if !p.selected_ids.is_empty() {
-              p.selected_ids
-            } else if !p.active.is_empty() {
-              [p.active]
-            } else {
-              []
-            }
-        }
-        Map([
-          ("active", Json::string(p.active)),
-          ("selected_ids", Json::array(cur_ids.map(Json::string))),
-          ("disabled", Json::boolean(p.disabled)),
-        ])
-      },
-      invoke=fn(action, payload, _source) {
-        let p = props_of()
-        if p.disabled {
-          return Denied("ToggleGroup is disabled")
-        }
-        match action {
-          "toggle" =>
-            match payload {
-              String(item_id) =>
-                Ok(
-                  Json::string(
-                    toggle_group_apply(props_of, item_id).to_string(),
-                  ),
-                )
-              _ => InvalidAction("toggle expects item id string")
-            }
-          _ => InvalidAction("unsupported ToggleGroup action: " + action)
-        }
-      },
-    ),
-  )
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1086,13 +1088,94 @@ fn toggle_group_setup(
 }
 
 ///|
+fn toggle_group_setup(
+  _env : KitEnv,
+  props_of : () -> ToggleGroupProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, ToggleGroupProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  registrar.register(toggle_group_agent_hooks(props_of))
+  toggle_group_styled_view(props_of)
+}
+
+///|
+/// `ToggleGroup` setup (System): single-select groups are the native
+/// `ui:segmented` (items + `selected`, value reported on `"change"` and routed
+/// through the same `toggle_group_apply`); `multiple` groups fall back to the
+/// Styled view inside this realization.
+fn toggle_group_system_setup(
+  _env : KitEnv,
+  props_of : () -> ToggleGroupProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, ToggleGroupProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  registrar.register(toggle_group_agent_hooks(props_of))
+  let styled = toggle_group_styled_view(props_of)
+  fn(h, env2, props) {
+    let p = props_of()
+    if p.multiple {
+      return styled(h, env2, props)
+    }
+    let ids : Array[String] = match p.selected_sig {
+      Some(s) => s.get()
+      None =>
+        if !p.selected_ids.is_empty() {
+          p.selected_ids
+        } else if !p.active.is_empty() {
+          [p.active]
+        } else {
+          []
+        }
+    }
+    let cur = ids.get(0).unwrap_or("")
+    let eff_id = eff_testid(p.id, p.testid)
+    let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
+    let cls = (system_realization_class +
+      (if p.fill { " w-full" } else { "" }) +
+      " " +
+      p.extra_class)
+      .trim()
+      .to_owned()
+    let mut b = slot_el(
+        "ui:segmented",
+        "toggle-row",
+        cls,
+        role="group",
+        disabled=p.disabled,
+        testid?=tid,
+      )
+      .prop_str(
+        "items",
+        native_items_wire(p.items.map(fn(it) { (it.id, it.label) })),
+      )
+      .prop_str("selected", cur)
+      .prop_bool("disabled", p.disabled)
+    if !p.disabled {
+      b = b.on_ex("change", fn(payload) {
+        let next = payload.value()
+        if next != cur && props_of().items.any(fn(it) { it.id == next }) {
+          ignore(toggle_group_apply(props_of, next))
+        }
+        None
+      })
+    }
+    b.to_node()
+  }
+}
+
+///|
 pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
   define_component_with_key(
     @spec.toggle_group_spec(),
     toggle_group_setup,
     toggle_group_props_key,
-    impls=[Styled],
+    impls=[Styled, System],
     props_eq=toggle_group_props_eq,
+    system_setup=toggle_group_system_setup,
     cache_view=true,
   )
 }

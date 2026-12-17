@@ -173,6 +173,16 @@ fn button_system_variant(variant : String) -> String? {
 pub let system_realization_class : String = "appearance-auto accent-primary"
 
 ///|
+/// `(id, label)` options in the host's `items` wire format
+/// (`[["id","label"],…]`, the same JSON `UiHostCore.decode_items` reads),
+/// for native choice controls (`ui:segmented`, menus).
+fn native_items_wire(items : Array[(String, String)]) -> String {
+  Json::array(
+    items.map(fn(p) { Json::array([Json::string(p.0), Json::string(p.1)]) }),
+  ).stringify()
+}
+
+///|
 /// `Button` setup (System): the native `ui:button` element (NSButton on
 /// AppKit). Label, variant token and disabled travel as props; the native
 /// control reports `click`, which goes through the same press channel.
