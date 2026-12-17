@@ -570,9 +570,9 @@ pub fn[Msg, R] tree_view(
     let glyph = if !row.has_children {
       " "
     } else if row.expanded {
-      "▾"
+      "⌄"
     } else {
-      "▸"
+      "›"
     }
     let mut chev = styled_el(
       tag_row_button,

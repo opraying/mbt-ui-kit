@@ -1603,9 +1603,9 @@ fn tree_view_setup(
       let glyph = if !row.has_children {
         " "
       } else if row.expanded {
-        "▾"
+        "⌄"
       } else {
-        "▸"
+        "›"
       }
       let mut chev = slot_el(
         "ui:row_button",

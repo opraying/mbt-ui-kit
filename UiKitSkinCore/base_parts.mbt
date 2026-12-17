@@ -356,7 +356,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["hovercard.panel"] = "w-60 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) flex-col gap-1 transition-all duration-200"
   parts["menubar.root"] = "h-[34px] px-2 gap-1 flex-row items-center rounded-(--radius-control) border border-border bg-card self-start"
   parts["menubar.item"] = "h-[26px] px-2.5 rounded-[5px] flex-row items-center justify-center hover:bg-hover shrink-0"
-  parts["inspector.root"] = "w-full min-w-[420px] max-h-72 p-2 rounded-lg gap-0.5 flex-col bg-panel"
+  parts["inspector.root"] = "w-full min-w-[420px] p-2 rounded-lg gap-0.5 flex-col bg-panel"
   parts["inspector.row"] = "w-full px-2 py-1 rounded flex-row items-center justify-between gap-2 bg-card"
   parts["collapsible.root"] = "w-full rounded-(--radius-control) border border-border bg-card overflow-hidden flex-col"
   parts["collapsible.content"] = "w-full px-3 py-2.5 border-t border-border bg-background flex-col"

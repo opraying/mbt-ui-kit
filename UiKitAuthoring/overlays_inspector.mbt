@@ -688,9 +688,9 @@ fn object_inspector_setup(
       let indent = (r.depth * 14).to_double()
       let chevron = if r.expandable {
         if r.expanded {
-          "▾ "
+          "⌄ "
         } else {
-          "▸ "
+          "› "
         }
       } else {
         "  "
@@ -705,13 +705,34 @@ fn object_inspector_setup(
       let rpath = r.path
       let copy_btn : @Ui.ViewNode[Silent, @Ui.NoEnv] = if !r.loading &&
         r.more_count == 0 {
-        ghost_button(design, "Copy", "\{eff_id}-copy-\{rpath}", fn() {
+        slot_el(
+          "ui:row_button",
+          "inspector-copy",
+          @skin.part_class(
+            design,
+            "button.root.outline.sm",
+            extra="h-6 px-2 text-[11px]",
+          ),
+          role="button",
+          testid="\{eff_id}-copy-\{rpath}",
+        )
+        .on_ex("click", fn(_) {
           match props_of().on_copy_path {
             Some(cb) =>
               cb(@behaviors.copy_object_path(r), @spec.ActionSource::User)
             None => ()
           }
+          None
         })
+        .children([
+          slot_el(
+            "ui:label",
+            "button-label",
+            @skin.part_class(design, "button.label.outline.sm"),
+          )
+          .prop_str("text", "Copy")
+          .text_child("Copy"),
+        ])
       } else {
         @Ui.ViewNode::empty()
       }
@@ -736,7 +757,7 @@ fn object_inspector_setup(
       }
       let row_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
         @Ui.ViewBuilder::make("ui:vstack").prop_num("width", indent).to_node(),
-        text_el(chevron, class="text-[12px] font-mono \{muted_fg}"),
+        text_el(chevron, class="text-[13px] leading-none font-mono \{muted_fg}"),
       ]
       if !r.key.is_empty() {
         row_kids.push(
@@ -762,10 +783,13 @@ fn object_inspector_setup(
         ).children([trigger.children(row_kids), copy_btn]),
       )
     }
+    let need_scroll = row_nodes.length() > 8
+    let root_tag = if need_scroll { "ui:scroll" } else { "ui:vstack" }
+    let root_extra = if need_scroll { "\{panel_bg} max-h-72" } else { panel_bg }
     slot_el(
-      "ui:scroll",
+      root_tag,
       "inspector-root",
-      @skin.part_class(design, "inspector.root", extra=panel_bg),
+      @skin.part_class(design, "inspector.root", extra=root_extra),
       role="tree",
       testid=eff_id,
     ).children([plain_col(class="w-full gap-0.5", children=row_nodes)])

@@ -150,9 +150,9 @@ fn collapsible_setup(
       plain_col(class="gap-0.5 flex-1 min-w-0", children=title_nodes),
       text_el(
         if is_open {
-          "▾"
+          "⌄"
         } else {
-          "▸"
+          "›"
         },
         class=@skin.part_class(design, "accordion.mark"),
       ),

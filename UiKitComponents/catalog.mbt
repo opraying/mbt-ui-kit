@@ -709,6 +709,7 @@ fn render_link_view(c : BagCtx) -> KitNode {
 fn render_avatar_group(c : BagCtx) -> KitNode {
   let pairs = @UiKitAuthoring.bag_pairs(c.props, "items")
   let max_visible = c.num("max_visible", default=3.0).to_int().max(1)
+  let sz = c.num("size", default=32.0).to_int().max(20)
   let limit = if pairs.length() > max_visible {
     max_visible
   } else {
@@ -716,15 +717,34 @@ fn render_avatar_group(c : BagCtx) -> KitNode {
   }
   let overflow = pairs.length() - limit
   let nodes : Array[KitNode] = []
+  let fallback_tones = ["indigo", "teal", "orange", "purple", "blue"]
   for i in 0..<limit {
-    nodes.push(prim_avatar(pairs[i].0, design=c.design))
+    let color_or_label = pairs[i].1
+    let mut extra = "w-[\{sz}px] h-[\{sz}px] border-2 border-canvas"
+    if i > 0 {
+      extra = extra + " -ml-2"
+    }
+    let tone = if color_or_label.has_prefix("#") {
+      extra = extra + " bg-[\{color_or_label}]"
+      "plain"
+    } else {
+      fallback_tones[i % fallback_tones.length()]
+    }
+    nodes.push(
+      prim_avatar(pairs[i].0, tone~, design=c.design, extra_class=extra),
+    )
   }
   if overflow > 0 {
+    let ov_cls = @skin.part_class(
+      c.design,
+      "avatargroup.overflow",
+      extra="w-[\{sz}px] h-[\{sz}px]",
+    )
     nodes.push(
       @Ui.ViewBuilder::make("ui:vstack")
       .attr("data-slot", "avatargroup-overflow")
-      .class_name(@skin.part_class(c.design, "avatargroup.overflow"))
-      .prop_str("class", @skin.part_class(c.design, "avatargroup.overflow"))
+      .class_name(ov_cls)
+      .prop_str("class", ov_cls)
       .children([
         @Ui.ViewBuilder::make("ui:label")
         .prop_str("class", "text-[12px] font-bold text-foreground")

@@ -414,8 +414,8 @@ fn[Msg, R] render_menu_list(
               comp_text("  " + label, class="text-[12px] text-foreground"),
               comp_text(
                 match sub_placement {
-                  Left => "◂"
-                  _ => "▸"
+                  Left => "‹"
+                  _ => "›"
                 },
                 class="text-[12px] text-muted-foreground",
               ),
