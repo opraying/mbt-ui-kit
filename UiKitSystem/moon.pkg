@@ -2,7 +2,16 @@
 import {
   "opraying/fabric/FabricStyle",
   "opraying/ui-core/UiHostCore",
+  "opraying/ui-core/UiPlatform",
   "opraying/ui/Ui",
 }
+
+import {
+  "opraying/ui-kit/UiKitSystem",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui-core/UiPlatform",
+  "opraying/ui/Ui",
+  "moonbitlang/core/debug",
+} for "test"
 
 supported_targets = "native+js"

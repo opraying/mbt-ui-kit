@@ -191,6 +191,7 @@ pub fn[Msg, R] button(
   testid? : String,
   ref_? : @Ui.ElemRef[Unit],
   tooltip? : String,
+  macos? : MacosButtonProps,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let eff_sz = effective_size(control_size, size)
@@ -201,6 +202,7 @@ pub fn[Msg, R] button(
     .prop_str("title", title)
     .prop_str("chrome", system_chrome_wire(Button(bezel.to_fabric()), eff_sz))
   b = apply_unit_events(b, "click", on_press, on_click, disabled)
+  b = apply_macos_button(b, macos)
   match bezel.to_variant_token() {
     Some(v) => b = b.prop_str("variant", v)
     None => ()
@@ -621,6 +623,7 @@ pub fn[Msg, R] text_field(
   testid? : String,
   ref_? : @Ui.ElemRef[Unit],
   tooltip? : String,
+  ios? : IosTextFieldProps,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let eff_sz = effective_size(control_size, size)
@@ -654,6 +657,7 @@ pub fn[Msg, R] text_field(
     Some(f) => b = b.on_key_down(f)
     None => ()
   }
+  b = apply_ios_text_field(b, ios)
   b = apply_system_identity(
     apply_system_layout(b, width?, height?, min_width?, max_width?, grow?),
     key,
@@ -686,6 +690,7 @@ pub fn[Msg, R] search_field(
   testid? : String,
   ref_? : @Ui.ElemRef[Unit],
   tooltip? : String,
+  ios? : IosTextFieldProps,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let eff_sz = effective_size(control_size, size)
@@ -719,6 +724,7 @@ pub fn[Msg, R] search_field(
     Some(f) => b = b.on_key_down(f)
     None => ()
   }
+  b = apply_ios_text_field(b, ios)
   b = apply_system_identity(
     apply_system_layout(b, width?, height?, min_width?, max_width?, grow?),
     key,

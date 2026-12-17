@@ -115,6 +115,8 @@ pub fn metric_card_spec() -> ComponentSpec
 
 pub fn native_control_specs() -> Array[NativeControlSpec]
 
+pub fn native_platform_props(String) -> Array[PlatformPropSpec]
+
 pub fn nav_component_specs() -> Array[ComponentSpec]
 
 pub fn nav_screen_spec() -> ComponentSpec
@@ -136,6 +138,10 @@ pub fn otp_input_spec() -> ComponentSpec
 pub fn pagination_spec() -> ComponentSpec
 
 pub fn parse_json_opt(String) -> @json.Json?
+
+pub let platform_bag_keys : Array[String]
+
+pub let platform_prop_ts_types : Array[(String, String)]
 
 pub fn popover_spec() -> ComponentSpec
 
@@ -308,6 +314,9 @@ pub(all) struct NativeControlSpec {
   props : Array[PropSpec]
   events : Array[EventSpec]
 }
+pub fn NativeControlSpec::platform_bag(Self, String) -> Array[PlatformPropSpec]
+pub fn NativeControlSpec::platform_bags(Self) -> Array[String]
+pub fn NativeControlSpec::platform_props(Self) -> Array[PlatformPropSpec]
 pub fn NativeControlSpec::realized_components(Self) -> Array[String]
 pub fn NativeControlSpec::realizes(Self) -> String?
 
@@ -334,6 +343,15 @@ pub(all) enum NativeWidgetKind {
   Glass
 }
 pub fn NativeWidgetKind::ordinal(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlatformPropSpec {
+  platform : String
+  name : String
+  ty : ValueType
+  wire : String
+  doc : String
+}
 
 pub struct PropBag {
   // private fields
