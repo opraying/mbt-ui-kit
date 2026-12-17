@@ -10,7 +10,7 @@ test "P4c catalog: core registry = typed pilots + bag entries, all from the spec
     )
   }
   // Bag entries are Styled; the dual ones also declare System.
-  let dual = ["Slider", "Progress"]
+  let dual = ["Slider", "Progress", "Input"]
   for d in @UiKitComponents.catalog_bag_defs() {
     let expected : Array[@UiKitAuthoring.Realization] = if dual.contains(
         d.spec().js_name,
@@ -379,4 +379,48 @@ async test "P1 Progress: Styled is self-drawn, System is the tinted native widge
   assert_true(hb.contains("appearance-auto"))
   assert_false(hb.contains("progress-indicator"))
   b.dispose()
+}
+
+///|
+async test "P2 Input System: native text / search / secure field, same input channel" {
+  let styled_env = @UiKitComponents.catalog_env(@skins.default_skin())
+  let sys_env = styled_env.with_binding("Input", System).unwrap()
+  let mk = fn(env, kind : String) -> BagAppModel {
+    {
+      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+      bag: @spec.PropBag::of([
+        ("value", Str("")),
+        ("placeholder", Str("Type")),
+        ("kind", Str(kind)),
+        ("testid", Str("in")),
+      ]),
+      log: Ref([]),
+    }
+  }
+  let a = @UiTesting.mount_test_root(
+    bag_app("Input", mk(styled_env, "text")),
+    (),
+  )
+  a.settle()
+  assert_false(a.html().contains("appearance-auto"))
+  a.dispose()
+  let model = mk(sys_env, "text")
+  let b = @UiTesting.mount_test_root(bag_app("Input", model), ())
+  b.settle()
+  let hb = b.html()
+  assert_true(hb.contains("ui:text_field"))
+  assert_true(hb.contains("appearance-auto"))
+  b.fire_value(@UiTesting.Locator::test_id("in"), "input", "abc")
+  b.settle()
+  assert_eq(model.log.val.length(), 2)
+  assert_true(model.log.val[0].has_prefix("sync:value="))
+  assert_true(model.log.val[1].has_prefix("emit:input"))
+  b.dispose()
+  let s = @UiTesting.mount_test_root(
+    bag_app("Input", mk(sys_env, "search")),
+    (),
+  )
+  s.settle()
+  assert_true(s.html().contains("ui:search_field"))
+  s.dispose()
 }

@@ -677,8 +677,8 @@ fn text_area_apply(props_of : () -> TextAreaProps, raw : String) -> String {
 }
 
 ///|
-fn text_area_setup(
-  _env : KitEnv,
+fn text_area_setup_for(
+  system : Bool,
   props_of : () -> TextAreaProps,
   registrar : AgentRegistrar,
 ) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, TextAreaProps) -> @Ui.ViewNode[
@@ -738,9 +738,17 @@ fn text_area_setup(
     } else {
       p.extra_class
     }
-    let cls = @skin.part_class(design, "field.multi", extra~)
+    let cls = if system {
+      (system_realization_class + " " + extra).trim().to_owned()
+    } else {
+      @skin.part_class(design, "field.multi", extra~)
+    }
     let mut b = slot_el(
-        "ui:text_field",
+        if system {
+          "ui:custom:text_area"
+        } else {
+          "ui:text_field"
+        },
         "textarea-root",
         cls,
         role="textbox",
@@ -805,13 +813,44 @@ fn text_area_setup(
 }
 
 ///|
+/// `TextArea` setup (Styled): the skin-classed multi-line text field carrier.
+fn text_area_setup(
+  _env : KitEnv,
+  props_of : () -> TextAreaProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, TextAreaProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  text_area_setup_for(false, props_of, registrar)
+}
+
+///|
+/// `TextArea` setup (System): the native multi-line editor
+/// (`ui:custom:text_area`: NSTextView / UITextView / GtkTextView / multi-line
+/// EditText / TextBox / textarea) in system chrome; same `text_area_apply`
+/// channel, label / counter / error chrome and agent hooks as Styled.
+fn text_area_system_setup(
+  _env : KitEnv,
+  props_of : () -> TextAreaProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, TextAreaProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  text_area_setup_for(true, props_of, registrar)
+}
+
+///|
+/// The `TextArea` component definition (Styled + System).
 pub fn text_area_def() -> ComponentDef[TextAreaProps] {
   define_component_with_key(
     @spec.textarea_spec(),
     text_area_setup,
     text_area_props_key,
-    impls=[Styled],
+    impls=[Styled, System],
     props_eq=text_area_props_eq,
+    system_setup=text_area_system_setup,
     cache_view=true,
   )
 }

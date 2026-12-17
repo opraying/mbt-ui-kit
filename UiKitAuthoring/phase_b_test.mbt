@@ -525,3 +525,72 @@ async test "P2 ToggleGroup System: single-select is native ui:segmented; multipl
   assert_eq(multi.peek(), ["a", "b"])
   root.dispose()
 }
+
+///|
+async test "P2 SecureField + TextArea System: native editors, same snapshot and channels" {
+  let mk = fn(binding : @UiKitAuthoring.Realization) {
+    let env0 = @UiKitAuthoring.builtin_env(@skin.default_skin())
+    let env = env0
+      .with_binding("SecureField", binding)
+      .unwrap()
+      .with_binding("TextArea", binding)
+      .unwrap()
+    let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+    let pw = @Reactive.Signal::new("")
+    let notes = @Reactive.Signal::new("")
+    let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "P2EditorsApp",
+      shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _ : Unit) { ctx.set(()) },
+      view=fn(h, _) {
+        h
+        .el("ui:vstack")
+        .children([
+          @UiKitAuthoring.secure_field(h, pw, id="p2-pw"),
+          @UiKitAuthoring.text_area(h, value_sig=notes, testid="p2-ta"),
+        ])
+      },
+    )
+    (env, pw, notes, @UiTesting.mount_test_root(comp, ()))
+  }
+  let (env_s, _, _, root_s) = mk(Styled)
+  root_s.settle()
+  let hs = root_s.html()
+  assert_false(hs.contains("ui:custom:text_area"))
+  assert_false(hs.contains("appearance-auto"))
+  let snaps_s = env_s.agents.snapshot()
+  root_s.dispose()
+  let (env_m, pw, notes, root) = mk(System)
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("ui:custom:text_area"))
+  assert_true(html.contains("ui:button"))
+  assert_true(html.contains("appearance-auto"))
+  let snaps = env_m.agents.snapshot()
+  assert_eq(snaps.length(), snaps_s.length())
+  for i in 0..<snaps.length() {
+    assert_eq(snaps[i].id, snaps_s[i].id)
+    assert_eq(snaps[i].state, snaps_s[i].state)
+    assert_eq(snaps[i].actions, snaps_s[i].actions)
+  }
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-pw-input"),
+    "input",
+    @Ui.DomEventPayload::make(value="hunter2"),
+  )
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-ta"),
+    "input",
+    @Ui.DomEventPayload::make(value="hello"),
+  )
+  root.settle()
+  assert_eq(pw.peek(), "hunter2")
+  assert_eq(notes.peek(), "hello")
+  // Native reveal button toggles the same revealed state.
+  assert_true(root.html().contains("Show"))
+  root.fire(@UiTesting.Locator::test_id("p2-pw-toggle"), "click")
+  root.settle()
+  assert_true(root.html().contains("Hide"))
+  root.dispose()
+}

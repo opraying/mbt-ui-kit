@@ -144,6 +144,58 @@ fn render_input(c : BagCtx) -> KitNode {
 }
 
 ///|
+/// `Input` System realization: the native text field (`ui:text_field`;
+/// `kind="search"` → `ui:search_field`, `kind="password"` → secure entry) in
+/// system chrome, tinted with the skin primary; same `input` channel.
+fn render_input_system(c : BagCtx) -> KitNode {
+  let kind = c.str("kind", default=c.str("input_type", default="text"))
+  let tag = if kind == "search" {
+    "ui:search_field"
+  } else {
+    prim_tag_text_field
+  }
+  let disabled = c.bool("disabled")
+  let invalid = c.bool("invalid")
+  let value = c.str("value")
+  let placeholder = c.str("placeholder")
+  let mut b = prim_styled_el(
+      tag,
+      "input-root",
+      (system_chrome_class + " " + c.extra_class()).trim().to_owned(),
+      role="textbox",
+      state=if disabled {
+        "disabled"
+      } else if invalid {
+        "invalid"
+      } else {
+        "idle"
+      },
+      disabled~,
+      testid?=c.testid(),
+    )
+    .attr("type", kind)
+    .attr("value", value)
+    .prop_str("value", value)
+  if kind == "password" {
+    b = b.prop_bool("__secure", true)
+  }
+  if invalid {
+    b = b.attr("aria-invalid", "true")
+  }
+  if !placeholder.is_empty() {
+    b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
+  }
+  if !disabled {
+    b = b.on_input(fn(val) {
+      c.sync("value", Str(val))
+      c.emit("input", [Str(val)])
+      c.inert()
+    })
+  }
+  b.to_node()
+}
+
+///|
 /// `Slider` Styled realization: self-drawn from the skin's `slider.*` parts
 /// (`@headless.styled_slider`); measured geometry lives in per-instance cells.
 fn render_slider(c : BagCtx) -> KitNode {
@@ -972,7 +1024,7 @@ pub fn catalog_bag_defs() -> Array[
     bag("GlassCard", render_glass_card),
     bag("ShortcutSheet", render_shortcut_sheet),
     bag("Tabs", render_tabs),
-    bag("Input", render_input),
+    bag_dual("Input", render_input, render_input_system),
     bag("Field", render_field),
     bag_dual("Slider", render_slider, render_slider_system),
     bag_dual("Progress", render_progress, render_progress_system),

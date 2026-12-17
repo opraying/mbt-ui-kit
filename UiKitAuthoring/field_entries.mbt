@@ -493,8 +493,8 @@ fn secure_agent_hooks(
 }
 
 ///|
-fn secure_field_setup(
-  _env : KitEnv,
+fn secure_field_setup_for(
+  system : Bool,
   props_of : () -> SecureFieldProps,
   registrar : AgentRegistrar,
 ) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SecureFieldProps) -> @Ui.ViewNode[
@@ -514,7 +514,11 @@ fn secure_field_setup(
     let mut inp = slot_el(
         "ui:text_field",
         "secure-field",
-        @skin.part_class(design, "input.root", extra="flex-1 min-w-0"),
+        if system {
+          system_realization_class + " flex-1 min-w-0"
+        } else {
+          @skin.part_class(design, "input.root", extra="flex-1 min-w-0")
+        },
         role="textbox",
         disabled=p.disabled,
         testid="\{p.id}-input",
@@ -532,7 +536,30 @@ fn secure_field_setup(
         None
       })
     }
-    let toggle = slot_el(
+    let toggle : @Ui.ViewNode[Silent, @Ui.NoEnv] = if system {
+      let title = if revealed_now { "Hide" } else { "Show" }
+      slot_el(
+        "ui:button",
+        "secure-toggle",
+        system_realization_class + " shrink-0",
+        role="button",
+        disabled=p.disabled,
+        testid="\{p.id}-toggle",
+      )
+      .attr("aria-label", "Toggle password visibility")
+      .prop_str("title", title)
+      .on_ex("click", fn(_) {
+        let cur = props_of()
+        let sig = match cur.revealed {
+          Some(s) => s
+          None => internal_rev
+        }
+        ignore(sig.set(!sig.peek()))
+        None
+      })
+      .text_child(title)
+    } else {
+      slot_el(
         "ui:row_button",
         "secure-toggle",
         @skin.part_class(
@@ -571,6 +598,7 @@ fn secure_field_setup(
           class="text-[12px] font-semibold text-foreground",
         ),
       ])
+    }
     let row_cls = if p.disabled {
       "w-full items-center gap-2 opacity-40"
     } else {
@@ -597,12 +625,44 @@ fn secure_field_setup(
 }
 
 ///|
+/// `SecureField` setup (Styled): the skin-classed text field carrier plus a
+/// skin-drawn reveal toggle.
+fn secure_field_setup(
+  _env : KitEnv,
+  props_of : () -> SecureFieldProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SecureFieldProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  secure_field_setup_for(false, props_of, registrar)
+}
+
+///|
+/// `SecureField` setup (System): the native secure text field (NSSecureTextField
+/// / secureTextEntry / PasswordBox …) in system chrome and a native reveal
+/// button; same `secure_apply` channel and agent hooks as Styled.
+fn secure_field_system_setup(
+  _env : KitEnv,
+  props_of : () -> SecureFieldProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SecureFieldProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  secure_field_setup_for(true, props_of, registrar)
+}
+
+///|
+/// The `SecureField` component definition (Styled + System).
 pub fn secure_field_def() -> ComponentDef[SecureFieldProps] {
   define_component_with_key(
     @spec.secure_field_spec(),
     secure_field_setup,
     secure_field_props_key,
+    impls=[Styled, System],
     props_eq=secure_field_props_eq,
+    system_setup=secure_field_system_setup,
     cache_view=true,
   )
 }
