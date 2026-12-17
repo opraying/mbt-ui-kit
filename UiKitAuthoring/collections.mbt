@@ -409,7 +409,12 @@ fn combobox_setup(
             ignore(open_sig.set(next))
             None
           })
-          .children([text_el("▾", class="text-[12px] text-muted-foreground")])
+          .children([
+            text_el(
+              "⌄",
+              class="text-[13px] leading-none text-muted-foreground",
+            ),
+          ])
         let trigger_row = plain_row(
           id="\{combo_id}-box",
           class=@skin.part_class(

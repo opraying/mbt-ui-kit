@@ -6,7 +6,7 @@
 fn shadcn_parts() -> Map[String, String] {
   let parts : Map[String, String] = Map([])
   parts["card.root"] = "w-full flex-col gap-3 rounded-[6px] corner-round bg-card text-card-foreground border-(length:--border-w-card) border-border p-4 shadow-sm"
-  let sh_btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) corner-round focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+  let sh_btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) corner-round focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-65"
   let sh_btn_sizes : Array[(String, String)] = [
     ("sm", "h-(--control-h-sm) px-3"),
     ("md", "h-(--control-h-md) px-4"),
@@ -37,12 +37,12 @@ fn shadcn_parts() -> Map[String, String] {
     }
   }
   parts["button.root"] = parts["button.root.primary.md"]
-  parts["button.root.primary.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-primary text-primary-foreground font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-75 disabled:opacity-50"
-  parts["button.root.secondary.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-secondary text-secondary-foreground border-(length:--border-w-control) border-border font-medium hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-50"
-  parts["button.root.outline.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-background border-(length:--border-w-control) border-border hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-50"
-  parts["button.root.ghost.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-transparent text-foreground font-medium hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-50"
-  parts["button.root.danger.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-destructive text-destructive-foreground font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-75 disabled:opacity-50"
-  parts["button.root.destructive.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-destructive text-destructive-foreground font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-75 disabled:opacity-50"
+  parts["button.root.primary.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-primary text-primary-foreground font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-75 disabled:opacity-65"
+  parts["button.root.secondary.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-secondary text-secondary-foreground border-(length:--border-w-control) border-border font-medium hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-65"
+  parts["button.root.outline.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-background border-(length:--border-w-control) border-border hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-65"
+  parts["button.root.ghost.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-transparent text-foreground font-medium hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-65"
+  parts["button.root.danger.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-destructive text-destructive-foreground font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-75 disabled:opacity-65"
+  parts["button.root.destructive.lg"] = "h-(--control-h-lg) px-6 shrink-0 flex-row items-center justify-center gap-2 rounded-(--radius-panel) corner-round bg-destructive text-destructive-foreground font-medium hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-75 disabled:opacity-65"
   parts["button.label.primary.lg"] = "text-sm font-medium text-primary-foreground"
   parts["button.label.secondary.lg"] = "text-sm font-medium text-secondary-foreground"
   parts["button.label.outline.lg"] = "text-sm font-medium text-foreground"
@@ -57,7 +57,7 @@ fn shadcn_parts() -> Map[String, String] {
   parts["field.single"] = "w-full h-9 px-3 justify-center rounded-(--radius-control) corner-round bg-field border-(length:--border-w-control) border-input text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-ring"
   parts["field.multi"] = "w-full h-[72px] px-3 py-2 rounded-(--radius-control) corner-round bg-field border-(length:--border-w-control) border-input text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-ring"
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-(--radius-control) corner-round border-(length:--border-w-control) border-border bg-elevated"
-  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-round bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 transition-colors duration-150"
+  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-round bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-55 transition-colors duration-150"
   parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
   parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
   parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-round bg-card [backdrop-filter:var(--surface-backdrop)] border border-border shadow-md transition-all duration-200"
@@ -69,7 +69,7 @@ fn shadcn_parts() -> Map[String, String] {
 fn eightbit_parts() -> Map[String, String] {
   let parts : Map[String, String] = Map([])
   parts["card.root"] = "p-6 rounded-none corner-square bg-card text-card-foreground border-(length:--border-w-card) border-border shadow-(--shadow-card) flex flex-col gap-5 min-w-0 font-mono"
-  let eb_btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-none corner-square focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 font-mono"
+  let eb_btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-none corner-square focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-65 font-mono"
   let eb_btn_sizes : Array[(String, String, String)] = [
     ("sm", "h-7 px-3", "text-xs"),
     ("md", "h-9 px-4", "text-sm"),
@@ -142,7 +142,7 @@ fn eightbit_parts() -> Map[String, String] {
   parts["breadcrumb.label.idle"] = "text-xs text-muted-foreground font-mono"
   parts["stepper.control"] = "rounded-none corner-square border-2 font-mono"
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-none corner-square border-2 border-border bg-panel font-mono"
-  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-none corner-square bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 font-mono transition-colors duration-150"
+  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-none corner-square bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-55 font-mono transition-colors duration-150"
   parts["segment.label"] = "text-xs font-mono text-muted-foreground checked:font-bold checked:text-foreground selected:font-bold selected:text-foreground"
   parts["popover.panel"] = "flex-col gap-2 p-3 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono transition-all duration-200"
   parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-none corner-square border-2 border-border bg-card shadow-(--shadow-card) font-mono transition-all duration-200"
@@ -154,11 +154,11 @@ fn eightbit_parts() -> Map[String, String] {
   parts["callout.warning"] = "w-full flex-col gap-1 rounded-none corner-square border-2 border-warning bg-warning-soft px-3.5 py-2.5 font-mono"
   parts["callout.danger"] = "w-full flex-col gap-1 rounded-none corner-square border-2 border-destructive bg-destructive-soft px-3.5 py-2.5 font-mono"
   parts["toolbar.root"] = "w-full h-9 shrink-0 flex-row items-center gap-2 px-3 bg-card font-mono"
-  parts["tool.button"] = "h-6 px-2 flex-row items-center justify-center gap-1 rounded-none corner-square bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection checked:bg-selection checked:hover:bg-selection disabled:opacity-40 font-mono"
+  parts["tool.button"] = "h-6 px-2 flex-row items-center justify-center gap-1 rounded-none corner-square bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection checked:bg-selection checked:hover:bg-selection disabled:opacity-55 font-mono"
   parts["otp.slot"] = "w-9 h-10 items-center justify-center rounded-none corner-square bg-card border-2 border-border text-center text-sm font-mono font-bold text-foreground focus:border-primary"
   parts["calendar.root"] = "w-[264px] flex-col gap-2 p-3 rounded-none corner-square bg-card border-2 border-border shadow-(--shadow-card) font-mono"
   parts["tabs.track"] = "inline-flex flex-row items-center gap-1 p-1 rounded-none corner-square border-2 border-border-soft bg-panel font-mono"
-  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-40 rounded-none corner-square font-mono transition-colors duration-150"
+  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-55 rounded-none corner-square font-mono transition-colors duration-150"
   parts["tab.label"] = "text-xs font-medium text-muted-foreground selected:font-semibold selected:text-foreground font-mono"
   parts["dialog.panel"] = "w-full max-w-md p-6 rounded-none corner-square bg-popover text-popover-foreground border-2 border-border shadow-(--shadow-card) flex flex-col gap-4 font-mono transition-all duration-200"
   parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card rounded-none corner-square border-2 border-border shadow-(--shadow-card) font-mono transition-all duration-200"

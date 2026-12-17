@@ -67,7 +67,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["tone.title.warning"] = "text-warning"
   parts["tone.title.danger"] = "text-destructive"
   // Buttons: all sizes (sm | md | lg | icon) x all variants with Signature-Style tokens
-  let btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+  let btn_common = "inline-flex flex-row items-center justify-center gap-2 shrink-0 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-65"
   let btn_sizes : Array[(String, String, String)] = [
     ("sm", "h-7 px-3", "text-xs"),
     ("md", "h-9 px-4", "text-sm"),
@@ -211,7 +211,7 @@ fn base_component_parts() -> Map[String, String] {
   // Switch & Tabs micro-interactions (no unitless [digits])
   parts["switch.track"] = "w-[40px] h-[24px] p-[2px] shrink-0 flex-row items-center rounded-full bg-raised checked:bg-primary hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-80 disabled:opacity-40 transition-all duration-150"
   parts["switch.thumb"] = "w-[20px] h-[20px] rounded-full bg-card shadow-sm transition-all duration-150"
-  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-40 transition-colors duration-150"
+  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-55 transition-colors duration-150"
   // Thread, Composer, ThreadList
   parts["thread.scroll"] = "flex-1"
   parts["thread.shell"] = "w-full h-full flex-col bg-background"
@@ -304,11 +304,11 @@ fn base_component_parts() -> Map[String, String] {
   parts["toolbar.spacer"] = "flex-1"
   parts["toolbar.rule"] = "w-full h-px shrink-0 bg-border"
   parts["toolbar.divider"] = "w-px h-[18px] shrink-0 bg-border"
-  parts["tool.button"] = "h-6 px-2 flex-row items-center justify-center gap-1 rounded-[5px] corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection checked:bg-selection checked:hover:bg-selection disabled:opacity-40 transition-colors duration-150"
+  parts["tool.button"] = "h-6 px-2 flex-row items-center justify-center gap-1 rounded-[5px] corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection checked:bg-selection checked:hover:bg-selection disabled:opacity-55 transition-colors duration-150"
   parts["tool.buttonLabel"] = "text-xs text-foreground checked:font-bold checked:text-primary disabled:text-muted-foreground"
   // SegmentedControl & SearchField
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-border-soft bg-panel"
-  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-40 transition-colors duration-150"
+  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-55 transition-colors duration-150"
   parts["segment.label"] = "text-xs text-muted-foreground checked:font-bold checked:text-foreground selected:font-bold selected:text-foreground"
   parts["segment.count"] = "text-xs text-muted-foreground"
   parts["search.row"] = "flex-1 h-(--control-h-sm) flex-row items-center gap-2 min-w-0"

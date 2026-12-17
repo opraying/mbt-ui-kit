@@ -55,19 +55,21 @@ fn recipe_skin(
 let entries : Array[SkinEntry] = [
   entry("@ui-kit/default", ["default"], fn() { @skin.default_skin() }),
   entry("@ui-kit/shadcn", ["shadcn", "@holt/shadcn"], fn() {
+    let base = @tw.shadcn_design_system()
     @skin.Skin::new(
       "@ui-kit/shadcn",
-      base=@tw.shadcn_design_system(),
+      base~,
       parts=shadcn_parts(),
-      palette=@skin.family_palette(@tw.SemanticFamily::Neutral),
+      palette=@skin.palette_from_tokens(base),
     )
   }),
   entry("@ui-kit/8bit", ["8bit", "eightbit", "@holt/8bit"], fn() {
+    let base = @tw.eightbit_design_system()
     @skin.Skin::new(
       "@ui-kit/8bit",
-      base=@tw.eightbit_design_system(),
+      base~,
       parts=eightbit_parts(),
-      palette=@skin.family_palette(@tw.SemanticFamily::Synth),
+      palette=@skin.palette_from_tokens(base),
     )
   }),
   entry("@ui-kit/cartridge", ["cartridge", "tactile", "joyful-tactile"], fn() {

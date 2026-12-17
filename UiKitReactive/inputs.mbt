@@ -145,7 +145,12 @@ fn[Msg, R] combobox_internal(
             state.set_open(next)
             ignore(open_sig.set(next))
           }),
-          children=[comp_text("▾", class="text-[12px] text-muted-foreground")],
+          children=[
+            comp_text(
+              "⌄",
+              class="text-[13px] leading-none text-muted-foreground",
+            ),
+          ],
         ),
       ],
     )

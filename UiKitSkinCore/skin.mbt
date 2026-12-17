@@ -238,7 +238,12 @@ pub fn palette_from_tokens(spec : @tw.DesignSystemSpec) -> SkinPalette {
     {
       canvas: token_rgb(spec, ["background"], dark, f.canvas),
       surface: token_rgb(spec, ["card", "background"], dark, f.surface),
-      panel: token_rgb(spec, ["panel", "muted", "secondary"], dark, f.panel),
+      panel: token_rgb(
+        spec,
+        ["panel", "secondary", "elevated", "muted"],
+        dark,
+        f.panel,
+      ),
       raised: token_rgb(spec, ["popover", "secondary"], dark, f.raised),
       label: token_rgb(spec, ["foreground"], dark, f.label),
       muted: token_rgb(spec, ["muted-foreground"], dark, f.muted),

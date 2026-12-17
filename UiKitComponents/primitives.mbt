@@ -1143,11 +1143,11 @@ fn[Msg, R] prim_select_trigger(
     prim_styled_text("select-trigger-text", text_cls, label),
     prim_styled_text(
       "select-chevron",
-      "text-[11px] text-muted-foreground shrink-0",
+      "text-[13px] leading-none text-muted-foreground shrink-0",
       if open {
-        "▴"
+        "⌃"
       } else {
-        "▾"
+        "⌄"
       },
     ),
   ])

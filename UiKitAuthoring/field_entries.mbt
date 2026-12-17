@@ -524,6 +524,7 @@ fn secure_field_setup(
       .prop_str("placeholder", p.placeholder)
       .attr("data-revealed", if revealed_now { "true" } else { "false" })
       .attr("type", if revealed_now { "text" } else { "password" })
+      .prop_bool("__secure", !revealed_now)
       .dyn_attr("ui_prop:value", fn() { props_of().value.get() })
     if !p.disabled {
       inp = inp.on_ex("input", fn(ev) {
