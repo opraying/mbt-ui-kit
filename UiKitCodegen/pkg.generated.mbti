@@ -28,6 +28,8 @@ pub fn generate_ts_jsx_ui_for_specs(Array[@UiKitSpec.ComponentSpec], jsx_import_
 
 pub fn generate_ts_native_controls() -> String
 
+pub fn generate_ts_native_reexport_entry(from~ : String, header? : Array[String]) -> String
+
 pub fn generate_ts_recipe_pack(@UiKitSkinCore.Skin) -> String
 
 pub fn generate_ts_reexport_entry(Array[@UiKitSpec.ComponentSpec], from~ : String, header? : Array[String], tags_alias? : String) -> String
