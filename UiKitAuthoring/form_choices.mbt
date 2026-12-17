@@ -119,6 +119,45 @@ fn checkbox_apply(props_of : () -> CheckboxProps, next : Bool) -> Bool {
 }
 
 ///|
+/// Agent hooks shared by both `Checkbox` realizations (one channel).
+fn checkbox_agent_hooks(props_of : () -> CheckboxProps) -> AgentHooks {
+  AgentHooks::new(
+    state=fn() {
+      let p = props_of()
+      Map([
+        ("checked", Json::boolean(checkbox_cur(props_of))),
+        ("disabled", Json::boolean(p.disabled)),
+        ("label", Json::string(p.label)),
+      ])
+    },
+    invoke=fn(action, payload, _source) {
+      let p = props_of()
+      if p.disabled {
+        return Denied("Checkbox is disabled")
+      }
+      match action {
+        "toggle" => {
+          let next = checkbox_apply(props_of, !checkbox_cur(props_of))
+          Ok(Json::string(next.to_string()))
+        }
+        "set_checked" =>
+          match parse_agent_bool(payload) {
+            Some(v) => {
+              let next = checkbox_apply(props_of, v)
+              Ok(Json::string(next.to_string()))
+            }
+            None =>
+              InvalidAction(
+                "set_checked expects boolean arg, got: " + payload.stringify(),
+              )
+          }
+        _ => InvalidAction("unsupported Checkbox action: " + action)
+      }
+    },
+  )
+}
+
+///|
 fn checkbox_setup(
   _env : KitEnv,
   props_of : () -> CheckboxProps,
@@ -127,42 +166,7 @@ fn checkbox_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(
-    AgentHooks::new(
-      state=fn() {
-        let p = props_of()
-        Map([
-          ("checked", Json::boolean(checkbox_cur(props_of))),
-          ("disabled", Json::boolean(p.disabled)),
-          ("label", Json::string(p.label)),
-        ])
-      },
-      invoke=fn(action, payload, _source) {
-        let p = props_of()
-        if p.disabled {
-          return Denied("Checkbox is disabled")
-        }
-        match action {
-          "toggle" => {
-            let next = checkbox_apply(props_of, !checkbox_cur(props_of))
-            Ok(Json::string(next.to_string()))
-          }
-          "set_checked" =>
-            match parse_agent_bool(payload) {
-              Some(v) => {
-                let next = checkbox_apply(props_of, v)
-                Ok(Json::string(next.to_string()))
-              }
-              None =>
-                InvalidAction(
-                  "set_checked expects boolean arg, got: " + payload.stringify(),
-                )
-            }
-          _ => InvalidAction("unsupported Checkbox action: " + action)
-        }
-      },
-    ),
-  )
+  registrar.register(checkbox_agent_hooks(props_of))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -224,13 +228,68 @@ fn checkbox_setup(
 }
 
 ///|
+/// `Checkbox` setup (System): the native `ui:checkbox` element (NSButton
+/// checkbox / CheckBox / GtkCheckButton / WinUI CheckBox / input). The label
+/// travels as `title`; the native control owns the gesture and reports the
+/// resulting value on the single `"change"` channel, which goes through the
+/// same `checkbox_apply` as the Styled click and the agent actions.
+fn checkbox_system_setup(
+  _env : KitEnv,
+  props_of : () -> CheckboxProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, CheckboxProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  registrar.register(checkbox_agent_hooks(props_of))
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    let cur = match p.checked_sig {
+      Some(s) => s.get()
+      None => p.checked
+    }
+    let state = if cur { "checked" } else { "unchecked" }
+    let eff_id = eff_testid(p.id, p.testid)
+    let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
+    let cls = (system_realization_class + " " + p.extra_class).trim().to_owned()
+    let mut b = slot_el(
+        "ui:checkbox",
+        "checkbox-root",
+        cls,
+        role="checkbox",
+        state~,
+        disabled=p.disabled,
+        checked=cur,
+        testid?=tid,
+      )
+      .attr("aria-checked", if cur { "true" } else { "false" })
+      .attr("aria-label", p.label)
+      .prop_str("title", p.label)
+      .prop_bool("checked", cur)
+      .prop_bool("disabled", p.disabled)
+    if !p.disabled {
+      b = b.on_ex("change", fn(payload) {
+        let next = payload.checked()
+        if next != checkbox_cur(props_of) {
+          ignore(checkbox_apply(props_of, next))
+        }
+        None
+      })
+    }
+    b.text_child(p.label)
+  }
+}
+
+///|
+/// The `Checkbox` component definition (Styled + System).
 pub fn checkbox_def() -> ComponentDef[CheckboxProps] {
   define_component_with_key(
     @spec.checkbox_spec(),
     checkbox_setup,
     checkbox_props_key,
-    impls=[Styled],
+    impls=[Styled, System],
     props_eq=checkbox_props_eq,
+    system_setup=checkbox_system_setup,
     cache_view=true,
   )
 }

@@ -1566,7 +1566,7 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     ("AspectRatioBox", [Styled]),
     ("Popover", [Styled]),
     ("Tooltip", [Styled]),
-    ("Checkbox", [Styled]),
+    ("Checkbox", [Styled, System]),
     ("RadioGroup", [Styled]),
     ("TextArea", [Styled]),
     ("ToggleGroup", [Styled]),

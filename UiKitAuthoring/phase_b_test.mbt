@@ -244,3 +244,83 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
   assert_true(root.text().contains("Leaf"))
   root.dispose()
 }
+
+///|
+async test "P2 Checkbox System: native ui:checkbox, same snapshot, change + agent share one channel" {
+  let mk = fn(binding : @UiKitAuthoring.Realization) {
+    let env0 = @UiKitAuthoring.builtin_env(@skin.default_skin())
+    let env = match env0.with_binding("Checkbox", binding) {
+      Ok(e) => e
+      Err(_) => abort("Checkbox must declare Styled and System")
+    }
+    let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+    let sig = @Reactive.Signal::new(false)
+    let log : Ref[Array[Bool]] = Ref([])
+    let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "P2CheckboxApp",
+      shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _ : Unit) { ctx.set(()) },
+      view=fn(h, _) {
+        h
+        .el("ui:vstack")
+        .children([
+          @UiKitAuthoring.checkbox(
+            h,
+            checked_sig=sig,
+            label="Accept terms",
+            on_change=fn(v) { log.val.push(v) },
+            testid="p2-cb",
+          ),
+        ])
+      },
+    )
+    (env, sig, log, @UiTesting.mount_test_root(comp, ()))
+  }
+  let (env_s, _, _, root_s) = mk(Styled)
+  root_s.settle()
+  let html_s = root_s.html()
+  assert_false(html_s.contains("ui:checkbox"))
+  assert_true(html_s.contains("checkbox-indicator"))
+  let snap_s = env_s.agents.snapshot()[0]
+  root_s.dispose()
+  let (env_m, sig, log, root) = mk(System)
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("ui:checkbox"))
+  assert_true(html.contains("appearance-auto"))
+  assert_true(html.contains("accent-primary"))
+  assert_false(html.contains("checkbox-indicator"))
+  assert_true(root.text().contains("Accept terms"))
+  let snap = env_m.agents.snapshot()[0]
+  assert_eq(snap.id, snap_s.id)
+  assert_eq(snap.component, snap_s.component)
+  assert_eq(snap.role, snap_s.role)
+  assert_eq(snap.state, snap_s.state)
+  assert_eq(snap.actions, snap_s.actions)
+  // The native control reports its value on "change".
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-cb"),
+    "change",
+    @Ui.DomEventPayload::make(checked=true),
+  )
+  root.settle()
+  assert_eq(sig.peek(), true)
+  assert_eq(log.val, [true])
+  // A repeated report of the held value does not fire again.
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-cb"),
+    "change",
+    @Ui.DomEventPayload::make(checked=true),
+  )
+  root.settle()
+  assert_eq(log.val, [true])
+  // Click has no handler: the native element owns the gesture.
+  root.fire(@UiTesting.Locator::test_id("p2-cb"), "click")
+  root.settle()
+  assert_eq(sig.peek(), true)
+  assert_eq(env_m.agents.act(snap.id, "toggle"), Ok(Json::string("false")))
+  assert_eq(sig.peek(), false)
+  assert_eq(log.val, [true, false])
+  root.dispose()
+}

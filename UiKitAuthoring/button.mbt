@@ -165,6 +165,14 @@ fn button_system_variant(variant : String) -> String? {
 }
 
 ///|
+/// Class every System realization puts on its native element: the host
+/// resolves System chrome only from `appearance-auto` (its default chrome is
+/// Styled for every kind), and `accent-primary` hands the skin's primary
+/// color to the control tint. Layout classes may be appended; appearance
+/// classes have no effect on native chrome.
+pub let system_realization_class : String = "appearance-auto accent-primary"
+
+///|
 /// `Button` setup (System): the native `ui:button` element (NSButton on
 /// AppKit). Label, variant token and disabled travel as props; the native
 /// control reports `click`, which goes through the same press channel.
@@ -183,7 +191,7 @@ fn button_system_setup(
     let mut b = slot_el(
         "ui:button",
         "button-root",
-        "",
+        system_realization_class,
         role="button",
         state=if p.disabled { "disabled" } else { "idle" },
         disabled=p.disabled,
