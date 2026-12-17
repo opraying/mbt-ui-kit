@@ -498,6 +498,57 @@ fn render_select(c : BagCtx) -> KitNode {
 }
 
 ///|
+/// `(id, label)` options in the host `items` wire format (`[["id","label"],…]`).
+fn native_items_json(items : Array[(String, String)]) -> String {
+  Json::array(
+    items.map(fn(p) { Json::array([Json::string(p.0), Json::string(p.1)]) }),
+  ).stringify()
+}
+
+///|
+/// `Select` System realization: the native pop-up menu button
+/// (`ui:menu_button`: NSButton + NSMenu / PopupMenu / GtkMenuButton …) titled
+/// with the selected label; the native menu owns open/close and reports the
+/// chosen value on `select`, synced like the Styled list.
+fn render_select_system(c : BagCtx) -> KitNode {
+  let opts = @UiKitAuthoring.bag_pairs(c.props, "options")
+  let value = c.str("value")
+  let mut title = c.str("placeholder", default="Select…")
+  for o in opts {
+    if o.0 == value {
+      title = o.1
+    }
+  }
+  let disabled = c.bool("disabled")
+  let mut b = prim_styled_el(
+      "ui:menu_button",
+      "select-trigger",
+      (system_chrome_class + " " + c.extra_class()).trim().to_owned(),
+      role="combobox",
+      state=if disabled { "disabled" } else { "idle" },
+      disabled~,
+      testid?=c.testid(),
+    )
+    .attr("aria-label", title)
+    .prop_str("title", title)
+    .prop_str("items", native_items_json(opts))
+  if !disabled {
+    b = b.on_with("select", fn(p) {
+      let v = p.value()
+      if v == "" || !opts.iter().any(fn(o) { o.0 == v }) {
+        return None
+      }
+      c.sync("value", Str(v))
+      c.sync("open", Bool(false))
+      c.emit("select", [Str(v)])
+      c.refresh()
+      Some(c.inert())
+    })
+  }
+  b.text_child(title)
+}
+
+///|
 fn render_toast(c : BagCtx) -> KitNode {
   if !c.bool("open", default=true) {
     return @Ui.ViewNode::empty()
@@ -899,7 +950,8 @@ fn render_avatar_group(c : BagCtx) -> KitNode {
 }
 
 ///|
-fn render_glass_card(c : BagCtx) -> KitNode {
+/// Title / subtitle rows shared by both `GlassCard` realizations.
+fn glass_card_body(c : BagCtx) -> Array[KitNode] {
   let body : Array[KitNode] = []
   match c.text_opt("title") {
     Some(t) =>
@@ -923,16 +975,20 @@ fn render_glass_card(c : BagCtx) -> KitNode {
       )
     None => ()
   }
-  let mut root = @Ui.ViewBuilder::make("ui:vstack")
+  body
+}
+
+///|
+fn glass_card_root(
+  c : BagCtx,
+  tag : String,
+  cls : String,
+) -> @Ui.ViewBuilder[@UiKitAuthoring.Silent, @Ui.NoEnv] {
+  let mut root = @Ui.ViewBuilder::make(tag)
     .attr("data-slot", "glasscard-root")
     .attr("role", "region")
-    .class_name(
-      @skin.part_class(c.design, "glasscard.root", extra=c.extra_class()),
-    )
-    .prop_str(
-      "class",
-      @skin.part_class(c.design, "glasscard.root", extra=c.extra_class()),
-    )
+    .class_name(cls)
+    .prop_str("class", cls)
   match c.testid() {
     Some(tid) =>
       root = root
@@ -941,7 +997,33 @@ fn render_glass_card(c : BagCtx) -> KitNode {
         .prop_str("testid", tid)
     None => ()
   }
-  root.children(body)
+  root
+}
+
+///|
+/// `GlassCard` Styled realization: the skin's `glasscard.*` surface.
+fn render_glass_card(c : BagCtx) -> KitNode {
+  glass_card_root(
+    c,
+    "ui:vstack",
+    @skin.part_class(c.design, "glasscard.root", extra=c.extra_class()),
+  ).children(glass_card_body(c))
+}
+
+///|
+/// `GlassCard` System realization: the platform material
+/// (`ui:custom:glass_view`: NSGlassEffectView / NSVisualEffectView /
+/// UIVisualEffectView; translucent fallback elsewhere) holding the same rows.
+fn render_glass_card_system(c : BagCtx) -> KitNode {
+  glass_card_root(
+    c,
+    "ui:custom:glass_view",
+    (system_chrome_class + " p-4 gap-3 rounded-2xl " + c.extra_class())
+    .trim()
+    .to_owned(),
+  )
+  .prop_str("material", c.str("material", default="regular"))
+  .children(glass_card_body(c))
 }
 
 ///|
@@ -1021,7 +1103,7 @@ pub fn catalog_bag_defs() -> Array[
     bag("KeyValueTable", render_key_value_table),
     bag("LinkView", render_link_view),
     bag("AvatarGroup", render_avatar_group),
-    bag("GlassCard", render_glass_card),
+    bag_dual("GlassCard", render_glass_card, render_glass_card_system),
     bag("ShortcutSheet", render_shortcut_sheet),
     bag("Tabs", render_tabs),
     bag_dual("Input", render_input, render_input_system),
@@ -1036,7 +1118,7 @@ pub fn catalog_bag_defs() -> Array[
     bag("Accordion", render_accordion),
     bag("Sheet", render_sheet),
     bag("Menu", render_menu),
-    bag("Select", render_select),
+    bag_dual("Select", render_select, render_select_system),
     bag("Toast", render_toast),
     bag("Breadcrumb", render_breadcrumb),
     bag("EmptyState", render_empty_state),

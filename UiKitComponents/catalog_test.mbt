@@ -10,7 +10,7 @@ test "P4c catalog: core registry = typed pilots + bag entries, all from the spec
     )
   }
   // Bag entries are Styled; the dual ones also declare System.
-  let dual = ["Slider", "Progress", "Input"]
+  let dual = ["Slider", "Progress", "Input", "Select", "GlassCard"]
   for d in @UiKitComponents.catalog_bag_defs() {
     let expected : Array[@UiKitAuthoring.Realization] = if dual.contains(
         d.spec().js_name,
@@ -423,4 +423,75 @@ async test "P2 Input System: native text / search / secure field, same input cha
   s.settle()
   assert_true(s.html().contains("ui:search_field"))
   s.dispose()
+}
+
+///|
+async test "P2 Select + GlassCard System: native menu button and platform material" {
+  let styled_env = @UiKitComponents.catalog_env(@skins.default_skin())
+  let sys_env = styled_env
+    .with_binding("Select", System)
+    .unwrap()
+    .with_binding("GlassCard", System)
+    .unwrap()
+  let sel = fn(env) -> BagAppModel {
+    {
+      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+      bag: @spec.PropBag::of([
+        (
+          "options",
+          Json(
+            Json::array([
+              Json::array([Json::string("a"), Json::string("Alpha")]),
+              Json::array([Json::string("b"), Json::string("Beta")]),
+            ]),
+          ),
+        ),
+        ("value", Str("a")),
+        ("testid", Str("sel")),
+      ]),
+      log: Ref([]),
+    }
+  }
+  let a = @UiTesting.mount_test_root(bag_app("Select", sel(styled_env)), ())
+  a.settle()
+  assert_false(a.html().contains("ui:menu_button"))
+  a.dispose()
+  let model = sel(sys_env)
+  let b = @UiTesting.mount_test_root(bag_app("Select", model), ())
+  b.settle()
+  let hb = b.html()
+  assert_true(hb.contains("ui:menu_button"))
+  assert_true(hb.contains("appearance-auto"))
+  assert_true(b.text().contains("Alpha"))
+  b.fire_value(@UiTesting.Locator::test_id("sel"), "select", "b")
+  b.settle()
+  assert_true(model.log.val.contains("emit:select[Str(\"b\")]"))
+  let before = model.log.val.length()
+  // Unknown values reported by a host are ignored.
+  b.fire_value(@UiTesting.Locator::test_id("sel"), "select", "zzz")
+  b.settle()
+  assert_eq(model.log.val.length(), before)
+  b.dispose()
+  let glass = fn(env) -> BagAppModel {
+    {
+      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+      bag: @spec.PropBag::of([
+        ("title", Str("Now Playing")),
+        ("testid", Str("gc")),
+      ]),
+      log: Ref([]),
+    }
+  }
+  let g1 = @UiTesting.mount_test_root(
+    bag_app("GlassCard", glass(styled_env)),
+    (),
+  )
+  g1.settle()
+  assert_false(g1.html().contains("ui:custom:glass_view"))
+  g1.dispose()
+  let g2 = @UiTesting.mount_test_root(bag_app("GlassCard", glass(sys_env)), ())
+  g2.settle()
+  assert_true(g2.html().contains("ui:custom:glass_view"))
+  assert_true(g2.text().contains("Now Playing"))
+  g2.dispose()
 }
