@@ -241,6 +241,7 @@ pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[B
 pub fn switch_def() -> ComponentDef[SwitchProps]
 
 pub let switch_props_key : @Ui.SlotKey[SwitchProps]
+
 pub let system_realization_class : String
 
 pub fn[PProps, Msg, R] terminal_view(@Ui.ViewCtx[PProps], @Reactive.Signal[Array[@UiKitBehaviors.TerminalLine]], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : (String, @UiKitSpec.ActionSource) -> Unit, on_clear? : (@UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]

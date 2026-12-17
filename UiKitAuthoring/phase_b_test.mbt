@@ -324,3 +324,74 @@ async test "P2 Checkbox System: native ui:checkbox, same snapshot, change + agen
   assert_eq(log.val, [true, false])
   root.dispose()
 }
+
+///|
+async test "P2 RadioGroup System: one native radio per option, same snapshot, click + agent share one channel" {
+  let mk = fn(binding : @UiKitAuthoring.Realization) {
+    let env0 = @UiKitAuthoring.builtin_env(@skin.default_skin())
+    let env = match env0.with_binding("RadioGroup", binding) {
+      Ok(e) => e
+      Err(_) => abort("RadioGroup must declare Styled and System")
+    }
+    let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+    let sig = @Reactive.Signal::new("fast")
+    let log : Ref[Array[String]] = Ref([])
+    let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "P2RadioApp",
+      shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _ : Unit) { ctx.set(()) },
+      view=fn(h, _) {
+        h
+        .el("ui:vstack")
+        .children([
+          @UiKitAuthoring.radio_group(
+            h,
+            options=[
+              ("fast", "Fast"),
+              ("balanced", "Balanced"),
+              ("accurate", "Accurate"),
+            ],
+            value_sig=sig,
+            on_change=fn(v) { log.val.push(v) },
+            testid="p2-rg",
+          ),
+        ])
+      },
+    )
+    (env, sig, log, @UiTesting.mount_test_root(comp, ()))
+  }
+  let (env_s, _, _, root_s) = mk(Styled)
+  root_s.settle()
+  assert_false(root_s.html().contains("ui:custom:radio"))
+  assert_true(root_s.html().contains("radio-dot"))
+  let snap_s = env_s.agents.snapshot()[0]
+  root_s.dispose()
+  let (env_m, sig, log, root) = mk(System)
+  root.settle()
+  let html = root.html()
+  assert_eq(html.split("ui:custom:radio").count() - 1 >= 3, true)
+  assert_true(html.contains("appearance-auto"))
+  assert_false(html.contains("radio-dot"))
+  let snap = env_m.agents.snapshot()[0]
+  assert_eq(snap.id, snap_s.id)
+  assert_eq(snap.component, snap_s.component)
+  assert_eq(snap.role, snap_s.role)
+  assert_eq(snap.state, snap_s.state)
+  assert_eq(snap.actions, snap_s.actions)
+  root.fire(@UiTesting.Locator::test_id("p2-rg-balanced"), "click")
+  root.settle()
+  assert_eq(sig.peek(), "balanced")
+  assert_eq(log.val, ["balanced"])
+  // Clicking the held option does not fire again.
+  root.fire(@UiTesting.Locator::test_id("p2-rg-balanced"), "click")
+  root.settle()
+  assert_eq(log.val, ["balanced"])
+  assert_eq(
+    env_m.agents.act(snap.id, "select", payload=Json::string("accurate")),
+    Ok(Json::string("accurate")),
+  )
+  assert_eq(sig.peek(), "accurate")
+  assert_eq(log.val, ["balanced", "accurate"])
+  root.dispose()
+}

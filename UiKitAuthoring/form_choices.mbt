@@ -379,6 +379,38 @@ fn radio_select(props_of : () -> RadioGroupProps, val : String) -> String {
 }
 
 ///|
+/// Agent hooks shared by both `RadioGroup` realizations (one channel).
+fn radio_group_agent_hooks(props_of : () -> RadioGroupProps) -> AgentHooks {
+  AgentHooks::new(
+    state=fn() {
+      let p = props_of()
+      let cur = match p.value_sig {
+        Some(s) => s.peek()
+        None => p.value
+      }
+      Map([
+        ("value", Json::string(cur)),
+        ("disabled", Json::boolean(p.disabled)),
+      ])
+    },
+    invoke=fn(action, payload, _source) {
+      let p = props_of()
+      if p.disabled {
+        return Denied("RadioGroup is disabled")
+      }
+      match action {
+        "select" =>
+          match payload {
+            String(val) => Ok(Json::string(radio_select(props_of, val)))
+            _ => InvalidAction("select expects string value")
+          }
+        _ => InvalidAction("unsupported RadioGroup action: " + action)
+      }
+    },
+  )
+}
+
+///|
 fn radio_group_setup(
   _env : KitEnv,
   props_of : () -> RadioGroupProps,
@@ -387,35 +419,7 @@ fn radio_group_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(
-    AgentHooks::new(
-      state=fn() {
-        let p = props_of()
-        let cur = match p.value_sig {
-          Some(s) => s.peek()
-          None => p.value
-        }
-        Map([
-          ("value", Json::string(cur)),
-          ("disabled", Json::boolean(p.disabled)),
-        ])
-      },
-      invoke=fn(action, payload, _source) {
-        let p = props_of()
-        if p.disabled {
-          return Denied("RadioGroup is disabled")
-        }
-        match action {
-          "select" =>
-            match payload {
-              String(val) => Ok(Json::string(radio_select(props_of, val)))
-              _ => InvalidAction("select expects string value")
-            }
-          _ => InvalidAction("unsupported RadioGroup action: " + action)
-        }
-      },
-    ),
-  )
+  registrar.register(radio_group_agent_hooks(props_of))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -491,13 +495,93 @@ fn radio_group_setup(
 }
 
 ///|
+/// `RadioGroup` setup (System): a chrome-less layout container holding one
+/// native radio per option (`ui:custom:radio`: NSButton radio / RadioButton /
+/// GtkCheckButton group / WinUI RadioButton / input radio). Each native radio
+/// reports `click`; selecting the held option is a no-op, otherwise it goes
+/// through the same `radio_select` as the Styled rows and agent `select`.
+fn radio_group_system_setup(
+  _env : KitEnv,
+  props_of : () -> RadioGroupProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, RadioGroupProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  registrar.register(radio_group_agent_hooks(props_of))
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    let cur = match p.value_sig {
+      Some(s) => s.get()
+      None => p.value
+    }
+    let row = p.direction == "horizontal" || p.direction == "row"
+    let root_cls = ((if row {
+        "flex-row flex-wrap gap-3"
+      } else {
+        "flex-col gap-1.5"
+      }) +
+      " " +
+      p.extra_class)
+      .trim()
+      .to_owned()
+    let eff_id = eff_testid(p.id, p.testid)
+    let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
+    let items : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+    for opt in p.options {
+      let (opt_id, opt_lbl) = opt
+      let is_checked = opt_id == cur
+      let item_tid = if eff_id.is_empty() {
+        None
+      } else {
+        Some("\{eff_id}-\{opt_id}")
+      }
+      let mut item = slot_el(
+          "ui:custom:radio",
+          "radio-option",
+          system_realization_class,
+          role="radio",
+          state=if is_checked { "checked" } else { "unchecked" },
+          disabled=p.disabled,
+          checked=is_checked,
+          testid?=item_tid,
+          key=opt_id,
+        )
+        .attr("aria-checked", if is_checked { "true" } else { "false" })
+        .attr("aria-label", opt_lbl)
+        .prop_str("title", opt_lbl)
+        .prop_bool("checked", is_checked)
+        .prop_bool("disabled", p.disabled)
+      if !p.disabled {
+        item = item.on_ex("click", fn(_) {
+          let held = match props_of().value_sig {
+            Some(s) => s.peek()
+            None => props_of().value
+          }
+          if held != opt_id {
+            ignore(radio_select(props_of, opt_id))
+          }
+          None
+        })
+      }
+      items.push(item.to_node())
+    }
+    slot_el("ui:vstack", "radio-root", root_cls, role="radiogroup", testid?=tid).children(
+      items,
+    )
+  }
+}
+
+///|
+/// The `RadioGroup` component definition (Styled + System).
 pub fn radio_group_def() -> ComponentDef[RadioGroupProps] {
   define_component_with_key(
     @spec.radio_group_spec(),
     radio_group_setup,
     radio_group_props_key,
-    impls=[Styled],
+    impls=[Styled, System],
     props_eq=radio_group_props_eq,
+    system_setup=radio_group_system_setup,
     cache_view=true,
   )
 }
