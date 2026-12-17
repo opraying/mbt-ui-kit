@@ -1549,7 +1549,7 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     ("SecureField", [Styled, System]),
     ("OtpInput", [Styled]),
     ("CalendarGrid", [Styled]),
-    ("DatePicker", [Styled]),
+    ("DatePicker", [Styled, System]),
     ("TimeField", [Styled]),
     ("ColorPicker", [Styled]),
     ("EmojiPicker", [Styled]),

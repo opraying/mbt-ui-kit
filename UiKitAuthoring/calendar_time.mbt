@@ -479,12 +479,85 @@ fn date_picker_setup(
 }
 
 ///|
+/// Epoch ms for a calendar date on the native date-picker wire: noon UTC, so
+/// hosts that show the picker in the local zone display the same calendar day
+/// for any UTC offset strictly inside ±12h, and a day the user picks (the
+/// picker keeps the time component) maps back to the same date.
+fn date_wire_ms(day : @behaviors.CalDate) -> Double {
+  (day.days().to_double() * 86400.0 + 43200.0) * 1000.0
+}
+
+///|
+/// Inverse of `date_wire_ms`: the UTC calendar day containing `ms`.
+fn date_from_wire_ms(ms : Double) -> @behaviors.CalDate {
+  @behaviors.CalDate::from_days((ms / 86400000.0).floor().to_int())
+}
+
+///|
+/// `DatePicker` setup (System): the native date picker
+/// (`ui:custom:date_picker`: NSDatePicker / UIDatePicker / DatePickerDialog /
+/// GtkCalendar / CalendarDatePicker) in date mode. The selected day travels as
+/// a reactive `num_value` (`date_wire_ms`); the native control reports epoch
+/// ms on `"change"`, routed through the same `date_apply` as Styled. Agent
+/// `open` / `close` keep the shared state contract (the native picker owns
+/// its own popup).
+fn date_picker_system_setup(
+  _env : KitEnv,
+  props_of : () -> DatePickerProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, DatePickerProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  let open_sig = @Reactive.Graph::default_graph().signal(false)
+  let initial = props_of().selected.peek()
+  let view_month = @Reactive.Graph::default_graph().signal(
+    @behaviors.CalDate::new(initial.year, initial.month, 1),
+  )
+  registrar.register(date_agent_hooks(props_of, open_sig, view_month))
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    slot_el(
+      "ui:custom:date_picker",
+      "date-trigger",
+      system_realization_class + " self-start",
+      role="button",
+      testid=eff_testid(p.id, p.testid),
+    )
+    .prop_num("num_value", date_wire_ms(p.selected.peek()))
+    .prop_str("dateMode", "date")
+    .prop_num("dateModeCode", 0.0)
+    .dyn_attr("ui_num:num_value", fn() {
+      "\{date_wire_ms(props_of().selected.get())}"
+    })
+    .on_ex("change", fn(payload) {
+      match parse_value_text(payload.value()) {
+        Some(ms) => {
+          let day = date_from_wire_ms(ms)
+          if day.compare(props_of().selected.peek()) != 0 {
+            ignore(
+              date_apply(props_of, open_sig, day, @spec.ActionSource::User),
+            )
+          }
+        }
+        None => ()
+      }
+      None
+    })
+    .to_node()
+  }
+}
+
+///|
+/// The `DatePicker` component definition (Styled + System).
 pub fn date_picker_def() -> ComponentDef[DatePickerProps] {
   define_component_with_key(
     @spec.date_picker_spec(),
     date_picker_setup,
     date_picker_props_key,
+    impls=[Styled, System],
     props_eq=date_picker_props_eq,
+    system_setup=date_picker_system_setup,
     cache_view=true,
   )
 }

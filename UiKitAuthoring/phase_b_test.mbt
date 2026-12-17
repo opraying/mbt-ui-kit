@@ -675,3 +675,71 @@ async test "P2 StepperControl + NumberInput System: native steppers, same snapsh
   assert_eq(log.val, ["count=5", "count=10", "qty=1.5", "qty=7", "count=9"])
   root.dispose()
 }
+
+///|
+async test "P2 DatePicker System: native picker on the noon-UTC wire, same snapshot and channel" {
+  let mk = fn(binding : @UiKitAuthoring.Realization) {
+    let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+      .with_binding("DatePicker", binding)
+      .unwrap()
+    let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+    let sel = @Reactive.Signal::new(@UiKitBehaviors.CalDate::new(2026, 12, 17))
+    let log : Ref[Array[String]] = Ref([])
+    let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "P2DateApp",
+      shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _ : Unit) { ctx.set(()) },
+      view=fn(h, _) {
+        h
+        .el("ui:vstack")
+        .children([
+          @UiKitAuthoring.date_picker(
+            h,
+            sel,
+            on_change=fn(d) { log.val.push(d.format_iso()) },
+            id="p2-dp",
+          ),
+        ])
+      },
+    )
+    (env, sel, log, @UiTesting.mount_test_root(comp, ()))
+  }
+  let (env_s, _, _, root_s) = mk(Styled)
+  root_s.settle()
+  assert_false(root_s.html().contains("ui:custom:date_picker"))
+  let snap_s = env_s.agents.snapshot()[0]
+  root_s.dispose()
+  let (env_m, sel, log, root) = mk(System)
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("ui:custom:date_picker"))
+  assert_true(html.contains("appearance-auto"))
+  let snap = env_m.agents.snapshot()[0]
+  assert_eq(snap.id, snap_s.id)
+  assert_eq(snap.state, snap_s.state)
+  assert_eq(snap.actions, snap_s.actions)
+  // 2026-12-25 at 03:00 UTC and 21:00 UTC both decode to the 25th.
+  let day25 = @UiKitBehaviors.CalDate::new(2026, 12, 25).days().to_double() *
+    86400000.0
+  root.fire_value(
+    @UiTesting.Locator::test_id("p2-dp"),
+    "change",
+    "\{day25 + 3.0 * 3600000.0}",
+  )
+  root.settle()
+  assert_eq(sel.peek().format_iso(), "2026-12-25")
+  root.fire_value(
+    @UiTesting.Locator::test_id("p2-dp"),
+    "change",
+    "\{day25 + 21.0 * 3600000.0}",
+  )
+  root.settle()
+  assert_eq(log.val, ["2026-12-25"])
+  assert_eq(
+    env_m.agents.act(snap.id, "select_day", payload=Json::string("2027-01-02")),
+    Ok(Json::string("2027-01-02")),
+  )
+  assert_eq(log.val, ["2026-12-25", "2027-01-02"])
+  root.dispose()
+}
