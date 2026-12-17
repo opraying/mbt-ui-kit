@@ -7,8 +7,8 @@ depends on `ui-native`.
 
 | Package | Target | Role |
 | --- | --- | --- |
-| `authoring_demo/app` | `native+js` | `define_component` / `KitEnv` demo app |
-| `authoring_demo/macos` | `native` | AppKit window via `UiAppKit` |
+| `App` | `native+js` | `define_component` / `KitEnv` demo app |
+| `cmd/Macos` | `native` | AppKit window via `UiAppKit` |
 
 Pure ui-kit examples that need no host stay in the root module's `examples/`
 (`basic`, `custom_kit/acme`).
@@ -18,6 +18,6 @@ Pure ui-kit examples that need no host stay in the root module's `examples/`
 Attach once as a workspace member (`mbt-workspace ws init … --extra-member <path-to>/mbt-ui-kit/examples/playground`), then from this directory:
 
 ```bash
-moon build --target native authoring_demo/macos
-"$HOLT_MOON_TARGET/native/debug/build/opraying/ui-kit-playground/authoring_demo/macos/macos.exe"
+moon build --target native cmd/Macos
+"$HOLT_MOON_TARGET/native/debug/build/opraying/ui-kit-playground/cmd/Macos/Macos.exe"
 ```

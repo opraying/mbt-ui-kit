@@ -1,6 +1,6 @@
 ///|
 /// Pure-native macOS executable entry point for the Authoring demo: mounts
-/// `@app.authoring_demo_app()` onto a vibrant `NSWindow` via `UiAppKit` +
+/// `@App.authoring_demo_app()` onto a vibrant `NSWindow` via `UiAppKit` +
 /// `UiNativeReconciler` — ZERO JavaScript engine! The System `Switch` spec
 /// (`Custom("switch")` backed by a real `NSSwitch`) is registered on the
 /// host session during mount (`setup_session`).
@@ -21,7 +21,7 @@ fn main {
   )
   let (surface, root) = @UiAppKit.mount_window(
     window,
-    @app.authoring_demo_app(),
+    @App.authoring_demo_app(),
     (),
     setup_session=fn(surface, sess) {
       @UiAppKit.register_switch_system(surface, sess)

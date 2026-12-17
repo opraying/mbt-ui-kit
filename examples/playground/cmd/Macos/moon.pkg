@@ -1,7 +1,7 @@
 import {
   "opraying/objc2/AppKit",
   "opraying/ui-native/UiAppKit",
-  "opraying/ui-kit-playground/authoring_demo/app",
+  "opraying/ui-kit-playground/App",
 }
 
 supported_targets = "native"
