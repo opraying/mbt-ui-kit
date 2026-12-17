@@ -7,6 +7,7 @@ import {
 
 import {
   "opraying/ui-kit/UiKitSkinBuiltin" @skins,
+  "moonbitlang/core/json",
 } for "test"
 
 supported_targets = "native+js"

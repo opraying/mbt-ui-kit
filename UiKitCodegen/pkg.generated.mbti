@@ -32,6 +32,8 @@ pub fn generate_ts_recipe_pack(@UiKitSkinCore.Skin) -> String
 
 pub fn generate_ts_reexport_entry(Array[@UiKitSpec.ComponentSpec], from~ : String, header? : Array[String], tags_alias? : String) -> String
 
+pub fn generate_ui_wire_contract_json(Array[(String, Array[@UiKitSpec.ComponentSpec])], host_accepts~ : (String) -> Bool, host_handles? : (String) -> Bool, tag_probes? : Array[String]) -> String
+
 pub fn host_parity_entries() -> Array[HostSpecParityEntry]
 
 // Errors
