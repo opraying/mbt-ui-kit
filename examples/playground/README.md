@@ -2,7 +2,7 @@
 
 Component authoring demo for `opraying/ui-kit` mounted in a native window.
 Development-only: its own module (`opraying/ui-kit-playground`), excluded from
-the published archive (`.moonignore` → `/cmd/`), so `opraying/ui-kit` never
+the published archive (`.moonignore` → `/examples/`), so `opraying/ui-kit` never
 depends on `ui-native`.
 
 | Package | Target | Role |
@@ -15,7 +15,7 @@ Pure ui-kit examples that need no host stay in the root module's `examples/`
 
 ## Run
 
-Attach once as a workspace member (`mbt-workspace ws init … --extra-member <path-to>/mbt-ui-kit/cmd/playground`), then from this directory:
+Attach once as a workspace member (`mbt-workspace ws init … --extra-member <path-to>/mbt-ui-kit/examples/playground`), then from this directory:
 
 ```bash
 moon build --target native authoring_demo/macos

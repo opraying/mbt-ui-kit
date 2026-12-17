@@ -18,7 +18,7 @@
 | `UiKitReactive/` | `@Reactive.Signal` composites (pickers, inspectors, terminal, …); its legacy duplicates of catalog components are on the single-definition ratchet |
 | `UiKitCodegen/` | Recipe helpers |
 | `examples/` | Smoke examples (`basic`) and the third-party kit example `custom_kit/acme` (`acme:Rating` on the public authoring API) |
-| `cmd/playground/` | Separate dev-only module `opraying/ui-kit-playground` (never published, workspace member via `--extra-member`): `authoring_demo/app` (`native+js`) + `authoring_demo/macos` window on `ui-native` |
+| `examples/playground/` | Separate dev-only module `opraying/ui-kit-playground` (never published, workspace member via `--extra-member`): `authoring_demo/app` (`native+js`) + `authoring_demo/macos` window on `ui-native` |
 | `scripts/` | `ci.sh`, `check-fmt.sh`, `check-version.sh` |
 | `README.md`, `CHANGELOG.md` | Introduction and release notes. Design notes are in `mbt-platforms/mbt-ui-kit/DESIGN.md` |
 
