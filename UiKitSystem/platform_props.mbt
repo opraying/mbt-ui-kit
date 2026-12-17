@@ -98,3 +98,88 @@ fn[Msg, R] apply_ios_text_field(
   }
   b
 }
+
+///|
+/// Android soft keyboard Enter action (`EditorInfo.IME_ACTION_*`).
+#derive(Eq, Debug)
+pub(all) enum AndroidImeAction {
+  Done
+  Next
+  Search
+  Go
+  Send
+}
+
+///|
+pub fn AndroidImeAction::to_wire(self : AndroidImeAction) -> String {
+  match self {
+    Done => "done"
+    Next => "next"
+    Search => "search"
+    Go => "go"
+    Send => "send"
+  }
+}
+
+///|
+/// Android-only text field props (`android=` on `text_field` /
+/// `search_field` / `secure_field`): sent only when the app runs on Android.
+#derive(Eq, Debug)
+pub(all) struct AndroidTextFieldProps {
+  /// `View.setAutofillHints`, comma-separated: `"username"`, `"password"`,
+  /// `"emailAddress"`, `"phone"`, `"smsOTPCode"`, …
+  autofill_hints : String?
+  ime_action : AndroidImeAction?
+}
+
+///|
+pub fn AndroidTextFieldProps::new(
+  autofill_hints? : String,
+  ime_action? : AndroidImeAction,
+) -> AndroidTextFieldProps {
+  { autofill_hints, ime_action, }
+}
+
+///|
+/// Windows-only button props (`windows=` on `button`): sent only when the
+/// app runs on Windows.
+#derive(Eq, Debug)
+pub(all) struct WindowsButtonProps {
+  /// `UIElement.AccessKey`: the Alt key tip that invokes the button.
+  access_key : String?
+}
+
+///|
+pub fn WindowsButtonProps::new(access_key? : String) -> WindowsButtonProps {
+  { access_key, }
+}
+
+///|
+fn[Msg, R] apply_android_text_field(
+  b : @Ui.ViewBuilder[Msg, R],
+  props : AndroidTextFieldProps?,
+) -> @Ui.ViewBuilder[Msg, R] {
+  guard props is Some(p) && @UiPlatform.is_android() else { return b }
+  let mut b = b
+  match p.autofill_hints {
+    Some(h) => b = b.prop_str("androidAutofillHints", h)
+    None => ()
+  }
+  match p.ime_action {
+    Some(a) => b = b.prop_str("androidImeAction", a.to_wire())
+    None => ()
+  }
+  b
+}
+
+///|
+fn[Msg, R] apply_windows_button(
+  b : @Ui.ViewBuilder[Msg, R],
+  props : WindowsButtonProps?,
+) -> @Ui.ViewBuilder[Msg, R] {
+  guard props is Some(p) && @UiPlatform.is_windows() else { return b }
+  match p.access_key {
+    Some(k) => b.prop_str("windowsAccessKey", k)
+    None => b
+  }
+}

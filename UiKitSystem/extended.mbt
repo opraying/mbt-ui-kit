@@ -142,6 +142,7 @@ pub fn[Msg, R] secure_field(
   testid? : String,
   tooltip? : String,
   ios? : IosTextFieldProps,
+  android? : AndroidTextFieldProps,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let eff_sz = effective_size(control_size, size)
@@ -171,6 +172,7 @@ pub fn[Msg, R] secure_field(
     b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
   }
   b = apply_ios_text_field(b, ios)
+  b = apply_android_text_field(b, android)
   b = apply_system_identity(
     apply_system_layout(b, width?, height?, grow?),
     key,

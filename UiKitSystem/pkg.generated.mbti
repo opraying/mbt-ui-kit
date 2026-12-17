@@ -13,7 +13,7 @@ pub fn[Msg, R] activity_indicator(animating? : Bool, control_size? : SystemContr
 
 pub fn[Msg, R] bind_class(@Ui.ViewNode[Msg, R], () -> String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] button(String, on_press? : Msg, on_click? : () -> Unit, bezel? : SystemBezel, control_size? : SystemControlSize, size? : SystemControlSize, symbol? : String, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, macos? : MacosButtonProps, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] button(String, on_press? : Msg, on_click? : () -> Unit, bezel? : SystemBezel, control_size? : SystemControlSize, size? : SystemControlSize, symbol? : String, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, macos? : MacosButtonProps, windows? : WindowsButtonProps, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] checkbox(String, checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -49,9 +49,9 @@ pub fn[Msg, R] refresh_control(refreshing? : Bool, on_refresh~ : Msg, title? : S
 
 pub fn[Msg, R] row_button(on_press? : Msg, on_click? : () -> Unit, selected? : Bool, spacing? : Double, padding? : @UiHostCore.Insets, align? : @UiHostCore.Align, justify? : @UiHostCore.Justify, wrap? : @UiHostCore.WrapMode, fill_cross? : Bool, surface? : @UiHostCore.SurfaceToken, corner_radius? : Double, border? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, titlebar_safe_area? : Bool, disabled? : Bool, class? : String, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ArrayView[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] search_field(value? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, placeholder? : String, on_submit? : (String) -> Msg, on_key_down? : (String) -> Msg?, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ios? : IosTextFieldProps, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] search_field(value? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, placeholder? : String, on_submit? : (String) -> Msg, on_key_down? : (String) -> Msg?, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ios? : IosTextFieldProps, android? : AndroidTextFieldProps, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] secure_field(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, tooltip? : String, ios? : IosTextFieldProps, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] secure_field(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, tooltip? : String, ios? : IosTextFieldProps, android? : AndroidTextFieldProps, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] segmented(ArrayView[(String, String)], selected? : String, on_change? : (String) -> Msg, on_select? : (String) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -65,7 +65,7 @@ pub fn[Msg, R] switch_toggle(checked? : Bool, on_change? : (Bool) -> Msg, on_tog
 
 pub fn[Msg, R] text_area(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] text_field(value? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, placeholder? : String, on_submit? : (String) -> Msg, on_key_down? : (String) -> Msg?, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ios? : IosTextFieldProps, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] text_field(value? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, placeholder? : String, on_submit? : (String) -> Msg, on_key_down? : (String) -> Msg?, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ios? : IosTextFieldProps, android? : AndroidTextFieldProps, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] vstack(spacing? : Double, padding? : @UiHostCore.Insets, align? : @UiHostCore.Align, justify? : @UiHostCore.Justify, wrap? : @UiHostCore.WrapMode, fill_cross? : Bool, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, surface? : @UiHostCore.SurfaceToken, corner_radius? : Double, border? : Bool, titlebar_safe_area? : Bool, window_drag? : Bool, class? : String, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ArrayView[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
@@ -74,6 +74,23 @@ pub fn[Msg, R] with_class(@Ui.ViewNode[Msg, R], String) -> @Ui.ViewNode[Msg, R]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AndroidImeAction {
+  Done
+  Next
+  Search
+  Go
+  Send
+}
+pub fn AndroidImeAction::to_wire(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AndroidTextFieldProps {
+  autofill_hints : String?
+  ime_action : AndroidImeAction?
+}
+pub fn AndroidTextFieldProps::new(autofill_hints? : String, ime_action? : AndroidImeAction) -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) enum IosKeyboardType {
   Default
@@ -143,6 +160,12 @@ pub fn SystemControlSize::to_fabric(Self) -> @FabricStyle.ControlSize
 pub fn SystemControlSize::to_system(Self) -> Self
 pub fn SystemControlSize::to_wire(Self) -> String
 pub impl Show for SystemControlSize
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WindowsButtonProps {
+  access_key : String?
+}
+pub fn WindowsButtonProps::new(access_key? : String) -> Self
 
 // Type aliases
 pub using @UiHostCore {type Align}

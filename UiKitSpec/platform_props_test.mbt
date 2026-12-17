@@ -26,12 +26,15 @@ test "platform props: known bags, unique wire names, real controls" {
   let btn = @UiKitSpec.native_control_specs().filter(fn(s) {
       s.js_name == "NativeButton"
     })[0]
-  assert_eq(btn.platform_bags(), ["macos"])
+  assert_eq(btn.platform_bags(), ["macos", "windows"])
   assert_eq(btn.platform_bag("macos").map(fn(p) { p.name }), [
     "keyEquivalent", "keyModifiers",
   ])
   let tf = @UiKitSpec.native_control_specs().filter(fn(s) {
       s.js_name == "NativeTextField"
     })[0]
-  assert_eq(tf.platform_bags(), ["ios"])
+  assert_eq(tf.platform_bags(), ["ios", "android"])
+  assert_eq(tf.platform_bag("android").map(fn(p) { p.wire }), [
+    "androidAutofillHints", "androidImeAction",
+  ])
 }

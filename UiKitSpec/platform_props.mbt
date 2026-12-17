@@ -29,6 +29,7 @@ pub let platform_prop_ts_types : Array[(String, String)] = [
   (
     "IosKeyboardType", "\"default\" | \"email\" | \"number\" | \"decimal\" | \"phone\" | \"url\"",
   ),
+  ("AndroidImeAction", "\"done\" | \"next\" | \"search\" | \"go\" | \"send\""),
 ]
 
 ///|
@@ -57,6 +58,20 @@ let ios_text_field_props : Array[PlatformPropSpec] = [
 ]
 
 ///|
+let android_text_field_props : Array[PlatformPropSpec] = [
+  pp(
+    "android", "autofillHints", "androidAutofillHints", "View.setAutofillHints, comma-separated (e.g. \"username\", \"password\", \"emailAddress\", \"smsOTPCode\")",
+  ),
+  pp(
+    "android",
+    "imeAction",
+    "androidImeAction",
+    "Soft keyboard Enter action (EditorInfo.IME_ACTION_*)",
+    ty=Structured("AndroidImeAction"),
+  ),
+]
+
+///|
 /// `(native control js_name, its platform props)`.
 let native_platform_props_table : Array[(String, Array[PlatformPropSpec])] = [
   (
@@ -68,11 +83,14 @@ let native_platform_props_table : Array[(String, Array[PlatformPropSpec])] = [
       pp(
         "macos", "keyModifiers", "macosKeyModifiers", "Modifiers for keyEquivalent, \"+\"-joined: command, shift, option, control",
       ),
+      pp(
+        "windows", "accessKey", "windowsAccessKey", "UIElement.AccessKey: the Alt key tip that invokes the button (e.g. \"S\")",
+      ),
     ],
   ),
-  ("NativeTextField", ios_text_field_props),
-  ("NativeSearchField", ios_text_field_props),
-  ("NativeSecureField", [ios_text_field_props[0]]),
+  ("NativeTextField", [..ios_text_field_props, ..android_text_field_props]),
+  ("NativeSearchField", [..ios_text_field_props, ..android_text_field_props]),
+  ("NativeSecureField", [ios_text_field_props[0], ..android_text_field_props]),
 ]
 
 ///|

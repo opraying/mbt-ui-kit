@@ -26,15 +26,24 @@ fn platform_form(
         key_equivalent="s",
         key_modifiers="command",
       ),
+      windows=@UiKitSystem.WindowsButtonProps::new(access_key="S"),
     )
     let email : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.text_field(
       ios=@UiKitSystem.IosTextFieldProps::new(
         text_content_type="emailAddress",
         keyboard_type=Email,
       ),
+      android=@UiKitSystem.AndroidTextFieldProps::new(
+        autofill_hints="emailAddress",
+        ime_action=Next,
+      ),
     )
     let pw : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.secure_field(
       ios=@UiKitSystem.IosTextFieldProps::new(text_content_type="password"),
+      android=@UiKitSystem.AndroidTextFieldProps::new(
+        autofill_hints="password",
+        ime_action=Done,
+      ),
     )
     (node_props(save), node_props(email), node_props(pw))
   })
@@ -57,16 +66,33 @@ test "platform props reach the host only on their platform" {
     @UiPlatform.PlatformInfo::new(Ios, idiom=Mac, catalyst=true),
   )
   assert_eq(email.get("iosKeyboardType"), Some("email"))
+  let (save, email, pw) = platform_form(@UiPlatform.PlatformInfo::new(Android))
+  assert_eq(email.get("androidAutofillHints"), Some("emailAddress"))
+  assert_eq(email.get("androidImeAction"), Some("next"))
+  assert_eq(pw.get("androidImeAction"), Some("done"))
+  assert_eq(save.get("windowsAccessKey"), None)
+  let (save, email, _) = platform_form(@UiPlatform.PlatformInfo::new(Windows))
+  assert_eq(save.get("windowsAccessKey"), Some("S"))
+  assert_eq(email.get("androidAutofillHints"), None)
+  // Each bag reaches only its own platform.
+  let prefixes = ["macos", "ios", "android", "windows"]
   for
     info in [
       @UiPlatform.PlatformInfo::new(Web),
+      @UiPlatform.PlatformInfo::new(Linux),
+      @UiPlatform.PlatformInfo::new(Macos),
+      @UiPlatform.PlatformInfo::new(Ios),
       @UiPlatform.PlatformInfo::new(Android),
       @UiPlatform.PlatformInfo::new(Windows),
     ] {
     let (save, email, pw) = platform_form(info)
     for m in [save, email, pw] {
       for k, _ in m {
-        assert_false(k.has_prefix("macos") || k.has_prefix("ios"))
+        for pre in prefixes {
+          if k.has_prefix(pre) {
+            assert_eq(pre, info.os.name(), msg=k)
+          }
+        }
       }
     }
   }
@@ -89,16 +115,41 @@ test "MoonBit platform props match the UiKitSpec table" {
   for k in kb {
     assert_true(union.contains("\"" + k.to_wire() + "\""))
   }
-  let (save, email, _) = platform_form(@UiPlatform.PlatformInfo::new(Macos))
-  ignore(email)
-  for p in @UiKitSpec.native_platform_props("NativeButton") {
-    assert_true(save.contains(p.wire))
+  let ime = [@UiKitSystem.AndroidImeAction::Done, Next, Search, Go, Send]
+  let ime_union = @UiKitSpec.platform_prop_ts_types
+    .iter()
+    .find_first(fn(e) { e.0 == "AndroidImeAction" })
+    .unwrap().1
+  for a in ime {
+    assert_true(ime_union.contains("\"" + a.to_wire() + "\""))
   }
-  let (_, email, pw) = platform_form(@UiPlatform.PlatformInfo::new(Ios))
+  // Every spec field is sent by the MoonBit builder on its platform.
+  let os_of = fn(bag : String) {
+    match bag {
+      "macos" => @UiPlatform.Os::Macos
+      "ios" => Ios
+      "android" => Android
+      "windows" => Windows
+      "linux" => Linux
+      _ => Web
+    }
+  }
+  for p in @UiKitSpec.native_platform_props("NativeButton") {
+    let (save, _, _) = platform_form(
+      @UiPlatform.PlatformInfo::new(os_of(p.platform)),
+    )
+    assert_true(save.contains(p.wire), msg=p.wire)
+  }
   for p in @UiKitSpec.native_platform_props("NativeTextField") {
-    assert_true(email.contains(p.wire))
+    let (_, email, _) = platform_form(
+      @UiPlatform.PlatformInfo::new(os_of(p.platform)),
+    )
+    assert_true(email.contains(p.wire), msg=p.wire)
   }
   for p in @UiKitSpec.native_platform_props("NativeSecureField") {
-    assert_true(pw.contains(p.wire))
+    let (_, _, pw) = platform_form(
+      @UiPlatform.PlatformInfo::new(os_of(p.platform)),
+    )
+    assert_true(pw.contains(p.wire), msg=p.wire)
   }
 }
