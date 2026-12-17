@@ -576,12 +576,81 @@ fn stepper_control_setup(
 }
 
 ///|
+/// `StepperControl` setup (System): the value as plain text beside the native
+/// stepper `ui:custom:stepper` (NSStepper / UIStepper / NumberPicker /
+/// GtkSpinButton / NumberBox / input number). Bounds and step travel as props,
+/// the held value as a reactive `num_value`; the native control reports its
+/// new value on `"change"`, routed through the same `stepper_apply`.
+fn stepper_control_system_setup(
+  _env : KitEnv,
+  props_of : () -> StepperControlProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, StepperControlProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  registrar.register(stepper_agent_hooks(props_of))
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    let native = slot_el(
+        "ui:custom:stepper",
+        "stepper-control",
+        system_realization_class + " shrink-0",
+        role="spinbutton",
+        testid="\{p.id}-native",
+      )
+      .prop_num("num_value", p.value.peek().to_double())
+      .prop_num("min", p.min.to_double())
+      .prop_num("max", p.max.to_double())
+      .prop_num("step", p.step.to_double())
+      .dyn_attr("ui_num:num_value", fn() { "\{props_of().value.get()}" })
+      .on_ex("change", fn(payload) {
+        match parse_value_text(payload.value()) {
+          Some(v) =>
+            ignore(
+              stepper_apply(
+                props_of,
+                v.round().to_int(),
+                @spec.ActionSource::User,
+                fire_same=false,
+              ),
+            )
+          None => ()
+        }
+        None
+      })
+    let value_text = slot_el(
+        "ui:label", "stepper-value-text", "text-[13px] font-mono text-foreground min-w-[24px]",
+      )
+      .dyn_attr("ui_prop:text", fn() { "\{props_of().value.get()}" })
+      .dyn_text_child(fn() { "\{props_of().value.get()}" })
+    let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+    if p.label != "" {
+      kids.push(
+        text_el(p.label, class="text-[12px] font-semibold text-foreground"),
+      )
+    }
+    kids.push(value_text)
+    kids.push(native.to_node())
+    slot_el(
+      "ui:hstack",
+      "stepper-root",
+      "items-center gap-2 self-start",
+      testid?=slot_testid(p.id, p.testid),
+    ).children(kids)
+  }
+}
+
+///|
+/// The `StepperControl` component definition (Styled + System).
 pub fn stepper_control_def() -> ComponentDef[StepperControlProps] {
   define_component_with_key(
     @spec.stepper_control_spec(),
     stepper_control_setup,
     stepper_control_props_key,
+    impls=[Styled, System],
     props_eq=stepper_control_props_eq,
+    system_setup=stepper_control_system_setup,
     cache_view=true,
   )
 }

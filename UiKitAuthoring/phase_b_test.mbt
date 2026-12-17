@@ -594,3 +594,84 @@ async test "P2 SecureField + TextArea System: native editors, same snapshot and 
   assert_true(root.html().contains("Hide"))
   root.dispose()
 }
+
+///|
+async test "P2 StepperControl + NumberInput System: native steppers, same snapshot and channels" {
+  let mk = fn(binding : @UiKitAuthoring.Realization) {
+    let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+      .with_binding("StepperControl", binding)
+      .unwrap()
+      .with_binding("NumberInput", binding)
+      .unwrap()
+    let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+    let count = @Reactive.Signal::new(2)
+    let qty = @Reactive.Signal::new(1.0)
+    let log : Ref[Array[String]] = Ref([])
+    let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "P2StepperApp",
+      shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _ : Unit) { ctx.set(()) },
+      view=fn(h, _) {
+        h
+        .el("ui:vstack")
+        .children([
+          @UiKitAuthoring.stepper_control(
+            h,
+            count,
+            max=10,
+            on_change=fn(v) { log.val.push("count=\{v}") },
+            id="p2-st",
+          ),
+          @UiKitAuthoring.number_input(
+            h,
+            qty,
+            min=Some(0.0),
+            step=0.5,
+            on_change=fn(v) { log.val.push("qty=\{v}") },
+            id="p2-ni",
+          ),
+        ])
+      },
+    )
+    (env, count, qty, log, @UiTesting.mount_test_root(comp, ()))
+  }
+  let (env_s, _, _, _, root_s) = mk(Styled)
+  root_s.settle()
+  assert_false(root_s.html().contains("ui:custom:stepper"))
+  let snaps_s = env_s.agents.snapshot()
+  root_s.dispose()
+  let (env_m, count, qty, log, root) = mk(System)
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("ui:custom:stepper"))
+  assert_true(html.contains("appearance-auto"))
+  let snaps = env_m.agents.snapshot()
+  assert_eq(snaps.length(), snaps_s.length())
+  for i in 0..<snaps.length() {
+    assert_eq(snaps[i].id, snaps_s[i].id)
+    assert_eq(snaps[i].state, snaps_s[i].state)
+    assert_eq(snaps[i].actions, snaps_s[i].actions)
+  }
+  root.fire_value(@UiTesting.Locator::test_id("p2-st-native"), "change", "5")
+  root.settle()
+  assert_eq(count.peek(), 5)
+  // Out-of-range native reports are clamped like every other path.
+  root.fire_value(@UiTesting.Locator::test_id("p2-st-native"), "change", "42")
+  root.settle()
+  assert_eq(count.peek(), 10)
+  root.fire_value(@UiTesting.Locator::test_id("p2-ni-stepper"), "change", "1.5")
+  root.settle()
+  assert_eq(qty.peek(), 1.5)
+  root.fire_payload(
+    @UiTesting.Locator::test_id("p2-ni-input"),
+    "input",
+    @Ui.DomEventPayload::make(value="7"),
+  )
+  root.settle()
+  assert_eq(qty.peek(), 7.0)
+  let st_id = snaps.filter(fn(s) { s.component == "StepperControl" })[0].id
+  assert_eq(env_m.agents.act(st_id, "decrement"), Ok(Json::number(9.0)))
+  assert_eq(log.val, ["count=5", "count=10", "qty=1.5", "qty=7", "count=9"])
+  root.dispose()
+}

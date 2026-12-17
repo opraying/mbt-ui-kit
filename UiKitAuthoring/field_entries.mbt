@@ -349,12 +349,116 @@ fn number_input_setup(
 }
 
 ///|
+/// `NumberInput` setup (System): a native text field plus the native stepper
+/// (`ui:custom:stepper`), the platform's standard numeric entry pairing
+/// (NSTextField + NSStepper, NumberBox, GtkSpinButton …). Typed text and
+/// stepper changes both go through `number_apply`; the field keeps the
+/// Styled path's `peek` + reactive `value` binding so typing is never reset.
+fn number_input_system_setup(
+  _env : KitEnv,
+  props_of : () -> NumberInputProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, NumberInputProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  registrar.register(number_agent_hooks(props_of))
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    let eff_step = if p.step > 0.0 { p.step } else { 1.0 }
+    let mut inp = slot_el(
+        "ui:text_field",
+        "number-input",
+        system_realization_class + " w-[80px] shrink-0",
+        role="textbox",
+        disabled=p.disabled,
+        testid="\{p.id}-input",
+      )
+      .prop_str("value", format_value_text(p.value.peek()))
+      .attr("placeholder", "0")
+      .prop_str("placeholder", "0")
+      .dyn_attr("ui_prop:value", fn() {
+        format_value_text(props_of().value.get())
+      })
+    let mut stepper = slot_el(
+        "ui:custom:stepper",
+        "number-stepper",
+        system_realization_class + " shrink-0",
+        role="spinbutton",
+        disabled=p.disabled,
+        testid="\{p.id}-stepper",
+      )
+      .prop_num("num_value", p.value.peek())
+      .prop_num("min", p.min.unwrap_or(-1.0e9))
+      .prop_num("max", p.max.unwrap_or(1.0e9))
+      .prop_num("step", eff_step)
+      .prop_bool("disabled", p.disabled)
+      .dyn_attr("ui_num:num_value", fn() { "\{props_of().value.get()}" })
+    if !p.disabled {
+      inp = inp.on_ex("input", fn(ev) {
+        match parse_value_text(ev.value()) {
+          Some(n) =>
+            ignore(
+              number_apply(
+                props_of,
+                n,
+                @spec.ActionSource::User,
+                fire_same=true,
+              ),
+            )
+          None => ()
+        }
+        None
+      })
+      stepper = stepper.on_ex("change", fn(ev) {
+        match parse_value_text(ev.value()) {
+          Some(n) =>
+            ignore(
+              number_apply(
+                props_of,
+                n,
+                @spec.ActionSource::User,
+                fire_same=false,
+              ),
+            )
+          None => ()
+        }
+        None
+      })
+    }
+    let control = plain_row(class="items-center gap-1 shrink-0", children=[
+      inp.to_node(),
+      stepper.to_node(),
+    ])
+    if p.label == "" {
+      plain_row(
+        id=eff_testid(p.id, p.testid),
+        class="items-center self-start shrink-0",
+        children=[control],
+      )
+    } else {
+      plain_col(
+        id=eff_testid(p.id, p.testid),
+        class="gap-1.5 self-start min-w-0",
+        children=[
+          text_el(p.label, class="text-[12px] font-semibold text-foreground"),
+          control,
+        ],
+      )
+    }
+  }
+}
+
+///|
+/// The `NumberInput` component definition (Styled + System).
 pub fn number_input_def() -> ComponentDef[NumberInputProps] {
   define_component_with_key(
     @spec.number_input_spec(),
     number_input_setup,
     number_input_props_key,
+    impls=[Styled, System],
     props_eq=number_input_props_eq,
+    system_setup=number_input_system_setup,
     cache_view=true,
   )
 }
