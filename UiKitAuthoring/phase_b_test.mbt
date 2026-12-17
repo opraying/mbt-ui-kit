@@ -743,3 +743,67 @@ async test "P2 DatePicker System: native picker on the noon-UTC wire, same snaps
   assert_eq(log.val, ["2026-12-25", "2027-01-02"])
   root.dispose()
 }
+
+///|
+async test "P2 ColorPicker System: native color well, same snapshot and channel" {
+  let mk = fn(binding : @UiKitAuthoring.Realization) {
+    let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
+      .with_binding("ColorPicker", binding)
+      .unwrap()
+    let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
+    let color = @Reactive.Signal::new(0x3b82f6U)
+    let log : Ref[Array[UInt32]] = Ref([])
+    let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "P2ColorApp",
+      shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _ : Unit) { ctx.set(()) },
+      view=fn(h, _) {
+        h
+        .el("ui:vstack")
+        .children([
+          @UiKitAuthoring.color_picker(
+            h,
+            color,
+            on_change=fn(v) { log.val.push(v) },
+            id="p2-cp",
+          ),
+        ])
+      },
+    )
+    (env, color, log, @UiTesting.mount_test_root(comp, ()))
+  }
+  let (env_s, _, _, root_s) = mk(Styled)
+  root_s.settle()
+  assert_false(root_s.html().contains("ui:custom:color_well"))
+  let snap_s = env_s.agents.snapshot()[0]
+  root_s.dispose()
+  let (env_m, color, log, root) = mk(System)
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("ui:custom:color_well"))
+  assert_true(html.contains("appearance-auto"))
+  assert_false(html.contains("p2-cp-swatch-0"))
+  let snap = env_m.agents.snapshot()[0]
+  assert_eq(snap.id, snap_s.id)
+  assert_eq(snap.state, snap_s.state)
+  assert_eq(snap.actions, snap_s.actions)
+  root.fire_value(
+    @UiTesting.Locator::test_id("p2-cp-well"),
+    "change",
+    "#EF4444",
+  )
+  root.settle()
+  assert_eq(color.peek(), 0xef4444U)
+  // Malformed and same-value reports are ignored.
+  root.fire_value(@UiTesting.Locator::test_id("p2-cp-well"), "change", "red")
+  root.fire_value(
+    @UiTesting.Locator::test_id("p2-cp-well"),
+    "change",
+    "ef4444ff",
+  )
+  root.settle()
+  assert_eq(log.val, [0xef4444U])
+  assert_true(root.html().contains("#ef4444"))
+  root.dispose()
+}

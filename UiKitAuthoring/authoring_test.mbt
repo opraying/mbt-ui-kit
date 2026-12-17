@@ -1551,7 +1551,7 @@ test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing 
     ("CalendarGrid", [Styled]),
     ("DatePicker", [Styled, System]),
     ("TimeField", [Styled]),
-    ("ColorPicker", [Styled]),
+    ("ColorPicker", [Styled, System]),
     ("EmojiPicker", [Styled]),
     ("AlertDialog", [Styled]),
     ("TerminalView", [Styled]),

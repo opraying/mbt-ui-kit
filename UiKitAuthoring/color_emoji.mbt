@@ -293,12 +293,115 @@ fn color_picker_setup(
 }
 
 ///|
+/// Parse a native color-well report (`#rrggbb`, `rrggbb`, or `#rrggbbaa`, alpha
+/// ignored) into `0xRRGGBB`; `None` for anything else.
+fn parse_hex6(raw : String) -> UInt32? {
+  let s = raw.trim()
+  let body = match s.strip_prefix("#") {
+    Some(rest) => rest
+    None => s
+  }
+  if body.length() != 6 && body.length() != 8 {
+    return None
+  }
+  let mut acc = 0U
+  let mut n = 0
+  for ch in body {
+    if n >= 6 {
+      break
+    }
+    let c = ch.to_int()
+    let nib : Int32 = if ch >= '0' && ch <= '9' {
+      c - '0'.to_int()
+    } else if ch >= 'a' && ch <= 'f' {
+      c - 'a'.to_int() + 10
+    } else if ch >= 'A' && ch <= 'F' {
+      c - 'A'.to_int() + 10
+    } else {
+      return None
+    }
+    acc = (acc << 4) | nib.reinterpret_as_uint()
+    n += 1
+  }
+  Some(acc)
+}
+
+///|
+/// `ColorPicker` setup (System): the native color well
+/// (`ui:custom:color_well`: NSColorWell / UIColorWell / ColorDialogButton /
+/// WinUI ColorPicker / input color; runtime fallback where absent) with the
+/// hex value beside it. The platform's own panel replaces the Styled swatches
+/// and HSV rows; reported colors go through the same `color_apply_rgb`, so
+/// the HSV mirror and agent hooks stay shared.
+fn color_picker_system_setup(
+  _env : KitEnv,
+  props_of : () -> ColorPickerProps,
+  registrar : AgentRegistrar,
+) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, ColorPickerProps) -> @Ui.ViewNode[
+  Silent,
+  @Ui.NoEnv,
+] {
+  let graph = @Reactive.Graph::default_graph()
+  let model_ref : Ref[@behaviors.ColorModel] = {
+    val: @behaviors.ColorModel::from_u32(props_of().color.peek()),
+  }
+  let hue_sig = graph.signal(model_ref.val.hsv.h)
+  let sat_sig = graph.signal(model_ref.val.hsv.s)
+  let val_sig = graph.signal(model_ref.val.hsv.v)
+  registrar.register(
+    color_agent_hooks(props_of, model_ref, hue_sig, sat_sig, val_sig),
+  )
+  fn(_h, _env2, _props) {
+    let p = props_of()
+    let cur = p.color.get()
+    let well = slot_el(
+        "ui:custom:color_well",
+        "color-preview",
+        system_realization_class + " shrink-0",
+        role="button",
+        testid="\{p.id}-well",
+      )
+      .attr("aria-label", "Color")
+      .prop_str("value", hex6(cur))
+      .on_ex("change", fn(payload) {
+        match parse_hex6(payload.value()) {
+          Some(u) if u != props_of().color.peek() =>
+            ignore(
+              color_apply_rgb(
+                props_of,
+                model_ref,
+                hue_sig,
+                sat_sig,
+                val_sig,
+                @behaviors.Rgb::from_u32(u),
+                @spec.ActionSource::User,
+              ),
+            )
+          _ => ()
+        }
+        None
+      })
+    plain_row(
+      id=eff_testid(p.id, p.testid),
+      class="items-center gap-2.5 self-start",
+      children=[
+        well.to_node(),
+        text_el(hex6(cur), class="text-[13px] font-mono text-foreground"),
+      ],
+    )
+  }
+}
+
+///|
+/// The `ColorPicker` component definition (Styled + System).
 pub fn color_picker_def() -> ComponentDef[ColorPickerProps] {
   define_component_with_key(
     @spec.color_picker_spec(),
     color_picker_setup,
     color_picker_props_key,
+    impls=[Styled, System],
     props_eq=color_picker_props_eq,
+    system_setup=color_picker_system_setup,
     cache_view=true,
   )
 }
