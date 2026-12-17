@@ -232,76 +232,112 @@ pub fn generate_ts_jsx_ui_for_specs(
       #|
     ),
   )
-  sb.write_string(
-    "import { command, createElement, spread } from \"\{jsx_import_from}\";\n",
-  )
+  // Emit only the shared helpers some component needs: plugin spec lists
+  // (`charts:*`, `editor:*`) often have no actions or wire renames, and
+  // unused locals fail `noUnusedLocals` consumers.
+  let mut uses_command = false
+  let mut uses_serialize = false
+  let mut uses_empty_wire = false
+  let mut uses_empty_json = false
+  for s in specs {
+    let has_actions = !s.action_specs().is_empty()
+    let (wire_pairs, json_wire_keys) = collect_wire_metadata(s)
+    if has_actions {
+      uses_command = true
+    }
+    if !wire_pairs.is_empty() || !json_wire_keys.is_empty() || has_actions {
+      uses_serialize = true
+      if wire_pairs.is_empty() {
+        uses_empty_wire = true
+      }
+      if json_wire_keys.is_empty() {
+        uses_empty_json = true
+      }
+    }
+  }
+  let jsx_names = if uses_command {
+    "command, createElement, spread"
+  } else {
+    "createElement, spread"
+  }
+  sb.write_string("import { \{jsx_names} } from \"\{jsx_import_from}\";\n")
   sb.write_string("import type { UiNode } from \"\{tree_import_from}\";\n\n")
   write_shared_ts_types(sb)
-  sb.write_string(
-    (
-      #|const EMPTY_WIRE_MAP: Readonly<Record<string, string>> = {};
-      #|const EMPTY_JSON_WIRE: ReadonlySet<string> = new Set();
-      #|
-      #|function encodeJsonWireValue(value: unknown): unknown {
-      #|  if (value === undefined || value === null || typeof value === "string") {
-      #|    return value;
-      #|  }
-      #|  return JSON.stringify(value);
-      #|}
-      #|
-      #|function serializeKitProps(
-      #|  props: Record<string, unknown>,
-      #|  wireKeyMap: Readonly<Record<string, string>>,
-      #|  jsonWireKeys: ReadonlySet<string>,
-      #|): Record<string, unknown> {
-      #|  const keys = Object.keys(props);
-      #|  let needsTransform = false;
-      #|  for (let i = 0; i < keys.length; i++) {
-      #|    const key = keys[i];
-      #|    if (key === undefined) continue;
-      #|    const wireKey = wireKeyMap[key] ?? key;
-      #|    if (key === "handleRef" || wireKey !== key || jsonWireKeys.has(wireKey)) {
-      #|      needsTransform = true;
-      #|      break;
-      #|    }
-      #|  }
-      #|  if (!needsTransform) return props;
-      #|  const out: Record<string, unknown> = {};
-      #|  for (let i = 0; i < keys.length; i++) {
-      #|    const key = keys[i];
-      #|    if (key === undefined || key === "handleRef") continue;
-      #|    const wireKey = wireKeyMap[key] ?? key;
-      #|    const desc = Object.getOwnPropertyDescriptor(props, key);
-      #|    if (desc === undefined) continue;
-      #|    if (jsonWireKeys.has(wireKey)) {
-      #|      if (typeof desc.get === "function") {
-      #|        const getter = desc.get;
-      #|        Object.defineProperty(out, wireKey, {
-      #|          enumerable: desc.enumerable ?? true,
-      #|          configurable: true,
-      #|          get() {
-      #|            return encodeJsonWireValue(getter.call(props));
-      #|          },
-      #|        });
-      #|      } else {
-      #|        Object.defineProperty(out, wireKey, {
-      #|          enumerable: desc.enumerable ?? true,
-      #|          configurable: true,
-      #|          writable: true,
-      #|          value: encodeJsonWireValue(desc.value),
-      #|        });
-      #|      }
-      #|    } else {
-      #|      Object.defineProperty(out, wireKey, desc);
-      #|    }
-      #|  }
-      #|  return out;
-      #|}
-      #|
-      #|export const KIT_COMPONENT_TAGS = [
-      #|
-    ),
-  )
+  if uses_empty_wire {
+    sb.write_string(
+      "const EMPTY_WIRE_MAP: Readonly<Record<string, string>> = {};\n",
+    )
+  }
+  if uses_empty_json {
+    sb.write_string("const EMPTY_JSON_WIRE: ReadonlySet<string> = new Set();\n")
+  }
+  if uses_empty_wire || uses_empty_json {
+    sb.write_string("\n")
+  }
+  if uses_serialize {
+    sb.write_string(
+      (
+        #|function encodeJsonWireValue(value: unknown): unknown {
+        #|  if (value === undefined || value === null || typeof value === "string") {
+        #|    return value;
+        #|  }
+        #|  return JSON.stringify(value);
+        #|}
+        #|
+        #|function serializeKitProps(
+        #|  props: Record<string, unknown>,
+        #|  wireKeyMap: Readonly<Record<string, string>>,
+        #|  jsonWireKeys: ReadonlySet<string>,
+        #|): Record<string, unknown> {
+        #|  const keys = Object.keys(props);
+        #|  let needsTransform = false;
+        #|  for (let i = 0; i < keys.length; i++) {
+        #|    const key = keys[i];
+        #|    if (key === undefined) continue;
+        #|    const wireKey = wireKeyMap[key] ?? key;
+        #|    if (key === "handleRef" || wireKey !== key || jsonWireKeys.has(wireKey)) {
+        #|      needsTransform = true;
+        #|      break;
+        #|    }
+        #|  }
+        #|  if (!needsTransform) return props;
+        #|  const out: Record<string, unknown> = {};
+        #|  for (let i = 0; i < keys.length; i++) {
+        #|    const key = keys[i];
+        #|    if (key === undefined || key === "handleRef") continue;
+        #|    const wireKey = wireKeyMap[key] ?? key;
+        #|    const desc = Object.getOwnPropertyDescriptor(props, key);
+        #|    if (desc === undefined) continue;
+        #|    if (jsonWireKeys.has(wireKey)) {
+        #|      if (typeof desc.get === "function") {
+        #|        const getter = desc.get;
+        #|        Object.defineProperty(out, wireKey, {
+        #|          enumerable: desc.enumerable ?? true,
+        #|          configurable: true,
+        #|          get() {
+        #|            return encodeJsonWireValue(getter.call(props));
+        #|          },
+        #|        });
+        #|      } else {
+        #|        Object.defineProperty(out, wireKey, {
+        #|          enumerable: desc.enumerable ?? true,
+        #|          configurable: true,
+        #|          writable: true,
+        #|          value: encodeJsonWireValue(desc.value),
+        #|        });
+        #|      }
+        #|    } else {
+        #|      Object.defineProperty(out, wireKey, desc);
+        #|    }
+        #|  }
+        #|  return out;
+        #|}
+        #|
+        #|
+      ),
+    )
+  }
+  sb.write_string("export const KIT_COMPONENT_TAGS = [\n")
   for s in specs {
     sb.write_string("  \"\{s.host_tag()}\",\n")
   }
