@@ -78,6 +78,58 @@ pub struct BagCtx {
   design : @tw.DesignSystemSpec
   props : @spec.PropBag
   priv props_of : () -> BagProps
+  priv cells : BagCells
+}
+
+///|
+/// Per-instance mutable cells of a bag entry, created once in setup and
+/// shared by every render of that instance (measured geometry, drag flags).
+priv struct BagCells {
+  nums : Map[String, Ref[Double]]
+  flags : Map[String, Ref[Bool]]
+  rev : @Reactive.Signal[Int32]
+}
+
+///|
+/// Re-render this instance locally (no owner round-trip): for self-drawn
+/// controls whose shown state lives in per-instance cells.
+pub fn BagCtx::invalidate(self : BagCtx) -> Unit {
+  ignore(self.cells.rev.set(self.cells.rev.peek() + 1))
+}
+
+///|
+/// A per-instance numeric cell named `key` (created at `init` on first use).
+/// Survives re-renders of the same mounted instance; not part of props.
+pub fn BagCtx::num_cell(
+  self : BagCtx,
+  key : String,
+  init~ : Double = 0.0,
+) -> Ref[Double] {
+  match self.cells.nums.get(key) {
+    Some(r) => r
+    None => {
+      let r = Ref(init)
+      self.cells.nums[key] = r
+      r
+    }
+  }
+}
+
+///|
+/// A per-instance boolean cell named `key` (see `num_cell`).
+pub fn BagCtx::flag_cell(
+  self : BagCtx,
+  key : String,
+  init~ : Bool = false,
+) -> Ref[Bool] {
+  match self.cells.flags.get(key) {
+    Some(r) => r
+    None => {
+      let r = Ref(init)
+      self.cells.flags[key] = r
+      r
+    }
+  }
 }
 
 ///|
@@ -330,14 +382,20 @@ fn bag_setup(
   fn(_env, props_of, registrar) {
     bag_setups.val += 1
     registrar.register(bag_agent_hooks(spec.js_name, props_of, command))
+    let cells : BagCells = {
+      nums: Map([]),
+      flags: Map([]),
+      rev: @Reactive.Graph::default_graph().signal(0),
+    }
     fn(_h, env2, _p) {
+      ignore(cells.rev.get())
       bag_renders.val += 1
       let p = props_of()
       let design = match p.design {
         Some(d) => d
         None => env2.design()
       }
-      render({ env: env2, design, props: p.bag, props_of, })
+      render({ env: env2, design, props: p.bag, props_of, cells, })
     }
   }
 }

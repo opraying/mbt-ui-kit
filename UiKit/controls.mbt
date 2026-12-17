@@ -181,7 +181,10 @@ fn parse_slider_double(raw : String) -> Double? {
 }
 
 ///|
-/// Portable Slider (`value` in `[min, max]`, emits `ui:slider` primitive with ARIA slider attrs).
+/// Portable **System** Slider: the platform slider widget (`ui:slider` →
+/// NSSlider / UISlider / …) in system chrome, tinted with the skin primary,
+/// with ARIA slider attrs. For the skin-drawn (Styled) slider use
+/// `@UiKitComponents.slider` or `@UiKitReactive.slider_bar`.
 pub fn[Msg, R] slider(
   value~ : Double,
   min~ : Double = 0.0,
@@ -195,7 +198,11 @@ pub fn[Msg, R] slider(
   testid? : String,
   key? : String,
 ) -> @ui.ViewNode[Msg, R] {
-  let root_cls = part_class(design, "slider.root", extra=extra_class)
+  let root_cls = part_class(
+    design,
+    "slider.root",
+    extra=("appearance-auto accent-primary " + extra_class).trim().to_owned(),
+  )
   let mut root = styled_el(
       tag_slider,
       "slider-root",
@@ -235,7 +242,9 @@ pub fn[Msg, R] slider(
 }
 
 ///|
-/// Portable Progress bar (determinate `[0.0, 1.0]` or `indeterminate`).
+/// Portable Styled Progress bar (determinate `[0.0, 1.0]` or
+/// `indeterminate`): self-drawn `progress.track` + `progress.indicator`
+/// fill sized by `flex_grow`; no native progress widget.
 pub fn[Msg, R] progress(
   value~ : Double = 0.0,
   indeterminate~ : Bool = false,
@@ -254,8 +263,20 @@ pub fn[Msg, R] progress(
     let lbl_cls = part_class(design, "progress.label")
     items.push(styled_text("progress-label", lbl_cls, label))
   }
-  let bar = styled_el(
-      tag_progress,
+  let shown = if indeterminate { 0.35 } else { ratio }
+  let ind_cls = part_class(design, "progress.indicator")
+  let fill : @ui.ViewNode[Msg, R] = styled_el(
+      tag_vstack, "progress-indicator", ind_cls,
+    )
+    .prop_num("flex_grow", shown)
+    .to_node()
+  let rest : @ui.ViewNode[Msg, R] = styled_el(
+      tag_vstack, "progress-rest", "h-full",
+    )
+    .prop_num("flex_grow", 1.0 - shown)
+    .to_node()
+  let mut bar = styled_el(
+      "ui:hstack",
       "progress-bar",
       track_cls,
       role="progressbar",
@@ -263,16 +284,10 @@ pub fn[Msg, R] progress(
     )
     .attr("aria-valuemin", "0")
     .attr("aria-valuemax", "100")
-    .prop_num("num_value", ratio)
-    .prop_num("min", 0.0)
-    .prop_num("max", 1.0)
-    .prop_bool("indeterminate", indeterminate)
-  let bar_node = if !indeterminate {
-    bar.attr("aria-valuenow", pct.to_string()).to_node()
-  } else {
-    bar.to_node()
+  if !indeterminate {
+    bar = bar.attr("aria-valuenow", pct.to_string())
   }
-  items.push(bar_node)
+  items.push(bar.children([fill, rest]))
   styled_el(tag_vstack, "progress-root", root_cls, testid?, key?).children(
     items,
   )

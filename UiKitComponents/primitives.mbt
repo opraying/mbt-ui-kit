@@ -623,7 +623,7 @@ fn[Msg, R] prim_progress(
   let bar = prim_styled_el(
       prim_tag_progress,
       "progress-bar",
-      track_cls,
+      track_cls + " " + system_chrome_class,
       role="progressbar",
       state=if indeterminate { "indeterminate" } else { "determinate" },
     )
@@ -639,6 +639,57 @@ fn[Msg, R] prim_progress(
     bar.to_node()
   }
   items.push(bar_node)
+  prim_styled_el(prim_tag_vstack, "progress-root", root_cls, testid?, key?).children(
+    items,
+  )
+}
+
+///|
+/// Self-drawn (Styled) progress: `progress.track` with a `progress.indicator`
+/// fill sized by `flex_grow` (no native progress widget). Indeterminate
+/// shows a fixed partial fill in `data-state="indeterminate"`.
+fn[Msg, R] prim_progress_styled(
+  value~ : Double = 0.0,
+  indeterminate~ : Bool = false,
+  label~ : String = "",
+  design~ : @tw.DesignSystemSpec = @skin.default_design(),
+  extra_class~ : String = "",
+  testid? : String,
+  key? : String,
+) -> @Ui.ViewNode[Msg, R] {
+  let ratio = if indeterminate { 0.35 } else { prim_clamp_unit(value) }
+  let pct = (ratio * 100.0).round().to_int()
+  let root_cls = @skin.part_class(design, "progress.root", extra=extra_class)
+  let track_cls = @skin.part_class(design, "progress.track")
+  let ind_cls = @skin.part_class(design, "progress.indicator")
+  let items : Array[@Ui.ViewNode[Msg, R]] = []
+  if !label.is_empty() {
+    let lbl_cls = @skin.part_class(design, "progress.label")
+    items.push(prim_styled_text("progress-label", lbl_cls, label))
+  }
+  let fill : @Ui.ViewNode[Msg, R] = prim_styled_el(
+      prim_tag_vstack, "progress-indicator", ind_cls,
+    )
+    .prop_num("flex_grow", ratio)
+    .to_node()
+  let rest : @Ui.ViewNode[Msg, R] = prim_styled_el(
+      prim_tag_vstack, "progress-rest", "h-full",
+    )
+    .prop_num("flex_grow", 1.0 - ratio)
+    .to_node()
+  let mut bar = prim_styled_el(
+      "ui:hstack",
+      "progress-bar",
+      track_cls,
+      role="progressbar",
+      state=if indeterminate { "indeterminate" } else { "determinate" },
+    )
+    .attr("aria-valuemin", "0")
+    .attr("aria-valuemax", "100")
+  if !indeterminate {
+    bar = bar.attr("aria-valuenow", pct.to_string())
+  }
+  items.push(bar.children([fill, rest]))
   prim_styled_el(prim_tag_vstack, "progress-root", root_cls, testid?, key?).children(
     items,
   )

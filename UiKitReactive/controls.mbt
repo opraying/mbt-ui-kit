@@ -48,28 +48,45 @@ pub fn[Msg, R] slider_bar(
   palette~ : @UiKitSkinCore.SemanticPalette? = None,
   on_change~ : ((Double) -> Unit)? = None,
   id~ : String = "",
+  native~ : Bool = false,
 ) -> @Ui.ViewNode[Msg, R] {
   let _ = palette
-  let slider_node = @headless.slider(
-    fn() { value.get() },
-    min~,
-    max~,
-    step~,
-    track_class=part_class("slider.track"),
-    indicator_class=part_class("slider.indicator"),
-    range_class=part_class("slider.range"),
-    thumb_class=part_class("slider.thumb"),
-    accessibility_label=Some(label),
-    on_change=Some(fn(next) {
-      ignore(value.set(next))
-      match on_change {
-        Some(cb) => cb(next)
-        None => ()
-      }
-    }),
-    class="flex-1",
-    id=if id != "" { id + "-track" } else { "" },
-  )
+  let apply = fn(next : Double) {
+    ignore(value.set(next))
+    match on_change {
+      Some(cb) => cb(next)
+      None => ()
+    }
+  }
+  let track_id = if id != "" { id + "-track" } else { "" }
+  // Styled (default): self-drawn from the skin's `slider.*` parts.
+  // System (`native=true`): the platform slider, tinted with the skin primary.
+  let slider_node = if native {
+    @headless.slider(
+      fn() { value.get() },
+      min~,
+      max~,
+      step~,
+      accessibility_label=Some(label),
+      on_change=Some(apply),
+      class="flex-1 appearance-auto accent-primary",
+      id=track_id,
+    )
+  } else {
+    @headless.styled_slider(
+      fn() { value.get() },
+      min~,
+      max~,
+      step~,
+      root_class=part_class("slider.root", extra="flex-1 w-auto min-w-0"),
+      track_class=part_class("slider.track"),
+      range_class=part_class("slider.range"),
+      thumb_class=part_class("slider.thumb"),
+      accessibility_label=Some(label),
+      on_change=Some(apply),
+      id=track_id,
+    )
+  }
   comp_row(
     id~,
     class="w-[300px] max-w-full items-center gap-3 px-2.5 py-2 rounded-(--radius-control) border border-input bg-field self-start",

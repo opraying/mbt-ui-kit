@@ -160,7 +160,6 @@ let tag_text_field : String = "ui:text_field"
 let tag_slider : String = "ui:slider"
 
 ///|
-let tag_progress : String = "ui:progress"
 
 ///|
 let tag_divider : String = "ui:divider"

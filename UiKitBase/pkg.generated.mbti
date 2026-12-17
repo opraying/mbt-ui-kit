@@ -3,6 +3,7 @@ package "opraying/ui-kit/UiKitBase"
 
 import {
   "moonbitlang/core/json",
+  "moonbitlang/core/ref",
   "opraying/ui-kit/UiKitBehaviors",
   "opraying/ui-kit/UiKitSpec",
   "opraying/ui/Ui",
@@ -169,6 +170,8 @@ pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
 
 pub fn[Msg, R] stepper(() -> Double, min? : Double, max? : Double, step? : Double, disabled? : Bool, decrement_class? : String, increment_class? : String, decrement? : ArrayView[@Ui.ViewNode[Msg, R]], increment? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Double) -> Unit)?, on_change_msg? : (Double) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] styled_slider(() -> Double, geometry? : SliderGeometry, min? : Double, max? : Double, step? : Double, disabled? : Bool, root_class? : String, track_class? : String, range_class? : String, thumb_class? : String, accessibility_label? : String?, on_change? : ((Double) -> Unit)?, on_change_msg? : (Double) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] submenu(label? : String, disabled? : Bool, offset? : Double, popup_class? : String, backdrop_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] switch_toggle(() -> Bool, disabled? : Bool, track_class? : String, thumb_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Bool) -> Unit)?, on_change_msg? : (Bool) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
@@ -228,6 +231,15 @@ pub(all) struct SelectItemSpec {
 }
 pub fn SelectItemSpec::new(String, String, disabled? : Bool, group? : String?) -> Self
 pub fn SelectItemSpec::to_json(Self) -> @json.Json
+
+pub(all) struct SliderGeometry {
+  track_w : @ref.Ref[Double]
+  thumb_w : @ref.Ref[Double]
+  dragging : @ref.Ref[Bool]
+}
+pub fn SliderGeometry::fraction_at(Self, Double) -> Double
+pub fn SliderGeometry::new() -> Self
+pub fn SliderGeometry::of_cells(track_w~ : @ref.Ref[Double], thumb_w~ : @ref.Ref[Double], dragging~ : @ref.Ref[Bool]) -> Self
 
 // Type aliases
 pub using @UiKitSpec {type ComponentMeta}

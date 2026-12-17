@@ -33,6 +33,21 @@ fn bag(
 }
 
 ///|
+/// A bag entry with both realizations (Styled self-drawn + System native).
+fn bag_dual(
+  name : String,
+  styled : (BagCtx) -> KitNode,
+  system : (BagCtx) -> KitNode,
+) -> @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps] {
+  @UiKitAuthoring.define_bag_component(catalog_spec(name), styled, system~)
+}
+
+///|
+/// Classes that put a native widget in system chrome and tint it with the
+/// skin primary (Fabric resolves `accent-*` into the native tint color).
+let system_chrome_class : String = "appearance-auto accent-primary"
+
+///|
 fn json_menu_items(
   b : @spec.PropBag,
   key : String,
@@ -129,7 +144,49 @@ fn render_input(c : BagCtx) -> KitNode {
 }
 
 ///|
+/// `Slider` Styled realization: self-drawn from the skin's `slider.*` parts
+/// (`@headless.styled_slider`); measured geometry lives in per-instance cells.
 fn render_slider(c : BagCtx) -> KitNode {
+  // Controlled when the owner feeds `value` back, uncontrolled otherwise:
+  // a user change is shown against the prop it was made from, and any new
+  // prop value from the owner wins.
+  let prop_v = c.num("value", default=c.num("num_value"))
+  let live_base = c.num_cell("slider.live_base", init=prop_v)
+  let live = c.num_cell("slider.live", init=prop_v)
+  let shown = if live_base.val == prop_v { live.val } else { prop_v }
+  let design = c.design
+  @headless.styled_slider(
+    fn() { shown },
+    geometry=@headless.SliderGeometry::of_cells(
+      track_w=c.num_cell("slider.track_w"),
+      thumb_w=c.num_cell("slider.thumb_w"),
+      dragging=c.flag_cell("slider.dragging"),
+    ),
+    min=c.num("min"),
+    max=c.num("max", default=100.0),
+    step=c.num("step", default=1.0),
+    disabled=c.bool("disabled"),
+    root_class=@skin.part_class(design, "slider.root", extra=c.extra_class()),
+    track_class=@skin.part_class(design, "slider.track"),
+    range_class=@skin.part_class(design, "slider.range"),
+    thumb_class=@skin.part_class(design, "slider.thumb"),
+    accessibility_label=Some(c.str("label")),
+    on_change=Some(fn(val) {
+      live_base.val = prop_v
+      live.val = val
+      c.sync("value", Num(val))
+      c.emit("change", [Num(val)])
+      c.invalidate()
+      c.refresh()
+    }),
+    testid?=c.testid(),
+  )
+}
+
+///|
+/// `Slider` System realization: the native slider widget (`ui:slider` →
+/// NSSlider / UISlider / …) in system chrome, tinted with the skin primary.
+fn render_slider_system(c : BagCtx) -> KitNode {
   prim_slider(
     value=c.num("value", default=c.num("num_value")),
     min=c.num("min"),
@@ -142,13 +199,28 @@ fn render_slider(c : BagCtx) -> KitNode {
       c.emit("change", [Num(val)])
       c.inert()
     },
+    extra_class=(system_chrome_class + " " + c.extra_class()).trim().to_owned(),
+    testid?=c.testid(),
+  )
+}
+
+///|
+/// `Progress` Styled realization: self-drawn track + indicator.
+fn render_progress(c : BagCtx) -> KitNode {
+  prim_progress_styled(
+    value=c.num("value"),
+    indeterminate=c.bool("indeterminate"),
+    label=c.str("label"),
+    design=c.design,
     extra_class=c.extra_class(),
     testid?=c.testid(),
   )
 }
 
 ///|
-fn render_progress(c : BagCtx) -> KitNode {
+/// `Progress` System realization: the native progress widget in system
+/// chrome, tinted with the skin primary.
+fn render_progress_system(c : BagCtx) -> KitNode {
   prim_progress(
     value=c.num("value"),
     indeterminate=c.bool("indeterminate"),
@@ -902,8 +974,8 @@ pub fn catalog_bag_defs() -> Array[
     bag("Tabs", render_tabs),
     bag("Input", render_input),
     bag("Field", render_field),
-    bag("Slider", render_slider),
-    bag("Progress", render_progress),
+    bag_dual("Slider", render_slider, render_slider_system),
+    bag_dual("Progress", render_progress, render_progress_system),
     bag("Separator", render_separator),
     bag("Callout", render_callout),
     bag("Skeleton", render_skeleton),

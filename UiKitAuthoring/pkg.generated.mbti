@@ -339,11 +339,14 @@ pub fn BagCtx::commit(Self, String, @UiKitSpec.PropValue, String, Array[@UiKitSp
 pub fn BagCtx::dark(Self) -> Bool
 pub fn BagCtx::emit(Self, String, Array[@UiKitSpec.PropValue]) -> Unit
 pub fn BagCtx::extra_class(Self) -> String
+pub fn BagCtx::flag_cell(Self, String, init? : Bool) -> @ref.Ref[Bool]
 pub fn BagCtx::has_slot(Self, String) -> Bool
 pub fn BagCtx::inert(Self) -> Silent
 pub fn BagCtx::int(Self, String, default? : Int32) -> Int32
+pub fn BagCtx::invalidate(Self) -> Unit
 pub fn BagCtx::json(Self, String) -> @json.Json?
 pub fn BagCtx::num(Self, String, default? : Double) -> Double
+pub fn BagCtx::num_cell(Self, String, init? : Double) -> @ref.Ref[Double]
 pub fn BagCtx::pairs(Self, String) -> Array[(String, String)]
 pub fn BagCtx::palette(Self) -> @UiKitSkinCore.SemanticPalette
 pub fn BagCtx::refresh(Self) -> Unit

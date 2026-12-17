@@ -9,9 +9,17 @@ test "P4c catalog: core registry = typed pilots + bag entries, all from the spec
       @spec.all_component_specs().search_by(fn(s) { s.js_name == n }) is Some(_),
     )
   }
-  // Every bag entry declares exactly the Styled realization.
+  // Bag entries are Styled; the dual ones also declare System.
+  let dual = ["Slider", "Progress"]
   for d in @UiKitComponents.catalog_bag_defs() {
-    assert_eq(d.declared_impls(), [@UiKitAuthoring.Realization::Styled])
+    let expected : Array[@UiKitAuthoring.Realization] = if dual.contains(
+        d.spec().js_name,
+      ) {
+      [Styled, System]
+    } else {
+      [Styled]
+    }
+    assert_eq(d.declared_impls(), expected)
   }
 }
 
@@ -262,4 +270,113 @@ async test "P5 perf baseline: one setup per instance; a props change re-renders 
   root.settle()
   assert_eq(@UiKitAuthoring.bag_render_count() - r2, 0)
   root.dispose()
+}
+
+///|
+async test "P1 Slider Styled: self-drawn from skin parts; press, drag, keys share one channel" {
+  let env = @UiKitComponents.catalog_env(@skins.default_skin())
+  let model : BagAppModel = {
+    env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+    bag: @spec.PropBag::of([
+      ("value", Num(20.0)),
+      ("label", Str("Volume")),
+      ("testid", Str("sl")),
+    ]),
+    log: Ref([]),
+  }
+  let root = @UiTesting.mount_test_root(bag_app("Slider", model), ())
+  root.settle()
+  let html = root.html()
+  // Styled purity: drawn from parts, no native slider widget.
+  assert_true(html.contains("slider-thumb"))
+  assert_true(html.contains("slider-range"))
+  assert_false(html.contains("appearance-auto"))
+  let sl = @UiTesting.Locator::test_id("sl")
+  // Host layout reports: 216pt track, 16pt thumb => usable 200pt.
+  root.fire_value(sl, "layout", "0,0,216,24")
+  root.fire_value(
+    @UiTesting.Locator::attr("data-slot", value="slider-thumb"),
+    "layout",
+    "0,0,16,16",
+  )
+  root.fire_value(sl, "pointerdown", "108,12,0")
+  root.settle()
+  assert_eq(model.log.val, [
+    "sync:value=Num(50)", "emit:change[Num(50)]", "refresh",
+  ])
+  model.log.val.clear()
+  root.fire_value(sl, "pointermove", "200,12,1")
+  root.fire_value(sl, "pointerup", "200,12,2")
+  root.settle()
+  assert_eq(model.log.val, [
+    "sync:value=Num(96)", "emit:change[Num(96)]", "refresh",
+  ])
+  model.log.val.clear()
+  // Hover moves without a press never change the value.
+  root.fire_value(sl, "pointermove", "20,12,3")
+  root.settle()
+  assert_eq(model.log.val, [])
+  // Uncontrolled: the instance shows its own last value; keys step from it.
+  root.press_key(sl, "ArrowRight")
+  root.settle()
+  assert_eq(model.log.val, [
+    "sync:value=Num(97)", "emit:change[Num(97)]", "refresh",
+  ])
+  model.log.val.clear()
+  // Controlled: a new owner value wins over the local one.
+  root.send(BagAppMsg::Set(model.bag.set("value", Num(10.0))))
+  root.settle()
+  root.press_key(sl, "Home")
+  root.settle()
+  assert_eq(model.log.val, [
+    "sync:value=Num(0)", "emit:change[Num(0)]", "refresh",
+  ])
+  root.dispose()
+}
+
+///|
+async test "P1 Slider System: binding selects the native widget, same channel" {
+  let env = @UiKitComponents.catalog_env(@skins.default_skin())
+    .with_binding("Slider", System)
+    .unwrap()
+  let model : BagAppModel = {
+    env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+    bag: @spec.PropBag::of([("value", Num(20.0)), ("testid", Str("sl"))]),
+    log: Ref([]),
+  }
+  let root = @UiTesting.mount_test_root(bag_app("Slider", model), ())
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("appearance-auto"))
+  assert_true(html.contains("accent-primary"))
+  assert_false(html.contains("slider-thumb"))
+  root.fire_value(@UiTesting.Locator::test_id("sl"), "change", "42")
+  root.settle()
+  assert_eq(model.log.val, ["sync:value=Num(42)", "emit:change[Num(42)]"])
+  root.dispose()
+}
+
+///|
+async test "P1 Progress: Styled is self-drawn, System is the tinted native widget" {
+  let styled_env = @UiKitComponents.catalog_env(@skins.default_skin())
+  let mk = fn(env) -> BagAppModel {
+    {
+      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
+      bag: @spec.PropBag::of([("value", Num(0.4)), ("testid", Str("pg"))]),
+      log: Ref([]),
+    }
+  }
+  let a = @UiTesting.mount_test_root(bag_app("Progress", mk(styled_env)), ())
+  a.settle()
+  let ha = a.html()
+  assert_true(ha.contains("progress-indicator"))
+  assert_false(ha.contains("appearance-auto"))
+  a.dispose()
+  let sys_env = styled_env.with_binding("Progress", System).unwrap()
+  let b = @UiTesting.mount_test_root(bag_app("Progress", mk(sys_env)), ())
+  b.settle()
+  let hb = b.html()
+  assert_true(hb.contains("appearance-auto"))
+  assert_false(hb.contains("progress-indicator"))
+  b.dispose()
 }
