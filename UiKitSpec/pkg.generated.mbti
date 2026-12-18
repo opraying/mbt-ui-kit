@@ -115,6 +115,8 @@ pub fn menu_bar_spec() -> ComponentSpec
 
 pub fn menu_spec() -> ComponentSpec
 
+pub fn meter_spec() -> ComponentSpec
+
 pub fn metric_card_spec() -> ComponentSpec
 
 pub fn native_control_specs() -> Array[NativeControlSpec]
@@ -139,6 +141,8 @@ pub fn object_inspector_spec() -> ComponentSpec
 
 pub fn otp_input_spec() -> ComponentSpec
 
+pub fn page_indicator_spec() -> ComponentSpec
+
 pub fn pagination_spec() -> ComponentSpec
 
 pub fn parse_json_opt(String) -> @json.Json?
@@ -152,6 +156,8 @@ pub fn popover_spec() -> ComponentSpec
 pub fn progress_spec() -> ComponentSpec
 
 pub fn radio_group_spec() -> ComponentSpec
+
+pub fn rating_spec() -> ComponentSpec
 
 pub fn secure_field_spec() -> ComponentSpec
 

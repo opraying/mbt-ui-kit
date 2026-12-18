@@ -189,7 +189,7 @@ test "B-P0-08 generate_ts_jsx_ui derives typed handle methods from ActionSpec wi
 ///|
 test "Target-A host parity entries, generator, and drift checker" {
   let entries = @UiKitCodegen.host_parity_entries()
-  assert_eq(entries.length(), 72)
+  assert_eq(entries.length(), 75)
   let tags = entries.map(fn(e) { e.host_tag })
   let all_actions = @UiKitCodegen.canonical_host_actions()
   assert_eq(

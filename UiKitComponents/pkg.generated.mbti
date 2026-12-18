@@ -93,6 +93,8 @@ pub fn[PProps, Msg, R] menu(@Ui.ViewCtx[PProps], items? : @json.Json, open? : Bo
 
 pub fn[PProps, Msg, R] menu_bar(@Ui.ViewCtx[PProps], Array[@UiKitBehaviors.MenubarMenu], active_menu? : @Reactive.Signal[String], on_select? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] meter(@Ui.ViewCtx[PProps], value? : Double, min? : Double, max? : Double, low? : Double, high? : Double, optimum? : Double, label? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] nav_screen(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], screen_key? : String, title? : String, subtitle? : String, header_hidden? : Bool, active? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] nav_split(@Ui.ViewCtx[PProps], @Ui.ViewNode[Msg, R], sidebar? : @Ui.ViewNode[Msg, R], trailing? : @Ui.ViewNode[Msg, R], sidebar_open? : Bool, sidebar_width? : Double, trailing_open? : Bool, trailing_width? : Double, title? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -109,6 +111,8 @@ pub fn[PProps, Msg, R] object_inspector(@Ui.ViewCtx[PProps], @UiKitBehaviors.Obj
 
 pub fn[PProps, Msg, R] otp_input(@Ui.ViewCtx[PProps], @UiKitBehaviors.OtpState, on_complete? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] page_indicator(@Ui.ViewCtx[PProps], count~ : Int32, page? : Int32, disabled? : Bool, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] pagination(@Ui.ViewCtx[PProps], page? : Int32, page_sig? : @Reactive.Signal[Int32], total_pages? : Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
@@ -116,6 +120,8 @@ pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, open_sig? : @R
 pub fn[PProps, Msg, R] progress(@Ui.ViewCtx[PProps], value? : Double, indeterminate? : Bool, label? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, value_sig? : @Reactive.Signal[String], direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] rating(@Ui.ViewCtx[PProps], value? : Int32, max? : Int32, read_only? : Bool, disabled? : Bool, label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] secure_field(@Ui.ViewCtx[PProps], @Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

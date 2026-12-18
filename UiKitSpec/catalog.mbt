@@ -1375,6 +1375,99 @@ pub fn list_section_spec() -> ComponentSpec {
 }
 
 ///|
+/// Scalar gauge within a known range (HTML `<meter>`, NSLevelIndicator,
+/// GtkLevelBar). `low` / `high` / `optimum` follow HTML meter semantics
+/// and pick the fill tone (good / warn / danger); without thresholds the
+/// fill is the neutral primary.
+pub fn meter_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Meter",
+    js_name: "Meter",
+    meta: ComponentMeta::new(role="meter"),
+    layer: Core,
+    slots: [
+      SlotSpec::new("meter-root", part_key="meter.root", role="meter"),
+      SlotSpec::new("meter-label", part_key="meter.label"),
+      SlotSpec::new("meter-track", part_key="meter.track"),
+      SlotSpec::new("meter-fill", part_key="meter.fill.neutral"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Float),
+      PropSpec::value("min", ty=Float),
+      PropSpec::value("max", ty=Float),
+      PropSpec::value("low", ty=Float),
+      PropSpec::value("high", ty=Float),
+      PropSpec::value("optimum", ty=Float),
+      PropSpec::value("label", ty=Text),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+/// Star rating (NSLevelIndicator rating style, Android RatingBar, WinUI
+/// RatingControl). `value` is 0..`max` whole stars; `read_only` shows
+/// without accepting input.
+pub fn rating_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Rating",
+    js_name: "Rating",
+    meta: ComponentMeta::new(
+      role="radiogroup",
+      states=["disabled"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new("rating-root", part_key="rating.root", role="radiogroup"),
+      SlotSpec::new("rating-star", part_key="rating.star", role="radio"),
+      SlotSpec::new("rating-glyph", part_key="rating.glyph.on"),
+    ],
+    props: [
+      PropSpec::value("value", ty=Int),
+      PropSpec::value("max", ty=Int),
+      PropSpec::value("read_only", ty=Bool),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("label", ty=Text),
+    ],
+    events: [EventSpec::new("change", payload=Int)],
+    actions: [],
+  }
+}
+
+///|
+/// Page dots for paged content (UIPageControl, WinUI PipsPager, Adwaita
+/// carousel dots). `page` is 0-based; pressing a dot emits `change`.
+pub fn page_indicator_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::PageIndicator",
+    js_name: "PageIndicator",
+    meta: ComponentMeta::new(role="tablist", states=["disabled"]),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "pageindicator-root",
+        part_key="pageindicator.root",
+        role="tablist",
+      ),
+      SlotSpec::new(
+        "pageindicator-dot",
+        part_key="pageindicator.dot",
+        role="tab",
+      ),
+    ],
+    props: [
+      PropSpec::value("page", ty=Int),
+      PropSpec::value("count", ty=Int),
+      PropSpec::value("disabled", ty=Bool),
+    ],
+    events: [EventSpec::new("change", payload=Int)],
+    actions: [],
+  }
+}
+
+///|
 /// Return all 4 Navigation container `ComponentSpec` definitions (`layer: Navigation`).
 pub fn nav_component_specs() -> Array[ComponentSpec] {
   [nav_stack_spec(), nav_screen_spec(), nav_tabs_spec(), nav_split_spec()]
@@ -1448,6 +1541,9 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     toolbar_spec(),
     list_row_spec(),
     list_section_spec(),
+    meter_spec(),
+    rating_spec(),
+    page_indicator_spec(),
     nav_stack_spec(),
     nav_screen_spec(),
     nav_tabs_spec(),

@@ -11,9 +11,9 @@ test "core_component_specs serialize to structured JSON" {
 }
 
 ///|
-test "all_component_specs covers all 72 UiKitHost specs across Core, Navigation, and Widget layers" {
+test "all_component_specs covers all 75 UiKitHost specs across Core, Navigation, and Widget layers" {
   let all = @UiKitSpec.all_component_specs()
-  assert_eq(all.length(), 72)
+  assert_eq(all.length(), 75)
   assert_eq(@UiKitSpec.nav_component_specs().length(), 4)
   assert_eq(@UiKitSpec.widget_component_specs().length(), 4)
   assert_eq(@UiKitSpec.native_control_specs().length(), 16)
@@ -206,9 +206,9 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
 }
 
 ///|
-test "P4c spec count redefinition: 72 catalog components; Native* merged as System realizations" {
+test "P4c spec count redefinition: 75 catalog components; Native* merged as System realizations" {
   let catalog = @UiKitSpec.all_component_specs()
-  assert_eq(catalog.length(), 72)
+  assert_eq(catalog.length(), 75)
   // Styled ⊇ System: every native control realizes at least one catalog
   // component, and each such component lists it among its System controls.
   let realized : Array[String] = []
