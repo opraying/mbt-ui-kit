@@ -16,6 +16,13 @@ let prim_tag_row_button : String = "ui:row_button"
 let prim_tag_link : String = "ui:link"
 
 ///|
+/// A navigable URL rather than an in-app target: non-empty and not a
+/// `#…` fragment (in-page anchor / hash route), which the app handles.
+fn is_real_href(href : String) -> Bool {
+  href != "" && !href.has_prefix("#")
+}
+
+///|
 let prim_tag_label : String = "ui:label"
 
 ///|
@@ -1440,7 +1447,7 @@ fn[Msg, R] prim_breadcrumb(
       // An item with a real href is a semantic link (`<a>` on web, native
       // fallback elsewhere); otherwise a link-role button.
       let el = match hrefs.get(id) {
-        Some(href) if href != "" && href != "#" =>
+        Some(href) if is_real_href(href) =>
           prim_styled_el(prim_tag_link, "breadcrumb-item", idle_cls, key=id).attr(
             "href", href,
           )

@@ -124,6 +124,7 @@ fn links_app() -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] {
           kind="route",
           testid="lk-route",
         ),
+        @UiKitComponents.link_view(h, "Anchor", href="#guide", testid="lk-hash"),
         @UiKitComponents.link_view(
           h,
           "Off",
@@ -156,6 +157,8 @@ async test "E4c links: LinkView / Breadcrumb hrefs are semantic links" {
   // Client routes and disabled links stay link-role buttons.
   assert_false(html.contains("<ui:link href=\"/settings\""))
   assert_false(html.contains("<ui:link href=\"/off\""))
+  // In-page anchors / hash routes are app targets, not navigable URLs.
+  assert_false(html.contains("<ui:link href=\"#guide\""))
   // Breadcrumb: "Home" has an href, "Docs" has none, the current page is text.
   assert_true(html.contains("<ui:link data-slot=\"breadcrumb-item\""))
   assert_true(html.contains("href=\"/\">"))

@@ -868,9 +868,11 @@ fn render_link_view(c : BagCtx) -> KitNode {
     },
   )
   let href = c.str("href")
-  // A real href (not a client route) is a semantic link: `<a>` on web, so
-  // open-in-new-tab / crawlers work; native hosts fall back to a row button.
-  let semantic = !disabled && kind != "route" && href != "" && href != "#"
+  // A real href (not a client route or in-page `#…` anchor) is a semantic
+  // link: `<a>` on web, so open-in-new-tab / crawlers work; native hosts
+  // fall back to a row button. Plain clicks still reach `on_press` only
+  // (HostDom intercepts links that have a handler).
+  let semantic = !disabled && kind != "route" && is_real_href(href)
   let mut b = if semantic {
     let l = @Ui.ViewBuilder::make(prim_tag_link).attr("href", href)
     if kind == "external" {
