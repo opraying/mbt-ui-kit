@@ -12,6 +12,10 @@ let prim_tag_hstack : String = "ui:hstack"
 let prim_tag_row_button : String = "ui:row_button"
 
 ///|
+/// `NativeKind::Link`: `<a>` on web; native hosts fall back to a row button.
+let prim_tag_link : String = "ui:link"
+
+///|
 let prim_tag_label : String = "ui:label"
 
 ///|
@@ -1404,6 +1408,7 @@ fn[Msg, R] prim_toast(
 ///|
 fn[Msg, R] prim_breadcrumb(
   items : ArrayView[(String, String)],
+  hrefs~ : Map[String, String] = Map([]),
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
   on_navigate? : (String) -> Msg,
   on_navigate_cb? : (String) -> Unit,
@@ -1432,18 +1437,24 @@ fn[Msg, R] prim_breadcrumb(
         .children([prim_styled_text("breadcrumb-label", cur_lbl, label)]),
       )
     } else {
+      // An item with a real href is a semantic link (`<a>` on web, native
+      // fallback elsewhere); otherwise a link-role button.
+      let el = match hrefs.get(id) {
+        Some(href) if href != "" && href != "#" =>
+          prim_styled_el(prim_tag_link, "breadcrumb-item", idle_cls, key=id).attr(
+            "href", href,
+          )
+        _ =>
+          prim_styled_el(
+            prim_tag_row_button,
+            "breadcrumb-item",
+            idle_cls,
+            role="link",
+            key=id,
+          )
+      }
       let btn = prim_with_mapped_click(
-        prim_styled_el(
-          prim_tag_row_button,
-          "breadcrumb-item",
-          idle_cls,
-          role="link",
-          key=id,
-        ),
-        false,
-        id,
-        on_navigate,
-        on_navigate_cb,
+        el, false, id, on_navigate, on_navigate_cb,
       )
       nodes.push(
         btn.children([prim_styled_text("breadcrumb-label", idle_lbl, label)]),

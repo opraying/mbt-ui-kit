@@ -27,7 +27,7 @@ pub fn[PProps, Msg, R] avatar_group(@Ui.ViewCtx[PProps], items? : Array[(String,
 
 pub fn[PProps, Msg, R] badge(@Ui.ViewCtx[PProps], label? : String, tone? : String, dot? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] breadcrumb(@Ui.ViewCtx[PProps], items? : Array[(String, String)], separator? : String, on_navigate? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] breadcrumb(@Ui.ViewCtx[PProps], items? : Array[(String, String)], hrefs? : Array[String], separator? : String, on_navigate? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] button(@Ui.ViewCtx[PProps], String, variant? : String, size? : String, disabled? : Bool, on_press? : (@UiKitSpec.ActionSource) -> Unit, on_press_msg? : Msg, msg_key? : @Ui.SlotKey[Msg], class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

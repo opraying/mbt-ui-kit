@@ -1,7 +1,5 @@
 // iOS UIKit-idiomatic declarative components (`opraying/ui-kit/UiKitIos`, `native+js`, zero C FFI).
 import {
-  "opraying/reactive/Reactive",
-  "opraying/ui-core/UiHostCore",
   "opraying/ui-core/UiPlatform",
   "opraying/ui-kit/UiKitSystem",
   "opraying/ui/Ui",

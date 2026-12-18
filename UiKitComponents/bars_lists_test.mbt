@@ -96,3 +96,70 @@ test "E4c specs: Toolbar / ListRow / ListSection are catalog components" {
   assert_true(row.action_spec("press") is Some(_))
   assert_true(@spec.find_component_spec("ListSection") is Some(_))
 }
+
+///|
+/// Links that carry a real href render as `ui:link` (`<a>` on web);
+/// client routes and disabled links stay link-role row buttons.
+fn links_app() -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "LinksApp",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _msg) { ctx.set(()) },
+    view=fn(h, _m) {
+      h
+      .el("ui:vstack")
+      .children([
+        @UiKitComponents.link_view(h, "Docs", href="/docs", testid="lk-doc"),
+        @UiKitComponents.link_view(
+          h,
+          "Site",
+          href="https://example.com",
+          kind="external",
+          testid="lk-ext",
+        ),
+        @UiKitComponents.link_view(
+          h,
+          "Route",
+          href="/settings",
+          kind="route",
+          testid="lk-route",
+        ),
+        @UiKitComponents.link_view(
+          h,
+          "Off",
+          href="/off",
+          disabled=true,
+          testid="lk-off",
+        ),
+        @UiKitComponents.breadcrumb(
+          h,
+          items=[("home", "Home"), ("docs", "Docs"), ("page", "Page")],
+          hrefs=["/", "", "/docs/page"],
+          testid="crumbs",
+        ),
+      ])
+    },
+  )
+}
+
+///|
+async test "E4c links: LinkView / Breadcrumb hrefs are semantic links" {
+  let root = @UiTesting.mount_test_root(links_app(), ())
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("<ui:link href=\"/docs\""))
+  assert_true(
+    html.contains(
+      "href=\"https://example.com\" target=\"_blank\" rel=\"noopener noreferrer\"",
+    ),
+  )
+  // Client routes and disabled links stay link-role buttons.
+  assert_false(html.contains("<ui:link href=\"/settings\""))
+  assert_false(html.contains("<ui:link href=\"/off\""))
+  // Breadcrumb: "Home" has an href, "Docs" has none, the current page is text.
+  assert_true(html.contains("<ui:link data-slot=\"breadcrumb-item\""))
+  assert_true(html.contains("href=\"/\">"))
+  assert_false(html.contains("/docs/page"))
+  assert_true(html.contains("aria-current=\"page\""))
+  root.dispose()
+}

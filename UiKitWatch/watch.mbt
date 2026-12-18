@@ -51,29 +51,6 @@ pub fn[Msg, R] watch_face_stack(
 }
 
 ///|
-/// Compact complication pill badge.
-#deprecated("use @UiKitComponents.stat_card")
-pub fn[Msg, R] complication_badge(
-  label : String,
-  value : String,
-  key? : String,
-  testid? : String,
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.vstack(
-    spacing=2.0,
-    align=Center,
-    class="px-2.5 py-1.5 rounded-[12px] bg-elevated border border-line items-center gap-0.5",
-    key?,
-    testid?=effective_testid(testid, id),
-    [
-      @UiKitSystem.label(value, class="text-sm font-bold text-label"),
-      @UiKitSystem.label(label, class="text-xs text-muted"),
-    ],
-  )
-}
-
-///|
 /// Cross-watch rotary / Digital Crown value focus box.
 pub fn[Msg, R] rotary_crown_picker(
   label : String,
@@ -110,29 +87,3 @@ pub fn[Msg, R] digital_crown_picker(
   rotary_crown_picker(label, value_text, key?, testid?, id~)
 }
 
-///|
-/// Compact Smart Stack / Wear Tile glance summary card.
-#deprecated("use @UiKitComponents.stat_card")
-pub fn[Msg, R] glance_card(
-  title : String,
-  value : String,
-  detail~ : String = "",
-  key? : String,
-  testid? : String,
-  id~ : String = "",
-) -> @Ui.ViewNode[Msg, R] {
-  let children : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.label(title, class="text-xs font-semibold text-muted"),
-    @UiKitSystem.label(value, class="text-base font-bold text-label"),
-  ]
-  if !detail.is_empty() {
-    children.push(@UiKitSystem.label(detail, class="text-xs text-accent"))
-  }
-  @UiKitSystem.vstack(
-    spacing=4.0,
-    class="w-full p-2.5 rounded-[14px] bg-surface border border-line gap-1",
-    key?,
-    testid?=effective_testid(testid, id),
-    children,
-  )
-}

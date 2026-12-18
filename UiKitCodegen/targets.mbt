@@ -60,6 +60,8 @@ fn write_shared_ts_types(sb : StringBuilder) -> Unit {
       #|export interface BreadcrumbItem {
       #|  id: string;
       #|  label: string;
+      #|  /** Real URL: the item renders as a semantic link (`<a>` on web). */
+      #|  href?: string;
       #|}
       #|
       #|export interface CommandItem {

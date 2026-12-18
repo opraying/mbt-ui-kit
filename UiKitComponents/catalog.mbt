@@ -566,8 +566,24 @@ fn render_toast(c : BagCtx) -> KitNode {
 ///|
 fn render_breadcrumb(c : BagCtx) -> KitNode {
   let items = @UiKitAuthoring.bag_pairs(c.props, "items")
+  let hrefs : Map[String, String] = Map([])
+  match c.props.json("items") {
+    Some(Array(arr)) =>
+      for item in arr {
+        match item {
+          Object(obj) =>
+            match (obj.get("id"), obj.get("href")) {
+              (Some(String(id)), Some(String(href))) => hrefs[id] = href
+              _ => ()
+            }
+          _ => ()
+        }
+      }
+    _ => ()
+  }
   prim_breadcrumb(
     items[:],
+    hrefs~,
     design=c.design,
     on_navigate_cb=fn(item_id) { c.emit("navigate", [Str(item_id)]) },
     separator_text=c.str("separator", default="/"),
@@ -851,12 +867,28 @@ fn render_link_view(c : BagCtx) -> KitNode {
       c.extra_class()
     },
   )
-  let mut b = @Ui.ViewBuilder::make("ui:row_button")
+  let href = c.str("href")
+  // A real href (not a client route) is a semantic link: `<a>` on web, so
+  // open-in-new-tab / crawlers work; native hosts fall back to a row button.
+  let semantic = !disabled && kind != "route" && href != "" && href != "#"
+  let mut b = if semantic {
+    let l = @Ui.ViewBuilder::make(prim_tag_link).attr("href", href)
+    if kind == "external" {
+      l.attr("target", "_blank").attr("rel", "noopener noreferrer")
+    } else {
+      l
+    }
+  } else {
+    @Ui.ViewBuilder::make("ui:row_button").attr("role", "link")
+  }
+  b = b
     .attr("data-slot", "link-root")
-    .attr("role", "link")
     .class_name(root_cls)
     .prop_str("class", root_cls)
-    .prop_str("href", c.str("href"))
+    .prop_str("href", href)
+  if current {
+    b = b.attr("aria-current", "page")
+  }
   match c.testid() {
     Some(tid) =>
       b = b.attr("id", tid).attr("data-testid", tid).prop_str("testid", tid)

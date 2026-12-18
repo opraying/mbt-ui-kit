@@ -6,15 +6,12 @@ test "is_watch_form_factor matches watchos and form_factor_wire=watch" {
 }
 
 ///|
-#warnings("-deprecated")
 test "cross-watch compact components construct valid ViewNode trees" {
-  let badge = @watch.complication_badge("BPM", "72", id="bpm")
   let picker = @watch.rotary_crown_picker("Goal", "10k", id="goal")
   let alias_picker = @watch.digital_crown_picker("Goal", "10k", id="goal")
-  let card = @watch.glance_card("Steps", "4,200", detail="+12%", id="steps")
   let stack : @Ui.ViewNode[Unit, @Ui.NoEnv] = @watch.watch_face_stack(
     "Today",
-    children=[badge, picker, alias_picker, card],
+    children=[picker, alias_picker],
     id="face",
   )
   ignore(stack)

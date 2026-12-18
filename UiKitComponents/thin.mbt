@@ -569,14 +569,34 @@ pub fn[PProps, Msg, R] toast(
 pub fn[PProps, Msg, R] breadcrumb(
   h : @Ui.ViewCtx[PProps],
   items~ : Array[(String, String)] = [],
+  hrefs~ : Array[String] = [],
   separator~ : String = "/",
   on_navigate? : (String) -> Unit,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  // `hrefs[i]` (when non-empty) makes item `i` a semantic link.
+  let items_value : @spec.PropValue = if hrefs.is_empty() {
+    pairs_value(items)
+  } else {
+    Json(
+      Json::array(
+        items.mapi(fn(i, p) {
+          let obj : Map[String, Json] = {
+            "id": Json::string(p.0),
+            "label": Json::string(p.1),
+          }
+          if i < hrefs.length() && hrefs[i] != "" {
+            obj["href"] = Json::string(hrefs[i])
+          }
+          Json::object(obj)
+        }),
+      ),
+    )
+  }
   let bag = @spec.PropBag::of([
-    ("items", pairs_value(items)),
+    ("items", items_value),
     ("separator", Str(separator)),
   ])
   @UiKitAuthoring.mount_bag_named(
