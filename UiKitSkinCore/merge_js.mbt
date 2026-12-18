@@ -43,8 +43,10 @@ fn js_is_text_size(rest : String) -> Bool {
   rest == "7xl" ||
   rest == "8xl" ||
   rest == "9xl" ||
-  (rest.has_prefix("[") &&
-  (rest.contains("px") || rest.contains("rem") || rest.contains("em")))
+  (
+    rest.has_prefix("[") &&
+    (rest.contains("px") || rest.contains("rem") || rest.contains("em"))
+  )
 }
 
 ///|
@@ -190,7 +192,10 @@ fn js_conflict_group(body0 : String) -> String {
   }
   if body.has_prefix("text-") {
     let rest = body.unsafe_substring(start=5, end=body.length())
-    if rest == "left" || rest == "center" || rest == "right" || rest == "justify" {
+    if rest == "left" ||
+      rest == "center" ||
+      rest == "right" ||
+      rest == "justify" {
       return "text-align"
     }
     if js_is_text_size(rest) {
@@ -263,7 +268,7 @@ fn js_conflict_group(body0 : String) -> String {
 fn merge_part_classes(base : String, extra : String) -> String {
   let toks : Array[String] = []
   let keys : Array[String] = []
-  let last_idx : Map[String, Int] = Map([], capacity=32)
+  let last_idx : Map[String, Int32] = Map([], capacity=32)
   fn push_chunk(chunk : String) -> Unit {
     for part in chunk.split(" ") {
       let s = part.to_owned()

@@ -8,6 +8,7 @@
 /// `UiKitReactive`-style `children` slots + `subtitle` alias.
 pub(all) struct CardProps {
   title : String?
+  subtitle : String?
   detail : String?
   children : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
   extra_class : String
@@ -21,6 +22,7 @@ pub let card_props_key : @Ui.SlotKey[CardProps] = @Ui.SlotKey::new()
 ///|
 fn card_props_eq(a : CardProps, b : CardProps) -> Bool {
   a.title == b.title &&
+  a.subtitle == b.subtitle &&
   a.detail == b.detail &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
@@ -53,6 +55,19 @@ fn card_setup(
           )
           .prop_str("text", t)
           .text_child(t),
+        )
+      _ => ()
+    }
+    match p.subtitle {
+      Some(sub) if !sub.is_empty() =>
+        items.push(
+          slot_el(
+            "ui:label",
+            "card-subtitle",
+            "text-xs text-muted-foreground",
+          )
+          .prop_str("text", sub)
+          .text_child(sub),
         )
       _ => ()
     }
@@ -107,17 +122,14 @@ pub fn[PProps, Msg, R] card(
     Some(k) => k
     None => @Ui.SlotKey::new()
   }
-  let eff_detail = match detail {
-    Some(_) => detail
-    None => subtitle
-  }
   let packed : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = []
   for ch in children {
     packed.push(pack_content(ch, ck))
   }
   let props : CardProps = {
     title,
-    detail: eff_detail,
+    subtitle,
+    detail,
     children: packed,
     extra_class: class,
     id,

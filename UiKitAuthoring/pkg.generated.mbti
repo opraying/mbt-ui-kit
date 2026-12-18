@@ -409,6 +409,7 @@ pub(all) struct CalendarGridProps {
 
 pub(all) struct CardProps {
   title : String?
+  subtitle : String?
   detail : String?
   children : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
   extra_class : String

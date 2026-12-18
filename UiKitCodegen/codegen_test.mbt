@@ -279,7 +279,9 @@ test "plugin codegen emitters support namespaced ComponentSpec entries" {
   assert_true(jsx.contains("from \"verx/jsx/ui-host\""))
   assert_true(jsx.contains("from \"verx/jsx/ui-tree\""))
   assert_true(
-    jsx.contains("export function ChartsBarChart(props: ChartsBarChartProps): UiNode"),
+    jsx.contains(
+      "export function ChartsBarChart(props: ChartsBarChartProps): UiNode",
+    ),
   )
   assert_true(jsx.contains("createElement(\"charts:BarChart\")"))
   assert_true(jsx.contains("\"charts:BarChart\""))

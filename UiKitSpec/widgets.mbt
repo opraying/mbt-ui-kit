@@ -90,10 +90,5 @@ pub fn stacked_bar_spec() -> ComponentSpec {
 ///|
 /// Return all 4 Layer 3 composite widget specs (`layer: Widget`).
 pub fn widget_component_specs() -> Array[ComponentSpec] {
-  [
-    icon_spec(),
-    metric_card_spec(),
-    bar_chart_spec(),
-    stacked_bar_spec(),
-  ]
+  [icon_spec(), metric_card_spec(), bar_chart_spec(), stacked_bar_spec()]
 }

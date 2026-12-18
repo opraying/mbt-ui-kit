@@ -16,8 +16,5 @@ supported_targets = "native+js"
 warnings = "-29"
 
 options(
-  targets: {
-    "merge_js.mbt": [ "js" ],
-    "merge_native.mbt": [ "native" ],
-  },
+  targets: { "merge_js.mbt": [ "js" ], "merge_native.mbt": [ "native" ] },
 )
