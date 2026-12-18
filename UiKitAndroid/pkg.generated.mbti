@@ -30,7 +30,7 @@ pub fn[Msg, R] bottom_navigation_bar(ArrayView[(String, String)], @Reactive.Sign
 
 pub fn[Msg, R] fab_action(String, on_press? : Msg, on_click? : () -> Unit, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn is_available(String) -> Bool
+pub fn is_available() -> Bool
 
 pub fn[Msg, R] material_top_bar(String, trailing? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 

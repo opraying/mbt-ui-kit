@@ -2,8 +2,11 @@
 /// Web-idiomatic components (`opraying/ui-kit/web`).
 
 ///|
-pub fn is_available(platform_id : String) -> Bool {
-  platform_id == "web" || platform_id == "browser"
+/// Whether this platform module applies to the running platform (the web).
+/// Every function here can be imported and called on every platform; off
+/// this platform its native controls render nothing (an empty node).
+pub fn is_available() -> Bool {
+  @UiPlatform.is_web()
 }
 
 ///|

@@ -1,7 +1,8 @@
 // Cross-watch compact components (`opraying/ui-kit/UiKitWatch`, `native+js`, zero C FFI).
 import {
-  "opraying/ui/Ui",
+  "opraying/ui-core/UiPlatform",
   "opraying/ui-kit/UiKitSystem",
+  "opraying/ui/Ui",
 }
 
 import {

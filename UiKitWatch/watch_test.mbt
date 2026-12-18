@@ -1,10 +1,5 @@
 ///|
-test "cross-watch is_available matches watchos and form_factor_wire=watch" {
-  assert_true(@watch.is_available("watchos"))
-  assert_true(@watch.is_available("android", form_factor_wire="watch"))
-  assert_false(@watch.is_available("android", form_factor_wire="phone"))
-  assert_false(@watch.is_available("android"))
-  assert_false(@watch.is_available("ios"))
+test "is_watch_form_factor matches watchos and form_factor_wire=watch" {
   assert_true(@watch.is_watch_form_factor("watchos", "phone"))
   assert_true(@watch.is_watch_form_factor("android", "watch"))
   assert_false(@watch.is_watch_form_factor("android", "phone"))

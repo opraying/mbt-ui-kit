@@ -14,6 +14,9 @@ pub fn[Msg, R] android_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.button(
     label,
     on_press?,
@@ -40,6 +43,9 @@ pub fn[Msg, R] android_switch(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.switch_toggle(
     checked~,
     on_change?,
@@ -64,6 +70,9 @@ pub fn[Msg, R] android_checkbox(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.checkbox(
     label,
     checked~,
@@ -89,6 +98,9 @@ pub fn[Msg, R] android_radio_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.radio(
     label,
     selected~,
@@ -117,6 +129,9 @@ pub fn[Msg, R] android_seek_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.slider(
     value~,
     min~,
@@ -146,6 +161,9 @@ pub fn[Msg, R] android_spinner(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.popup_select(
     items,
     title~,
@@ -174,6 +192,9 @@ pub fn[Msg, R] android_edit_text(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.text_field(
     value~,
     placeholder~,
@@ -203,6 +224,9 @@ pub fn[Msg, R] android_search_view(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.search_field(
     value~,
     placeholder~,
@@ -231,6 +255,9 @@ pub fn[Msg, R] android_progress_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.progress(
     value?,
     min~,

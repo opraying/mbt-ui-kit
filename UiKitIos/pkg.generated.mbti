@@ -13,7 +13,7 @@ pub fn[Msg, R] action_sheet_group(title? : String, children? : ArrayView[@Ui.Vie
 
 pub fn[Msg, R] grouped_section(String, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn is_available(String) -> Bool
+pub fn is_available() -> Bool
 
 pub fn[Msg, R] navigation_row(String, detail? : String, show_chevron? : Bool, on_press? : Msg, on_click? : () -> Unit, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 

@@ -13,6 +13,9 @@ pub fn[Msg, R] win32_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.button(
     label,
     on_press?,
@@ -38,6 +41,9 @@ pub fn[Msg, R] win32_check_box(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.checkbox(
     label,
     checked~,
@@ -61,6 +67,9 @@ pub fn[Msg, R] win32_radio_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.radio(
     label,
     selected~,
@@ -87,6 +96,9 @@ pub fn[Msg, R] win32_track_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.slider(
     value~,
     min~,
@@ -115,6 +127,9 @@ pub fn[Msg, R] win32_up_down(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.stepper(
     value~,
     min~,
@@ -141,6 +156,9 @@ pub fn[Msg, R] win32_combo_box(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.popup_select(
     items,
     title~,
@@ -168,6 +186,9 @@ pub fn[Msg, R] win32_edit(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.text_field(
     value~,
     placeholder~,
@@ -195,6 +216,9 @@ pub fn[Msg, R] win32_progress_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.progress(
     value?,
     min~,

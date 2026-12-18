@@ -16,6 +16,9 @@ pub fn[Msg, R] ui_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.button(
     label,
     on_press?,
@@ -44,6 +47,9 @@ pub fn[Msg, R] ui_filled_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.button(
     label,
     on_press?,
@@ -72,6 +78,9 @@ pub fn[Msg, R] ui_tinted_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.button(
     label,
     on_press?,
@@ -98,6 +107,9 @@ pub fn[Msg, R] ui_switch(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.switch_toggle(
     checked~,
     on_change?,
@@ -125,6 +137,9 @@ pub fn[Msg, R] ui_slider(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.slider(
     value~,
     min~,
@@ -155,6 +170,9 @@ pub fn[Msg, R] ui_segmented_control(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.segmented(
     items,
     selected~,
@@ -183,6 +201,9 @@ pub fn[Msg, R] ui_stepper(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.stepper(
     value~,
     min~,
@@ -211,6 +232,9 @@ pub fn[Msg, R] ui_search_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.search_field(
     value~,
     placeholder~,
@@ -240,6 +264,9 @@ pub fn[Msg, R] ui_text_field(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.text_field(
     value~,
     placeholder~,
@@ -269,6 +296,9 @@ pub fn[Msg, R] ui_secure_field(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.secure_field(
     value~,
     placeholder~,
@@ -296,6 +326,9 @@ pub fn[Msg, R] ui_progress_view(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.progress(
     value?,
     min~,
@@ -316,6 +349,9 @@ pub fn[Msg, R] ui_activity_indicator(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.activity_indicator(animating~, key?, testid?, id~)
 }
 
@@ -330,6 +366,9 @@ pub fn[Msg, R] ui_date_picker(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.date_picker(
     epoch_ms~,
     mode~,
@@ -352,6 +391,9 @@ pub fn[Msg, R] ui_color_well(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.color_well(
     hex~,
     on_change?,

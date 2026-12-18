@@ -10,7 +10,7 @@ pub fn[Msg, R] command_bar(children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : S
 
 pub fn[Msg, R] info_bar(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn is_available(String) -> Bool
+pub fn is_available() -> Bool
 
 pub fn[Msg, R] mica_header(String, actions? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 

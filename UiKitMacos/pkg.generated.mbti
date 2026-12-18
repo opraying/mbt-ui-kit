@@ -12,7 +12,7 @@ pub fn[Msg, R] glass_panel(children? : ArrayView[@Ui.ViewNode[Msg, R]], corner_r
 
 pub fn[Msg, R] inspector_sidebar(sidebar~ : @Ui.ViewNode[Msg, R], content~ : @Ui.ViewNode[Msg, R], sidebar_width? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn is_available(String) -> Bool
+pub fn is_available() -> Bool
 
 pub fn[Msg, R] native_button(String, on_press? : Msg, on_click? : () -> Unit, bezel? : @UiKitSystem.SystemBezel, size? : @UiKitSystem.SystemControlSize, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 

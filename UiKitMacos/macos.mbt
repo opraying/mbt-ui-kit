@@ -2,8 +2,11 @@
 /// macOS-idiomatic declarative components (`opraying/ui-kit/macos`).
 
 ///|
-pub fn is_available(platform_id : String) -> Bool {
-  platform_id == "macos" || platform_id == "darwin"
+/// Whether this platform module applies to the running platform (macOS).
+/// Every function here can be imported and called on every platform; off
+/// this platform its native controls render nothing (an empty node).
+pub fn is_available() -> Bool {
+  @UiPlatform.is_macos()
 }
 
 ///|
@@ -16,12 +19,16 @@ fn effective_testid(testid : String?, id : String) -> String? {
 
 ///|
 /// Spacer matching macOS traffic-light button width (`76px` default).
+/// Renders nothing off macOS, where there are no traffic lights.
 pub fn[Msg, R] traffic_light_spacer(
   width~ : Double = 76.0,
   key? : String,
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.vstack(
     width~,
     class="h-full shrink-0",

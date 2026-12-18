@@ -12,7 +12,7 @@ pub fn[Msg, R] digital_crown_picker(String, String, key? : String, testid? : Str
 
 pub fn[Msg, R] glance_card(String, String, detail? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn is_available(String, form_factor_wire? : String) -> Bool
+pub fn is_available() -> Bool
 
 pub fn is_watch_form_factor(String, String) -> Bool
 

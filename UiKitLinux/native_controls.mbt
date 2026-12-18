@@ -14,6 +14,9 @@ pub fn[Msg, R] gtk_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.button(
     label,
     on_press?,
@@ -38,6 +41,9 @@ pub fn[Msg, R] gtk_switch(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.switch_toggle(
     checked~,
     on_change?,
@@ -60,6 +66,9 @@ pub fn[Msg, R] gtk_check_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.checkbox(
     label,
     checked~,
@@ -86,6 +95,9 @@ pub fn[Msg, R] gtk_scale(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.slider(
     value~,
     min~,
@@ -114,6 +126,9 @@ pub fn[Msg, R] gtk_spin_button(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.stepper(
     value~,
     min~,
@@ -140,6 +155,9 @@ pub fn[Msg, R] gtk_drop_down(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.popup_select(
     items,
     title~,
@@ -167,6 +185,9 @@ pub fn[Msg, R] gtk_search_entry(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.search_field(
     value~,
     placeholder~,
@@ -196,6 +217,9 @@ pub fn[Msg, R] gtk_entry(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.text_field(
     value~,
     placeholder~,
@@ -225,6 +249,9 @@ pub fn[Msg, R] gtk_password_entry(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.secure_field(
     value~,
     placeholder~,
@@ -252,6 +279,9 @@ pub fn[Msg, R] gtk_progress_bar(
   testid? : String,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  if !is_available() {
+    return @Ui.ViewNode::empty()
+  }
   @UiKitSystem.progress(
     value?,
     min~,

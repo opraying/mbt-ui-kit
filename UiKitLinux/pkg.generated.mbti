@@ -35,7 +35,7 @@ pub fn[Msg, R] gtk_switch(checked? : Bool, on_change? : (Bool) -> Msg, on_toggle
 
 pub fn[Msg, R] header_bar(String, start? : ArrayView[@Ui.ViewNode[Msg, R]], end? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn is_available(String) -> Bool
+pub fn is_available() -> Bool
 
 // Errors
 

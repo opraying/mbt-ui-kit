@@ -10,7 +10,7 @@ pub fn[Msg, R] breadcrumb_strip(ArrayView[(String, () -> Unit)], hrefs? : ArrayV
 
 pub fn[Msg, R] browser_nav_bar(String, links? : ArrayView[@Ui.ViewNode[Msg, R]], actions? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn is_available(String) -> Bool
+pub fn is_available() -> Bool
 
 pub fn[Msg, R] nav_link(String, href~ : String, on_press? : Msg, active? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
