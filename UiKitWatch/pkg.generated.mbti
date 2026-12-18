@@ -6,10 +6,12 @@ import {
 }
 
 // Values
+#deprecated
 pub fn[Msg, R] complication_badge(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] digital_crown_picker(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
+#deprecated
 pub fn[Msg, R] glance_card(String, String, detail? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn is_available() -> Bool

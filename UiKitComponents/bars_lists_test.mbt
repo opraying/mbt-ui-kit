@@ -1,0 +1,98 @@
+///|
+/// E4c: platform-neutral bars and lists that replace the self-drawn
+/// platform-module compositions (window toolbar, navigation rows, grouped
+/// sections, ...).
+fn bars_lists_app(
+  log : Ref[Array[String]],
+) -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] {
+  @Ui.UiComp::make(
+    "BarsListsApp",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _msg) { ctx.set(()) },
+    view=fn(h, _m) {
+      h
+      .el("ui:vstack")
+      .children([
+        @UiKitComponents.toolbar(
+          h,
+          title="Inbox",
+          leading=[
+            @Ui.ViewBuilder::make("ui:label")
+            .attr("data-testid", "tb-back")
+            .prop_str("testid", "tb-back")
+            .text_child("Back"),
+          ],
+          trailing=[
+            @Ui.ViewBuilder::make("ui:label").text_child("Edit"),
+            @Ui.ViewBuilder::make("ui:label").text_child("Share"),
+          ],
+          testid="tb",
+        ),
+        @UiKitComponents.list_section(
+          h,
+          title="Network",
+          footer="Footer note",
+          children=[
+            @UiKitComponents.list_row(
+              h,
+              "Wi-Fi",
+              detail="Connected",
+              chevron=true,
+              on_press=fn() { log.val.push("press:wifi") },
+              testid="row-wifi",
+            ),
+            @UiKitComponents.list_row(
+              h,
+              "Bluetooth",
+              subtitle="Off",
+              disabled=true,
+              on_press=fn() { log.val.push("press:bt") },
+              testid="row-bt",
+            ),
+          ],
+          testid="sec",
+        ),
+        @UiKitComponents.toolbar(
+          h,
+          placement=Bottom,
+          leading=[@Ui.ViewBuilder::make("ui:label").text_child("3 items")],
+          testid="status",
+        ),
+      ])
+    },
+  )
+}
+
+///|
+async test "E4c Toolbar / ListSection / ListRow: slots, text, press, disabled" {
+  let log : Ref[Array[String]] = Ref([])
+  let root = @UiTesting.mount_test_root(bars_lists_app(log), ())
+  root.settle()
+  let text = root.text()
+  for
+    s in [
+      "Inbox", "Back", "Edit", "Share", "Network", "Wi-Fi", "Connected", "›", "Bluetooth",
+      "Off", "Footer note", "3 items",
+    ] {
+    assert_true(text.contains(s), msg="missing \{s}")
+  }
+  assert_true(root.exists(@UiTesting.Locator::test_id("tb-back")))
+  root.fire(@UiTesting.Locator::test_id("row-wifi"), "click")
+  root.fire(@UiTesting.Locator::test_id("row-bt"), "click")
+  root.settle()
+  assert_eq(log.val, ["press:wifi"])
+  let html = root.html()
+  assert_true(html.contains("toolbar-root"))
+  assert_true(html.contains("listsection-body"))
+  assert_true(html.contains("listrow-chevron"))
+  root.dispose()
+}
+
+///|
+test "E4c specs: Toolbar / ListRow / ListSection are catalog components" {
+  let spec = @spec.find_component_spec("Toolbar").unwrap()
+  assert_eq(spec.meta.role, "toolbar")
+  let row = @spec.find_component_spec("ListRow").unwrap()
+  assert_true(row.action_spec("press") is Some(_))
+  assert_true(@spec.find_component_spec("ListSection") is Some(_))
+}

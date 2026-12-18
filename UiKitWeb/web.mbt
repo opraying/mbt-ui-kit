@@ -19,6 +19,7 @@ fn effective_testid(testid : String?, id : String) -> String? {
 
 ///|
 /// Top browser navigation bar.
+#deprecated("use @UiKitComponents.toolbar")
 pub fn[Msg, R] browser_nav_bar(
   brand : String,
   links~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -66,6 +67,7 @@ pub fn[Msg, R] responsive_container(
 
 ///|
 /// Semantic navigation link (`NativeKind::Link` -> `<a>`) for browser bars and menus.
+#deprecated("use @UiKitComponents.link_view")
 pub fn[Msg, R] nav_link(
   label : String,
   href~ : String,
@@ -104,6 +106,7 @@ pub fn[Msg, R] nav_link(
 
 ///|
 /// Web breadcrumb navigation strip.
+#deprecated("use @UiKitComponents.breadcrumb")
 pub fn[Msg, R] breadcrumb_strip(
   items : ArrayView[(String, () -> Unit)],
   hrefs? : ArrayView[String],
@@ -179,6 +182,7 @@ pub fn[Msg, R] breadcrumb_strip(
 
 ///|
 /// Full-width bottom web footer bar.
+#deprecated("use @UiKitComponents.toolbar(placement=Bottom)")
 pub fn[Msg, R] sticky_footer_bar(
   children~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
   key? : String,

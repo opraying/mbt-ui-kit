@@ -1091,6 +1091,184 @@ fn render_shortcut_sheet(c : BagCtx) -> KitNode {
 }
 
 ///|
+fn with_bag_testid(
+  b : @Ui.ViewBuilder[@UiKitAuthoring.Silent, @Ui.NoEnv],
+  c : BagCtx,
+) -> @Ui.ViewBuilder[@UiKitAuthoring.Silent, @Ui.NoEnv] {
+  match c.testid() {
+    Some(tid) =>
+      b.attr("id", tid).attr("data-testid", tid).prop_str("testid", tid)
+    None => b
+  }
+}
+
+///|
+fn part_label(
+  c : BagCtx,
+  slot : String,
+  part : String,
+  text : String,
+  extra~ : String = "",
+) -> KitNode {
+  let cls = @skin.part_class(c.design, part, extra~)
+  @Ui.ViewBuilder::make("ui:label")
+  .attr("data-slot", slot)
+  .class_name(cls)
+  .prop_str("class", cls)
+  .prop_str("text", text)
+  .text_child(text)
+}
+
+///|
+fn part_box(
+  c : BagCtx,
+  tag : String,
+  slot : String,
+  part : String,
+  children : Array[KitNode],
+) -> KitNode {
+  let cls = @skin.part_class(c.design, part)
+  @Ui.ViewBuilder::make(tag)
+  .attr("data-slot", slot)
+  .class_name(cls)
+  .prop_str("class", cls)
+  .children(children)
+}
+
+///|
+/// `Toolbar`: leading group, centered title / default slot, trailing group.
+/// Top bars are a window-drag region on desktop hosts unless `drag=false`.
+fn render_toolbar(c : BagCtx) -> KitNode {
+  let bottom = c.str("placement", default="top") == "bottom"
+  let drag = c.bool("drag", default=!bottom)
+  let root_part = if bottom { "toolbar.bar.bottom" } else { "toolbar.bar" }
+  let root_cls = @skin.part_class(c.design, root_part, extra=c.extra_class())
+  let center : Array[KitNode] = []
+  match c.text_opt("title") {
+    Some(t) =>
+      center.push(
+        part_label(c, "toolbar-title", "toolbar.title", t, extra="truncate"),
+      )
+    None => ()
+  }
+  match c.slot("default") {
+    Some(n) => center.push(n)
+    None => ()
+  }
+  let mut b = @Ui.ViewBuilder::make("ui:hstack")
+    .attr("data-slot", "toolbar-root")
+    .attr("role", "toolbar")
+    .class_name(root_cls)
+    .prop_str("class", root_cls)
+  if drag {
+    b = b.prop_bool("__window_drag", true)
+  }
+  with_bag_testid(b, c).children([
+    part_box(c, "ui:hstack", "toolbar-leading", "toolbar.leading", [
+      c.slot_or_empty("leading"),
+    ]),
+    part_box(c, "ui:hstack", "toolbar-content", "toolbar.content", center),
+    part_box(c, "ui:hstack", "toolbar-trailing", "toolbar.trailing", [
+      c.slot_or_empty("trailing"),
+    ]),
+  ])
+}
+
+///|
+/// `ListRow`: [leading] title/subtitle [detail] [trailing] [›]; emits `press`.
+fn render_list_row(c : BagCtx) -> KitNode {
+  let selected = c.bool("selected")
+  let disabled = c.bool("disabled")
+  let root_part = if c.bool("compact") {
+    "listrow.root.compact"
+  } else {
+    "listrow.root"
+  }
+  let root_cls = @skin.part_class(
+    c.design,
+    root_part,
+    extra=if disabled {
+      "opacity-40 \{c.extra_class()}".trim().to_owned()
+    } else {
+      c.extra_class()
+    },
+  )
+  let text_col : Array[KitNode] = [
+    part_label(c, "listrow-title", "listrow.title", c.str("title")),
+  ]
+  match c.text_opt("subtitle") {
+    Some(s) =>
+      text_col.push(part_label(c, "listrow-subtitle", "listrow.subtitle", s))
+    None => ()
+  }
+  let kids : Array[KitNode] = []
+  if c.has_slot("leading") {
+    kids.push(c.slot_or_empty("leading"))
+  }
+  kids.push(part_box(c, "ui:vstack", "listrow-text", "listrow.text", text_col))
+  match c.text_opt("detail") {
+    Some(d) => kids.push(part_label(c, "listrow-detail", "listrow.detail", d))
+    None => ()
+  }
+  if c.has_slot("trailing") {
+    kids.push(c.slot_or_empty("trailing"))
+  }
+  if c.bool("chevron") {
+    kids.push(part_label(c, "listrow-chevron", "listrow.chevron", "›"))
+  }
+  let mut b = @Ui.ViewBuilder::make("ui:row_button")
+    .attr("data-slot", "listrow-root")
+    .attr("role", "button")
+    .class_name(root_cls)
+    .prop_str("class", root_cls)
+    .prop_bool("selected", selected)
+  if selected {
+    b = b.attr("data-state", "selected").attr("aria-selected", "true")
+  }
+  if disabled {
+    b = b.bool_attr("disabled", true).prop_bool("disabled", true)
+  } else {
+    b = b.on_ex("click", fn(_) {
+      c.emit("press", [])
+      None
+    })
+  }
+  with_bag_testid(b, c).children(kids)
+}
+
+///|
+/// `ListSection`: optional title, inset body (default slot), optional footer.
+fn render_list_section(c : BagCtx) -> KitNode {
+  let root_cls = @skin.part_class(
+    c.design,
+    "listsection.root",
+    extra=c.extra_class(),
+  )
+  let kids : Array[KitNode] = []
+  match c.text_opt("title") {
+    Some(t) =>
+      kids.push(part_label(c, "listsection-title", "listsection.title", t))
+    None => ()
+  }
+  kids.push(
+    part_box(c, "ui:vstack", "listsection-body", "listsection.body", [
+      c.slot_or_empty("default"),
+    ]),
+  )
+  match c.text_opt("footer") {
+    Some(f) =>
+      kids.push(part_label(c, "listsection-footer", "listsection.footer", f))
+    None => ()
+  }
+  let b = @Ui.ViewBuilder::make("ui:vstack")
+    .attr("data-slot", "listsection-root")
+    .attr("role", "group")
+    .class_name(root_cls)
+    .prop_str("class", root_cls)
+  with_bag_testid(b, c).children(kids)
+}
+
+///|
 /// The prop-bag catalog definitions, in catalog order.
 pub fn catalog_bag_defs() -> Array[
   @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps],
@@ -1115,6 +1293,9 @@ pub fn catalog_bag_defs() -> Array[
     bag("Skeleton", render_skeleton),
     bag("Avatar", render_avatar),
     bag("Kbd", render_kbd),
+    bag("Toolbar", render_toolbar),
+    bag("ListRow", render_list_row),
+    bag("ListSection", render_list_section),
     bag("Accordion", render_accordion),
     bag("Sheet", render_sheet),
     bag("Menu", render_menu),

@@ -57,6 +57,7 @@ fn[Msg, R] row_button_opt(
 
 ///|
 /// Adwaita-style centered HeaderBar.
+#deprecated("use @UiKitComponents.toolbar")
 pub fn[Msg, R] header_bar(
   title : String,
   start~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -83,6 +84,7 @@ pub fn[Msg, R] header_bar(
 
 ///|
 /// Adwaita boxed preferences group.
+#deprecated("use @UiKitComponents.list_section")
 pub fn[Msg, R] adw_preferences_group(
   title : String,
   children~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -108,6 +110,7 @@ pub fn[Msg, R] adw_preferences_group(
 
 ///|
 /// Adwaita boxed action row with title, subtitle, and optional trailing suffix.
+#deprecated("use @UiKitComponents.list_row")
 pub fn[Msg, R] adw_action_row(
   title : String,
   subtitle~ : String = "",
@@ -139,6 +142,7 @@ pub fn[Msg, R] adw_action_row(
 
 ///|
 /// Adwaita pill toast banner.
+#deprecated("use @UiKitComponents.toast")
 pub fn[Msg, R] adw_toast_banner(
   title : String,
   action_label~ : String = "",

@@ -26,6 +26,7 @@ fn find_tags(node : @Ui.ViewNode[Unit, @Ui.NoEnv], out : Array[String]) -> Unit 
 }
 
 ///|
+#warnings("-deprecated")
 test "UiKitWeb breadcrumb_strip and nav_link emit NativeKind::Link tags" {
   let node : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitWeb.breadcrumb_strip(
     [("Home", fn() { () }), ("Docs", fn() { () })],

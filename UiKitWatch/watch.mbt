@@ -52,6 +52,7 @@ pub fn[Msg, R] watch_face_stack(
 
 ///|
 /// Compact complication pill badge.
+#deprecated("use @UiKitComponents.stat_card")
 pub fn[Msg, R] complication_badge(
   label : String,
   value : String,
@@ -111,6 +112,7 @@ pub fn[Msg, R] digital_crown_picker(
 
 ///|
 /// Compact Smart Stack / Wear Tile glance summary card.
+#deprecated("use @UiKitComponents.stat_card")
 pub fn[Msg, R] glance_card(
   title : String,
   value : String,

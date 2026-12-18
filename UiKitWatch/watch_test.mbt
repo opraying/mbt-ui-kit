@@ -6,6 +6,7 @@ test "is_watch_form_factor matches watchos and form_factor_wire=watch" {
 }
 
 ///|
+#warnings("-deprecated")
 test "cross-watch compact components construct valid ViewNode trees" {
   let badge = @watch.complication_badge("BPM", "72", id="bpm")
   let picker = @watch.rotary_crown_picker("Goal", "10k", id="goal")

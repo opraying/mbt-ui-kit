@@ -40,6 +40,7 @@ pub fn[Msg, R] traffic_light_spacer(
 
 ///|
 /// Draggable macOS unified window toolbar strip (`__window_drag` CustomProp).
+#deprecated("use @UiKitComponents.toolbar (put traffic_light_spacer() in leading)")
 pub fn[Msg, R] window_toolbar(
   title : String,
   leading~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -76,6 +77,7 @@ pub fn[Msg, R] window_toolbar(
 
 ///|
 /// macOS sidebar + content split shell (`ui:custom:inspector_sidebar`).
+#deprecated("use @UiKitComponents.nav_split (kit NavSplit)")
 pub fn[Msg, R] inspector_sidebar(
   sidebar~ : @Ui.ViewNode[Msg, R],
   content~ : @Ui.ViewNode[Msg, R],
@@ -106,6 +108,7 @@ pub fn[Msg, R] inspector_sidebar(
 
 ///|
 /// macOS Finder/Mail-style sidebar source list row.
+#deprecated("use @UiKitComponents.list_row(compact=true, detail=badge_text)")
 pub fn[Msg, R] source_list_item(
   label : String,
   selected~ : Bool = false,
@@ -177,6 +180,7 @@ pub fn[Msg, R] source_list_item(
 
 ///|
 /// macOS window bottom status bar strip.
+#deprecated("use @UiKitComponents.toolbar(placement=Bottom)")
 pub fn[Msg, R] status_bar(
   leading~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
   trailing~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],

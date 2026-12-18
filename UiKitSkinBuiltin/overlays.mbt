@@ -163,6 +163,10 @@ fn eightbit_parts() -> Map[String, String] {
   parts["dialog.panel"] = "w-full max-w-md p-6 rounded-none corner-square bg-popover text-popover-foreground border-2 border-border shadow-(--shadow-card) flex flex-col gap-4 font-mono transition-all duration-200"
   parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card rounded-none corner-square border-2 border-border shadow-(--shadow-card) font-mono transition-all duration-200"
   parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-none corner-square bg-card border-2 border-border shadow-(--shadow-card) font-mono transition-all duration-200"
+  parts["toolbar.bar"] = "w-full h-[44px] px-3 shrink-0 flex-row items-center gap-2 bg-card border-b-2 border-border font-mono"
+  parts["toolbar.bar.bottom"] = "w-full h-[32px] px-3 shrink-0 flex-row items-center gap-2 bg-card border-t-2 border-border font-mono"
+  parts["listrow.root"] = "w-full min-h-[40px] px-3 py-2 flex-row items-center gap-3 rounded-none corner-square bg-transparent hover:bg-hover selected:bg-selection focus-visible:ring-2 focus-visible:ring-ring font-mono"
+  parts["listsection.body"] = "w-full flex-col gap-0.5 p-1 rounded-none corner-square bg-card border-2 border-border font-mono"
   parts["kbd.root"] = "h-6 px-2 flex-row items-center justify-center rounded-none corner-square border-2 border-border bg-panel font-mono"
   parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between rounded-none corner-square bg-elevated border-2 border-border hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring font-mono transition-colors duration-150"
   parts

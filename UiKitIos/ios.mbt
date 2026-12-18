@@ -57,6 +57,7 @@ fn[Msg, R] row_button_opt(
 
 ///|
 /// iOS navigation bar with top safe-area clearance.
+#deprecated("use @UiKitComponents.toolbar inside a safe-area container")
 pub fn[Msg, R] safe_area_header(
   title : String,
   leading~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -90,6 +91,7 @@ pub fn[Msg, R] safe_area_header(
 
 ///|
 /// iOS bottom tab bar backed by `@Reactive.Signal[String]` and/or typed `on_select` messages.
+#deprecated("use @UiKitComponents.nav_tabs (kit NavTabs)")
 pub fn[Msg, R] tab_bar(
   items : ArrayView[(String, String)],
   active_id : @Reactive.Signal[String],
@@ -146,6 +148,7 @@ pub fn[Msg, R] tab_bar(
 
 ///|
 /// iOS inset grouped list section.
+#deprecated("use @UiKitComponents.list_section")
 pub fn[Msg, R] grouped_section(
   title : String,
   children~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -171,6 +174,7 @@ pub fn[Msg, R] grouped_section(
 
 ///|
 /// iOS inset table navigation row with optional detail label & chevron.
+#deprecated("use @UiKitComponents.list_row(chevron=true)")
 pub fn[Msg, R] navigation_row(
   title : String,
   detail~ : String = "",
@@ -203,6 +207,7 @@ pub fn[Msg, R] navigation_row(
 
 ///|
 /// iOS modal action-sheet button stack.
+#deprecated("use @UiKitComponents.list_section with buttons as children")
 pub fn[Msg, R] action_sheet_group(
   title~ : String = "",
   children~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],

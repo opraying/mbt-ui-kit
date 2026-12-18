@@ -7,7 +7,7 @@ test "P4c catalog: core + widget entries cover exactly the ComponentSpec catalog
   names.sort()
   spec_names.sort()
   assert_eq(names, spec_names)
-  assert_eq(names.length(), 69)
+  assert_eq(names.length(), 72)
 }
 
 ///|
@@ -17,7 +17,8 @@ test "P5: required part list is registry-derived — every registered slot part 
   let slot_keys : Array[String] = []
   for s in reg.specs() {
     for sl in s.slots {
-      if !slot_keys.contains(sl.part_key) {
+      // `SlotSpec::unstyled` guest slots opt out of part keys.
+      if !sl.unstyled && !slot_keys.contains(sl.part_key) {
         slot_keys.push(sl.part_key)
       }
     }

@@ -112,7 +112,7 @@ test "UiKit MVP components render with DesignSystemSpec classes and data-slot co
 
 ///|
 test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence contracts" {
-  assert_eq(@UiKit.all_component_specs().length(), 74)
+  assert_eq(@UiKit.all_component_specs().length(), 72)
   assert_true(@UiKit.find_component_spec("Select") is Some(_))
   assert_true(
     @UiKit.component_catalog_json().stringify().contains("\"Dialog\""),
@@ -170,11 +170,10 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
     Element(tag~, children~, ..) => {
       assert_eq(tag, "ui:vstack")
       match children[0] {
-        Element(tag=ptag, props=pprops, ..) => {
-          assert_eq(ptag, "ui:progress")
-          assert_true(pprops.contains(("num_value", Num(0.5))))
-        }
-        _ => fail("expected ui:progress child")
+        // Styled realization draws its own track; `ui:progress` is the
+        // System (native) realization only.
+        Element(tag=ptag, ..) => assert_eq(ptag, "ui:hstack")
+        _ => fail("expected self-drawn progress track")
       }
     }
     _ => fail("expected progress wrapper")

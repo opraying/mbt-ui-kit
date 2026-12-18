@@ -107,6 +107,10 @@ pub fn key_value_table_spec() -> ComponentSpec
 
 pub fn link_view_spec() -> ComponentSpec
 
+pub fn list_row_spec() -> ComponentSpec
+
+pub fn list_section_spec() -> ComponentSpec
+
 pub fn menu_bar_spec() -> ComponentSpec
 
 pub fn menu_spec() -> ComponentSpec
@@ -196,6 +200,8 @@ pub fn to_snake_case(String) -> String
 pub fn toast_spec() -> ComponentSpec
 
 pub fn toggle_group_spec() -> ComponentSpec
+
+pub fn toolbar_spec() -> ComponentSpec
 
 pub fn tooltip_spec() -> ComponentSpec
 

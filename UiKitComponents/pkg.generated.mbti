@@ -2,6 +2,7 @@
 package "opraying/ui-kit/UiKitComponents"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKitAuthoring",
@@ -84,6 +85,10 @@ pub fn[PProps, Msg, R] key_value_table(@Ui.ViewCtx[PProps], rows? : Array[(Strin
 
 pub fn[PProps, Msg, R] link_view(@Ui.ViewCtx[PProps], String, href? : String, kind? : String, disabled? : Bool, current? : Bool, on_press? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] list_row(@Ui.ViewCtx[PProps], String, subtitle? : String, detail? : String, chevron? : Bool, selected? : Bool, disabled? : Bool, compact? : Bool, leading? : Array[@Ui.ViewNode[Msg, R]], trailing? : Array[@Ui.ViewNode[Msg, R]], on_press? : () -> Unit, testid? : String, class? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] list_section(@Ui.ViewCtx[PProps], title? : String, footer? : String, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] menu(@Ui.ViewCtx[PProps], items? : @json.Json, open? : Bool, highlighted? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] menu_bar(@Ui.ViewCtx[PProps], Array[@UiKitBehaviors.MenubarMenu], active_menu? : @Reactive.Signal[String], on_select? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -150,6 +155,8 @@ pub fn[PProps, Msg, R] toggle_group(@Ui.ViewCtx[PProps], options? : Array[(Strin
 
 pub fn tone_part_key(@UiKitBehaviors.Tone) -> String
 
+pub fn[PProps, Msg, R] toolbar(@Ui.ViewCtx[PProps], title? : String, leading? : Array[@Ui.ViewNode[Msg, R]], trailing? : Array[@Ui.ViewNode[Msg, R]], children? : Array[@Ui.ViewNode[Msg, R]], placement? : ToolbarPlacement, drag? : Bool, testid? : String, class? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] tooltip(@Ui.ViewCtx[PProps], text? : String, open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] tree_view(@Ui.ViewCtx[PProps], rows? : Array[@UiKitBehaviors.TreeViewRow], selected_id? : String, selected_sig? : @Reactive.Signal[String?], row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -161,6 +168,11 @@ pub fn[Msg, R] with_kit_ctx((@Ui.ViewCtx[@Ui.Dyn]) -> @Ui.ViewNode[Msg, R], key?
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ToolbarPlacement {
+  Top
+  Bottom
+}
 
 // Type aliases
 pub using @UiKitBehaviors {type DataTableRow}

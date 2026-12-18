@@ -57,6 +57,7 @@ fn[Msg, R] row_button_opt(
 
 ///|
 /// Material-style top app bar.
+#deprecated("use @UiKitComponents.toolbar")
 pub fn[Msg, R] material_top_bar(
   title : String,
   trailing~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -80,6 +81,7 @@ pub fn[Msg, R] material_top_bar(
 
 ///|
 /// Floating action button (FAB) styled with semantic tokens.
+#deprecated("use @UiKitComponents.button")
 pub fn[Msg, R] fab_action(
   label : String,
   on_press? : Msg,
@@ -100,6 +102,7 @@ pub fn[Msg, R] fab_action(
 
 ///|
 /// Material 3 bottom navigation bar backed by `@Reactive.Signal[String]` and/or `on_select`.
+#deprecated("use @UiKitComponents.nav_tabs (kit NavTabs)")
 pub fn[Msg, R] bottom_navigation_bar(
   items : ArrayView[(String, String)],
   active_id : @Reactive.Signal[String],
@@ -160,6 +163,7 @@ pub fn[Msg, R] bottom_navigation_bar(
 
 ///|
 /// Material snackbar banner with optional action trigger.
+#deprecated("use @UiKitComponents.toast")
 pub fn[Msg, R] snackbar_card(
   message : String,
   action_label~ : String = "",

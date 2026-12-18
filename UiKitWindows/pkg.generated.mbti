@@ -6,14 +6,18 @@ import {
 }
 
 // Values
+#deprecated
 pub fn[Msg, R] command_bar(children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
+#deprecated
 pub fn[Msg, R] info_bar(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn is_available() -> Bool
 
+#deprecated
 pub fn[Msg, R] mica_header(String, actions? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
+#deprecated
 pub fn[Msg, R] navigation_view_item(String, selected? : Bool, on_press? : Msg, on_click? : () -> Unit, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] win32_button(String, on_press? : Msg, on_click? : () -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]

@@ -11,9 +11,9 @@ test "core_component_specs serialize to structured JSON" {
 }
 
 ///|
-test "all_component_specs covers all 69 UiKitHost specs across Core, Navigation, and Widget layers" {
+test "all_component_specs covers all 72 UiKitHost specs across Core, Navigation, and Widget layers" {
   let all = @UiKitSpec.all_component_specs()
-  assert_eq(all.length(), 69)
+  assert_eq(all.length(), 72)
   assert_eq(@UiKitSpec.nav_component_specs().length(), 4)
   assert_eq(@UiKitSpec.widget_component_specs().length(), 4)
   assert_eq(@UiKitSpec.native_control_specs().length(), 16)
@@ -124,7 +124,7 @@ test "AgentRegistry unregister purges order; unregister_if only removes the exac
 }
 
 ///|
-test "B-P0-08 all 91 actions across 74 specs are canonical snake_case ActionSpecs" {
+test "B-P0-08 all 92 actions across 72 specs are canonical snake_case ActionSpecs" {
   let specs = @UiKitSpec.all_component_specs()
   let mut total_actions = 0
   for s in specs {
@@ -138,7 +138,7 @@ test "B-P0-08 all 91 actions across 74 specs are canonical snake_case ActionSpec
       total_actions += 1
     }
   }
-  assert_eq(total_actions, 91)
+  assert_eq(total_actions, 92)
   let canonical = @UiKitSpec.all_canonical_actions()
   assert_eq(canonical.length(), 30)
   let expected_canonical = [
@@ -206,9 +206,9 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
 }
 
 ///|
-test "P4c spec count redefinition: 69 catalog components; Native* merged as System realizations" {
+test "P4c spec count redefinition: 72 catalog components; Native* merged as System realizations" {
   let catalog = @UiKitSpec.all_component_specs()
-  assert_eq(catalog.length(), 69)
+  assert_eq(catalog.length(), 72)
   // Styled ⊇ System: every native control realizes at least one catalog
   // component, and each such component lists it among its System controls.
   let realized : Array[String] = []

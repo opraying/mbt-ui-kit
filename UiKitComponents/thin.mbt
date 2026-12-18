@@ -1209,3 +1209,176 @@ pub using @UiKitAuthoring {
   data_table,
   tree_view,
 }
+
+///|
+/// Where a `Toolbar` sits: `Top` (app/window/navigation bar, a window-drag
+/// region on desktop by default) or `Bottom` (status / footer bar).
+#derive(Eq, Debug)
+pub(all) enum ToolbarPlacement {
+  Top
+  Bottom
+}
+
+///|
+/// Pack caller nodes into one named Mode 3 slot (none: omitted; several:
+/// wrapped in a row or column container).
+fn[Msg, R] push_slot(
+  slots : Array[(String, @Ui.ViewNode[Msg, R])],
+  name : String,
+  nodes : Array[@Ui.ViewNode[Msg, R]],
+  column~ : Bool = false,
+) -> Unit {
+  match nodes.length() {
+    0 => ()
+    1 => slots.push((name, nodes[0]))
+    _ => {
+      let tag = if column { "ui:vstack" } else { "ui:hstack" }
+      let cls = if column {
+        "w-full flex-col gap-0.5"
+      } else {
+        "flex-row items-center gap-2"
+      }
+      slots.push(
+        (
+          name,
+          @Ui.ViewBuilder::make(tag).prop_str("class", cls).children(nodes),
+        ),
+      )
+    }
+  }
+}
+
+///|
+fn press_emit(
+  on_press : (() -> Unit)?,
+) -> (String, Array[@spec.PropValue]) -> Unit {
+  fn(ev, _args) {
+    match (ev, on_press) {
+      ("press", Some(f)) => f()
+      _ => ()
+    }
+  }
+}
+
+///|
+/// `Toolbar` (catalog entry; see `@spec.find_component_spec("Toolbar")`):
+/// platform-neutral app/window bar with `leading` / `trailing` groups and a
+/// centered `title` (or `children`). Put platform-only chrome such as
+/// `@UiKitMacos.traffic_light_spacer()` in `leading`.
+pub fn[PProps, Msg, R] toolbar(
+  h : @Ui.ViewCtx[PProps],
+  title~ : String = "",
+  leading~ : Array[@Ui.ViewNode[Msg, R]] = [],
+  trailing~ : Array[@Ui.ViewNode[Msg, R]] = [],
+  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
+  placement~ : ToolbarPlacement = Top,
+  drag? : Bool,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+  content_key? : @Ui.SlotKey[Msg],
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("title", Str(title)),
+    (
+      "placement",
+      Str(
+        match placement {
+          Top => "top"
+          Bottom => "bottom"
+        },
+      ),
+    ),
+  ])
+  let bag = match drag {
+    Some(d) => bag.set("drag", Bool(d))
+    None => bag
+  }
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  push_slot(slots, "leading", leading)
+  push_slot(slots, "default", children)
+  push_slot(slots, "trailing", trailing)
+  @UiKitAuthoring.mount_bag_named_slots(
+    h,
+    "Toolbar",
+    fallback_entry("Toolbar"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    slots,
+    key?,
+    content_key?,
+  )
+}
+
+///|
+/// `ListRow` (catalog entry; see `@spec.find_component_spec("ListRow")`):
+/// pressable row with title / subtitle, trailing `detail` and `chevron`,
+/// and optional `leading` / `trailing` nodes.
+pub fn[PProps, Msg, R] list_row(
+  h : @Ui.ViewCtx[PProps],
+  title : String,
+  subtitle~ : String = "",
+  detail~ : String = "",
+  chevron~ : Bool = false,
+  selected~ : Bool = false,
+  disabled~ : Bool = false,
+  compact~ : Bool = false,
+  leading~ : Array[@Ui.ViewNode[Msg, R]] = [],
+  trailing~ : Array[@Ui.ViewNode[Msg, R]] = [],
+  on_press? : () -> Unit,
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+  content_key? : @Ui.SlotKey[Msg],
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([
+    ("title", Str(title)),
+    ("subtitle", Str(subtitle)),
+    ("detail", Str(detail)),
+    ("chevron", Bool(chevron)),
+    ("selected", Bool(selected)),
+    ("disabled", Bool(disabled)),
+    ("compact", Bool(compact)),
+  ])
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  push_slot(slots, "leading", leading)
+  push_slot(slots, "trailing", trailing)
+  @UiKitAuthoring.mount_bag_named_slots(
+    h,
+    "ListRow",
+    fallback_entry("ListRow"),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=press_emit(on_press),
+    ),
+    slots,
+    key?,
+    content_key?,
+  )
+}
+
+///|
+/// `ListSection` (catalog entry; see `@spec.find_component_spec("ListSection")`):
+/// titled inset group of rows (`children`) with optional `footer` text.
+pub fn[PProps, Msg, R] list_section(
+  h : @Ui.ViewCtx[PProps],
+  title~ : String = "",
+  footer~ : String = "",
+  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
+  testid~ : String = "",
+  class~ : String = "",
+  key? : String,
+  content_key? : @Ui.SlotKey[Msg],
+) -> @Ui.ViewNode[Msg, R] {
+  let bag = @spec.PropBag::of([("title", Str(title)), ("footer", Str(footer))])
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  push_slot(slots, "default", children, column=true)
+  @UiKitAuthoring.mount_bag_named_slots(
+    h,
+    "ListSection",
+    fallback_entry("ListSection"),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    slots,
+    key?,
+    content_key?,
+  )
+}

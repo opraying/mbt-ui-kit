@@ -57,6 +57,7 @@ fn[Msg, R] row_button_opt(
 
 ///|
 /// Fluent Mica-style window header strip.
+#deprecated("use @UiKitComponents.toolbar")
 pub fn[Msg, R] mica_header(
   title : String,
   actions~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
@@ -81,6 +82,7 @@ pub fn[Msg, R] mica_header(
 
 ///|
 /// Fluent command bar strip.
+#deprecated("use @UiKitComponents.toolbar")
 pub fn[Msg, R] command_bar(
   children~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
   key? : String,
@@ -100,6 +102,7 @@ pub fn[Msg, R] command_bar(
 
 ///|
 /// Fluent NavigationView sidebar item with left active indicator pill.
+#deprecated("use @UiKitComponents.list_row")
 pub fn[Msg, R] navigation_view_item(
   label : String,
   selected~ : Bool = false,
@@ -144,6 +147,7 @@ pub fn[Msg, R] navigation_view_item(
 
 ///|
 /// Fluent InfoBar status strip.
+#deprecated("use @UiKitComponents.callout")
 pub fn[Msg, R] info_bar(
   title : String,
   message : String,

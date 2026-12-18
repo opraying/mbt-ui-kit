@@ -1272,13 +1272,116 @@ pub fn nav_split_spec() -> ComponentSpec {
 }
 
 ///|
+/// Platform-neutral app/window bar: `leading` / `trailing` guest slots,
+/// optional centered `title` (or the default slot), `placement` top/bottom,
+/// and a desktop window-drag region (`drag`, default on for top bars).
+/// Replaces the self-drawn platform bars (macOS window toolbar / status bar,
+/// iOS safe-area header, Material top bar, Windows Mica header / command bar,
+/// Adwaita header bar, web nav / sticky footer bars).
+pub fn toolbar_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::Toolbar",
+    js_name: "Toolbar",
+    meta: ComponentMeta::new(role="toolbar"),
+    layer: Core,
+    slots: [
+      SlotSpec::new("toolbar-root", part_key="toolbar.bar", role="toolbar"),
+      SlotSpec::new("toolbar-leading", part_key="toolbar.leading"),
+      SlotSpec::new("toolbar-content", part_key="toolbar.content"),
+      SlotSpec::new("toolbar-title", part_key="toolbar.title"),
+      SlotSpec::new("toolbar-trailing", part_key="toolbar.trailing"),
+      SlotSpec::unstyled("leading"),
+      SlotSpec::unstyled("trailing"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("placement", ty=Text),
+      PropSpec::value("drag", ty=Bool),
+      PropSpec::slot("children"),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+/// Pressable list row: `title`, optional `subtitle`, trailing `detail` text
+/// and `chevron`, `selected` / `disabled` states, `compact` density, and
+/// `leading` / `trailing` guest slots. Replaces the platform rows (macOS
+/// source list item, iOS navigation row, Adwaita action row, WinUI
+/// navigation view item).
+pub fn list_row_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ListRow",
+    js_name: "ListRow",
+    meta: ComponentMeta::new(
+      role="button",
+      states=["selected", "disabled"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new("listrow-root", part_key="listrow.root", role="button"),
+      SlotSpec::new("listrow-text", part_key="listrow.text"),
+      SlotSpec::new("listrow-title", part_key="listrow.title"),
+      SlotSpec::new("listrow-subtitle", part_key="listrow.subtitle"),
+      SlotSpec::new("listrow-detail", part_key="listrow.detail"),
+      SlotSpec::new("listrow-chevron", part_key="listrow.chevron"),
+      SlotSpec::unstyled("leading"),
+      SlotSpec::unstyled("trailing"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("subtitle", ty=Text),
+      PropSpec::value("detail", ty=Text),
+      PropSpec::value("chevron", ty=Bool),
+      PropSpec::value("selected", ty=Bool),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("compact", ty=Bool),
+    ],
+    events: [EventSpec::new("press")],
+    actions: [ActionSpec::new("press")],
+  }
+}
+
+///|
+/// Titled group of rows on an inset surface, with optional `footer` text.
+/// Replaces iOS grouped section / action-sheet group and the Adwaita
+/// preferences group.
+pub fn list_section_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ListSection",
+    js_name: "ListSection",
+    meta: ComponentMeta::new(role="group"),
+    layer: Core,
+    slots: [
+      SlotSpec::new(
+        "listsection-root",
+        part_key="listsection.root",
+        role="group",
+      ),
+      SlotSpec::new("listsection-title", part_key="listsection.title"),
+      SlotSpec::new("listsection-body", part_key="listsection.body"),
+      SlotSpec::new("listsection-footer", part_key="listsection.footer"),
+    ],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("footer", ty=Text),
+      PropSpec::slot("children"),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
 /// Return all 4 Navigation container `ComponentSpec` definitions (`layer: Navigation`).
 pub fn nav_component_specs() -> Array[ComponentSpec] {
   [nav_stack_spec(), nav_screen_spec(), nav_tabs_spec(), nav_split_spec()]
 }
 
 ///|
-/// Return all 74 `ComponentSpec` definitions (61 Core + 4 Navigation + 9 Layer 3 Widgets).
+/// Return all 72 `ComponentSpec` definitions (Core + 4 Navigation + Layer 3 Widgets).
 pub fn all_component_specs() -> Array[ComponentSpec] {
   let specs : Array[ComponentSpec] = [
     button_spec(),
@@ -1342,6 +1445,9 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     command_palette_spec(),
     data_table_spec(),
     tree_view_spec(),
+    toolbar_spec(),
+    list_row_spec(),
+    list_section_spec(),
     nav_stack_spec(),
     nav_screen_spec(),
     nav_tabs_spec(),
