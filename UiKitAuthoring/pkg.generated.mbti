@@ -358,6 +358,7 @@ pub fn BagCtx::str(Self, String, default? : String) -> String
 pub fn BagCtx::str_array(Self, String) -> Array[String]
 pub fn BagCtx::sync(Self, String, @UiKitSpec.PropValue) -> Unit
 pub fn BagCtx::testid(Self) -> String?
+pub fn BagCtx::text_cell(Self, String, init? : String) -> @ref.Ref[String]
 pub fn BagCtx::text_opt(Self, String) -> String?
 
 pub(all) struct BagOutcome {

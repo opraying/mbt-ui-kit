@@ -11,9 +11,9 @@ test "core_component_specs serialize to structured JSON" {
 }
 
 ///|
-test "all_component_specs covers all 75 UiKitHost specs across Core, Navigation, and Widget layers" {
+test "all_component_specs covers all 77 UiKitHost specs across Core, Navigation, and Widget layers" {
   let all = @UiKitSpec.all_component_specs()
-  assert_eq(all.length(), 75)
+  assert_eq(all.length(), 77)
   assert_eq(@UiKitSpec.nav_component_specs().length(), 4)
   assert_eq(@UiKitSpec.widget_component_specs().length(), 4)
   assert_eq(@UiKitSpec.native_control_specs().length(), 16)
@@ -124,7 +124,7 @@ test "AgentRegistry unregister purges order; unregister_if only removes the exac
 }
 
 ///|
-test "B-P0-08 all 92 actions across 72 specs are canonical snake_case ActionSpecs" {
+test "B-P0-08 all 95 actions across 77 specs are canonical snake_case ActionSpecs" {
   let specs = @UiKitSpec.all_component_specs()
   let mut total_actions = 0
   for s in specs {
@@ -138,15 +138,15 @@ test "B-P0-08 all 92 actions across 72 specs are canonical snake_case ActionSpec
       total_actions += 1
     }
   }
-  assert_eq(total_actions, 92)
+  assert_eq(total_actions, 95)
   let canonical = @UiKitSpec.all_canonical_actions()
-  assert_eq(canonical.length(), 30)
+  assert_eq(canonical.length(), 33)
   let expected_canonical = [
     "open", "close", "toggle", "select", "set_value", "pop", "pop_to_root", "toggle_sidebar",
     "toggle_trailing", "press", "set_checked", "clear", "increment", "decrement",
     "dismiss", "toggle_visibility", "prev_month", "next_month", "select_day", "step_hour",
     "step_minute", "search", "confirm", "cancel", "submit_command", "next", "prev",
-    "open_menu", "expand", "collapse",
+    "open_menu", "expand", "collapse", "refresh", "add", "remove",
   ]
   for act in expected_canonical {
     assert_true(canonical.contains(act))
@@ -198,17 +198,18 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
   ])
   assert_eq(@UiKitSpec.nav_tabs_spec().json_wire_prop_keys(), ["items"])
   assert_eq(@UiKitSpec.tree_view_spec().json_wire_prop_keys(), ["rows"])
+  assert_eq(@UiKitSpec.token_input_spec().json_wire_prop_keys(), ["tokens"])
   let mut json_wire_count = 0
   for s in @UiKitSpec.all_component_specs() {
     json_wire_count += s.json_wire_prop_keys().length()
   }
-  assert_eq(json_wire_count, 18)
+  assert_eq(json_wire_count, 19)
 }
 
 ///|
-test "P4c spec count redefinition: 75 catalog components; Native* merged as System realizations" {
+test "P4c spec count redefinition: 77 catalog components; Native* merged as System realizations" {
   let catalog = @UiKitSpec.all_component_specs()
-  assert_eq(catalog.length(), 75)
+  assert_eq(catalog.length(), 77)
   // Styled ⊇ System: every native control realizes at least one catalog
   // component, and each such component lists it among its System controls.
   let realized : Array[String] = []

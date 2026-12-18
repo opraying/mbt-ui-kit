@@ -10,6 +10,7 @@ import {
   "opraying/ui-kit/UiKitAuthoring",
   "opraying/ui-kit/UiKitIcons",
   "opraying/ui-kit/UiKitWidgets",
+  "opraying/ui-core/UiPlatform",
   "moonbitlang/core/debug",
 }
 

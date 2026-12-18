@@ -119,6 +119,8 @@ pub fn[PProps, Msg, R] popover(@Ui.ViewCtx[PProps], open? : Bool, open_sig? : @R
 
 pub fn[PProps, Msg, R] progress(@Ui.ViewCtx[PProps], value? : Double, indeterminate? : Bool, label? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[PProps, Msg, R] pull_to_refresh(@Ui.ViewCtx[PProps], refreshing? : Bool, title? : String, indicator? : String, disabled? : Bool, on_refresh? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+
 pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, value_sig? : @Reactive.Signal[String], direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] rating(@Ui.ViewCtx[PProps], value? : Int32, max? : Int32, read_only? : Bool, disabled? : Bool, label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -158,6 +160,8 @@ pub fn[PProps, Msg, R] time_field(@Ui.ViewCtx[PProps], @Reactive.Signal[@UiKitBe
 pub fn[PProps, Msg, R] toast(@Ui.ViewCtx[PProps], title? : String, body? : String, open? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] toggle_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], items? : Array[@UiKitBehaviors.ToggleItem], active? : String, selected_ids? : Array[String], selected_sig? : @Reactive.Signal[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[PProps, Msg, R] token_input(@Ui.ViewCtx[PProps], tokens? : Array[String], value? : String, placeholder? : String, disabled? : Bool, on_add? : (String) -> Unit, on_remove? : (String) -> Unit, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tone_part_key(@UiKitBehaviors.Tone) -> String
 

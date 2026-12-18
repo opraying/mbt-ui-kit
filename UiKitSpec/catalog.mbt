@@ -1468,6 +1468,80 @@ pub fn page_indicator_spec() -> ComponentSpec {
 }
 
 ///|
+/// Pull-to-refresh scroll container (UIRefreshControl, SwipeRefreshLayout).
+/// Hosts with a native refresh control (`ui:refresh_control`) show their
+/// indicator; others (web, by default) get an inline status row. The
+/// `refresh` action covers desktop / keyboard / agents with no pull gesture.
+pub fn pull_to_refresh_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::PullToRefresh",
+    js_name: "PullToRefresh",
+    meta: ComponentMeta::new(role="region", states=["busy", "disabled"]),
+    layer: Core,
+    slots: [
+      SlotSpec::new("ptr-root", part_key="ptr.root", role="region"),
+      SlotSpec::new("ptr-status", part_key="ptr.status", role="status"),
+      SlotSpec::new("ptr-content", part_key="ptr.content"),
+    ],
+    props: [
+      PropSpec::value("refreshing", ty=Bool),
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("indicator", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::slot("children"),
+    ],
+    events: [EventSpec::new("refresh")],
+    actions: [ActionSpec::new("refresh")],
+  }
+}
+
+///|
+/// Token field (NSTokenField, Material input chips): `tokens` as chips plus
+/// a draft text field. Enter or a comma commits the draft, × (or Backspace
+/// on an empty draft) removes a token; duplicates are ignored.
+pub fn token_input_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::TokenInput",
+    js_name: "TokenInput",
+    meta: ComponentMeta::new(
+      role="group",
+      states=["focus", "disabled"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new("tokeninput-root", part_key="tokeninput.root", role="group"),
+      SlotSpec::new("tokeninput-token", part_key="tokeninput.token"),
+      SlotSpec::new(
+        "tokeninput-remove",
+        part_key="tokeninput.remove",
+        role="button",
+      ),
+      SlotSpec::new(
+        "tokeninput-field",
+        part_key="tokeninput.field",
+        role="textbox",
+      ),
+    ],
+    props: [
+      PropSpec::value("tokens", ty=Structured("string[]")),
+      PropSpec::value("value", ty=Text),
+      PropSpec::value("placeholder", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+    ],
+    events: [
+      EventSpec::new("add", payload=Text),
+      EventSpec::new("remove", payload=Text),
+      EventSpec::new("input", payload=Text),
+    ],
+    actions: [
+      ActionSpec::new("add", arg=Text, ret=Text),
+      ActionSpec::new("remove", arg=Text, ret=Text),
+    ],
+  }
+}
+
+///|
 /// Return all 4 Navigation container `ComponentSpec` definitions (`layer: Navigation`).
 pub fn nav_component_specs() -> Array[ComponentSpec] {
   [nav_stack_spec(), nav_screen_spec(), nav_tabs_spec(), nav_split_spec()]
@@ -1544,6 +1618,8 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     meter_spec(),
     rating_spec(),
     page_indicator_spec(),
+    pull_to_refresh_spec(),
+    token_input_spec(),
     nav_stack_spec(),
     nav_screen_spec(),
     nav_tabs_spec(),

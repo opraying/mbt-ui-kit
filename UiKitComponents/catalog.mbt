@@ -1331,6 +1331,8 @@ pub fn catalog_bag_defs() -> Array[
     bag("Meter", render_meter),
     bag("Rating", render_rating),
     bag("PageIndicator", render_page_indicator),
+    bag("PullToRefresh", render_pull_to_refresh),
+    bag("TokenInput", render_token_input),
     bag("Accordion", render_accordion),
     bag("Sheet", render_sheet),
     bag("Menu", render_menu),

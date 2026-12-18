@@ -87,6 +87,7 @@ pub struct BagCtx {
 priv struct BagCells {
   nums : Map[String, Ref[Double]]
   flags : Map[String, Ref[Bool]]
+  texts : Map[String, Ref[String]]
   rev : @Reactive.Signal[Int32]
 }
 
@@ -127,6 +128,23 @@ pub fn BagCtx::flag_cell(
     None => {
       let r = Ref(init)
       self.cells.flags[key] = r
+      r
+    }
+  }
+}
+
+///|
+/// A per-instance string cell named `key` (see `num_cell`).
+pub fn BagCtx::text_cell(
+  self : BagCtx,
+  key : String,
+  init~ : String = "",
+) -> Ref[String] {
+  match self.cells.texts.get(key) {
+    Some(r) => r
+    None => {
+      let r = Ref(init)
+      self.cells.texts[key] = r
       r
     }
   }
@@ -385,6 +403,7 @@ fn bag_setup(
     let cells : BagCells = {
       nums: Map([]),
       flags: Map([]),
+      texts: Map([]),
       rev: @Reactive.Graph::default_graph().signal(0),
     }
     fn(_h, env2, _p) {
@@ -901,6 +920,34 @@ pub fn bag_command(
         }
         done(arg)
       }
+    "refresh" if tag == "PullToRefresh" => {
+      if !bag.bool("disabled") && !bag.bool("refreshing") {
+        patch.push(("refreshing", Bool(true)))
+        events.push(("refresh", []))
+      }
+      done("")
+    }
+    "add" | "remove" as op if tag == "TokenInput" => {
+      let t = arg.trim().to_owned()
+      guard t != "" else {
+        return Err(BadCommandArgs("\{op} expects a non-empty token"))
+      }
+      if bag.bool("disabled") {
+        return Err(CommandDenied("TokenInput is disabled"))
+      }
+      let cur = bag_str_array(bag, "tokens")
+      let has = cur.contains(t)
+      if op == "add" && !has {
+        cur.push(t)
+        patch.push(("tokens", encode_str_array(cur)))
+        events.push(("add", [Str(t)]))
+      } else if op == "remove" && has {
+        let next = cur.filter(fn(x) { x != t })
+        patch.push(("tokens", encode_str_array(next)))
+        events.push(("remove", [Str(t)]))
+      }
+      done(t)
+    }
     _ =>
       Err(
         UnsupportedCommand("unsupported component command \{action} on \{tag}"),

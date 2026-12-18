@@ -155,6 +155,8 @@ pub fn popover_spec() -> ComponentSpec
 
 pub fn progress_spec() -> ComponentSpec
 
+pub fn pull_to_refresh_spec() -> ComponentSpec
+
 pub fn radio_group_spec() -> ComponentSpec
 
 pub fn rating_spec() -> ComponentSpec
@@ -206,6 +208,8 @@ pub fn to_snake_case(String) -> String
 pub fn toast_spec() -> ComponentSpec
 
 pub fn toggle_group_spec() -> ComponentSpec
+
+pub fn token_input_spec() -> ComponentSpec
 
 pub fn toolbar_spec() -> ComponentSpec
 
