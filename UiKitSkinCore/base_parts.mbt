@@ -395,7 +395,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["tokeninput.remove.label"] = "text-xs text-muted-foreground"
   parts["tokeninput.field"] = "flex-1 min-w-[80px] h-6 px-1 bg-transparent border-0 text-sm text-foreground"
   parts["listrow.root"] = "w-full min-h-[40px] px-3 py-2 flex-row items-center gap-3 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
-  parts["listrow.root.compact"] = "w-full h-(--control-h-sm) px-2.5 flex-row items-center gap-2 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
+  parts["listrow.root.compact"] = "w-full min-h-(--control-h-sm) px-2.5 py-1 flex-row items-center gap-2 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
   parts["listrow.text"] = "flex-1 min-w-0 flex-col gap-0.5"
   parts["listrow.title"] = "text-sm text-foreground truncate"
   parts["listrow.subtitle"] = "text-xs text-muted-foreground truncate"
