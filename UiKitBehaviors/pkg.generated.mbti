@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "opraying/colors/Colors",
+  "opraying/fabric/Fabric",
 }
 
 // Values
@@ -52,6 +53,8 @@ pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
 
 pub fn claims_nav_edge_swipe(Double, Double, Double, edge_width? : Double, slop? : Double) -> Bool
 
+pub fn clamp_number(Double, min? : Double?, max? : Double?) -> Double
+
 pub fn clamp_split_px(Double, Double, Double, Double, divider_px? : Double) -> Double
 
 pub fn collapse_threshold_px(Double, threshold? : Double?) -> Double
@@ -91,6 +94,8 @@ pub fn[T] filter_keep_ancestors(Array[TreeItem[T]], (TreeItem[T]) -> Bool) -> Ma
 pub fn filter_object_rows(Array[ObjectRow], String) -> Array[ObjectRow]
 
 pub fn format_chord(Array[(ShortcutMods, String)], apple? : Bool) -> String
+
+pub fn format_number_text(Double) -> String
 
 pub fn format_shortcut(ShortcutMods, String, apple? : Bool) -> String
 
@@ -156,9 +161,13 @@ pub fn pagination_items(Int32, Int32, Int32) -> Array[PaginationItem]
 
 pub fn pagination_places(Int32) -> Int32
 
+pub fn pagination_tokens(Int32, Int32, visible_pages? : Int32) -> Array[PaginationToken]
+
 pub fn parse_ansi_terminal_line(String, default_tone? : TerminalTone) -> TerminalLine
 
 pub fn parse_number(String) -> Double?
+
+pub fn parse_number_text(String) -> Double?
 
 pub fn place_overlay(anchor~ : OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : OverlaySide, align? : OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> OverlayPlacement
 
@@ -167,6 +176,8 @@ pub fn platform_mods(ShortcutMods, apple? : Bool) -> ShortcutMods
 pub fn preview_value(ObjectValue, budget? : Int32) -> String
 
 pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
+
+pub fn[T] reorder_array(Array[T], Int32, Int32) -> Array[T]
 
 pub fn resizable_drag(Array[Double], Double, Double, Double) -> Array[Double]
 
@@ -795,6 +806,46 @@ pub(all) enum KeyWhen {
   NotEditing
 }
 
+pub(all) struct LazyGridConfig {
+  columns : Int32
+  min_cell_width : Double
+  col_spacing : Double
+  row_spacing : Double
+  cell_height : Double
+  overscan : Double
+  padding_start : Double
+  padding_end : Double
+}
+pub fn LazyGridConfig::new(columns? : Int32, min_cell_width? : Double, col_spacing? : Double, row_spacing? : Double, cell_height? : Double, overscan? : Double, padding_start? : Double, padding_end? : Double) -> Self
+pub fn LazyGridConfig::to_grid_geometry(Self, Double) -> @Fabric.GridGeometry
+
+pub struct LazyGridState {
+  config : LazyGridConfig
+  vlist : @Fabric.VirtualListState
+  mut container_width : Double
+}
+pub fn LazyGridState::content_height(Self) -> Double
+pub fn LazyGridState::effective_columns(Self) -> Int32
+pub fn LazyGridState::grid_row_start(Self, Int32) -> Int32
+pub fn LazyGridState::hit_index_at(Self, Double, Double) -> Int32?
+pub fn LazyGridState::item_offset(Self, Int32) -> Double
+pub fn LazyGridState::item_rect(Self, Int32) -> @Fabric.Rect
+pub fn LazyGridState::new(list_id? : Int32, count? : Int32, config? : LazyGridConfig, container_width? : Double) -> Self
+pub fn LazyGridState::set_container_width(Self, Double) -> Int32
+pub fn LazyGridState::set_count(Self, Int32) -> Unit
+pub fn LazyGridState::visible_window(Self, Double, Double) -> LazyGridWindow?
+
+pub(all) struct LazyGridWindow {
+  first : Int32
+  last : Int32
+  columns : Int32
+  cell_width : Double
+  content_height : Double
+  top_spacer : Double
+  bottom_spacer : Double
+  row_count : Int32
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum LinkKind {
   Inline
@@ -1090,6 +1141,20 @@ pub fn OverlayStack::new() -> Self
 pub fn OverlayStack::push(Self, OverlayEntry) -> Self
 pub fn OverlayStack::top(Self) -> OverlayEntry?
 
+pub struct OverlayStackController {
+  // private fields
+}
+pub fn OverlayStackController::depth(Self) -> Int32
+pub fn OverlayStackController::handle_escape(Self) -> Bool
+pub fn OverlayStackController::is_outside_press_armed(Self) -> Bool
+pub fn OverlayStackController::is_top(Self, String) -> Bool
+pub fn OverlayStackController::new() -> Self
+pub fn OverlayStackController::on_pointer_down_outside(Self, Bool, window_x? : Double, window_y? : Double, ctrl_click? : Bool) -> Unit
+pub fn OverlayStackController::on_pointer_up_outside(Self, Bool, window_x? : Double, window_y? : Double) -> Bool
+pub fn OverlayStackController::push(Self, String, close_on_escape? : Bool, on_close? : () -> Unit) -> Unit
+pub fn OverlayStackController::remove(Self, String) -> Unit
+pub fn OverlayStackController::top_id(Self) -> String?
+
 #derive(Eq, @debug.Debug)
 pub(all) enum PaginationItem {
   Page(Int32)
@@ -1112,6 +1177,12 @@ pub fn PaginationModel::set_page(Self, Int32) -> Int32?
 pub fn PaginationModel::set_total(Self, Int32) -> Unit
 
 #derive(Eq, @debug.Debug)
+pub(all) enum PaginationToken {
+  Page(Int32)
+  Ellipsis
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum PresencePhase {
   Closed
   Starting
@@ -1131,6 +1202,54 @@ pub fn PresenceState::on_enter_frame(Self) -> PresencePhase
 pub fn PresenceState::on_exit_complete(Self) -> PresencePhase
 pub fn PresenceState::phase(Self) -> PresencePhase
 pub fn PresenceState::sync(Self, open~ : Bool, reduce_motion? : Bool, has_exit_transition? : Bool) -> PresencePhase
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReorderCommit {
+  from_index : Int32
+  to_index : Int32
+}
+
+pub struct ReorderController {
+  mut item_count : Int32
+  item_extent : Double
+  spacing : Double
+  drag_threshold : Double
+  edge_scroll_zone : Double
+  max_edge_scroll_speed : Double
+  mut disabled_indices : Array[Int32]
+  mut bounds_lo : Int32
+  mut bounds_hi : Int32
+  mut phase : ReorderPhase
+  mut start_x : Double
+  mut start_y : Double
+  mut display_order : Array[Int32]
+  mut edge_scroll_velocity : Double
+}
+pub fn ReorderController::begin_drag(Self, Int32, start_x? : Double, start_y? : Double) -> Bool
+pub fn ReorderController::cancel(Self) -> Bool
+pub fn ReorderController::commit(Self) -> ReorderCommit?
+pub fn ReorderController::display_order(Self) -> Array[Int32]
+pub fn ReorderController::drag_offset(Self) -> (Double, Double)
+pub fn ReorderController::drag_threshold(Self) -> Double
+pub fn ReorderController::dragged_current(Self) -> Int32?
+pub fn ReorderController::dragged_from(Self) -> Int32?
+pub fn ReorderController::edge_scroll_velocity(Self) -> Double
+pub fn ReorderController::is_dragging(Self) -> Bool
+pub fn ReorderController::legal_bounds(Self) -> (Int32, Int32)
+pub fn ReorderController::move_by_step(Self, Int32) -> Bool
+pub fn ReorderController::new(item_count? : Int32, item_extent? : Double, spacing? : Double, drag_threshold? : Double, edge_scroll_zone? : Double, max_edge_scroll_speed? : Double, disabled_indices? : Array[Int32]) -> Self
+pub fn ReorderController::phase(Self) -> ReorderPhase
+pub fn ReorderController::set_disabled_indices(Self, Array[Int32]) -> Unit
+pub fn ReorderController::set_item_count(Self, Int32) -> Unit
+pub fn ReorderController::update_drag(Self, Double, Double, viewport_y? : Double, viewport_h? : Double) -> Bool
+pub fn ReorderController::visual_offset_for(Self, Int32) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ReorderPhase {
+  Idle
+  Armed(index~ : Int32, start_x~ : Double, start_y~ : Double)
+  Dragging(from_index~ : Int32, current_index~ : Int32, dx~ : Double, dy~ : Double)
+}
 
 pub struct ResizableModel {
   mut sizes : String

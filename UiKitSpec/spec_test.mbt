@@ -11,11 +11,11 @@ test "core_component_specs serialize to structured JSON" {
 }
 
 ///|
-test "all_component_specs covers all 77 UiKitHost specs across Core, Navigation, and Widget layers" {
+test "all_component_specs covers all 76 UiKitHost specs across Core, Navigation, and Widget layers" {
   let all = @UiKitSpec.all_component_specs()
-  assert_eq(all.length(), 77)
+  assert_eq(all.length(), 76)
   assert_eq(@UiKitSpec.nav_component_specs().length(), 4)
-  assert_eq(@UiKitSpec.widget_component_specs().length(), 4)
+  assert_eq(@UiKitSpec.widget_component_specs().length(), 1)
   assert_eq(@UiKitSpec.native_control_specs().length(), 16)
   assert_eq(@UiKitSpec.button_spec().layer, @UiKitSpec.ComponentLayer::Core)
   assert_eq(
@@ -26,7 +26,7 @@ test "all_component_specs covers all 77 UiKitHost specs across Core, Navigation,
   let expected = [
     "Breadcrumb", "Pagination", "EmptyState", "Combobox", "CommandPalette", "DataTable",
     "TreeView", "Field", "TextArea", "NavStack", "NavScreen", "NavTabs", "NavSplit",
-    "Icon", "MetricCard", "BarChart", "StackedBar",
+    "Icon", "LazyGrid", "ReorderableList",
   ]
   for name in expected {
     let spec = @UiKitSpec.find_component_spec(name).unwrap()
@@ -203,13 +203,13 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
   for s in @UiKitSpec.all_component_specs() {
     json_wire_count += s.json_wire_prop_keys().length()
   }
-  assert_eq(json_wire_count, 19)
+  assert_eq(json_wire_count, 20)
 }
 
 ///|
-test "P4c spec count redefinition: 77 catalog components; Native* merged as System realizations" {
+test "P4c spec count redefinition: 76 catalog components; Native* merged as System realizations" {
   let catalog = @UiKitSpec.all_component_specs()
-  assert_eq(catalog.length(), 77)
+  assert_eq(catalog.length(), 76)
   // Styled ⊇ System: every native control realizes at least one catalog
   // component, and each such component lists it among its System controls.
   let realized : Array[String] = []

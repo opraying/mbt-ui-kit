@@ -1,13 +1,5 @@
 ///|
-/// True-layer drag reorder controller (`ReorderController`) and interactive
-/// `reorderable_list` component (`holt/components`):
-/// Zero-screenshot drag reorder via real node offset / placeholder swap,
-/// supporting drag threshold, section/disabled boundary clamping, live cross-item
-/// swap, edge auto-scroll velocity, cancel/revert, and release commit callback.
-///
-/// P6 exception: `reorderable_list[T, Msg, R]` is generic over item type `T`,
-/// so it remains a direct `@Ui.ViewNode` helper in `UiKitReactive` rather than
-/// a monomorphic registry entry in `UiKitAuthoring`.
+/// Pure MoonBit state machine for zero-screenshot true-layer drag reorder.
 
 ///|
 /// Current lifecycle phase of a `ReorderController`.
@@ -194,6 +186,12 @@ pub fn ReorderController::legal_bounds(
 }
 
 ///|
+/// Return the configured drag threshold in logical pixels.
+pub fn ReorderController::drag_threshold(self : ReorderController) -> Double {
+  self.drag_threshold
+}
+
+///|
 /// Return the current edge auto-scroll velocity in px/s (`< 0` scroll up, `> 0` scroll down).
 pub fn ReorderController::edge_scroll_velocity(
   self : ReorderController,
@@ -228,10 +226,7 @@ fn ReorderController::rebuild_display_order(
 }
 
 ///|
-/// Compute the real-layer vertical translation offset (`dy`) for `original_index`:
-/// - Dragged item receives raw `dy` (true-layer follow without screenshot).
-/// - Sibling items between `from_index` and `current_index` shift by `±(item_extent + spacing)`.
-/// - All other items return `0.0`.
+/// Compute the real-layer vertical translation offset (`dy`) for `original_index`.
 pub fn ReorderController::visual_offset_for(
   self : ReorderController,
   original_index : Int32,
@@ -259,7 +254,6 @@ pub fn ReorderController::visual_offset_for(
 
 ///|
 /// Begin a drag reorder gesture on `index` at pointer `(start_x, start_y)`.
-/// Returns `false` if `index` is out of bounds or listed in `disabled_indices`.
 pub fn ReorderController::begin_drag(
   self : ReorderController,
   index : Int32,
@@ -297,7 +291,6 @@ pub fn ReorderController::begin_drag(
 
 ///|
 /// Update pointer position `(x, y)` during an armed or active drag.
-/// Returns `true` when the live placeholder slot `current_index` changes (cross-item swap).
 pub fn ReorderController::update_drag(
   self : ReorderController,
   x : Double,
@@ -334,7 +327,6 @@ pub fn ReorderController::update_drag(
         raw_target
       }
       self.phase = Dragging(from_index~, current_index=clamped, dx~, dy~)
-      // Linear edge auto-scroll when pointer approaches top/bottom of viewport.
       if viewport_h > 0.0 && self.edge_scroll_zone > 0.0 {
         let rel_y = y - viewport_y
         if rel_y < self.edge_scroll_zone {
@@ -364,8 +356,7 @@ pub fn ReorderController::update_drag(
 }
 
 ///|
-/// Shift the active drag target by `delta` slots (e.g. `-1` or `+1`) within legal bounds.
-/// Returns `true` if `current_index` moved.
+/// Shift the active drag target by `delta` slots within legal bounds.
 pub fn ReorderController::move_by_step(
   self : ReorderController,
   delta : Int32,
@@ -391,7 +382,6 @@ pub fn ReorderController::move_by_step(
 
 ///|
 /// Cancel the active drag gesture and revert `display_order` back to identity.
-/// Returns `true` if a drag or armed gesture was cancelled.
 pub fn ReorderController::cancel(self : ReorderController) -> Bool {
   match self.phase {
     Idle => false
@@ -405,9 +395,7 @@ pub fn ReorderController::cancel(self : ReorderController) -> Bool {
 }
 
 ///|
-/// Finish the active drag gesture on release:
-/// returns `Some({ from_index, to_index })` when the item moved to a new slot,
-/// or `None` if released on its original slot (or idle).
+/// Finish the active drag gesture on release.
 pub fn ReorderController::commit(self : ReorderController) -> ReorderCommit? {
   let result = match self.phase {
     Dragging(from_index~, current_index~, ..) =>
@@ -443,148 +431,4 @@ pub fn[T] reorder_array(
   let moved = out.remove(from_index)
   out.insert(to_index, moved)
   out
-}
-
-///|
-/// Interactive true-layer drag-reorderable list component (`holt/ui/components`).
-/// Uses real node `translate_y` + z-index classes (zero screenshots)
-/// and provides both drag-handle pointer reorder and accessible Up/Down step controls.
-pub fn[T, Msg, R] reorderable_list(
-  items : () -> Array[T],
-  render~ : (T, Int32, Bool) -> @Ui.ViewNode[Msg, R],
-  on_reorder~ : (Int32, Int32) -> Unit,
-  controller~ : ReorderController? = None,
-  item_height~ : Double = 44.0,
-  spacing~ : Double = 6.0,
-  disabled_indices~ : Array[Int32] = [],
-  class~ : String = "",
-  id~ : String = "kit-reorder",
-) -> @Ui.ViewNode[Msg, R] {
-  let ctrl = match controller {
-    Some(c) => c
-    None =>
-      ReorderController::new(
-        item_extent=item_height,
-        spacing~,
-        disabled_indices~,
-      )
-  }
-  reactive_scoped(key="reorder:" + id, fn() {
-    let rev = owned_signal(0)
-    let root_cls = if class == "" {
-      "w-full gap-1.5"
-    } else {
-      "w-full \{class}"
-    }
-    reactive_dyn(key="reorder-" + id, fn() {
-      let _ = rev.get()
-      let data = items()
-      ctrl.set_item_count(data.length())
-      ctrl.set_disabled_indices(disabled_indices)
-      let rows : Array[@Ui.ViewNode[Msg, R]] = []
-      for i in 0..<data.length() {
-        let idx = i
-        let is_disabled = disabled_indices.contains(idx)
-        let is_dragged = ctrl.dragged_from() == Some(idx)
-        let offset_y = ctrl.visual_offset_for(idx)
-        let can_up = !is_disabled &&
-          idx > 0 &&
-          !disabled_indices.contains(idx - 1)
-        let can_down = !is_disabled &&
-          idx + 1 < data.length() &&
-          !disabled_indices.contains(idx + 1)
-        let handle = comp_pressable(
-          id="\{id}-handle-\{idx}",
-          class=if is_disabled {
-            "shrink-0 px-2 py-1 rounded-[4px] bg-elevated text-muted-foreground"
-          } else if is_dragged {
-            "shrink-0 px-2 py-1 rounded-[4px] bg-primary text-primary-foreground"
-          } else {
-            "shrink-0 px-2 py-1 rounded-[4px] bg-elevated hover:bg-hover text-muted-foreground"
-          },
-          disabled=is_disabled,
-          on_click=Some(fn() {
-            if ctrl.dragged_from() == Some(idx) {
-              match ctrl.commit() {
-                Some(c) => on_reorder(c.from_index, c.to_index)
-                None => ()
-              }
-            } else {
-              ignore(ctrl.cancel())
-              ignore(ctrl.begin_drag(idx, start_x=0.0, start_y=0.0))
-              ignore(ctrl.update_drag(0.0, ctrl.drag_threshold + 1.0))
-            }
-            ignore(rev.set(rev.peek() + 1))
-          }),
-          children=[
-            comp_text(
-              if is_disabled {
-                "PIN"
-              } else if is_dragged {
-                "DROP"
-              } else {
-                "::"
-              },
-              class="text-[12px] font-mono font-semibold",
-            ),
-          ],
-        )
-        let move_up_btn = comp_pressable(
-          id="\{id}-up-\{idx}",
-          class=if can_up {
-            "px-2 py-1 rounded-[4px] border border-border bg-card hover:bg-hover"
-          } else {
-            "px-2 py-1 rounded-[4px] border border-border bg-elevated opacity-50"
-          },
-          disabled=!can_up,
-          on_click=Some(fn() {
-            ignore(ctrl.cancel())
-            on_reorder(idx, idx - 1)
-            ignore(rev.set(rev.peek() + 1))
-          }),
-          children=[comp_text("↑", class="text-[12px] text-foreground")],
-        )
-        let move_down_btn = comp_pressable(
-          id="\{id}-down-\{idx}",
-          class=if can_down {
-            "px-2 py-1 rounded-[4px] border border-border bg-card hover:bg-hover"
-          } else {
-            "px-2 py-1 rounded-[4px] border border-border bg-elevated opacity-50"
-          },
-          disabled=!can_down,
-          on_click=Some(fn() {
-            ignore(ctrl.cancel())
-            on_reorder(idx, idx + 1)
-            ignore(rev.set(rev.peek() + 1))
-          }),
-          children=[comp_text("↓", class="text-[12px] text-foreground")],
-        )
-        let row_cls = if is_dragged {
-          "w-full flex-row items-center justify-between gap-2 px-3 rounded-[8px] border border-primary bg-elevated shadow-md z-50"
-        } else {
-          "w-full flex-row items-center justify-between gap-2 px-3 rounded-[8px] border border-border bg-card"
-        }
-        let row_node = comp_with_identity(
-            @Ui.ViewBuilder::make("ui:hstack"),
-            "\{id}-item-\{idx}",
-            None,
-            Some("\{idx}"),
-          )
-          .prop_str("class", row_cls)
-          .prop_num("height", item_height)
-          .prop_num("translate_y", offset_y)
-          .children([
-            comp_row(
-              class="flex-1 items-center gap-2 min-w-0 overflow-hidden",
-              children=[handle, render(data[idx], idx, is_dragged)],
-            ),
-            comp_row(class="shrink-0 items-center gap-1", children=[
-              move_up_btn, move_down_btn,
-            ]),
-          ])
-        rows.push(row_node)
-      }
-      comp_col(id~, class=root_cls, children=rows)
-    })
-  })
 }

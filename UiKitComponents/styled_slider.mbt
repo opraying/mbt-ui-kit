@@ -16,7 +16,7 @@
 
 ///|
 /// Per-instance measured geometry and drag state of a `styled_slider`.
-pub(all) struct SliderGeometry {
+priv struct SliderGeometry {
   track_w : Ref[Double]
   thumb_w : Ref[Double]
   dragging : Ref[Bool]
@@ -24,13 +24,13 @@ pub(all) struct SliderGeometry {
 
 ///|
 /// Fresh, unmeasured geometry.
-pub fn SliderGeometry::new() -> SliderGeometry {
+fn SliderGeometry::new() -> SliderGeometry {
   { track_w: Ref(0.0), thumb_w: Ref(0.0), dragging: Ref(false), }
 }
 
 ///|
 /// Geometry over caller-owned cells (e.g. per-instance bag cells).
-pub fn SliderGeometry::of_cells(
+fn SliderGeometry::of_cells(
   track_w~ : Ref[Double],
   thumb_w~ : Ref[Double],
   dragging~ : Ref[Bool],
@@ -41,11 +41,11 @@ pub fn SliderGeometry::of_cells(
 ///|
 /// Fraction `[0, 1]` under local pointer `x` (unmeasured width falls back to
 /// `SLIDER_FALLBACK_LENGTH`).
-pub fn SliderGeometry::fraction_at(self : SliderGeometry, x : Double) -> Double {
+fn SliderGeometry::fraction_at(self : SliderGeometry, x : Double) -> Double {
   let w = if self.track_w.val > 0.0 {
     self.track_w.val
   } else {
-    @UiKitBehaviors.SLIDER_FALLBACK_LENGTH
+    @behaviors.SLIDER_FALLBACK_LENGTH
   }
   let t = self.thumb_w.val.max(0.0).min(w)
   let usable = w - t
@@ -97,7 +97,7 @@ fn parse_layout_w(raw : String) -> Double? {
 /// `on_change` / `on_change_msg` fire with the snapped next value on press,
 /// drag, arrow/Page/Home/End keys and a direct set-value (`change`); nothing
 /// fires when `disabled`.
-pub fn[Msg, R] styled_slider(
+fn[Msg, R] styled_slider(
   value : () -> Double,
   geometry~ : SliderGeometry = SliderGeometry::new(),
   min~ : Double = 0.0,
@@ -118,7 +118,7 @@ pub fn[Msg, R] styled_slider(
 ) -> @Ui.ViewNode[Msg, R] {
   let ratio = fn() { slider_ratio(value(), min, max) }
   let model_of = fn() {
-    @UiKitBehaviors.SliderModel::new(
+    @behaviors.SliderModel::new(
       value=Single(value()),
       min~,
       max~,
@@ -126,7 +126,7 @@ pub fn[Msg, R] styled_slider(
       disabled~,
     )
   }
-  let deliver = fn(next : @UiKitBehaviors.SliderValue?) -> Msg? {
+  let deliver = fn(next : @behaviors.SliderValue?) -> Msg? {
     match next {
       Some(v) => {
         let n = v.end()

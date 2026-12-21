@@ -1059,7 +1059,11 @@ pub fn stat_card_spec() -> ComponentSpec {
   {
     name: "ui-kit::StatCard",
     js_name: "StatCard",
-    meta: ComponentMeta::new(role="region", states=[], focusable=false),
+    meta: ComponentMeta::new(
+      role="region",
+      states=["selected"],
+      focusable=false,
+    ),
     layer: Core,
     slots: [
       SlotSpec::new("statcard-root", part_key="statcard.root", role="region"),
@@ -1069,10 +1073,14 @@ pub fn stat_card_spec() -> ComponentSpec {
     props: [
       PropSpec::value("title", ty=Text),
       PropSpec::value("value", ty=Text),
+      PropSpec::value("detail", ty=Text),
+      PropSpec::value("tone", ty=Text),
+      PropSpec::value("selected", ty=Bool),
       PropSpec::value("accent", ty=Int),
+      PropSpec::slot("children"),
     ],
-    events: [],
-    actions: [],
+    events: [EventSpec::new("press")],
+    actions: [ActionSpec::new("press")],
   }
 }
 
@@ -1679,11 +1687,49 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     nav_screen_spec(),
     nav_tabs_spec(),
     nav_split_spec(),
+    lazy_grid_spec(),
+    reorderable_list_spec(),
   ]
   for w in widget_component_specs() {
     specs.push(w)
   }
   specs
+}
+
+///|
+pub fn lazy_grid_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::LazyGrid",
+    js_name: "LazyGrid",
+    meta: ComponentMeta::new(role="grid", states=[], focusable=false),
+    layer: Core,
+    slots: [],
+    props: [
+      PropSpec::value("items", ty=Structured("Array<unknown>")),
+      PropSpec::value("scroll_offset", ty=Float),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn reorderable_list_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ReorderableList",
+    js_name: "ReorderableList",
+    meta: ComponentMeta::new(role="list", states=[], focusable=false),
+    layer: Core,
+    slots: [],
+    props: [
+      PropSpec::value("items", ty=Structured("Array<unknown>")),
+      PropSpec::value("item_height", ty=Float),
+      PropSpec::value("spacing", ty=Float),
+      PropSpec::value("disabled_indices", ty=Structured("number[]")),
+    ],
+    events: [EventSpec::new("reorder")],
+    actions: [],
+  }
 }
 
 ///|

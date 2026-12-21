@@ -11,7 +11,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${DIR}"
 
 # Kernel packages (§7). Add SkinCore / Components here when they land.
-KERNEL=(UiKitSpec UiKitBehaviors UiKitReactive UiKitAuthoring UiKitCodegen UiKitSkinCore UiKitSkinBuiltin UiKitSkinTesting UiKitComponents)
+KERNEL=(UiKitSpec UiKitBehaviors UiKitAuthoring UiKitCodegen UiKitSkinCore UiKitSkinBuiltin UiKitSkinTesting UiKitComponents)
 
 # Modules a kernel package may never import (host SDKs and FFI bindings).
 FORBIDDEN_MODULES='opraying/(ui-host|ui-core|ui-native|ui-hermes|objc2|win32|linux|jni|js|webgpu|webaudio|hermes|caps|caps-native|caps-hermes)/'

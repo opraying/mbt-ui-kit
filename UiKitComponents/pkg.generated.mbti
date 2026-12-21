@@ -82,6 +82,8 @@ pub fn[Msg, R] kbd(text? : String, testid? : String, class? : String, key? : Str
 
 pub fn[Msg, R] key_value_table(rows? : Array[(String, String)], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : @UiKitBehaviors.LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Reactive.Signal[Double]?, state? : @UiKitBehaviors.LazyGridState?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] link_view(String, href? : String, kind? : String, disabled? : Bool, current? : Bool, on_press? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] list_row(String, subtitle? : String, detail? : String, chevron? : Bool, selected? : Bool, disabled? : Bool, compact? : Bool, leading? : Array[@Ui.ViewNode[Msg, R]], trailing? : Array[@Ui.ViewNode[Msg, R]], on_press? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -124,6 +126,10 @@ pub fn[Msg, R] radio_group(items? : Array[@UiKitSpec.Item], value? : @Ui.Bind[St
 
 pub fn[Msg, R] rating(value? : @Ui.Bind[Int32], initial? : Int32, max? : Int32, read_only? : Bool, disabled? : Bool, label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[T] reorder_array(Array[T], Int32, Int32) -> Array[T]
+
+pub fn[T, Msg, R] reorderable_list(() -> Array[T], render~ : (T, Int32, Bool) -> @Ui.ViewNode[Msg, R], on_reorder~ : (Int32, Int32) -> Unit, controller? : @UiKitBehaviors.ReorderController?, item_height? : Double, spacing? : Double, disabled_indices? : Array[Int32], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] secure_field(@Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Ui.Bind[Bool], initial_revealed? : Bool, on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected~ : @Reactive.Signal[String], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -142,7 +148,7 @@ pub fn[Msg, R] slider(value? : @Ui.Bind[Double], initial? : Double, min? : Doubl
 
 pub fn[Msg, R] spinner(label? : String, size? : Int32, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] stat_card(String, String, accent? : UInt32, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] stat_card(String, String, detail? : String, tone? : String, selected? : Bool, accent? : UInt32, on_press? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] stepper_control(@Reactive.Signal[Int32], min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -185,6 +191,18 @@ pub(all) enum ToolbarPlacement {
 pub using @UiKitBehaviors {type DataTableRow}
 
 pub using @UiKitSpec {type Item}
+
+pub using @UiKitBehaviors {type LazyGridConfig}
+
+pub using @UiKitBehaviors {type LazyGridState}
+
+pub using @UiKitBehaviors {type LazyGridWindow}
+
+pub using @UiKitBehaviors {type ReorderCommit}
+
+pub using @UiKitBehaviors {type ReorderController}
+
+pub using @UiKitBehaviors {type ReorderPhase}
 
 pub using @UiKitBehaviors {type Tone}
 

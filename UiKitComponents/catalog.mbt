@@ -131,9 +131,9 @@ fn render_input(c : BagCtx) -> KitNode {
 fn render_slider(c : BagCtx) -> KitNode {
   let shown = c.state_num("value", default=c.num("num_value"))
   let design = c.design
-  @UiKitReactive.styled_slider(
+  styled_slider(
     fn() { shown },
-    geometry=@UiKitReactive.SliderGeometry::of_cells(
+    geometry=SliderGeometry::of_cells(
       track_w=c.num_cell("slider.track_w"),
       thumb_w=c.num_cell("slider.thumb_w"),
       dragging=c.flag_cell("slider.dragging"),
@@ -657,19 +657,49 @@ fn render_spinner(c : BagCtx) -> KitNode {
 }
 
 ///|
+fn stat_tone_class(tone : String) -> String {
+  match tone {
+    "success" => "text-success"
+    "warning" => "text-warning"
+    "danger" => "text-danger"
+    "info" => "text-info"
+    "muted" => "text-muted-foreground"
+    "accent" => "text-primary"
+    _ => ""
+  }
+}
+
+///|
 fn render_stat_card(c : BagCtx) -> KitNode {
   let title = c.str("title")
   let value = c.str("value")
-  let mut root = @Ui.ViewBuilder::make("ui:vstack")
+  let detail = c.str("detail")
+  let tone = c.str("tone")
+  let selected = c.bool("selected")
+  let extra = if selected {
+    @UiKitAuthoring.merge_cls(c.extra_class(), "ring-1 ring-primary")
+  } else {
+    c.extra_class()
+  }
+  let root_cls = @skin.part_class(c.design, "statcard.root", extra~)
+  let mut root = @Ui.ViewBuilder::make(
+      if c.bool("__interactive") {
+        "ui:row_button"
+      } else {
+        "ui:vstack"
+      },
+    )
     .attr("data-slot", "statcard-root")
     .attr("role", "region")
-    .class_name(
-      @skin.part_class(c.design, "statcard.root", extra=c.extra_class()),
-    )
-    .prop_str(
-      "class",
-      @skin.part_class(c.design, "statcard.root", extra=c.extra_class()),
-    )
+    .attr("data-state", if selected { "selected" } else { "idle" })
+    .class_name(root_cls)
+    .prop_str("class", root_cls)
+  if c.bool("__interactive") {
+    root = root.on_ex("click", fn(_) {
+      c.emit("press", [])
+      None
+    })
+  }
   match c.testid() {
     Some(tid) =>
       root = root
@@ -678,7 +708,12 @@ fn render_stat_card(c : BagCtx) -> KitNode {
         .prop_str("testid", tid)
     None => ()
   }
-  root.children([
+  let val_cls = @skin.part_class(
+    c.design,
+    "statcard.value",
+    extra=stat_tone_class(tone),
+  )
+  let kids : Array[KitNode] = [
     @Ui.ViewBuilder::make("ui:label")
     .attr("data-slot", "statcard-title")
     .class_name(@skin.part_class(c.design, "statcard.title"))
@@ -687,11 +722,25 @@ fn render_stat_card(c : BagCtx) -> KitNode {
     .text_child(title),
     @Ui.ViewBuilder::make("ui:label")
     .attr("data-slot", "statcard-value")
-    .class_name(@skin.part_class(c.design, "statcard.value"))
-    .prop_str("class", @skin.part_class(c.design, "statcard.value"))
+    .class_name(val_cls)
+    .prop_str("class", val_cls)
     .prop_str("text", value)
     .text_child(value),
-  ])
+  ]
+  if !detail.is_empty() {
+    kids.push(
+      @Ui.ViewBuilder::make("ui:label")
+      .attr("data-slot", "statcard-detail")
+      .prop_str("class", "text-[12px] text-muted-foreground")
+      .prop_str("text", detail)
+      .text_child(detail),
+    )
+  }
+  match c.slot("children") {
+    Some(extra_node) => kids.push(extra_node)
+    None => ()
+  }
+  root.children(kids)
 }
 
 ///|
@@ -1217,6 +1266,8 @@ pub fn catalog_bag_defs() -> Array[
     bag("NavScreen", render_nothing),
     bag("NavTabs", render_nav_tabs),
     bag("NavSplit", render_nothing),
+    bag("LazyGrid", render_nothing),
+    bag("ReorderableList", render_nothing),
   ]
 }
 

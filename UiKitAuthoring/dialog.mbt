@@ -254,7 +254,7 @@ fn dialog_header(
       .prop_str("text", "Close")
       .text_child("Close"),
     ])
-  @UiKitReactive.comp_row(class="w-full items-center justify-between gap-4", children=[
+  comp_row(class="w-full items-center justify-between gap-4", children=[
     text_el(title, class=@skin.part_class(design, "card.title")),
     close_btn,
   ])

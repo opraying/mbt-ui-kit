@@ -1073,14 +1073,14 @@ async test "gate 5: per-render components inside Dialog content deliver across p
       let content : @Ui.ViewNode[String, @Ui.NoEnv] = @Ui.ViewNode::fragment([
         plain("c-plain", "plain"),
         per_render_button("c-fresh", "fresh", inits),
-        @UiKitReactive.reactive_scoped(
+        @Ui.reactive_scoped(
           fn() {
             scoped_builds.val += 1
             plain("c-scoped", "scoped")
           },
           key="c-scoped",
         ),
-        @UiKitReactive.reactive_dyn(fn() { plain("c-dyn", "dyn") }, key="c-dyn"),
+        @Ui.reactive_dyn(fn() { plain("c-dyn", "dyn") }, key="c-dyn"),
       ])
       h
       .el("ui:vstack")

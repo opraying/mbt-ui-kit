@@ -1,12 +1,17 @@
 // Vector Lucide icon specs and canonical HDB1 batch renderer (`native+js`).
 import {
   "opraying/colors/Colors" @color,
+  "opraying/ui/Ui",
   "opraying/ui-core/UiCanvas",
+  "opraying/ui-kit/UiKitSkinCore" @skin,
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui-kit/UiKitAuthoring",
   "moonbitlang/core/math",
 }
 
 import {
   "opraying/colors/Colors" @color,
+  "opraying/ui/Ui",
   "opraying/ui-core/UiCanvas",
   "opraying/ui-kit/UiKitIcons" @icons,
 } for "test"

@@ -461,7 +461,7 @@ fn stepper_control_setup(
       role="spinbutton",
     ).children([
       dec,
-      @UiKitReactive.comp_col(class="w-[1px] h-[28px] bg-border"),
+      comp_col(class="w-[1px] h-[28px] bg-border"),
       slot_el(
         "ui:vstack",
         "stepper-value-box",
@@ -479,7 +479,7 @@ fn stepper_control_setup(
         .dyn_attr("ui_prop:text", fn() { "\{props_of().value.get()}" })
         .dyn_text_child(fn() { "\{props_of().value.get()}" }),
       ]),
-      @UiKitReactive.comp_col(class="w-[1px] h-[28px] bg-border"),
+      comp_col(class="w-[1px] h-[28px] bg-border"),
       inc,
     ])
     if p.label == "" {

@@ -829,24 +829,55 @@ pub fn[Msg, R] spinner(
 }
 
 ///|
-/// `StatCard` (catalog entry; see `@spec.find_component_spec("StatCard")`).
+/// `StatCard` (catalog entry; merged with legacy `MetricCard`; see `@spec.find_component_spec("StatCard")`).
 pub fn[Msg, R] stat_card(
   title : String,
   value : String,
+  detail~ : String = "",
+  tone~ : String = "",
+  selected~ : Bool = false,
   accent? : UInt32,
+  on_press? : () -> Unit,
+  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
   testid~ : String = "",
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let bag = @spec.PropBag::of([("title", Str(title)), ("value", Str(value))])
+  let bag = @spec.PropBag::of([
+    ("title", Str(title)),
+    ("value", Str(value)),
+    ("detail", Str(detail)),
+    ("tone", Str(tone)),
+    ("selected", Bool(selected)),
+  ])
   let bag = match accent {
     Some(c) => bag.set("accent", Num(c.to_double()))
     None => bag
   }
-  @UiKitAuthoring.mount_bag_named(
+  let bag = match on_press {
+    Some(_) => bag.set("__interactive", Bool(true))
+    None => bag
+  }
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  push_slot(slots, "children", children)
+  let props = @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
+    ev,
+    _args,
+  ) {
+    match ev {
+      "press" =>
+        match on_press {
+          Some(f) => f()
+          None => ()
+        }
+      _ => ()
+    }
+  })
+  @UiKitAuthoring.mount_bag_named_slots(
     "StatCard",
     fallback_entry("StatCard"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    props,
+    slots,
     key?,
   )
 }

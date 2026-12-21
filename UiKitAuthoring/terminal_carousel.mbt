@@ -149,10 +149,10 @@ fn terminal_view_setup(
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
     let buf = p.lines.get()
-    let header = @UiKitReactive.comp_row(
+    let header = comp_row(
       class="w-full items-center justify-between gap-2 pb-1.5 border-b border-border",
       children=[
-        @UiKitReactive.comp_row(class="items-center gap-2", children=[
+        comp_row(class="items-center gap-2", children=[
           text_el(
             p.title,
             class="text-[12px] font-mono font-bold text-foreground",
@@ -168,7 +168,7 @@ fn terminal_view_setup(
       ],
     )
     let output_area : @Ui.ViewNode[Silent, @Ui.NoEnv] = if buf.is_empty() {
-      @UiKitReactive.comp_row(
+      comp_row(
         id="\{eff_id}-empty",
         class="w-full py-3 px-2 rounded-(--radius-control) bg-background border border-border",
         children=[
@@ -183,20 +183,16 @@ fn terminal_view_setup(
       for i in 0..<buf.length() {
         let line = buf[i]
         rows.push(
-          @UiKitReactive.comp_row(
-            id="\{eff_id}-line-\{i}",
-            class="w-full items-start gap-2",
-            children=[
-              text_el(
-                terminal_tone_prefix(line.tone),
-                class="text-[10px] font-mono font-bold text-muted-foreground shrink-0",
-              ),
-              text_el(
-                line.text,
-                class=terminal_tone_class(line.tone) + " flex-1 min-w-0",
-              ),
-            ],
-          ),
+          comp_row(id="\{eff_id}-line-\{i}", class="w-full items-start gap-2", children=[
+            text_el(
+              terminal_tone_prefix(line.tone),
+              class="text-[10px] font-mono font-bold text-muted-foreground shrink-0",
+            ),
+            text_el(
+              line.text,
+              class=terminal_tone_class(line.tone) + " flex-1 min-w-0",
+            ),
+          ]),
         )
       }
       slot_el(
@@ -260,17 +256,14 @@ fn terminal_view_setup(
         .prop_str("text", "Run")
         .text_child("Run"),
       ])
-    let prompt_row = @UiKitReactive.comp_row(
-      class="w-full items-center gap-2 pt-1",
-      children=[
-        text_el(
-          p.prompt,
-          class="text-[12px] font-mono font-bold text-info shrink-0",
-        ),
-        input_node,
-        run_btn,
-      ],
-    )
+    let prompt_row = comp_row(class="w-full items-center gap-2 pt-1", children=[
+      text_el(
+        p.prompt,
+        class="text-[12px] font-mono font-bold text-info shrink-0",
+      ),
+      input_node,
+      run_btn,
+    ])
     slot_el(
       "ui:vstack",
       "terminal-root",
@@ -521,9 +514,7 @@ fn carousel_setup(
           .to_node(),
         )
       }
-      footer.push(
-        @UiKitReactive.comp_row(class="items-center gap-1.5", children=dots),
-      )
+      footer.push(comp_row(class="items-center gap-1.5", children=dots))
     } else {
       footer.push(
         text_el(
@@ -571,7 +562,7 @@ fn carousel_setup(
         @skin.part_class(design, "carousel.viewport"),
         testid="\{eff_id}-viewport",
       ).children([slide_node]),
-      @UiKitReactive.comp_row(
+      comp_row(
         class="w-full items-center justify-between gap-2",
         children=footer,
       ),
@@ -711,14 +702,11 @@ fn collapsing_header_setup(
       collapse_range=p.collapse_range,
     )
     let trailing_nodes = p.trailing.map(content_slot)
-    let title_row = @UiKitReactive.comp_row(
+    let title_row = comp_row(
       class="w-full items-center justify-between gap-2 px-3 shrink-0",
       children=[
         text_el(p.title, class="text-base font-semibold text-foreground"),
-        @UiKitReactive.comp_row(
-          class="items-center gap-1.5 shrink-0",
-          children=trailing_nodes,
-        ),
+        comp_row(class="items-center gap-1.5 shrink-0", children=trailing_nodes),
       ],
     )
     let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [title_row]

@@ -9,19 +9,6 @@
 /// stays caller-owned when provided.
 
 ///|
-fn hex6(hex : UInt32) -> String {
-  let rgb = hex & 0xFFFFFFU
-  let chars = "0123456789abcdef".to_array()
-  let sb = StringBuilder()
-  sb.write_char('#')
-  for shift = 20; shift >= 0; shift = shift - 4 {
-    let nib = ((rgb >> shift) & 0xFU).reinterpret_as_int()
-    sb.write_char(chars[nib])
-  }
-  sb.to_string()
-}
-
-///|
 /// `ColorPicker` props.
 pub(all) struct ColorPickerProps {
   color : @Reactive.Signal[UInt32]
@@ -200,50 +187,47 @@ fn color_picker_setup(
       step_v : Double,
       cid : String,
     ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
-      @UiKitReactive.comp_row(
-        class="items-center justify-start gap-2.5 shrink-0",
-        children=[
-          text_el(
-            lbl,
-            class="text-[12px] font-semibold text-muted-foreground w-4 shrink-0 text-center",
-          ),
-          @UiKitReactive.comp_row(
-            class="items-center gap-1 rounded-(--radius-control) border border-input bg-field px-1 py-0.5",
-            children=[
-              ghost_button(design, "-", "\{cid}-dec", fn() {
-                ignore(sig.set((sig.peek() - step_v).max(0.0)))
-                ignore(
-                  color_sync_from_hsv(
-                    props_of,
-                    model_ref,
-                    hue_sig,
-                    sat_sig,
-                    val_sig,
-                    @spec.ActionSource::User,
-                  ),
-                )
-              }),
-              dyn_text_el(
-                fn() { "\{sig.get().round().to_int()}" },
-                class="text-[12px] font-mono font-semibold tabular-nums min-w-[2.75rem] text-center text-foreground",
-              ),
-              ghost_button(design, "+", "\{cid}-inc", fn() {
-                ignore(sig.set((sig.peek() + step_v).min(max_v)))
-                ignore(
-                  color_sync_from_hsv(
-                    props_of,
-                    model_ref,
-                    hue_sig,
-                    sat_sig,
-                    val_sig,
-                    @spec.ActionSource::User,
-                  ),
-                )
-              }),
-            ],
-          ),
-        ],
-      )
+      comp_row(class="items-center justify-start gap-2.5 shrink-0", children=[
+        text_el(
+          lbl,
+          class="text-[12px] font-semibold text-muted-foreground w-4 shrink-0 text-center",
+        ),
+        comp_row(
+          class="items-center gap-1 rounded-(--radius-control) border border-input bg-field px-1 py-0.5",
+          children=[
+            ghost_button(design, "-", "\{cid}-dec", fn() {
+              ignore(sig.set((sig.peek() - step_v).max(0.0)))
+              ignore(
+                color_sync_from_hsv(
+                  props_of,
+                  model_ref,
+                  hue_sig,
+                  sat_sig,
+                  val_sig,
+                  @spec.ActionSource::User,
+                ),
+              )
+            }),
+            dyn_text_el(
+              fn() { "\{sig.get().round().to_int()}" },
+              class="text-[12px] font-mono font-semibold tabular-nums min-w-[2.75rem] text-center text-foreground",
+            ),
+            ghost_button(design, "+", "\{cid}-inc", fn() {
+              ignore(sig.set((sig.peek() + step_v).min(max_v)))
+              ignore(
+                color_sync_from_hsv(
+                  props_of,
+                  model_ref,
+                  hue_sig,
+                  sat_sig,
+                  val_sig,
+                  @spec.ActionSource::User,
+                ),
+              )
+            }),
+          ],
+        ),
+      ])
     }
     slot_el(
       "ui:vstack",
@@ -251,44 +235,38 @@ fn color_picker_setup(
       @skin.part_class(design, "colorpicker.root"),
       testid?=slot_testid(p.id, p.testid),
     ).children([
-      @UiKitReactive.comp_row(
-        class="items-center justify-between gap-3 self-start min-w-0",
-        children=[
-          @UiKitReactive.comp_row(class="items-center gap-2.5 min-w-0", children=[
-            slot_el(
-              "ui:vstack",
-              "color-preview",
-              @skin.part_class(design, "colorpicker.preview") +
-              " bg-[\{hex6(cur_color)}]",
-              testid="\{p.id}-preview",
-            ).to_node(),
-            dyn_text_el(
-              fn() { @behaviors.Rgb::from_u32(props_of().color.get()).to_hex() },
-              class="text-[13px] font-mono font-semibold text-foreground",
-            ),
-          ]),
+      comp_row(class="items-center justify-between gap-3 self-start min-w-0", children=[
+        comp_row(class="items-center gap-2.5 min-w-0", children=[
+          slot_el(
+            "ui:vstack",
+            "color-preview",
+            @skin.part_class(design, "colorpicker.preview") +
+            " bg-[\{hex6(cur_color)}]",
+            testid="\{p.id}-preview",
+          ).to_node(),
           dyn_text_el(
-            fn() {
-              let _ = props_of().color.get()
-              let ok = model_ref.val.oklch
-              let c3 = (ok.c * 1000.0).round() / 1000.0
-              "oklch(\{ok.l.round().to_int()}% \{c3})"
-            },
-            class="text-[11px] font-mono text-muted-foreground shrink-0",
+            fn() { @behaviors.Rgb::from_u32(props_of().color.get()).to_hex() },
+            class="text-[13px] font-mono font-semibold text-foreground",
           ),
-        ],
-      ),
-      @UiKitReactive.comp_col(class="gap-1.5 self-start items-start", children=[
+        ]),
+        dyn_text_el(
+          fn() {
+            let _ = props_of().color.get()
+            let ok = model_ref.val.oklch
+            let c3 = (ok.c * 1000.0).round() / 1000.0
+            "oklch(\{ok.l.round().to_int()}% \{c3})"
+          },
+          class="text-[11px] font-mono text-muted-foreground shrink-0",
+        ),
+      ]),
+      comp_col(class="gap-1.5 self-start items-start", children=[
         text_el(
           "Swatches",
           class="text-[11px] font-semibold text-muted-foreground tracking-wide uppercase",
         ),
-        @UiKitReactive.comp_row(
-          class="flex-wrap gap-1.5",
-          children=swatch_nodes,
-        ),
+        comp_row(class="flex-wrap gap-1.5", children=swatch_nodes),
       ]),
-      @UiKitReactive.comp_col(class="gap-1.5 self-start items-start", children=[
+      comp_col(class="gap-1.5 self-start items-start", children=[
         text_el(
           "HSV",
           class="text-[11px] font-semibold text-muted-foreground tracking-wide uppercase",
@@ -475,34 +453,31 @@ fn emoji_picker_setup(
       }
     }
     let query_now = query_sig.get()
-    let search_row = @UiKitReactive.comp_row(
-      class="w-full items-center gap-2",
-      children=[
-        slot_el(
-          "ui:text_field",
-          "emoji-search",
-          @skin.part_class(design, "input.root", extra="flex-1 min-w-0"),
-          role="textbox",
-          testid="\{p.id}-search",
-        )
-        .prop_str("value", "")
-        .attr("placeholder", p.placeholder)
-        .prop_str("placeholder", p.placeholder)
-        .dyn_attr("ui_prop:value", fn() { query_sig.get() })
-        .on_ex("input", fn(ev) {
-          ignore(query_sig.set(ev.value()))
-          None
+    let search_row = comp_row(class="w-full items-center gap-2", children=[
+      slot_el(
+        "ui:text_field",
+        "emoji-search",
+        @skin.part_class(design, "input.root", extra="flex-1 min-w-0"),
+        role="textbox",
+        testid="\{p.id}-search",
+      )
+      .prop_str("value", "")
+      .attr("placeholder", p.placeholder)
+      .prop_str("placeholder", p.placeholder)
+      .dyn_attr("ui_prop:value", fn() { query_sig.get() })
+      .on_ex("input", fn(ev) {
+        ignore(query_sig.set(ev.value()))
+        None
+      })
+      .to_node(),
+      if query_now != "" {
+        ghost_button(design, "Clear", "\{p.id}-search-clear", fn() {
+          ignore(query_sig.set(""))
         })
-        .to_node(),
-        if query_now != "" {
-          ghost_button(design, "Clear", "\{p.id}-search-clear", fn() {
-            ignore(query_sig.set(""))
-          })
-        } else {
-          @Ui.ViewNode::empty()
-        },
-      ],
-    )
+      } else {
+        @Ui.ViewNode::empty()
+      },
+    ])
     let cur_cat = active_cat.get()
     let tab_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for cat in @behaviors.all_emoji_categories() {
@@ -551,14 +526,14 @@ fn emoji_picker_setup(
         .children([text_el(lbl, class=txt_cls)]),
       )
     }
-    let tabs_row = @UiKitReactive.comp_row(
+    let tabs_row = comp_row(
       class="w-full flex-wrap items-center gap-1.5",
       children=tab_nodes,
     )
     let filtered = @behaviors.filter_emojis(p.items, cur_cat, query_now)
     let sel = eff_selected.get()
     let grid : @Ui.ViewNode[Silent, @Ui.NoEnv] = if filtered.is_empty() {
-      @UiKitReactive.comp_row(
+      comp_row(
         id="\{p.id}-empty",
         class="w-full py-4 items-center justify-center",
         children=[
@@ -593,7 +568,7 @@ fn emoji_picker_setup(
           .children([text_el(glyph, class="text-base")]),
         )
       }
-      @UiKitReactive.comp_row(
+      comp_row(
         id="\{p.id}-grid",
         class="w-full flex-wrap items-center gap-1.5",
         children=cells,
@@ -627,7 +602,7 @@ fn emoji_picker_setup(
           .children([text_el(glyph, class="text-sm text-foreground")]),
         )
       }
-      @UiKitReactive.comp_row(
+      comp_row(
         id="\{p.id}-recent-bar",
         class="w-full flex-wrap items-center gap-1.5 pt-1 border-t border-border",
         children=pills,

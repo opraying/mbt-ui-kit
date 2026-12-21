@@ -47,8 +47,6 @@ pub fn avatar_spec() -> ComponentSpec
 
 pub fn badge_spec() -> ComponentSpec
 
-pub fn bar_chart_spec() -> ComponentSpec
-
 pub fn breadcrumb_spec() -> ComponentSpec
 
 pub fn button_spec() -> ComponentSpec
@@ -111,6 +109,8 @@ pub fn kbd_spec() -> ComponentSpec
 
 pub fn key_value_table_spec() -> ComponentSpec
 
+pub fn lazy_grid_spec() -> ComponentSpec
+
 pub fn link_view_spec() -> ComponentSpec
 
 pub fn list_row_spec() -> ComponentSpec
@@ -122,8 +122,6 @@ pub fn menu_bar_spec() -> ComponentSpec
 pub fn menu_spec() -> ComponentSpec
 
 pub fn meter_spec() -> ComponentSpec
-
-pub fn metric_card_spec() -> ComponentSpec
 
 pub fn native_control_specs() -> Array[NativeControlSpec]
 
@@ -167,6 +165,8 @@ pub fn radio_group_spec() -> ComponentSpec
 
 pub fn rating_spec() -> ComponentSpec
 
+pub fn reorderable_list_spec() -> ComponentSpec
+
 pub fn secure_field_spec() -> ComponentSpec
 
 pub fn segmented_control_spec() -> ComponentSpec
@@ -186,8 +186,6 @@ pub fn skeleton_spec() -> ComponentSpec
 pub fn slider_spec() -> ComponentSpec
 
 pub fn spinner_spec() -> ComponentSpec
-
-pub fn stacked_bar_spec() -> ComponentSpec
 
 pub fn stat_card_spec() -> ComponentSpec
 

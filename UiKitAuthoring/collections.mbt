@@ -157,7 +157,7 @@ fn render_command_menu(
       )
     }
     let row_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
-      @UiKitReactive.comp_col(children=title_col_kids),
+      comp_col(children=title_col_kids),
     ]
     if !it.shortcut.is_empty() {
       row_kids.push(
@@ -415,7 +415,7 @@ fn combobox_setup(
               class="text-[13px] leading-none text-muted-foreground",
             ),
           ])
-        let trigger_row = @UiKitReactive.comp_row(
+        let trigger_row = comp_row(
           id="\{combo_id}-box",
           class=@skin.part_class(
             design,
@@ -428,7 +428,7 @@ fn combobox_setup(
         if is_open {
           let filtered = st.filtered_options()
           let popup_node = if filtered.is_empty() {
-            @UiKitReactive.comp_col(
+            comp_col(
               id="\{combo_id}-popup",
               class=@skin.part_class(design, "combobox.panel", extra="max-h-56"),
               children=[
@@ -486,7 +486,7 @@ fn combobox_setup(
             }),
           )
         }
-        @UiKitReactive.comp_col(children~)
+        comp_col(children~)
       }
       None => {
         let q = p.query.trim().to_owned().to_lower()

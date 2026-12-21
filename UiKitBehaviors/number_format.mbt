@@ -1,6 +1,5 @@
 ///|
-/// Styled specialized field inputs: `secure_field` (password + show/hide toggle)
-/// and `number_input` (stepper buttons, min/max clamping, step) (`holt/ui/components`).
+/// Pure numeric clamping, parsing, and formatting helpers for number inputs.
 
 ///|
 /// Clamp a numeric value within optional `[min, max]` bounds.

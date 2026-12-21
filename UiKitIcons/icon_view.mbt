@@ -1,5 +1,6 @@
 ///|
-/// Vector Icon & Canonical HDB1 Canvas Renderer (`UiKitIcons` + `UiCanvas` -> `@Ui.ViewNode`).
+/// Vector Icon ViewNode wrappers & guest bag entry (`icon_bag_def`),
+/// moved from `UiKitWidgets` (Component Authoring Spec v12).
 
 ///|
 fn kit_color_from_argb(hex : UInt32) -> @color.Color {
@@ -20,7 +21,7 @@ pub fn[Msg, R] drawing_batch_canvas(
 ) -> @Ui.ViewNode[Msg, R] {
   let wi = width.round().to_int().max(1)
   let hi = height.round().to_int().max(1)
-  @UiKitReactive.comp_canvas(
+  @UiKitAuthoring.comp_canvas(
     wi,
     hi,
     class~,
@@ -34,7 +35,7 @@ pub fn[Msg, R] drawing_batch_canvas(
 ///|
 /// Render a crisp Lucide / SF-Symbol vector icon backed by `UiKitIcons` (HDB1 draw batch).
 pub fn[Msg, R] icon_view(
-  icon : @icons.IconId,
+  icon : IconId,
   size~ : Double = 16.0,
   color~ : UInt32? = None,
   stroke_width~ : Double = 1.75,
@@ -45,7 +46,7 @@ pub fn[Msg, R] icon_view(
 ) -> @Ui.ViewNode[Msg, R] {
   let pal = @skin.resolve_palette(palette)
   let c_hex = color.unwrap_or(pal.label)
-  let spec = @icons.icon_view_spec(
+  let spec = icon_view_spec(
     icon,
     size~,
     color=kit_color_from_argb(c_hex),
@@ -74,13 +75,13 @@ pub fn[Msg, R] icon_by_name(
   name : String,
   size~ : Double = 16.0,
   color~ : UInt32? = None,
-  fallback~ : @icons.IconId = @icons.Info,
+  fallback~ : IconId = Info,
   prefer_native_symbol~ : Bool = false,
   palette~ : @skin.SemanticPalette? = None,
   on_click~ : (() -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let icon = @icons.IconId::from_name(name).unwrap_or(fallback)
+  let icon = IconId::from_name(name).unwrap_or(fallback)
   icon_view(
     icon,
     size~,
@@ -90,4 +91,59 @@ pub fn[Msg, R] icon_by_name(
     on_click~,
     id~,
   )
+}
+
+///|
+fn bag_hex_nibble(c : Char) -> UInt32? {
+  if c >= '0' && c <= '9' {
+    Some((c.to_int() - '0'.to_int()).reinterpret_as_uint())
+  } else if c >= 'a' && c <= 'f' {
+    Some((c.to_int() - 'a'.to_int() + 10).reinterpret_as_uint())
+  } else if c >= 'A' && c <= 'F' {
+    Some((c.to_int() - 'A'.to_int() + 10).reinterpret_as_uint())
+  } else {
+    None
+  }
+}
+
+///|
+fn bag_hex_u32_opt(raw : String) -> UInt32? {
+  let trimmed = raw.trim().to_owned()
+  if trimmed.is_empty() {
+    return None
+  }
+  let body = match trimmed.strip_prefix("#") {
+    Some(r) => r.to_owned()
+    None =>
+      match trimmed.strip_prefix("0x") {
+        Some(r) => r.to_owned()
+        None => trimmed
+      }
+  }
+  if body.is_empty() || body.length() > 8 {
+    return None
+  }
+  let mut acc : UInt32 = 0U
+  for ch in body {
+    match bag_hex_nibble(ch) {
+      Some(d) => acc = (acc << 4) | d
+      None => return None
+    }
+  }
+  Some(acc)
+}
+
+///|
+/// Prop-bag registry entry for `Icon` (replaces `UiKitWidgets.widget_bag_defs`).
+pub fn icon_bag_def() -> @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps] {
+  @UiKitAuthoring.define_bag_component(@UiKitSpec.icon_spec(), fn(c) {
+    icon_by_name(
+      c.str("name", default="star"),
+      size=c.num("size", default=20.0),
+      color=bag_hex_u32_opt(c.str("color")),
+      prefer_native_symbol=c.bool("prefer_native_symbol"),
+      on_click=Some(fn() { c.emit("press", []) }),
+      id=c.str("testid"),
+    )
+  })
 }

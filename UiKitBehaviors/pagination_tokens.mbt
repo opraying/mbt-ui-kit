@@ -1,7 +1,5 @@
 ///|
-/// Controlled pagination bar (`holt/ui/components`):
-/// Prev / numbered pages / ellipsis gaps / Next with disabled boundary states,
-/// drawn from the `DesignSystemSpec` `pagination.*` recipes.
+/// Pagination token computation (`PaginationToken`, `pagination_tokens`).
 
 ///|
 #derive(Eq, Debug)

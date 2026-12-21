@@ -324,26 +324,24 @@ fn number_input_setup(
       role="spinbutton",
     ).children([
       dec,
-      @UiKitReactive.comp_col(class="w-[1px] h-[32px] shrink-0 bg-border"),
+      comp_col(class="w-[1px] h-[32px] shrink-0 bg-border"),
       inp.to_node(),
-      @UiKitReactive.comp_col(class="w-[1px] h-[32px] shrink-0 bg-border"),
+      comp_col(class="w-[1px] h-[32px] shrink-0 bg-border"),
       inc,
     ])
     if p.label == "" {
-      @UiKitReactive.comp_row(
+      comp_row(
         id=eff_testid(p.id, p.testid),
         class="items-center self-start shrink-0",
         children=[control],
       )
     } else {
-      @UiKitReactive.comp_col(
+      comp_col(
         id=eff_testid(p.id, p.testid),
         class="gap-1.5 self-start min-w-0",
         children=[
           text_el(p.label, class="text-[12px] font-semibold text-foreground"),
-          @UiKitReactive.comp_row(class="items-center shrink-0", children=[
-            control,
-          ]),
+          comp_row(class="items-center shrink-0", children=[control]),
         ],
       )
     }
@@ -565,18 +563,15 @@ fn secure_field_setup_for(
     } else {
       "w-full items-center gap-2"
     }
-    let field_row = @UiKitReactive.comp_row(class=row_cls, children=[
-      inp.to_node(),
-      toggle,
-    ])
+    let field_row = comp_row(class=row_cls, children=[inp.to_node(), toggle])
     if p.label == "" {
-      @UiKitReactive.comp_col(
+      comp_col(
         id=eff_testid(p.id, p.testid),
         class="w-full max-w-[320px] gap-1",
         children=[field_row],
       )
     } else {
-      @UiKitReactive.comp_col(
+      comp_col(
         id=eff_testid(p.id, p.testid),
         class="w-full max-w-[320px] gap-1",
         children=[
@@ -727,7 +722,7 @@ fn otp_input_setup(
         .to_node(),
       )
     }
-    @UiKitReactive.comp_row(
+    comp_row(
       id=eff_testid(p.id, p.testid),
       class="items-center gap-2 self-start",
       children=slots,

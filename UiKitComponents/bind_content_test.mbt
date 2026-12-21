@@ -212,7 +212,7 @@ async test "Dialog content: a reactive_dyn widget's messages reach the app witho
         @UiKitComponents.dialog(
           @Ui.ViewNode::fragment([
             bind_button("plain", "plain"),
-            @UiKitReactive.reactive_dyn(
+            @Ui.reactive_dyn(
               fn() { bind_button("dyn", "dyn:\{tick.get()}") },
               key="dyn",
             ),

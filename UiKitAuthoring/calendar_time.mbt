@@ -107,7 +107,7 @@ fn render_calendar(
   let header_days : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
   for wd in weekdays {
     header_days.push(
-      @UiKitReactive.comp_col(
+      comp_col(
         class="flex-1 min-w-[40px] h-[28px] items-center justify-center shrink-0",
         children=[
           text_el(
@@ -163,15 +163,13 @@ fn render_calendar(
         }
         None =>
           row_cells.push(
-            @UiKitReactive.comp_col(
-              class="flex-1 min-w-[40px] h-[32px] shrink-0",
-            ),
+            comp_col(class="flex-1 min-w-[40px] h-[32px] shrink-0"),
           )
       }
     }
-    rows.push(@UiKitReactive.comp_row(class="w-full gap-1", children=row_cells))
+    rows.push(comp_row(class="w-full gap-1", children=row_cells))
   }
-  @UiKitReactive.comp_col(
+  comp_col(
     id=eff_testid(id, ""),
     class=@skin.part_class(
       design,
@@ -179,7 +177,7 @@ fn render_calendar(
       extra="w-[328px] min-w-[328px] shrink-0 self-start",
     ),
     children=[
-      @UiKitReactive.comp_row(class="w-full items-center justify-between", children=[
+      comp_row(class="w-full items-center justify-between", children=[
         ghost_button(design, "‹", "\{id}-prev", fn() {
           ignore(view_month.set(view_month.peek().add_months(-1)))
         }),
@@ -191,8 +189,8 @@ fn render_calendar(
           ignore(view_month.set(view_month.peek().add_months(1)))
         }),
       ]),
-      @UiKitReactive.comp_row(class="w-full gap-1", children=header_days),
-      @UiKitReactive.comp_col(class="w-full gap-1", children=rows),
+      comp_row(class="w-full gap-1", children=header_days),
+      comp_col(class="w-full gap-1", children=rows),
     ],
   )
 }
@@ -475,7 +473,7 @@ fn date_picker_setup(
     } else {
       @Ui.ViewNode::empty()
     }
-    @UiKitReactive.comp_col(children=[trigger, panel])
+    comp_col(children=[trigger, panel])
   }
 }
 
@@ -624,7 +622,7 @@ fn time_field_setup(
       on_dec : () -> Unit,
       on_inc : () -> Unit,
     ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
-      @UiKitReactive.comp_row(class="items-center gap-1", children=[
+      comp_row(class="items-center gap-1", children=[
         ghost_button(design, "-", dec_id, on_dec),
         slot_el("ui:label", "time-value", value_cls)
         .prop_str("text", text)

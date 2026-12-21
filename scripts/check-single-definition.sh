@@ -29,7 +29,7 @@ pub_fns() { # <pkg> -> sorted public fn names from the generated interface
 }
 
 FACADE=UiKitComponents
-OTHERS=(UiKitAuthoring UiKitReactive UiKitBehaviors UiKitSpec UiKitSkinCore)
+OTHERS=(UiKitAuthoring UiKitBehaviors UiKitSpec UiKitSkinCore)
 FROZEN=()
 
 facade="$(mktemp)"; dups="$(mktemp)"; trap 'rm -f "$facade" "$dups"' EXIT

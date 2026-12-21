@@ -1,6 +1,5 @@
 ///|
-/// Portable overlays, popovers, tooltips, menus, and stack dismissal (`holt/ui/components`)
-/// delegating placement to `@UiKitBehaviors` over `@Ui.ViewNode[Msg, R]`.
+/// Overlay stack dismissal coordinator backed by `@fabric.ModalOutsidePressGuard`.
 
 ///|
 priv struct StackOverlayItem {

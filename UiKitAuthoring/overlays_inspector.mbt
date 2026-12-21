@@ -120,7 +120,7 @@ fn hover_card_setup(
         }),
       )
     }
-    @UiKitReactive.comp_col(children=kids)
+    comp_col(children=kids)
   }
 }
 
@@ -277,8 +277,7 @@ fn render_menubar_entries(
   let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
   for entry in entries {
     match entry {
-      Separator =>
-        rows.push(@UiKitReactive.comp_col(class="w-full h-px bg-border my-0.5"))
+      Separator => rows.push(comp_col(class="w-full h-px bg-border my-0.5"))
       Action(id~, label~, shortcut~, checked~, disabled~, ..) => {
         let mut btn = with_identity(
             @Ui.ViewBuilder::make("ui:row_button"),
@@ -298,7 +297,7 @@ fn render_menubar_entries(
             None
           })
         }
-        let left = @UiKitReactive.comp_row(class="items-center gap-2", children=[
+        let left = comp_row(class="items-center gap-2", children=[
           text_el(
             if checked {
               "✓ " + label
@@ -458,7 +457,7 @@ fn menu_bar_setup(
           }),
         )
       }
-      nodes.push(@UiKitReactive.comp_col(children=col_kids))
+      nodes.push(comp_col(children=col_kids))
     }
     slot_el(
       "ui:hstack",
@@ -506,22 +505,6 @@ pub fn[Msg, R] menu_bar(
     testid,
   }
   mount_registered("MenuBar", menu_bar_props_key, props, key?)
-}
-
-///|
-fn code_tone_color(
-  tone : @behaviors.CodeTone,
-  pal : @skin.SemanticPalette,
-) -> UInt32 {
-  match tone {
-    Keyword => pal.accent
-    Literal => 0x38bdf8U
-    Str => pal.success
-    Num => 0xf59e0bU
-    Comment => pal.muted
-    TypeName => pal.accent
-    Punctuation | Plain => pal.label
-  }
 }
 
 ///|
@@ -819,9 +802,7 @@ fn object_inspector_setup(
       @skin.part_class(design, "inspector.root", extra=root_extra),
       role="tree",
       testid=eff_id,
-    ).children([
-      @UiKitReactive.comp_col(class="w-full gap-0.5", children=row_nodes),
-    ])
+    ).children([comp_col(class="w-full gap-0.5", children=row_nodes)])
   }
 }
 

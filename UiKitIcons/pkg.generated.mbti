@@ -5,12 +5,23 @@ import {
   "moonbitlang/core/debug",
   "opraying/colors/Colors",
   "opraying/ui-core/UiCanvas",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui/Ui",
 }
 
 // Values
 pub fn all_icon_ids() -> Array[IconId]
 
+pub fn[Msg, R] drawing_batch_canvas(Bytes, Double, Double, class? : String, extra_props? : Array[(String, String)], on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn emit_icon_ops(@UiCanvas.DrawBatchBuilder, IconId, size? : Double, color? : @Colors.Color, stroke_width? : Double) -> Unit
+
+pub fn icon_bag_def() -> @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]
+
+pub fn[Msg, R] icon_by_name(String, size? : Double, color? : UInt32?, fallback? : IconId, prefer_native_symbol? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] icon_view(IconId, size? : Double, color? : UInt32?, stroke_width? : Double, prefer_native_symbol? : Bool, palette? : @UiKitSkinCore.SemanticPalette?, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn icon_view_spec(IconId, size? : Double, color? : @Colors.Color, stroke_width? : Double, prefer_native_symbol? : Bool, cache? : IconDrawingCache) -> IconViewSpec
 

@@ -440,7 +440,7 @@ fn popover_setup(
           }
           None => ()
         }
-        @UiKitReactive.comp_col(children=kids)
+        comp_col(children=kids)
       }
       None => panel_node.unwrap_or(@Ui.ViewNode::empty())
     }
@@ -639,7 +639,7 @@ fn tooltip_setup(
           }
           None => ()
         }
-        @UiKitReactive.comp_col(children=kids)
+        comp_col(children=kids)
       }
       None => panel.unwrap_or(@Ui.ViewNode::empty())
     }

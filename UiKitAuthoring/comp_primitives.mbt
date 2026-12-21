@@ -1,27 +1,11 @@
 ///|
-/// Shared helpers for `holt/ui/components`: palette/recipe delegation over
-/// `@UiKitSkinCore`, `@Ui.ViewNode[Msg, R]` builders, and `@Reactive` bridges.
-///
-/// Transitional (P2.5 → P3/P4c): these stateless helpers no longer read an
-/// ambient theme. Without an explicit `design` / `palette` they render the
-/// Default base skin; themed rendering comes from `KitEnv` once each
-/// component is an authoring entry.
+/// Shared authoring layout/class primitives (`comp_*`, `hex6`, `bg_class`,
+/// `merge_cls`, `normalize_role`, `code_tone_color`, `part_class`,
+/// `tone_surface_class`, `SemanticPalette` / `resolve_palette`).
+/// Moved here when retiring `UiKitReactive` (Component Authoring Spec v12).
 
 ///|
-pub using @UiKitBehaviors {
-  type OverlayAlign,
-  type OverlayPlacement,
-  type OverlayRect,
-  type OverlaySide,
-  overlay_place,
-  place_overlay,
-}
-
-///|
-pub type AnchorRect = @UiKitBehaviors.OverlayRect
-
-///|
-pub using @UiKitSkinCore {type SemanticPalette, resolve_palette}
+pub using @skin {type SemanticPalette, resolve_palette}
 
 ///|
 /// Resolve a part class string from `design` (Default base skin when
@@ -29,21 +13,35 @@ pub using @UiKitSkinCore {type SemanticPalette, resolve_palette}
 pub fn part_class(
   key : String,
   extra~ : String = "",
-  design~ : @TailwindTokens.DesignSystemSpec? = None,
+  design~ : @tw.DesignSystemSpec? = None,
 ) -> String {
   let spec = match design {
     Some(s) => s
-    None => @UiKitSkinCore.default_design()
+    None => @skin.default_design()
   }
-  @UiKitSkinCore.part_class(spec, key, extra~)
+  @skin.part_class(spec, key, extra~)
 }
 
 ///|
-pub using @UiKitBehaviors {type Tone, tone_part_key}
+pub fn tone_surface_class(tone : @behaviors.Tone) -> String {
+  part_class("tone.surface.\{@behaviors.tone_part_key(tone)}")
+}
 
 ///|
-pub fn tone_surface_class(tone : Tone) -> String {
-  part_class("tone.surface.\{tone_part_key(tone)}")
+/// Resolve a display color for a `CodeTone` against `palette`.
+pub fn code_tone_color(
+  tone : @behaviors.CodeTone,
+  pal : @skin.SemanticPalette,
+) -> UInt32 {
+  match tone {
+    Keyword => pal.accent
+    Literal => 0x38bdf8U
+    Str => pal.success
+    Num => 0xf59e0bU
+    Comment => pal.muted
+    TypeName => pal.accent
+    Punctuation | Plain => pal.label
+  }
 }
 
 ///|
@@ -324,8 +322,8 @@ fn parse_scroll_xy(raw : String) -> (Double, Double) {
   if parts.length() < 2 {
     return (0.0, 0.0)
   }
-  let x = parse_number_text(parts[0]).unwrap_or(0.0)
-  let y = parse_number_text(parts[1]).unwrap_or(0.0)
+  let x = @behaviors.parse_number_text(parts[0]).unwrap_or(0.0)
+  let y = @behaviors.parse_number_text(parts[1]).unwrap_or(0.0)
   (x, y)
 }
 
@@ -408,165 +406,6 @@ pub fn[Msg, R] comp_canvas(
     b = b.prop_str(pair.0, pair.1)
   }
   comp_with_click(b, false, on_click, None).to_node()
-}
-
-///|
-/// Create a `@Reactive.Signal[T]` attached to the active reactive `Owner` on
-/// `Graph::default_graph()` (unlike `@Reactive.Signal::new`, which creates an
-/// unowned signal that never disposes when its enclosing scope cleans up).
-pub fn[T : Eq] owned_signal(value : T) -> @Reactive.Signal[T] {
-  @Reactive.Graph::default_graph().signal(value)
-}
-
-///|
-/// Create a `@Reactive.Signal[T]` attached to the active reactive `Owner` on
-/// `Graph::default_graph()` using custom equality `same`.
-pub fn[T] owned_signal_with(
-  value : T,
-  same~ : (T, T) -> Bool,
-) -> @Reactive.Signal[T] {
-  @Reactive.Graph::default_graph().signal_with(value, same~)
-}
-
-///|
-priv enum ReactiveSlotMsg[Msg] {
-  Tick
-  Emit(Msg)
-}
-
-///|
-/// Re-render a `@Ui.ViewNode[Msg, R]` subtree whenever any `@Reactive.Signal`
-/// read by `render()` changes.
-pub fn[Msg, R] reactive_dyn(
-  render : () -> @Ui.ViewNode[Msg, R],
-  key~ : String = "dyn",
-) -> @Ui.ViewNode[Msg, R] {
-  let latest : Ref[@Ui.ViewNode[Msg, R]?] = { val: None, }
-  let view_owner : Ref[@Reactive.Owner?] = { val: None, }
-  let comp : @Ui.UiEmitComp[Unit, Int32, ReactiveSlotMsg[Msg], Msg, R] = @Ui.UiEmitComp::make(
-    "HoltReactiveDyn",
-    init=fn(ctx) { ctx.set(0) },
-    update=fn(ctx, msg) {
-      match msg {
-        Tick => ctx.set(ctx.model() + 1)
-        Emit(m) => ctx.emit(m)
-      }
-    },
-    subscriptions=fn(_, _) {
-      [
-        @Ui.SubItem::make_sync("rx-" + key, fn(emit) {
-          let first : Ref[Bool] = { val: true, }
-          let owner = @Reactive.create_effect(fn() {
-            latest.val = Some(render())
-            if first.val {
-              first.val = false
-            } else {
-              @Reactive.Graph::default_graph().unowned(fn() {
-                emit(ReactiveSlotMsg::Tick)
-              })
-            }
-          })
-          fn() {
-            owner.dispose()
-            match view_owner.val {
-              Some(vo) => {
-                vo.dispose()
-                view_owner.val = None
-              }
-              None => ()
-            }
-            latest.val = None
-          }
-        }),
-      ]
-    },
-    view=fn(_, _) {
-      let node = match latest.val {
-        Some(n) => n
-        None => {
-          match view_owner.val {
-            Some(vo) => {
-              vo.dispose()
-              view_owner.val = None
-            }
-            None => ()
-          }
-          let (vo, n) = @Reactive.Graph::default_graph().root(fn() {
-            @Reactive.Graph::default_graph().untrack(render)
-          })
-          view_owner.val = Some(vo)
-          latest.val = Some(n)
-          n
-        }
-      }
-      node.map(fn(m) { ReactiveSlotMsg::Emit(m) })
-    },
-  )
-  @Ui.ViewCtx::make(()).child_on(comp, (), on_emit=fn(m) { Some(m) }, key~)
-}
-
-///|
-/// Mount `build()` once under an owned `@Reactive.Owner` on
-/// `Graph::default_graph()` tied to this component's mount lifetime.
-/// When unmounted, `owner.dispose()` disposes every `owned_signal` created
-/// inside `build()`. If an active `Owner` is already present (e.g. inside
-/// `reactive_dyn`), `build()` runs directly under that active `Owner`.
-pub fn[Msg, R] reactive_scoped(
-  build : () -> @Ui.ViewNode[Msg, R],
-  key~ : String = "scoped",
-) -> @Ui.ViewNode[Msg, R] {
-  let owner_ref : Ref[@Reactive.Owner?] = { val: None, }
-  let built_ref : Ref[@Ui.ViewNode[Msg, R]?] = { val: None, }
-  let ensure_built = fn() -> @Ui.ViewNode[Msg, R] {
-    match built_ref.val {
-      Some(n) => n
-      None => {
-        let (owner, node) = @Reactive.Graph::default_graph().root(fn() {
-          @Reactive.Graph::default_graph().untrack(build)
-        })
-        owner_ref.val = Some(owner)
-        built_ref.val = Some(node)
-        node
-      }
-    }
-  }
-  let comp : @Ui.UiEmitComp[Unit, Int32, Msg, Msg, R] = @Ui.UiEmitComp::make(
-    "HoltReactiveScoped",
-    init=fn(ctx) { ctx.set(0) },
-    update=fn(ctx, msg) { ctx.emit(msg) },
-    subscriptions=fn(_, _) {
-      [
-        @Ui.SubItem::make_sync("rx-scope-" + key, fn(_) {
-          ignore(ensure_built())
-          fn() {
-            built_ref.val = None
-            match owner_ref.val {
-              Some(o) => {
-                o.dispose()
-                owner_ref.val = None
-              }
-              None => ()
-            }
-          }
-        }),
-      ]
-    },
-    view=fn(_, _) { ensure_built() },
-  )
-  @Ui.ViewCtx::make(()).child_on(comp, (), on_emit=fn(m) { Some(m) }, key~)
-}
-
-///|
-/// Conditionally mount `render()` only while `cond()` evaluates to `true`.
-pub fn[Msg, R] reactive_show(
-  cond : () -> Bool,
-  render : () -> @Ui.ViewNode[Msg, R],
-  key~ : String = "show",
-) -> @Ui.ViewNode[Msg, R] {
-  reactive_dyn(
-    fn() { if cond() { render() } else { @Ui.ViewNode::empty() } },
-    key~,
-  )
 }
 
 ///|
