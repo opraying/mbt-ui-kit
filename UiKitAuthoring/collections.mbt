@@ -841,17 +841,57 @@ fn command_palette_setup(
             None
           })
           .to_node()
-        with_identity(@Ui.ViewBuilder::make("ui:vstack"), cmd_id)
-        .attr("role", "dialog")
-        .prop_str(
-          "class",
-          @skin.part_class(design, "command.panel", extra="w-96"),
+        let dismiss_state = fn() {
+          let cur_p = props_of()
+          bound(cur_p.open, internal).set(false)
+          match cur_p.on_dismiss {
+            Some(cb) => cb()
+            None => ()
+          }
+        }
+        let state_panel = with_identity(
+            @Ui.ViewBuilder::make("ui:vstack"),
+            cmd_id,
+          )
+          .attr("role", "dialog")
+          .attr("aria-modal", "true")
+          .prop_str(
+            "class",
+            @skin.part_class(design, "command.panel", extra="w-96"),
+          )
+          // A click inside the panel must not reach the backdrop's dismiss.
+          .on_ex("click", fn(ev) {
+            ev.stop_propagation()
+            None
+          })
+          .on_ex("keydown", fn(ev) {
+            if ev.key() == "Escape" {
+              dismiss_state()
+            }
+            None
+          })
+          .children([
+            inp,
+            slot_el("ui:vstack", "separator-root", sep_cls, role="separator").to_node(),
+            list_node,
+          ])
+        // Same window-level layer as the stateless palette and `Dialog`.
+        slot_el(
+          "ui:row_button",
+          "dialog-backdrop",
+          @skin.part_class(
+            design,
+            "dialog.backdrop",
+            extra=dialog_backdrop_layout,
+          ),
+          state="open",
         )
-        .children([
-          inp,
-          slot_el("ui:vstack", "separator-root", sep_cls, role="separator").to_node(),
-          list_node,
-        ])
+        .attr("data-open", "true")
+        .on_ex("click", fn(_) {
+          dismiss_state()
+          None
+        })
+        .children([state_panel])
       }
       None => {
         let q = p.query.trim().to_owned().to_lower()
@@ -934,7 +974,10 @@ fn command_palette_setup(
           )
           .attr("aria-modal", "true")
           .attr("data-open", "true")
-          .on_ex("click", fn(_) { None })
+          .on_ex("click", fn(ev) {
+            ev.stop_propagation()
+            None
+          })
           .on_ex("keydown", fn(ev) {
             if ev.key() == "Escape" {
               dismiss_fn()

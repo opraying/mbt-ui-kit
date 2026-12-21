@@ -182,12 +182,18 @@ fn dialog_setup(
             None
           })
       }
-      panel_b = panel_b.on_ex("keydown", fn(ev) {
-        if ev.key() == "Escape" {
-          ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
-        }
-        None
-      })
+      panel_b = panel_b
+        .on_ex("keydown", fn(ev) {
+          if ev.key() == "Escape" {
+            ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
+          }
+          None
+        })
+        // A click inside the panel must not reach the backdrop's dismiss.
+        .on_ex("click", fn(ev) {
+          ev.stop_propagation()
+          None
+        })
       let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
       if !p.title.is_empty() {
         body.push(

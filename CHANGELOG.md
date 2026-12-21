@@ -29,7 +29,8 @@ Breaking changes accumulate here until the batched 0.8.0 release (spec §8 relea
 ### Fixed (window-level overlays)
 
 - `Dialog` backdrops (facade `dialog` and authoring `Dialog`) are `fixed inset-0 z-50` like `Sheet` and `AlertDialog`. With the native host top layer (ui-runtime `HostOps::set_top_layer`, implemented by HostAppKit) every `fixed` backdrop now covers the whole window instead of being clipped inside its card.
-- The `CommandPalette` backdrop uses the same fixed window layer as `Dialog`, so the palette dims the whole window and is no longer laid out inside the page.
+- The `CommandPalette` backdrop uses the same fixed window layer as `Dialog`, so the palette dims the whole window and is no longer laid out inside the page. The stateful palette (`state=`) also gets this backdrop: before, it rendered inline with no backdrop. Clicking the backdrop or pressing Escape dismisses it.
+- Clicks inside an overlay panel stay in the panel. The authoring `Dialog`, `AlertDialog` and `CommandPalette` panels and the facade `dialog` / `sheet` panels call `stop_propagation`, so clicking panel text no longer closes the overlay on DOM. Native hosts stop at the first click handler. `AlertDialog` maps Escape on its panel to cancel.
 - The SkinCore base part table defines `dialog.backdrop` (`bg-[#00000066]`, the same dim as `sheet.backdrop`). The tailwind default design already carried it; designs that are not composed from that default now dim too. The `fixed inset-0` layout stays component-owned: `part_class` prefers the design's own value, so a layout kept in the part would be lost on designs that define `dialog.backdrop` themselves.
 
 ### Changed (UiKitAuthoring internals)

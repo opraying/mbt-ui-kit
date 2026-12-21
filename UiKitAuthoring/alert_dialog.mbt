@@ -208,13 +208,27 @@ fn alert_dialog_setup(
       ),
     )
     let panel = slot_el(
-      "ui:vstack",
-      "alertdialog-panel",
-      panel_cls,
-      role="alertdialog",
-      state="open",
-      testid=eff_id,
-    ).children(body)
+        "ui:vstack",
+        "alertdialog-panel",
+        panel_cls,
+        role="alertdialog",
+        state="open",
+        testid=eff_id,
+      )
+      .on_ex("keydown", fn(ev) {
+        if ev.key() == "Escape" {
+          ignore(
+            alert_dialog_cancel(props_of, internal, @spec.ActionSource::User),
+          )
+        }
+        None
+      })
+      // A click inside the panel must not reach the backdrop's cancel.
+      .on_ex("click", fn(ev) {
+        ev.stop_propagation()
+        None
+      })
+      .children(body)
     let mut backdrop = slot_el(
       "ui:vstack",
       "alertdialog-backdrop",

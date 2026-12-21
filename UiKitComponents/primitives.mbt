@@ -993,7 +993,11 @@ fn[Msg, R] prim_dialog(
       testid?=panel_testid,
     ).attr("aria-modal", "true"),
     eff_phase,
-  ).on_ex("click", fn(_) { None })
+  ).on_ex("click", fn(ev) {
+    // Clicks inside the panel stop here, as on native hosts.
+    ev.stop_propagation()
+    None
+  })
   match on_escape_cb {
     Some(cb) =>
       panel = panel.on_ex("keydown", fn(ev) {
@@ -1072,7 +1076,11 @@ fn[Msg, R] prim_sheet(
     .attr("aria-modal", "true")
     .attr("data-side", side),
     eff_phase,
-  ).on_ex("click", fn(_) { None })
+  ).on_ex("click", fn(ev) {
+    // Clicks inside the panel stop here, as on native hosts.
+    ev.stop_propagation()
+    None
+  })
   match on_escape_cb {
     Some(cb) =>
       panel = panel.on_ex("keydown", fn(ev) {
