@@ -65,5 +65,6 @@ UiKitBase.text_area
 UiKitBase.time_field
 UiKitBase.toast
 UiKitBase.toggle_group
+UiKitBase.toolbar
 UiKitBase.tooltip
 UiKitBase.tree_view

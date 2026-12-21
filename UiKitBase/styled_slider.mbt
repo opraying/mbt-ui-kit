@@ -95,7 +95,8 @@ fn parse_layout_w(raw : String) -> Double? {
 /// Self-drawn Styled slider (`role="slider"`). `value` is read at render
 /// (and by `dyn_attr`, so a signal-backed getter updates in place).
 /// `on_change` / `on_change_msg` fire with the snapped next value on press,
-/// drag and arrow/Page/Home/End keys; nothing fires when `disabled`.
+/// drag, arrow/Page/Home/End keys and a direct set-value (`change`); nothing
+/// fires when `disabled`.
 pub fn[Msg, R] styled_slider(
   value : () -> Double,
   geometry~ : SliderGeometry = SliderGeometry::new(),
@@ -212,6 +213,15 @@ pub fn[Msg, R] styled_slider(
           p.mark_default_prevented()
         }
         deliver(next)
+      })
+      // Direct set-value (assistive tech / automation, host `ChangeNum`):
+      // snapped and clamped like a press at that value.
+      .on_ex("change", fn(p) {
+        match parse_base_double(p.value()) {
+          Some(v) if max > min =>
+            deliver(model_of().press_at_fraction((v - min) / (max - min)))
+          _ => None
+        }
       })
   }
   let range : @Ui.ViewNode[Msg, R] = @Ui.ViewBuilder::make("ui:vstack")
