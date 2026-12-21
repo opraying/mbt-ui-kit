@@ -309,10 +309,10 @@ pub fn[Msg, R] terminal_view(
   max_lines~ : Int32 = 200,
   on_command? : (String, @spec.ActionSource) -> Unit,
   on_clear? : (@spec.ActionSource) -> Unit,
-  id~ : String = "kit-terminal-view",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-terminal-view" } else { testid }
   let props : TerminalViewProps = {
     lines,
     initial,
@@ -604,10 +604,10 @@ pub fn[Msg, R] carousel(
   looping~ : Bool = true,
   show_dots~ : Bool = true,
   on_change? : (Int32, @spec.ActionSource) -> Unit,
-  id~ : String = "kit-carousel",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-carousel" } else { testid }
   let props : CarouselProps = {
     slides: slides.map(fn(s) { pack_content(s) }),
     active_index,
@@ -775,10 +775,10 @@ pub fn[Msg, R] collapsing_header(
   collapsed_height~ : Double = 48.0,
   collapse_range~ : Double = 80.0,
   trailing~ : Array[@Ui.ViewNode[Msg, R]] = [],
-  id~ : String = "kit-collapsing-header",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-collapsing-header" } else { testid }
   let props : CollapsingHeaderProps = {
     title,
     scroll_offset,

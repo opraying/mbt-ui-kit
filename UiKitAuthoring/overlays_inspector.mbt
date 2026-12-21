@@ -143,10 +143,10 @@ pub fn[Msg, R] hover_card(
   description~ : String = "",
   placement~ : @behaviors.OverlaySide = Bottom,
   on_open_change? : (Bool, @spec.ActionSource) -> Unit,
-  id~ : String = "kit-hover-card",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-hover-card" } else { testid }
   let props : HoverCardProps = {
     open,
     initial,
@@ -486,10 +486,10 @@ pub fn[Msg, R] menu_bar(
   active_menu? : @Ui.Bind[String],
   initial~ : String = "",
   on_select? : (String, @spec.ActionSource) -> Unit,
-  id~ : String = "kit-menubar",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-menubar" } else { testid }
   let props : MenuBarProps = {
     menus: menus.map(fn(m) {
       @behaviors.MenubarMenu::new(
@@ -827,10 +827,10 @@ pub fn[Msg, R] object_inspector(
   hide_root~ : Bool = false,
   on_copy_path? : (String, @spec.ActionSource) -> Unit,
   on_load_lazy? : (String, @spec.ActionSource) -> Unit,
-  id~ : String = "kit-object-inspector",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-object-inspector" } else { testid }
   let props : ObjectInspectorProps = {
     value,
     expanded,

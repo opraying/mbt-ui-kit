@@ -273,10 +273,10 @@ pub fn[Msg, R] segmented_control(
   selected? : @Ui.Bind[String],
   initial~ : String = "",
   on_change? : (String) -> Unit,
-  id~ : String = "kit-segmented",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-segmented" } else { testid }
   let props : SegmentedControlProps = {
     segments: segments
     .filter(fn(it) { !it.separator })
@@ -554,10 +554,10 @@ pub fn[Msg, R] stepper_control(
   step~ : Int32 = 1,
   label~ : String = "",
   on_change? : (Int32) -> Unit,
-  id~ : String = "kit-stepper",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-stepper" } else { testid }
   let props : StepperControlProps = {
     value,
     initial,

@@ -21,8 +21,9 @@ pub fn[T, Msg, R] reorderable_list(
   spacing~ : Double = 6.0,
   disabled_indices~ : Array[Int32] = [],
   class~ : String = "",
-  id~ : String = "kit-reorder",
+  testid~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-reorder" } else { testid }
   let ctrl = match controller {
     Some(c) => c
     None =>

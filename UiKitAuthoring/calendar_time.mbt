@@ -348,10 +348,10 @@ pub fn[Msg, R] calendar_grid(
   selected? : @Ui.Bind[@behaviors.CalDate],
   initial~ : @behaviors.CalDate = @behaviors.CalDate::new(2026, 1, 1),
   on_change? : (@behaviors.CalDate) -> Unit,
-  id~ : String = "kit-calendar",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-calendar" } else { testid }
   let props : CalendarGridProps = {
     selected,
     initial,
@@ -552,10 +552,10 @@ pub fn[Msg, R] date_picker(
   selected? : @Ui.Bind[@behaviors.CalDate],
   initial~ : @behaviors.CalDate = @behaviors.CalDate::new(2026, 1, 1),
   on_change? : (@behaviors.CalDate) -> Unit,
-  id~ : String = "kit-date-picker",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-date-picker" } else { testid }
   let props : DatePickerProps = {
     selected,
     initial,
@@ -800,10 +800,10 @@ pub fn[Msg, R] time_field(
   initial~ : @behaviors.TimeOfDay = @behaviors.TimeOfDay::new(9, 0),
   use_24h~ : Bool = true,
   on_change? : (@behaviors.TimeOfDay) -> Unit,
-  id~ : String = "kit-time-field",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-time-field" } else { testid }
   let props : TimeFieldProps = {
     value,
     initial,

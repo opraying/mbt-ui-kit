@@ -393,10 +393,10 @@ pub fn[Msg, R] number_input(
   label~ : String = "",
   disabled~ : Bool = false,
   on_change? : (Double) -> Unit,
-  id~ : String = "kit-number-input",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-number-input" } else { testid }
   let props : NumberInputProps = {
     value,
     initial,
@@ -657,10 +657,10 @@ pub fn[Msg, R] secure_field(
   revealed? : @Ui.Bind[Bool],
   initial_revealed~ : Bool = false,
   on_change? : (String) -> Unit,
-  id~ : String = "kit-secure-field",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-secure-field" } else { testid }
   let props : SecureFieldProps = {
     value,
     initial,
@@ -810,10 +810,10 @@ pub fn[Msg, R] otp_input(
   alphanumeric~ : Bool = false,
   on_change? : (String) -> Unit,
   on_complete? : (String) -> Unit,
-  id~ : String = "kit-otp",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-otp" } else { testid }
   let props : OtpInputProps = {
     value,
     initial,

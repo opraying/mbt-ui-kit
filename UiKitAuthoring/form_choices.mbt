@@ -256,10 +256,10 @@ pub fn[Msg, R] checkbox(
   disabled~ : Bool = false,
   on_change? : (Bool) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : CheckboxProps = {
     label,
     checked,
@@ -467,10 +467,10 @@ pub fn[Msg, R] radio_group(
   disabled~ : Bool = false,
   on_change? : (String) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : RadioGroupProps = {
     options: items
     .filter(fn(it) { !it.separator })
@@ -707,10 +707,10 @@ pub fn[Msg, R] text_area(
   disabled~ : Bool = false,
   on_input? : (String) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : TextAreaProps = {
     value,
     initial,
@@ -979,10 +979,10 @@ pub fn[Msg, R] toggle_group(
   on_toggle? : (String) -> Unit,
   on_change? : (Array[String]) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let resolved_items = items
     .filter(fn(it) { !it.separator })
     .map(fn(it) {
@@ -1290,10 +1290,10 @@ pub fn[Msg, R] pagination(
   next_label~ : String = "Next",
   on_change? : (Int32) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : PaginationProps = {
     page,
     initial,

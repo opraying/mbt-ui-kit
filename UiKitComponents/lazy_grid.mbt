@@ -21,8 +21,9 @@ pub fn[T, Msg, R] lazy_grid(
   initial_scroll_offset~ : Double = 0.0,
   state~ : @behaviors.LazyGridState? = None,
   class~ : String = "",
-  id~ : String = "kit-lazy-grid",
+  testid~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-lazy-grid" } else { testid }
   let grid_state = match state {
     Some(st) => st
     None =>

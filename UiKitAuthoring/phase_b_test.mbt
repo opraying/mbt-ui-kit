@@ -169,14 +169,14 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
             @spec.Item::new("beta", label="Beta"),
           ],
           initial_open=true,
-          id="pb-combo",
+          testid="pb-combo",
         ),
         @UiKitAuthoring.command_palette(
           commands=[
             @UiKitBehaviors.CommandItem::new("run", "Run Build", group="Build"),
           ],
           open=@Ui.Bind::signal(cp_open),
-          id="pb-cp",
+          testid="pb-cp",
         ),
         @UiKitAuthoring.data_table(
           table_columns=dt_cols,

@@ -39,13 +39,13 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       description="Cannot be undone.",
       on_confirm=fn(_) { model.log.val.push("alert-confirm") },
       on_cancel=fn(_) { model.log.val.push("alert-cancel") },
-      id="ad",
+      testid="ad",
     ),
     @UiKitAuthoring.terminal_view(
       lines=@Ui.Bind::signal(model.term_lines),
       on_command=fn(cmd, _) { model.log.val.push("term:" + cmd) },
       on_clear=fn(_) { model.log.val.push("term-clear") },
-      id="term",
+      testid="term",
     ),
     @UiKitAuthoring.carousel(
       [
@@ -58,20 +58,20 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       ],
       active_index=@Ui.Bind::signal(model.carousel_idx),
       on_change=fn(idx, _) { model.log.val.push("car:\{idx}") },
-      id="car",
+      testid="car",
     ),
     @UiKitAuthoring.collapsing_header(
       "Inbox",
       scroll_offset=@Ui.Bind::signal(model.scroll_y),
       subtitle="All caught up",
-      id="chdr",
+      testid="chdr",
     ),
     @UiKitAuthoring.hover_card(
       open=@Ui.Bind::signal(model.hover_open),
       trigger=@Ui.ViewNode::text("HoverMe"),
       title="CardTitle",
       description="Details",
-      id="hc",
+      testid="hc",
     ),
     @UiKitAuthoring.menu_bar(
       menus=[
@@ -81,25 +81,25 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       ],
       active_menu=@Ui.Bind::signal(model.menu_active),
       on_select=fn(item, _) { model.log.val.push("menu:" + item) },
-      id="mb",
+      testid="mb",
     ),
     @UiKitAuthoring.object_inspector(
       @UiKitBehaviors.ObjectValue::VObj([
         ("count", @UiKitBehaviors.ObjectValue::VNum(42.0)),
       ]),
       expanded=@Ui.Bind::signal(model.insp_expanded),
-      id="insp",
+      testid="insp",
     ),
     @UiKitAuthoring.collapsible(
       "Advanced",
       open=@Ui.Bind::signal(model.coll_open),
       content=@Ui.ViewNode::text("InnerSecret"),
       on_change=fn(v, _) { model.log.val.push("coll:\{v}") },
-      id="coll",
+      testid="coll",
     ),
     @UiKitAuthoring.number_roller(
       value=@Ui.Bind::signal(model.roller_val),
-      id="roll",
+      testid="roll",
     ),
   ])
 }
@@ -283,7 +283,7 @@ async test "object_inspector settles without looping when passed freshly allocat
           @UiKitBehaviors.ObjectValue::VObj([
             ("version", @UiKitBehaviors.ObjectValue::VStr("0.7.20")),
           ]),
-          id="fresh-insp",
+          testid="fresh-insp",
         ),
       ])
     },

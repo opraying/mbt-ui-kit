@@ -107,10 +107,10 @@ pub fn[Msg, R] card(
   subtitle? : String,
   children~ : Array[@Ui.ViewNode[Msg, R]] = [],
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let packed : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = []
   for ch in children {
     packed.push(pack_content(ch))
@@ -211,10 +211,10 @@ pub fn[Msg, R] aspect_ratio_box(
   width~ : Double = 240.0,
   children~ : Array[@Ui.ViewNode[Msg, R]] = [],
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let eff_ratio = match aspect {
     Some(a) => a.value()
     None => ratio
@@ -473,10 +473,10 @@ pub fn[Msg, R] popover(
   offset~ : Double = 6.0,
   on_open_change? : (Bool, @spec.ActionSource) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let packed_trigger = trigger.map(fn(t) { pack_content(t) })
   let packed_content = content.map(fn(c) { pack_content(c) })
   let props : PopoverProps = {
@@ -665,10 +665,10 @@ pub fn[Msg, R] tooltip(
   trigger? : @Ui.ViewNode[Msg, R],
   placement~ : @behaviors.OverlaySide = Top,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let packed_trigger = trigger.map(fn(t) { pack_content(t) })
   let props : TooltipProps = {
     text,

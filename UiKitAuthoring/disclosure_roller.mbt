@@ -195,10 +195,10 @@ pub fn[Msg, R] collapsible(
   subtitle~ : String = "",
   disabled~ : Bool = false,
   on_change? : (Bool, @spec.ActionSource) -> Unit,
-  id~ : String = "kit-collapsible",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-collapsible" } else { testid }
   let props : CollapsibleProps = {
     title,
     open,
@@ -449,10 +449,10 @@ pub fn[Msg, R] number_roller(
   slot_height~ : Double = 28.0,
   font_size~ : Double = 22.0,
   ease_cls~ : String = "ease-spring-snappy",
-  id~ : String = "kit-number-roller",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-number-roller" } else { testid }
   let props : NumberRollerProps = {
     value,
     initial,

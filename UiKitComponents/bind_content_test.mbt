@@ -78,13 +78,13 @@ async test "Collapsible: Bind::signal and unbound modes toggle from the trigger"
           open=@Ui.Bind::signal(open),
           content=bind_txt("bound-inner"),
           on_change=fn(v, _) { changes.push("bound:\{v}") },
-          id="cb",
+          testid="cb",
         ),
         @UiKitComponents.collapsible(
           "Free",
           content=bind_txt("free-inner"),
           on_change=fn(v, _) { changes.push("free:\{v}") },
-          id="cf",
+          testid="cf",
         ),
       ])
     }),
@@ -125,7 +125,7 @@ async test "Collapsible: Bind::of follows the model snapshot through the setter"
         content=@Ui.ViewBuilder::make("ui:label")
           .prop_str("text", "model-inner")
           .text_child("model-inner"),
-        id="cm",
+        testid="cm",
       )
     },
   )

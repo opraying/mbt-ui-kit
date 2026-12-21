@@ -314,10 +314,10 @@ pub fn[Msg, R] color_picker(
     0x0f172aU,
   ],
   on_change? : (UInt32) -> Unit,
-  id~ : String = "kit-color-picker",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-color-picker" } else { testid }
   let props : ColorPickerProps = {
     value,
     initial,
@@ -652,10 +652,10 @@ pub fn[Msg, R] emoji_picker(
   initial_selected~ : String = "",
   placeholder~ : String = "Search emoji...",
   on_select? : (String) -> Unit,
-  id~ : String = "kit-emoji-picker",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-emoji-picker" } else { testid }
   let props : EmojiPickerProps = {
     items,
     initial_recent,

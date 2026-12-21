@@ -427,10 +427,10 @@ pub fn[Msg, R] combobox(
   on_query? : (String) -> Unit,
   on_select? : (String) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : ComboboxProps = {
     options: options
     .filter(fn(it) { !it.separator })
@@ -709,10 +709,10 @@ pub fn[Msg, R] command_palette(
   on_execute? : (@behaviors.CommandItem) -> Unit,
   on_dismiss? : () -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : CommandPaletteProps = {
     open,
     initial,
@@ -1130,10 +1130,10 @@ pub fn[Msg, R] data_table(
   on_select? : (String) -> Unit,
   on_row_click? : (Int32, @behaviors.DataTableRow) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : DataTableProps = {
     columns,
     rows,
@@ -1361,10 +1361,10 @@ pub fn[Msg, R] tree_view(
   on_toggle? : (String) -> Unit,
   on_select? : (String) -> Unit,
   class~ : String = "",
-  id~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = testid
   let props : TreeViewProps = {
     rows,
     selected,

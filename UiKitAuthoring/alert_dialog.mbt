@@ -271,10 +271,10 @@ pub fn[Msg, R] alert_dialog(
   close_on_backdrop~ : Bool = false,
   on_confirm? : (@spec.ActionSource) -> Unit,
   on_cancel? : (@spec.ActionSource) -> Unit,
-  id~ : String = "kit-alert-dialog",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let id = if testid.is_empty() { "kit-alert-dialog" } else { testid }
   let props : AlertDialogProps = {
     open,
     initial,

@@ -45,27 +45,27 @@ fn make_batch2_comp(
         @UiKitAuthoring.calendar_grid(
           selected=@Ui.Bind::signal(model.date_sig),
           on_change=fn(d) { model.log.val.push("cal:\{d.format_iso()}") },
-          id="cal",
+          testid="cal",
         ),
         @UiKitAuthoring.date_picker(
           selected=@Ui.Bind::signal(model.pick_sig),
           on_change=fn(d) { model.log.val.push("pick:\{d.format_iso()}") },
-          id="pick",
+          testid="pick",
         ),
         @UiKitAuthoring.time_field(
           value=@Ui.Bind::signal(model.time_sig),
           on_change=fn(t) { model.log.val.push("time:\{t.format_24h()}") },
-          id="time",
+          testid="time",
         ),
         @UiKitAuthoring.color_picker(
           value=@Ui.Bind::signal(model.color_sig),
           on_change=fn(_v) { model.log.val.push("color") },
-          id="color",
+          testid="color",
         ),
         @UiKitAuthoring.emoji_picker(
           selected=@Ui.Bind::signal(model.emoji_sig),
           on_select=fn(g) { model.log.val.push("emoji:\{g}") },
-          id="emoji",
+          testid="emoji",
         ),
       ])
     },
