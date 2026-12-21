@@ -86,4 +86,3 @@ pub fn[Msg, R] digital_crown_picker(
 ) -> @Ui.ViewNode[Msg, R] {
   rotary_crown_picker(label, value_text, key?, testid?, id~)
 }
-

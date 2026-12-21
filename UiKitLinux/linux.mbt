@@ -8,4 +8,3 @@
 pub fn is_available() -> Bool {
   @UiPlatform.is_linux()
 }
-
