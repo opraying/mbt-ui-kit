@@ -161,7 +161,11 @@ fn dialog_setup(
       let state = presence.data_state()
       let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
       let panel_cls = @skin.part_class(design, "dialog.panel")
-      let backdrop_cls = @skin.part_class(design, "dialog.backdrop")
+      let backdrop_cls = @skin.part_class(
+        design,
+        "dialog.backdrop",
+        extra=dialog_backdrop_layout,
+      )
       let mut panel_b = slot_el(
         "ui:vstack",
         "dialog-panel",
@@ -212,6 +216,11 @@ fn dialog_setup(
     }
   }
 }
+
+///|
+/// Window-level layer of a `Dialog` backdrop: `fixed` hoists it into the
+/// host's top layer so it covers the window, not just the enclosing card.
+let dialog_backdrop_layout : String = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6"
 
 ///|
 /// Title row of a titled `Dialog`: the title plus a ghost `Close` button

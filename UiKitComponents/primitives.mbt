@@ -958,7 +958,7 @@ fn[Msg, R] prim_dialog(
   let backdrop_cls = @skin.part_class(
     design,
     "dialog.backdrop",
-    extra=backdrop_extra_class,
+    extra=prim_dialog_backdrop_layout + " " + backdrop_extra_class,
   )
   let panel_cls = @skin.part_class(design, "dialog.panel", extra=extra_class)
   let mut backdrop = prim_apply_presence_attrs(
@@ -1006,6 +1006,11 @@ fn[Msg, R] prim_dialog(
   }
   backdrop.children([panel.children(body)])
 }
+
+///|
+/// Window-level layer of a `Dialog` backdrop: `fixed` hoists it into the
+/// host's top layer so it covers the window, not just the enclosing card.
+let prim_dialog_backdrop_layout : String = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6"
 
 ///|
 fn[Msg, R] prim_sheet(

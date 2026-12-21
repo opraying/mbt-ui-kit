@@ -20,6 +20,10 @@ _Milestone m0: pin-update, unpublished._
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Fixed (window-level overlays)
+
+- `Dialog` backdrops (facade `dialog` and authoring `Dialog`) are `fixed inset-0 z-50` like `Sheet` and `AlertDialog`. With the native host top layer (ui-runtime `HostOps::set_top_layer`, implemented by HostAppKit) every `fixed` backdrop now covers the whole window instead of being clipped inside its card.
+
 ### Breaking (facade without `ViewCtx` — spec v11 P4)
 
 - Every `UiKitComponents` facade function and every `UiKitAuthoring` built-in thin function drops its first `h : @Ui.ViewCtx[PProps]` parameter: `button(h, "Save")` becomes `button("Save")`. The `KitEnv` (registry, binding, skin) is read where the node is rendered, through `@Ui.with_shared`, so facade calls work in any pure view function. A `KitEnv` change still re-renders the component that renders the node.
