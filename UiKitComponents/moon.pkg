@@ -8,9 +8,6 @@ import {
   "opraying/ui-kit/UiKitBehaviors" @behaviors,
   "opraying/ui-kit/UiKitReactive",
   "opraying/ui-kit/UiKitAuthoring",
-  "opraying/ui-kit/UiKitIcons",
-  "opraying/ui-kit/UiKitWidgets",
-  "opraying/ui-core/UiPlatform",
   "moonbitlang/core/debug",
   "moonbitlang/core/math",
 }
@@ -24,6 +21,7 @@ import {
 
 options(
   "allow-experimental-packages": [ "moonbitlang/core/async" ],
+  targets: { "target_native.mbt": [ "native" ], "target_js.mbt": [ "js" ] },
 )
 
 supported_targets = "native+js"

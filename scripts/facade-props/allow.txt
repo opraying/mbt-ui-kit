@@ -17,7 +17,6 @@ data_table.viewport_height # virtualisation geometry of the typed table
 dialog.animated # motion option of the typed pilot
 dialog.on_close # typed close callback; the wire event is `dismiss`
 emoji_picker.items # typed EmojiItem catalogue (not a list-item prop)
-input.input_type # spec name is `kind`; rename pending (breaking for callers)
 list_row.leading # ViewNode content slot
 list_row.trailing # ViewNode content slot
 nav_split.sidebar # ViewNode content slot

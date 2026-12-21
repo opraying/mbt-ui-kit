@@ -150,7 +150,7 @@ pub fn[Msg, R] tabs(
 pub fn[Msg, R] input(
   value~ : String = "",
   placeholder~ : String = "",
-  input_type~ : String = "text",
+  kind~ : String = "text",
   disabled~ : Bool = false,
   invalid~ : Bool = false,
   on_input? : (String) -> Unit,
@@ -161,7 +161,7 @@ pub fn[Msg, R] input(
   let bag = @spec.PropBag::of([
     ("value", Str(value)),
     ("placeholder", Str(placeholder)),
-    ("input_type", Str(input_type)),
+    ("kind", Str(kind)),
     ("disabled", Bool(disabled)),
     ("invalid", Bool(invalid)),
   ])
@@ -191,6 +191,7 @@ pub fn[Msg, R] field(
   label~ : String = "",
   hint~ : String = "",
   error~ : String = "",
+  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
   testid~ : String = "",
   class~ : String = "",
   key? : String,
@@ -200,10 +201,13 @@ pub fn[Msg, R] field(
     ("hint", Str(hint)),
     ("error", Str(error)),
   ])
-  @UiKitAuthoring.mount_bag_named(
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  push_slot(slots, "default", children, column=true)
+  @UiKitAuthoring.mount_bag_named_slots(
     "Field",
     fallback_entry("Field"),
     @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    slots,
     key?,
   )
 }
@@ -643,15 +647,42 @@ pub fn[Msg, R] breadcrumb(
 pub fn[Msg, R] empty_state(
   title~ : String = "Empty",
   detail~ : String = "",
+  icon? : @Ui.ViewNode[Msg, R],
+  action_label~ : String = "",
+  on_action? : () -> Unit,
+  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
   testid~ : String = "",
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let bag = @spec.PropBag::of([("title", Str(title)), ("detail", Str(detail))])
-  @UiKitAuthoring.mount_bag_named(
+  let bag = @spec.PropBag::of([
+    ("title", Str(title)),
+    ("detail", Str(detail)),
+    ("action_label", Str(action_label)),
+  ])
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  match icon {
+    Some(ic) => slots.push(("icon", ic))
+    None => ()
+  }
+  push_slot(slots, "default", children)
+  @UiKitAuthoring.mount_bag_named_slots(
     "EmptyState",
     fallback_entry("EmptyState"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
+    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
+      ev,
+      _args,
+    ) {
+      match ev {
+        "action" =>
+          match on_action {
+            Some(f) => f()
+            None => ()
+          }
+        _ => ()
+      }
+    }),
+    slots,
     key?,
   )
 }

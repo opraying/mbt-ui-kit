@@ -126,7 +126,7 @@ fn render_input(c : BagCtx) -> KitNode {
   prim_input(
     value=c.str("value"),
     placeholder=c.str("placeholder"),
-    input_type=c.str("input_type", default="text"),
+    input_type=c.str("kind", default=c.str("input_type", default="text")),
     design=c.design,
     disabled=c.bool("disabled"),
     invalid=c.bool("invalid"),
@@ -610,19 +610,53 @@ fn render_breadcrumb(c : BagCtx) -> KitNode {
 
 ///|
 fn render_empty_state(c : BagCtx) -> KitNode {
+  let testid = c.testid()
+  let action_label = c.str("action_label")
+  let actions : Array[KitNode] = []
+  if !action_label.is_empty() {
+    actions.push(
+      prim_button(
+        action_label,
+        design=c.design,
+        variant="primary",
+        size="sm",
+        on_press_cb=fn() { c.emit("action", []) },
+        testid?=suffix_testid(testid, "-action"),
+      ),
+    )
+  }
+  match c.slot("default") {
+    Some(extra) => actions.push(extra)
+    None => ()
+  }
+  let action : KitNode? = if actions.is_empty() {
+    None
+  } else {
+    Some(
+      @Ui.ViewBuilder::make("ui:hstack")
+      .attr("data-slot", "empty-actions")
+      .class_name("items-center justify-center gap-2 pt-2 flex-wrap")
+      .prop_str("class", "items-center justify-center gap-2 pt-2 flex-wrap")
+      .children(actions),
+    )
+  }
   prim_empty_state(
     title=c.str("title", default="Empty"),
     detail=c.str("detail"),
+    icon?=c.slot("icon"),
+    action?,
     design=c.design,
     extra_class=c.extra_class(),
-    testid?=c.testid(),
+    testid?,
+    title_testid?=suffix_testid(testid, "-title"),
+    detail_testid?=suffix_testid(testid, "-desc"),
   )
 }
 
 ///|
 fn render_field(c : BagCtx) -> KitNode {
   prim_field(
-    @Ui.ViewNode::empty(),
+    c.slot_or_empty("default"),
     label=c.str("label"),
     hint=c.str("hint"),
     error=c.str("error"),
@@ -732,19 +766,25 @@ fn render_chip(c : BagCtx) -> KitNode {
 fn render_spinner(c : BagCtx) -> KitNode {
   let label = c.str("label")
   let sz = c.num("size", default=24.0).to_int().max(12)
+  let px = sz.max(16)
+  let pal = c.palette()
+  let fg = pal.label
+  let rgba = ring_rgba(px, 0.72, fg, ring_track_tint(fg, pal.surface))
+  let ring = @Ui.ViewBuilder::make("ui:custom:canvas")
+    .attr("data-slot", "spinner-ring")
+    .prop_num("width", sz.to_double())
+    .prop_num("height", sz.to_double())
+    .prop_num("rgba_width", px.to_double())
+    .prop_num("rgba_height", px.to_double())
+    .prop_bytes("rgba", rgba)
+    .to_node()
   let indicator = @Ui.ViewBuilder::make("ui:vstack")
     .attr("data-slot", "spinner-indicator")
     .class_name(@skin.part_class(c.design, "spinner.md"))
     .prop_str("class", @skin.part_class(c.design, "spinner.md"))
     .prop_num("width", sz.to_double())
     .prop_num("height", sz.to_double())
-    .children([
-      @UiKitWidgets.icon_view(
-        @UiKitIcons.IconId::Loader,
-        size=sz.to_double(),
-        palette=Some(c.palette()),
-      ),
-    ])
+    .children([ring])
   let mut row = @Ui.ViewBuilder::make("ui:hstack")
     .attr("data-slot", "spinner-row")
     .attr("role", "status")

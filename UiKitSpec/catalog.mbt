@@ -612,9 +612,11 @@ pub fn empty_state_spec() -> ComponentSpec {
     props: [
       PropSpec::value("title", ty=Text),
       PropSpec::value("detail", ty=Text),
+      PropSpec::value("action_label", ty=Text),
+      PropSpec::slot("icon"),
       PropSpec::slot("children"),
     ],
-    events: [],
+    events: [EventSpec::new("action")],
     actions: [],
   }
 }

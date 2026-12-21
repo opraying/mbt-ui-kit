@@ -18,8 +18,7 @@ fn render_pull_to_refresh(c : BagCtx) -> KitNode {
   let indicator = c.str("indicator", default="auto")
   // Native hosts render `ui:refresh_control` themselves; the DOM host has
   // no indicator, so web gets an inline status row by default.
-  let inline = indicator == "inline" ||
-    (indicator == "auto" && @UiPlatform.is_web())
+  let inline = indicator == "inline" || (indicator == "auto" && is_web_target())
   let kids : Array[KitNode] = []
   if !disabled {
     let mut rc = @Ui.ViewBuilder::make("ui:refresh_control")

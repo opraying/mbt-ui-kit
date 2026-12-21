@@ -133,3 +133,72 @@ async test "Progress ring variant: canvas indicator with the value" {
   assert_false(html.contains("data-slot=\"progress-track\""))
   root.dispose()
 }
+
+///|
+async test "Spinner: pure RGBA canvas ring with optional label" {
+  let root = @UiTesting.mount_test_root(
+    silent_root("SpinnerFacade", fn() {
+      @UiKitComponents.spinner(label="Loading…", size=12, testid="sp")
+    }),
+    (),
+  )
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("data-slot=\"spinner-row\""))
+  assert_true(html.contains("data-slot=\"spinner-indicator\""))
+  assert_true(html.contains("data-slot=\"spinner-ring\""))
+  assert_true(html.contains("Loading…"))
+  root.dispose()
+}
+
+///|
+async test "Field: wraps child control with label and error" {
+  let root = @UiTesting.mount_test_root(
+    silent_root("FieldFacade", fn() {
+      @UiKitComponents.field(
+        label="Email",
+        error="Required",
+        children=[@UiKitComponents.input(kind="email", testid="email-in")],
+        testid="email-field",
+      )
+    }),
+    (),
+  )
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("data-slot=\"field-root\""))
+  assert_true(html.contains("Email"))
+  assert_true(html.contains("Required"))
+  assert_true(html.contains("data-testid=\"email-in\""))
+  assert_true(html.contains("type=\"email\""))
+  root.dispose()
+}
+
+///|
+async test "EmptyState: icon, action button callback, and extra children" {
+  let clicked : Ref[Int32] = Ref(0)
+  let root = @UiTesting.mount_test_root(
+    silent_root("EmptyFacade", fn() {
+      @UiKitComponents.empty_state(
+        title="No items",
+        detail="Create one to start",
+        icon=@Ui.ViewBuilder::make("ui:label").text_child("*"),
+        action_label="Create",
+        on_action=fn() { clicked.val += 1 },
+        children=[@Ui.ViewBuilder::make("ui:label").text_child("Alt")],
+        testid="empty",
+      )
+    }),
+    (),
+  )
+  root.settle()
+  let html = root.html()
+  assert_true(html.contains("No items"))
+  assert_true(html.contains("Create one to start"))
+  assert_true(html.contains("Create"))
+  assert_true(html.contains("Alt"))
+  root.fire(@UiTesting.Locator::test_id("empty-action"), "click")
+  root.settle()
+  assert_eq(clicked.val, 1)
+  root.dispose()
+}
