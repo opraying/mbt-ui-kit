@@ -601,8 +601,8 @@ pub fn[Msg, R] combobox(
 ///|
 pub(all) struct CommandPaletteProps {
   state : @behaviors.CommandPaletteState?
-  open : Bool
-  open_sig : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   commands : Array[@behaviors.CommandItem]
   query : String
   placeholder : String
@@ -629,11 +629,6 @@ fn command_palette_props_eq(
     (None, None) => true
     _ => false
   }
-  let sig_eq = match (a.open_sig, b.open_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   let same_cmds = if a.commands.length() != b.commands.length() {
     false
   } else {
@@ -649,8 +644,8 @@ fn command_palette_props_eq(
     ok
   }
   st_eq &&
-  a.open == b.open &&
-  sig_eq &&
+  same_bind(a.open, b.open) &&
+  a.initial == b.initial &&
   same_cmds &&
   a.query == b.query &&
   a.placeholder == b.placeholder &&
@@ -677,13 +672,8 @@ fn command_palette_setup(
       None => init.query
     },
   )
-  let current_open = fn() -> Bool {
-    let p = props_of()
-    match p.open_sig {
-      Some(s) => s.peek()
-      None => p.open
-    }
-  }
+  let internal = graph.signal(init.initial)
+  let current_open = fn() -> Bool { bound(props_of().open, internal).peek() }
   let current_query = fn() -> String {
     let p = props_of()
     match p.state {
@@ -703,17 +693,11 @@ fn command_palette_setup(
         let p = props_of()
         match action {
           "open" => {
-            match p.open_sig {
-              Some(s) => ignore(s.set(true))
-              None => ()
-            }
+            bound(p.open, internal).set(true)
             Ok(Json::null())
           }
           "close" | "dismiss" => {
-            match p.open_sig {
-              Some(s) => ignore(s.set(false))
-              None => ()
-            }
+            bound(p.open, internal).set(false)
             match p.on_dismiss {
               Some(cb) => cb()
               None => ()
@@ -745,10 +729,7 @@ fn command_palette_setup(
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
-    let is_open = match p.open_sig {
-      Some(s) => s.get()
-      None => p.open
-    }
+    let is_open = bound(p.open, internal).get()
     if !is_open {
       return @Ui.ViewNode::empty()
     }
@@ -797,10 +778,7 @@ fn command_palette_setup(
                   Some(s) => s.record_recent(it.id)
                   None => ()
                 }
-                match cur_p.open_sig {
-                  Some(s) => ignore(s.set(false))
-                  None => ()
-                }
+                bound(cur_p.open, internal).set(false)
                 match cur_p.on_execute {
                   Some(cb) => cb(it)
                   None => ()
@@ -846,10 +824,7 @@ fn command_palette_setup(
               Some(s) =>
                 match s.execute_highlighted() {
                   Some(it) => {
-                    match cur_p.open_sig {
-                      Some(os) => ignore(os.set(false))
-                      None => ()
-                    }
+                    bound(cur_p.open, internal).set(false)
                     match cur_p.on_execute {
                       Some(cb) => cb(it)
                       None => ()
@@ -916,10 +891,7 @@ fn command_palette_setup(
           slot_el("ui:vstack", "command-list", list_cls).children([
             render_command_menu(design, filtered, p.highlighted, fn(it) {
               let cur_p = props_of()
-              match cur_p.open_sig {
-                Some(os) => ignore(os.set(false))
-                None => ()
-              }
+              bound(cur_p.open, internal).set(false)
               match cur_p.on_select {
                 Some(cb) => cb(it.id)
                 None => ()
@@ -931,10 +903,7 @@ fn command_palette_setup(
         let dialog_cls = @skin.part_class(design, "dialog.panel")
         let dismiss_fn = fn() {
           let cur_p = props_of()
-          match cur_p.open_sig {
-            Some(os) => ignore(os.set(false))
-            None => ()
-          }
+          bound(cur_p.open, internal).set(false)
           match cur_p.on_dismiss {
             Some(cb) => cb()
             None => ()
@@ -988,11 +957,14 @@ pub fn command_palette_def() -> ComponentDef[CommandPaletteProps] {
 }
 
 ///|
-/// Render a `CommandPalette` overlay driven by `CommandPaletteState` or static commands.
+/// Render a `CommandPalette` overlay driven by `CommandPaletteState` or
+/// static commands. `open` binds visibility (`@Ui.Bind::signal` /
+/// `@Ui.Bind::of`; executing or dismissing writes `false` through it);
+/// unbound, the palette keeps its own state from `initial`.
 pub fn[Msg, R] command_palette(
   state? : @behaviors.CommandPaletteState,
-  open~ : Bool = false,
-  open_sig? : @Reactive.Signal[Bool],
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   commands~ : Array[@behaviors.CommandItem] = [],
   query~ : String = "",
   placeholder~ : String = "Type a command…",
@@ -1009,7 +981,7 @@ pub fn[Msg, R] command_palette(
   let props : CommandPaletteProps = {
     state,
     open,
-    open_sig,
+    initial,
     commands,
     query,
     placeholder,
@@ -1450,7 +1422,7 @@ pub fn[Msg, R] data_table(
 pub(all) struct TreeViewProps {
   rows : Array[@behaviors.TreeViewRow]
   selected_id : String
-  selected_sig : @Reactive.Signal[String?]?
+  selected : @Ui.Bind[String?]?
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
@@ -1464,14 +1436,9 @@ pub let tree_view_props_key : @Ui.SlotKey[TreeViewProps] = @Ui.SlotKey::new()
 
 ///|
 fn tree_view_props_eq(a : TreeViewProps, b : TreeViewProps) -> Bool {
-  let sig_eq = match (a.selected_sig, b.selected_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   a.rows == b.rows &&
   a.selected_id == b.selected_id &&
-  sig_eq &&
+  same_bind(a.selected, b.selected) &&
   a.row_testid_prefix == b.row_testid_prefix &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
@@ -1487,14 +1454,18 @@ fn tree_view_setup(
   Silent,
   @Ui.NoEnv,
 ] {
+  let internal : @Reactive.Signal[String?] = @Reactive.Graph::default_graph().signal(
+    if props_of().selected_id.is_empty() {
+      None
+    } else {
+      Some(props_of().selected_id)
+    },
+  )
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
-        let cur_sel = match p.selected_sig {
-          Some(s) => s.peek().unwrap_or(p.selected_id)
-          None => p.selected_id
-        }
+        let cur_sel = bound(p.selected, internal).peek().unwrap_or("")
         Map([
           ("selected_id", Json::string(cur_sel)),
           ("row_count", Json::number(p.rows.length().to_double())),
@@ -1506,10 +1477,7 @@ fn tree_view_setup(
           "select" =>
             match payload {
               String(row_id) => {
-                match p.selected_sig {
-                  Some(s) => ignore(s.set(Some(row_id)))
-                  None => ()
-                }
+                bound(p.selected, internal).set(Some(row_id))
                 match p.on_select {
                   Some(cb) => cb(row_id)
                   None => ()
@@ -1546,10 +1514,7 @@ fn tree_view_setup(
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let cur_sel = match p.selected_sig {
-      Some(s) => s.get().unwrap_or("")
-      None => p.selected_id
-    }
+    let cur_sel = bound(p.selected, internal).get().unwrap_or("")
     let root_cls = @skin.part_class(design, "tree.root", extra=p.extra_class)
     let row_cls = @skin.part_class(design, "tree.row")
     let lbl_cls = @skin.part_class(design, "tree.label")
@@ -1586,10 +1551,7 @@ fn tree_view_setup(
       if !is_dis {
         r = r.on_ex("click", fn(_) {
           let cur_p = props_of()
-          match cur_p.selected_sig {
-            Some(s) => ignore(s.set(Some(rid)))
-            None => ()
-          }
+          bound(cur_p.selected, internal).set(Some(rid))
           match cur_p.on_select {
             Some(cb) => cb(rid)
             None => ()
@@ -1655,7 +1617,7 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
 pub fn[Msg, R] tree_view(
   rows~ : Array[@behaviors.TreeViewRow] = [],
   selected_id~ : String = "",
-  selected_sig? : @Reactive.Signal[String?],
+  selected? : @Ui.Bind[String?],
   row_testid_prefix~ : String = "",
   on_toggle? : (String) -> Unit,
   on_select? : (String) -> Unit,
@@ -1667,7 +1629,7 @@ pub fn[Msg, R] tree_view(
   let props : TreeViewProps = {
     rows,
     selected_id,
-    selected_sig,
+    selected,
     row_testid_prefix,
     on_toggle,
     on_select,

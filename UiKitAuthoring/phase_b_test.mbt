@@ -14,7 +14,7 @@ async test "Phase B typed entries: Checkbox user click & agent toggle/set_checke
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.checkbox(
-          checked_sig=sig,
+          checked=@Ui.Bind::signal(sig),
           label="Accept terms",
           on_change=fn(v) { log.val.push(v) },
           testid="pb-cb",
@@ -81,14 +81,14 @@ async test "Phase B typed entries: Card, AspectRatioBox, Popover, Tooltip forwar
             testid="pb-ar",
           ),
           @UiKitAuthoring.popover(
-            open_sig=pop_open,
+            open=@Ui.Bind::signal(pop_open),
             trigger=h.text("Open Pop"),
             content=h.text("Pop Content"),
             testid="pb-pop",
           ),
           @UiKitAuthoring.tooltip(
             text="Helpful hint",
-            open=true,
+            initial=true,
             trigger=h.text("Hover Me"),
             testid="pb-tip",
           ),
@@ -145,11 +145,11 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
       .children([
         @UiKitAuthoring.radio_group(
           options=[("a", "One"), ("b", "Two")],
-          value_sig=rg_sig,
+          value=@Ui.Bind::signal(rg_sig),
           testid="pb-rg",
         ),
         @UiKitAuthoring.text_area(
-          value_sig=ta_sig,
+          value=@Ui.Bind::signal(ta_sig),
           label="Notes",
           max_length=10,
           testid="pb-ta",
@@ -159,19 +159,19 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
             @UiKitBehaviors.ToggleItem::new("bold", "B"),
             @UiKitBehaviors.ToggleItem::new("italic", "I"),
           ],
-          selected_sig=tg_sig,
+          selected=@Ui.Bind::signal(tg_sig),
           multiple=true,
           testid="pb-tg",
         ),
         @UiKitAuthoring.pagination(
-          page_sig=pg_sig,
+          page=@Ui.Bind::signal(pg_sig),
           total_pages=5,
           testid="pb-pg",
         ),
         @UiKitAuthoring.combobox(state=combo_state, id="pb-combo"),
         @UiKitAuthoring.command_palette(
           state=cp_state,
-          open_sig=cp_open,
+          open=@Ui.Bind::signal(cp_open),
           id="pb-cp",
         ),
         @UiKitAuthoring.data_table(
@@ -194,7 +194,7 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
             ),
             @UiKitBehaviors.TreeViewRow::new("n2", "Leaf", depth=1),
           ],
-          selected_sig=tv_sel,
+          selected=@Ui.Bind::signal(tv_sel),
           row_testid_prefix="pb-tv-",
           testid="pb-tv",
         ),
@@ -254,7 +254,7 @@ async test "P2 Checkbox System: native ui:checkbox, same snapshot, change + agen
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.checkbox(
-            checked_sig=sig,
+            checked=@Ui.Bind::signal(sig),
             label="Accept terms",
             on_change=fn(v) { log.val.push(v) },
             testid="p2-cb",
@@ -338,7 +338,7 @@ async test "P2 RadioGroup System: one native radio per option, same snapshot, cl
               ("balanced", "Balanced"),
               ("accurate", "Accurate"),
             ],
-            value_sig=sig,
+            value=@Ui.Bind::signal(sig),
             on_change=fn(v) { log.val.push(v) },
             testid="p2-rg",
           ),
@@ -476,13 +476,13 @@ async test "P2 ToggleGroup System: single-select is native ui:segmented; multipl
       .children([
         @UiKitAuthoring.toggle_group(
           options=[("notes", "Notes"), ("proofs", "Proofs")],
-          selected_sig=single,
+          selected=@Ui.Bind::signal(single),
           on_change=fn(v) { log.val.push(v.join(",")) },
           id="p2-tg",
         ),
         @UiKitAuthoring.toggle_group(
           options=[("a", "A"), ("b", "B")],
-          selected_sig=multi,
+          selected=@Ui.Bind::signal(multi),
           multiple=true,
           id="p2-tgm",
         ),
@@ -531,7 +531,10 @@ async test "P2 SecureField + TextArea System: native editors, same snapshot and 
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.secure_field(pw, id="p2-pw"),
-          @UiKitAuthoring.text_area(value_sig=notes, testid="p2-ta"),
+          @UiKitAuthoring.text_area(
+            value=@Ui.Bind::signal(notes),
+            testid="p2-ta",
+          ),
         ])
       },
     )

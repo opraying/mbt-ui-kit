@@ -38,7 +38,7 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       testid="pure-btn",
     ),
     @UiKitAuthoring.alert_dialog(
-      open=model.alert_open,
+      open=@Ui.Bind::signal(model.alert_open),
       title="Delete item?",
       description="Cannot be undone.",
       on_confirm=fn(_) { model.log.val.push("alert-confirm") },
@@ -61,10 +61,9 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
         ),
         @Ui.ViewNode::text("Slide 2"),
       ],
-      active_index=model.carousel_idx,
+      active_index=@Ui.Bind::signal(model.carousel_idx),
       on_change=fn(idx, _) { model.log.val.push("car:\{idx}") },
       id="car",
-      content_key=pure_content_key,
     ),
     @UiKitAuthoring.collapsing_header(
       "Inbox",
@@ -73,12 +72,11 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       id="chdr",
     ),
     @UiKitAuthoring.hover_card(
-      open=model.hover_open,
+      open=@Ui.Bind::signal(model.hover_open),
       trigger=@Ui.ViewNode::text("HoverMe"),
       title="CardTitle",
       description="Details",
       id="hc",
-      content_key=pure_content_key,
     ),
     @UiKitAuthoring.menu_bar(
       [
@@ -86,7 +84,7 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
           @UiKitBehaviors.menu_item("save", "Save", shortcut="Cmd+S"),
         ]),
       ],
-      active_menu=model.menu_active,
+      active_menu=@Ui.Bind::signal(model.menu_active),
       on_select=fn(item, _) { model.log.val.push("menu:" + item) },
       id="mb",
     ),
@@ -94,16 +92,15 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       @UiKitBehaviors.ObjectValue::VObj([
         ("count", @UiKitBehaviors.ObjectValue::VNum(42.0)),
       ]),
-      expanded=model.insp_expanded,
+      expanded=@Ui.Bind::signal(model.insp_expanded),
       id="insp",
     ),
     @UiKitAuthoring.collapsible(
       "Advanced",
-      open=model.coll_open,
+      open=@Ui.Bind::signal(model.coll_open),
       content=@Ui.ViewNode::text("InnerSecret"),
       on_change=fn(v, _) { model.log.val.push("coll:\{v}") },
       id="coll",
-      content_key=pure_content_key,
     ),
     @UiKitAuthoring.number_roller(model.roller_val, id="roll"),
   ])

@@ -6,9 +6,8 @@
 /// `data-ending` while closing, and `transitionend` / `animationend` on the
 /// panel advance the phase; with `animated=false` (default) both edges are
 /// immediate. The `content` field is an erased `@Ui.ViewNode[@Ui.Dyn, NoEnv]`
-/// subtree packed by the thin mount function via `pack_content` (per-call
-/// `SlotKey[Msg]` + `@Ui.ViewNode::forget_env` from `opraying/ui@0.5.5`)
-/// and bridged into the host's `Silent` tree by `content_slot`; content
+/// subtree packed by the thin mount function via `pack_content` (default
+/// carrier key + `@Ui.ViewNode::forget_env`) and bridged into the host's `Silent` tree by `content_slot`; content
 /// messages reach the application through `HostMsg::Forward` and the
 /// thin function's `content_on_emit` clawback (latest closure wins across
 /// parent re-renders, per the 0.5.5 `on_emit` coordination update).
@@ -16,13 +15,15 @@
 /// on the panel dismisses through the same channel as backdrop clicks.
 
 ///|
-/// Props of the `Dialog` pilot. `open` is the controlled signal; when
-/// absent the internal signal (seeded closed) drives visibility.
+/// Props of the `Dialog` pilot. `open` binds visibility (a caller signal
+/// or a model snapshot + setter); when absent the internal signal, seeded
+/// from `initial`, drives visibility.
 /// `content` is the erased application subtree; `on_close` is the single
 /// dismissal callback channel (§3.4), shared by backdrop clicks and
 /// agent `close`.
 pub(all) struct DialogProps {
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   on_close : ((@spec.ActionSource) -> Unit)?
   testid : String
@@ -36,17 +37,13 @@ pub(all) struct DialogProps {
 pub let dialog_props_key : @Ui.SlotKey[DialogProps] = @Ui.SlotKey::new()
 
 ///|
-/// `Dialog` props equality: `Signal` by physical identity, config by
+/// `Dialog` props equality: the bind by `Bind::same`, config by
 /// `==`, callback and content excluded (the erased `ViewNode` only
 /// supports physical comparison; the host re-renders on every parent
 /// push regardless, and each push carries the freshly packed content).
 fn dialog_props_eq(a : DialogProps, b : DialogProps) -> Bool {
-  let open_eq = match (a.open, b.open) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  open_eq &&
+  same_bind(a.open, b.open) &&
+  a.initial == b.initial &&
   a.testid == b.testid &&
   a.animated == b.animated &&
   a.title == b.title
@@ -58,13 +55,13 @@ fn dialog_current(
   props_of : () -> DialogProps,
   internal : @Reactive.Signal[Bool],
 ) -> Bool {
-  let p = props_of()
-  p.open.unwrap_or(internal).peek()
+  bound(props_of().open, internal).peek()
 }
 
 ///|
-/// Close through the single dismissal channel: updates the internal
-/// signal only when uncontrolled, then invokes the latest `on_close`
+/// Close through the single dismissal channel: writes `false` through the
+/// bind (or the internal signal when unbound), then invokes the latest
+/// `on_close`
 /// with `source`. Returns whether the dialog was open. Backdrop clicks,
 /// agent `close`, and programmatic closes all funnel here.
 fn dialog_close(
@@ -76,10 +73,7 @@ fn dialog_close(
     return false
   }
   let latest = props_of()
-  match latest.open {
-    Some(_) => ()
-    None => ignore(internal.set(false))
-  }
+  bound(latest.open, internal).set(false)
   match latest.on_close {
     Some(cb) => cb(source)
     None => ()
@@ -100,7 +94,7 @@ fn dialog_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal = graph.signal(false)
+  let internal = graph.signal(props_of().initial)
   let presence = @behaviors.PresenceState::new(
     initial_open=dialog_current(props_of, internal),
   )
@@ -128,10 +122,7 @@ fn dialog_setup(
       invoke=fn(action, _payload, source) {
         match action {
           "open" => {
-            match props_of().open {
-              Some(_) => ()
-              None => ignore(internal.set(true))
-            }
+            bound(props_of().open, internal).set(true)
             Ok(Json::boolean(dialog_current(props_of, internal)))
           }
           "close" => {
@@ -146,7 +137,7 @@ fn dialog_setup(
   fn(_h, env2, _props) {
     let p = props_of()
     let design = env2.design()
-    let is_open = p.open.unwrap_or(internal).get()
+    let is_open = bound(p.open, internal).get()
     ignore(phase_rev.get())
     ignore(
       presence.sync(
@@ -285,42 +276,29 @@ pub fn dialog_def() -> ComponentDef[DialogProps] {
 
 ///|
 /// Thin mount function for `Dialog` (the codegen shape, §4): packs the
-/// application `content` subtree under a `SlotKey[Msg]`
-/// (`pack_content` + `@Ui.ViewNode::forget_env`), mounts the registered
-/// host entry, and claws content messages back with `content_on_emit`
-/// under the same key. Reads the env from `kit_env_slot`.
+/// application `content` subtree (`pack_content`), mounts the registered
+/// host entry, and claws content messages back with `content_on_emit`.
+/// Reads the env from `kit_env_slot`. Content messages need no key, even
+/// from per-render components (`reactive_dyn` / `reactive_scoped`); see
+/// `pack_content`.
 ///
-/// `content_key`: the key content messages travel under. When omitted, a
-/// fresh key is minted per call, which is enough for content made of plain
-/// elements and statically-defined components (each parent render re-packs
-/// the content and refreshes the clawback together). Pass a stable,
-/// module-level key (one `pub let k : @Ui.SlotKey[AppMsg] = @Ui.SlotKey::new()`
-/// per application `Msg` type is enough, and may be shared by every
-/// content slot of that app) whenever the content contains components that
-/// are created fresh on every render — e.g. `UiKitReactive`
-/// `reactive_dyn` / `reactive_scoped` based widgets. Such instances are
-/// retained across parent renders with their mount-time emit chain
-/// (`opraying/ui` ≥ 0.5.8), which still packs with the key of the render
-/// that mounted them; with a per-call key the refreshed clawback cannot
-/// unpack those messages and they are dropped. A stable key keeps both
-/// sides on the same key.
+/// `open`: `@Ui.Bind::signal(sig)` or `@Ui.Bind::of(value, set)` binds
+/// visibility (every dismissal writes `false` through it, then calls
+/// `on_close`); unbound, the dialog keeps its own state from `initial`.
 pub fn[Msg, R] dialog(
   content : @Ui.ViewNode[Msg, R],
-  open? : @Reactive.Signal[Bool],
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   title~ : String = "",
   on_close? : (@spec.ActionSource) -> Unit,
   testid~ : String = "",
   animated~ : Bool = false,
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let content_key : @Ui.SlotKey[Msg] = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   let props : DialogProps = {
     open,
-    content: pack_content(content, content_key),
+    initial,
+    content: pack_content(content),
     on_close,
     testid,
     animated,
@@ -331,6 +309,6 @@ pub fn[Msg, R] dialog(
     dialog_props_key,
     props,
     key?,
-    on_emit=content_on_emit(content_key),
+    on_emit=content_on_emit(),
   )
 }

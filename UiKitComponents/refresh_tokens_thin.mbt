@@ -14,7 +14,6 @@ pub fn[Msg, R] pull_to_refresh(
   testid~ : String = "",
   class~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("refreshing", Bool(refreshing)),
@@ -38,7 +37,6 @@ pub fn[Msg, R] pull_to_refresh(
     }),
     slots,
     key?,
-    content_key?,
   )
 }
 

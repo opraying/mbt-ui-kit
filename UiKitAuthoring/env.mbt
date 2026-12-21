@@ -332,33 +332,76 @@ pub fn content_slot(
 }
 
 ///|
-/// Pack an application content subtree for a content slot: map its messages
-/// through `key`, then erase the phantom `R` via
-/// `@Ui.ViewNode::forget_env` (published in `opraying/ui@0.5.5`; unsafe by
-/// intent — only this erasure layer may call it). Pair with
-/// `content_on_emit` using the same key. Correctness across parent
-/// re-renders relies on `opraying/ui` refreshing a mounted child's
-/// `on_emit` during reconciliation (latest closure wins on both the Child
-/// and bound paths; spec gate ⑤).
-///
-/// Key choice: a fresh per-call key is correct for content whose
-/// components are statically defined. Components created fresh on every
-/// render (e.g. `UiKitReactive` `reactive_dyn` / `reactive_scoped`) are
-/// retained with their mount-time emit chain, which keeps packing with the
-/// key of the render that mounted them — so such content needs a stable,
-/// module-level key shared by `pack_content` and `content_on_emit`
-/// across renders (see `dialog`'s `content_key`).
-pub fn[Msg, R] pack_content(
-  content : @Ui.ViewNode[Msg, R],
-  key : @Ui.SlotKey[Msg],
-) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv] {
-  @Ui.ViewNode::forget_env(content).map(fn(m) { key.pack(m) })
+/// Pointer-shaped box for one application content message whose type has
+/// been erased by `pack_content`'s default carrier.
+priv struct ContentMsgBox[M] {
+  msg : M
 }
 
 ///|
-/// Build the `on_emit` clawback for content packed with `pack_content`
-/// under the same per-call `SlotKey[Msg]`: unpacks the erased host event
-/// back into the application's `Msg`.
-pub fn[Msg] content_on_emit(key : @Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg? {
-  fn(dyn_msg) { key.unpack(dyn_msg) }
+/// Re-type a `ContentMsgBox` (unchecked). Only `content_on_emit` calls
+/// this, under the invariant documented on `pack_content`.
+fn[A, B] content_box_retype(box : ContentMsgBox[A]) -> ContentMsgBox[B] = "%identity"
+
+///|
+/// The process-wide default content key. One key for every application
+/// `Msg` type: the box is re-typed on the way out (see `pack_content`).
+let content_carrier : @Ui.SlotKey[ContentMsgBox[Unit]] = @Ui.SlotKey::new()
+
+///|
+/// Pack an application content subtree for a content slot: map its messages
+/// into `@Ui.Dyn`, then erase the phantom `R` via
+/// `@Ui.ViewNode::forget_env` (unsafe by intent — only this erasure layer
+/// may call it). Pair with `content_on_emit` in the same thin function.
+/// Correctness across parent re-renders relies on `opraying/ui` refreshing
+/// a mounted child's `on_emit` during reconciliation (latest closure wins).
+///
+/// Default (no `key`): messages travel under one process-wide carrier
+/// key, so content mounted in an earlier render still decodes after any
+/// number of parent re-renders. This matters for components created fresh
+/// on every render (`UiKitReactive` `reactive_dyn` / `reactive_scoped`,
+/// app-defined per-render components): reconciliation retains the first
+/// instance with its mount-time emit chain, so the packer that runs is the
+/// one from the render that mounted it. A fresh per-call `SlotKey` would
+/// make the latest clawback reject those messages; the carrier does not.
+///
+/// Invariant (why the carrier is safe): a packed message only ever reaches
+/// the clawback of the container that packed it, and a container mounted
+/// at one position is always called with one `Msg` type. Do not mount
+/// two containers whose content has different `Msg` types at the same
+/// position under the same key across renders (switch by `key` instead).
+///
+/// Escape hatch: pass the same explicit `key` to `pack_content` and
+/// `content_on_emit` to get a typed, checked channel instead of the
+/// carrier (custom hosts only; the facade never needs it).
+pub fn[Msg, R] pack_content(
+  content : @Ui.ViewNode[Msg, R],
+  key? : @Ui.SlotKey[Msg],
+) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv] {
+  let erased = @Ui.ViewNode::forget_env(content)
+  match key {
+    Some(k) => erased.map(fn(m) { k.pack(m) })
+    None =>
+      erased.map(fn(m) { content_carrier.pack(content_box_retype({ msg: m, })) })
+  }
+}
+
+///|
+/// Build the `on_emit` clawback for content packed with `pack_content`:
+/// unpacks the erased host event back into the application's `Msg`.
+/// Pass the same `key` as `pack_content` (omit both for the default).
+pub fn[Msg] content_on_emit(key? : @Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg? {
+  match key {
+    Some(k) => fn(dyn_msg) { k.unpack(dyn_msg) }
+    None =>
+      fn(dyn_msg) {
+        match content_carrier.unpack(dyn_msg) {
+          Some(box) => {
+            let typed : ContentMsgBox[Msg] = content_box_retype(box)
+            Some(typed.msg)
+          }
+          None => None
+        }
+      }
+  }
 }

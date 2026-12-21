@@ -59,7 +59,7 @@ async test "Dialog: title row Close and Escape both go through on_close" {
     silent_root("DialogFacade", fn() {
       @UiKitComponents.dialog(
         txt("dialog-body"),
-        open~,
+        open=@Ui.Bind::signal(open),
         title="Confirm",
         on_close=fn(_) {
           log.push("close")

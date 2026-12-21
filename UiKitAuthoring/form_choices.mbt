@@ -64,8 +64,8 @@ fn same_str_array(a : Array[String], b : Array[String]) -> Bool {
 ///|
 pub(all) struct CheckboxProps {
   label : String
-  checked : Bool
-  checked_sig : @Reactive.Signal[Bool]?
+  checked : @Ui.Bind[Bool]?
+  initial : Bool
   disabled : Bool
   on_change : ((Bool) -> Unit)?
   extra_class : String
@@ -78,14 +78,9 @@ pub let checkbox_props_key : @Ui.SlotKey[CheckboxProps] = @Ui.SlotKey::new()
 
 ///|
 fn checkbox_props_eq(a : CheckboxProps, b : CheckboxProps) -> Bool {
-  let sig_eq = match (a.checked_sig, b.checked_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   a.label == b.label &&
-  a.checked == b.checked &&
-  sig_eq &&
+  same_bind(a.checked, b.checked) &&
+  a.initial == b.initial &&
   a.disabled == b.disabled &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
@@ -93,24 +88,25 @@ fn checkbox_props_eq(a : CheckboxProps, b : CheckboxProps) -> Bool {
 }
 
 ///|
-fn checkbox_cur(props_of : () -> CheckboxProps) -> Bool {
+fn checkbox_cur(
+  props_of : () -> CheckboxProps,
+  internal : @Reactive.Signal[Bool],
+) -> Bool {
   let p = props_of()
-  match p.checked_sig {
-    Some(s) => s.peek()
-    None => p.checked
-  }
+  bound(p.checked, internal).peek()
 }
 
 ///|
-fn checkbox_apply(props_of : () -> CheckboxProps, next : Bool) -> Bool {
+fn checkbox_apply(
+  props_of : () -> CheckboxProps,
+  internal : @Reactive.Signal[Bool],
+  next : Bool,
+) -> Bool {
   let p = props_of()
   if p.disabled {
-    return checkbox_cur(props_of)
+    return checkbox_cur(props_of, internal)
   }
-  match p.checked_sig {
-    Some(s) => ignore(s.set(next))
-    None => ()
-  }
+  bound(p.checked, internal).set(next)
   match p.on_change {
     Some(cb) => cb(next)
     None => ()
@@ -120,12 +116,15 @@ fn checkbox_apply(props_of : () -> CheckboxProps, next : Bool) -> Bool {
 
 ///|
 /// Agent hooks shared by both `Checkbox` realizations (one channel).
-fn checkbox_agent_hooks(props_of : () -> CheckboxProps) -> AgentHooks {
+fn checkbox_agent_hooks(
+  props_of : () -> CheckboxProps,
+  internal : @Reactive.Signal[Bool],
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
       Map([
-        ("checked", Json::boolean(checkbox_cur(props_of))),
+        ("checked", Json::boolean(checkbox_cur(props_of, internal))),
         ("disabled", Json::boolean(p.disabled)),
         ("label", Json::string(p.label)),
       ])
@@ -137,13 +136,17 @@ fn checkbox_agent_hooks(props_of : () -> CheckboxProps) -> AgentHooks {
       }
       match action {
         "toggle" => {
-          let next = checkbox_apply(props_of, !checkbox_cur(props_of))
+          let next = checkbox_apply(
+            props_of,
+            internal,
+            !checkbox_cur(props_of, internal),
+          )
           Ok(Json::string(next.to_string()))
         }
         "set_checked" =>
           match parse_agent_bool(payload) {
             Some(v) => {
-              let next = checkbox_apply(props_of, v)
+              let next = checkbox_apply(props_of, internal, v)
               Ok(Json::string(next.to_string()))
             }
             None =>
@@ -166,14 +169,12 @@ fn checkbox_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(checkbox_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(checkbox_agent_hooks(props_of, internal))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let cur = match p.checked_sig {
-      Some(s) => s.get()
-      None => p.checked
-    }
+    let cur = bound(p.checked, internal).get()
     let state = if cur { "checked" } else { "unchecked" }
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
@@ -198,7 +199,9 @@ fn checkbox_setup(
     ).attr("aria-checked", if cur { "true" } else { "false" })
     if !p.disabled {
       b = b.on_ex("click", fn(_) {
-        ignore(checkbox_apply(props_of, !checkbox_cur(props_of)))
+        ignore(
+          checkbox_apply(props_of, internal, !checkbox_cur(props_of, internal)),
+        )
         None
       })
     }
@@ -241,13 +244,11 @@ fn checkbox_system_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(checkbox_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(checkbox_agent_hooks(props_of, internal))
   fn(_h, _env2, _props) {
     let p = props_of()
-    let cur = match p.checked_sig {
-      Some(s) => s.get()
-      None => p.checked
-    }
+    let cur = bound(p.checked, internal).get()
     let state = if cur { "checked" } else { "unchecked" }
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
@@ -270,8 +271,8 @@ fn checkbox_system_setup(
     if !p.disabled {
       b = b.on_ex("change", fn(payload) {
         let next = payload.checked()
-        if next != checkbox_cur(props_of) {
-          ignore(checkbox_apply(props_of, next))
+        if next != checkbox_cur(props_of, internal) {
+          ignore(checkbox_apply(props_of, internal, next))
         }
         None
       })
@@ -295,10 +296,12 @@ pub fn checkbox_def() -> ComponentDef[CheckboxProps] {
 }
 
 ///|
-/// Render a styled `Checkbox` controlled by either `checked` or `checked_sig`.
+/// Render a styled `Checkbox`. `checked` binds the value
+/// (`@Ui.Bind::signal` / `@Ui.Bind::of`); unbound, the checkbox keeps its
+/// own state from `initial`.
 pub fn[Msg, R] checkbox(
-  checked~ : Bool = false,
-  checked_sig? : @Reactive.Signal[Bool],
+  checked? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   label~ : String = "Option",
   disabled~ : Bool = false,
   on_change? : (Bool) -> Unit,
@@ -310,7 +313,7 @@ pub fn[Msg, R] checkbox(
   let props : CheckboxProps = {
     label,
     checked,
-    checked_sig,
+    initial,
     disabled,
     on_change,
     extra_class: class,
@@ -327,8 +330,8 @@ pub fn[Msg, R] checkbox(
 ///|
 pub(all) struct RadioGroupProps {
   options : Array[(String, String)]
-  value : String
-  value_sig : @Reactive.Signal[String]?
+  value : @Ui.Bind[String]?
+  initial : String
   direction : String
   disabled : Bool
   on_change : ((String) -> Unit)?
@@ -342,14 +345,9 @@ pub let radio_group_props_key : @Ui.SlotKey[RadioGroupProps] = @Ui.SlotKey::new(
 
 ///|
 fn radio_group_props_eq(a : RadioGroupProps, b : RadioGroupProps) -> Bool {
-  let sig_eq = match (a.value_sig, b.value_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   a.options == b.options &&
-  a.value == b.value &&
-  sig_eq &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   a.direction == b.direction &&
   a.disabled == b.disabled &&
   a.extra_class == b.extra_class &&
@@ -358,18 +356,16 @@ fn radio_group_props_eq(a : RadioGroupProps, b : RadioGroupProps) -> Bool {
 }
 
 ///|
-fn radio_select(props_of : () -> RadioGroupProps, val : String) -> String {
+fn radio_select(
+  props_of : () -> RadioGroupProps,
+  internal : @Reactive.Signal[String],
+  val : String,
+) -> String {
   let p = props_of()
   if p.disabled {
-    return match p.value_sig {
-      Some(s) => s.peek()
-      None => p.value
-    }
+    return bound(p.value, internal).peek()
   }
-  match p.value_sig {
-    Some(s) => ignore(s.set(val))
-    None => ()
-  }
+  bound(p.value, internal).set(val)
   match p.on_change {
     Some(cb) => cb(val)
     None => ()
@@ -379,14 +375,14 @@ fn radio_select(props_of : () -> RadioGroupProps, val : String) -> String {
 
 ///|
 /// Agent hooks shared by both `RadioGroup` realizations (one channel).
-fn radio_group_agent_hooks(props_of : () -> RadioGroupProps) -> AgentHooks {
+fn radio_group_agent_hooks(
+  props_of : () -> RadioGroupProps,
+  internal : @Reactive.Signal[String],
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
-      let cur = match p.value_sig {
-        Some(s) => s.peek()
-        None => p.value
-      }
+      let cur = bound(p.value, internal).peek()
       Map([
         ("value", Json::string(cur)),
         ("disabled", Json::boolean(p.disabled)),
@@ -400,7 +396,8 @@ fn radio_group_agent_hooks(props_of : () -> RadioGroupProps) -> AgentHooks {
       match action {
         "select" =>
           match payload {
-            String(val) => Ok(Json::string(radio_select(props_of, val)))
+            String(val) =>
+              Ok(Json::string(radio_select(props_of, internal, val)))
             _ => InvalidAction("select expects string value")
           }
         _ => InvalidAction("unsupported RadioGroup action: " + action)
@@ -418,14 +415,12 @@ fn radio_group_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(radio_group_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(radio_group_agent_hooks(props_of, internal))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let cur = match p.value_sig {
-      Some(s) => s.get()
-      None => p.value
-    }
+    let cur = bound(p.value, internal).get()
     let dir_extra = if p.direction == "horizontal" || p.direction == "row" {
       if p.extra_class.is_empty() {
         "flex-row flex-wrap"
@@ -465,7 +460,7 @@ fn radio_group_setup(
       ).attr("aria-checked", if is_checked { "true" } else { "false" })
       if !p.disabled {
         row = row.on_ex("click", fn(_) {
-          ignore(radio_select(props_of, opt_id))
+          ignore(radio_select(props_of, internal, opt_id))
           None
         })
       }
@@ -507,13 +502,11 @@ fn radio_group_system_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(radio_group_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(radio_group_agent_hooks(props_of, internal))
   fn(_h, _env2, _props) {
     let p = props_of()
-    let cur = match p.value_sig {
-      Some(s) => s.get()
-      None => p.value
-    }
+    let cur = bound(p.value, internal).get()
     let row = p.direction == "horizontal" || p.direction == "row"
     let root_cls = ((if row {
         "flex-row flex-wrap gap-3"
@@ -553,12 +546,9 @@ fn radio_group_system_setup(
         .prop_bool("disabled", p.disabled)
       if !p.disabled {
         item = item.on_ex("click", fn(_) {
-          let held = match props_of().value_sig {
-            Some(s) => s.peek()
-            None => props_of().value
-          }
+          let held = bound(props_of().value, internal).peek()
           if held != opt_id {
-            ignore(radio_select(props_of, opt_id))
+            ignore(radio_select(props_of, internal, opt_id))
           }
           None
         })
@@ -586,11 +576,13 @@ pub fn radio_group_def() -> ComponentDef[RadioGroupProps] {
 }
 
 ///|
-/// Render a styled `RadioGroup` controlled by `value` or `value_sig`.
+/// Render a styled `RadioGroup`. `value` binds the selected option
+/// (`@Ui.Bind::signal` / `@Ui.Bind::of`); unbound, the group keeps its own
+/// selection from `initial`.
 pub fn[Msg, R] radio_group(
   options~ : Array[(String, String)] = [],
-  value~ : String = "",
-  value_sig? : @Reactive.Signal[String],
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   direction~ : String = "vertical",
   disabled~ : Bool = false,
   on_change? : (String) -> Unit,
@@ -602,7 +594,7 @@ pub fn[Msg, R] radio_group(
   let props : RadioGroupProps = {
     options,
     value,
-    value_sig,
+    initial,
     direction,
     disabled,
     on_change,
@@ -619,8 +611,8 @@ pub fn[Msg, R] radio_group(
 
 ///|
 pub(all) struct TextAreaProps {
-  value : String
-  value_sig : @Reactive.Signal[String]?
+  value : @Ui.Bind[String]?
+  initial : String
   label : String
   placeholder : String
   rows : Int32
@@ -638,13 +630,8 @@ pub let text_area_props_key : @Ui.SlotKey[TextAreaProps] = @Ui.SlotKey::new()
 
 ///|
 fn text_area_props_eq(a : TextAreaProps, b : TextAreaProps) -> Bool {
-  let sig_eq = match (a.value_sig, b.value_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  a.value == b.value &&
-  sig_eq &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   a.label == b.label &&
   a.placeholder == b.placeholder &&
   a.rows == b.rows &&
@@ -657,16 +644,17 @@ fn text_area_props_eq(a : TextAreaProps, b : TextAreaProps) -> Bool {
 }
 
 ///|
-fn text_area_apply(props_of : () -> TextAreaProps, raw : String) -> String {
+fn text_area_apply(
+  props_of : () -> TextAreaProps,
+  internal : @Reactive.Signal[String],
+  raw : String,
+) -> String {
   let p = props_of()
   let clamped = match p.max_length {
     Some(limit) if limit >= 0 && raw.length() > limit => raw[:limit].to_owned()
     _ => raw
   }
-  match p.value_sig {
-    Some(s) => ignore(s.set(clamped))
-    None => ()
-  }
+  bound(p.value, internal).set(clamped)
   match p.on_input {
     Some(cb) => cb(clamped)
     None => ()
@@ -683,14 +671,12 @@ fn text_area_setup_for(
   Silent,
   @Ui.NoEnv,
 ] {
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
-        let cur = match p.value_sig {
-          Some(s) => s.peek()
-          None => p.value
-        }
+        let cur = bound(p.value, internal).peek()
         Map([
           ("value", Json::string(cur)),
           ("disabled", Json::boolean(p.disabled)),
@@ -704,10 +690,11 @@ fn text_area_setup_for(
         match action {
           "set_value" =>
             match payload {
-              String(v) => Ok(Json::string(text_area_apply(props_of, v)))
+              String(v) =>
+                Ok(Json::string(text_area_apply(props_of, internal, v)))
               _ => InvalidAction("set_value expects string value")
             }
-          "clear" => Ok(Json::string(text_area_apply(props_of, "")))
+          "clear" => Ok(Json::string(text_area_apply(props_of, internal, "")))
           _ => InvalidAction("unsupported TextArea action: " + action)
         }
       },
@@ -717,10 +704,7 @@ fn text_area_setup_for(
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
-    let cur = match p.value_sig {
-      Some(s) => s.get()
-      None => p.value
-    }
+    let cur = bound(p.value, internal).get()
     let has_chrome = !p.label.is_empty() ||
       p.max_length is Some(_) ||
       !p.error_text.is_empty()
@@ -767,7 +751,7 @@ fn text_area_setup_for(
     }
     if !p.disabled {
       b = b.on_ex("input", fn(ev) {
-        ignore(text_area_apply(props_of, ev.value()))
+        ignore(text_area_apply(props_of, internal, ev.value()))
         None
       })
     }
@@ -854,10 +838,12 @@ pub fn text_area_def() -> ComponentDef[TextAreaProps] {
 }
 
 ///|
-/// Render a styled multi-line `TextArea` controlled by `value` or `value_sig`.
+/// Render a styled multi-line `TextArea`. `value` binds the text
+/// (`@Ui.Bind::signal` / `@Ui.Bind::of`); unbound, the area keeps its own
+/// text from `initial`.
 pub fn[Msg, R] text_area(
-  value~ : String = "",
-  value_sig? : @Reactive.Signal[String],
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   label~ : String = "",
   placeholder~ : String = "",
   rows~ : Int32 = 4,
@@ -872,7 +858,7 @@ pub fn[Msg, R] text_area(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : TextAreaProps = {
     value,
-    value_sig,
+    initial,
     label,
     placeholder,
     rows,
@@ -896,7 +882,7 @@ pub(all) struct ToggleGroupProps {
   items : Array[@behaviors.ToggleItem]
   active : String
   selected_ids : Array[String]
-  selected_sig : @Reactive.Signal[Array[String]]?
+  selected : @Ui.Bind[Array[String]]?
   multiple : Bool
   disabled : Bool
   fill : Bool
@@ -912,15 +898,10 @@ pub let toggle_group_props_key : @Ui.SlotKey[ToggleGroupProps] = @Ui.SlotKey::ne
 
 ///|
 fn toggle_group_props_eq(a : ToggleGroupProps, b : ToggleGroupProps) -> Bool {
-  let sig_eq = match (a.selected_sig, b.selected_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   a.items == b.items &&
   a.active == b.active &&
   same_str_array(a.selected_ids, b.selected_ids) &&
-  sig_eq &&
+  same_bind(a.selected, b.selected) &&
   a.multiple == b.multiple &&
   a.disabled == b.disabled &&
   a.fill == b.fill &&
@@ -951,8 +932,22 @@ fn toggle_item_next(
 }
 
 ///|
+/// Initial selection of an unbound `ToggleGroup` (`selected_ids`, else
+/// `active`).
+fn toggle_group_initial(p : ToggleGroupProps) -> Array[String] {
+  if !p.selected_ids.is_empty() {
+    p.selected_ids.copy()
+  } else if !p.active.is_empty() {
+    [p.active]
+  } else {
+    []
+  }
+}
+
+///|
 fn toggle_group_apply(
   props_of : () -> ToggleGroupProps,
+  internal : @Reactive.Signal[Array[String]],
   item_id : String,
 ) -> Bool {
   let p = props_of()
@@ -964,55 +959,33 @@ fn toggle_group_apply(
       return false
     }
   }
-  match p.selected_sig {
-    Some(sig) => {
-      let cur = sig.peek()
-      let (next, now_on) = toggle_item_next(cur, item_id, p.multiple)
-      if !same_str_array(cur, next) {
-        ignore(sig.set(next))
-        match p.on_change {
-          Some(cb) => cb(next)
-          None => ()
-        }
-      }
-      match p.on_toggle {
-        Some(cb) => cb(item_id)
-        None => ()
-      }
-      now_on
-    }
-    None => {
-      let was_on = if !p.selected_ids.is_empty() {
-        p.selected_ids.contains(item_id)
-      } else {
-        p.active == item_id
-      }
-      match p.on_toggle {
-        Some(cb) => cb(item_id)
-        None => ()
-      }
-      !was_on
+  let state = bound(p.selected, internal)
+  let cur = state.peek()
+  let (next, now_on) = toggle_item_next(cur, item_id, p.multiple)
+  if !same_str_array(cur, next) {
+    state.set(next)
+    match p.on_change {
+      Some(cb) => cb(next)
+      None => ()
     }
   }
+  match p.on_toggle {
+    Some(cb) => cb(item_id)
+    None => ()
+  }
+  now_on
 }
 
 ///|
 /// Agent hooks shared by both `ToggleGroup` realizations (one channel).
-fn toggle_group_agent_hooks(props_of : () -> ToggleGroupProps) -> AgentHooks {
+fn toggle_group_agent_hooks(
+  props_of : () -> ToggleGroupProps,
+  internal : @Reactive.Signal[Array[String]],
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
-      let cur_ids = match p.selected_sig {
-        Some(s) => s.peek()
-        None =>
-          if !p.selected_ids.is_empty() {
-            p.selected_ids
-          } else if !p.active.is_empty() {
-            [p.active]
-          } else {
-            []
-          }
-      }
+      let cur_ids = bound(p.selected, internal).peek()
       Map([
         ("active", Json::string(p.active)),
         ("selected_ids", Json::array(cur_ids.map(Json::string))),
@@ -1029,7 +1002,9 @@ fn toggle_group_agent_hooks(props_of : () -> ToggleGroupProps) -> AgentHooks {
           match payload {
             String(item_id) =>
               Ok(
-                Json::string(toggle_group_apply(props_of, item_id).to_string()),
+                Json::string(
+                  toggle_group_apply(props_of, internal, item_id).to_string(),
+                ),
               )
             _ => InvalidAction("toggle expects item id string")
           }
@@ -1045,6 +1020,7 @@ fn toggle_group_agent_hooks(props_of : () -> ToggleGroupProps) -> AgentHooks {
 /// controls do not portably support.
 fn toggle_group_styled_view(
   props_of : () -> ToggleGroupProps,
+  internal : @Reactive.Signal[Array[String]],
 ) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, ToggleGroupProps) -> @Ui.ViewNode[
   Silent,
   @Ui.NoEnv,
@@ -1065,21 +1041,10 @@ fn toggle_group_styled_view(
     }
     let row_cls = @skin.part_class(design, "toggle.row", extra=row_extra)
     let item_extra = if p.fill { "flex-1 min-w-0" } else { "" }
-    let sig_ids : Array[String]? = match p.selected_sig {
-      Some(s) => Some(s.get())
-      None => None
-    }
+    let sig_ids = bound(p.selected, internal).get()
     let children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for item in p.items {
-      let selected = match sig_ids {
-        Some(ids) => ids.contains(item.id)
-        None =>
-          if !p.selected_ids.is_empty() {
-            p.selected_ids.contains(item.id)
-          } else {
-            item.id == p.active
-          }
-      }
+      let selected = sig_ids.contains(item.id)
       let item_disabled = p.disabled || item.disabled
       let variant = if selected { "primary" } else { "secondary" }
       let root_cls = @skin.part_class(
@@ -1108,7 +1073,7 @@ fn toggle_group_styled_view(
         .prop_str("selected", if selected { item_id } else { "" })
       if !item_disabled {
         b = b.on_ex("click", fn(_) {
-          ignore(toggle_group_apply(props_of, item_id))
+          ignore(toggle_group_apply(props_of, internal, item_id))
           None
         })
       }
@@ -1132,8 +1097,11 @@ fn toggle_group_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(toggle_group_agent_hooks(props_of))
-  toggle_group_styled_view(props_of)
+  let internal = @Reactive.Graph::default_graph().signal(
+    toggle_group_initial(props_of()),
+  )
+  registrar.register(toggle_group_agent_hooks(props_of, internal))
+  toggle_group_styled_view(props_of, internal)
 }
 
 ///|
@@ -1149,24 +1117,17 @@ fn toggle_group_system_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(toggle_group_agent_hooks(props_of))
-  let styled = toggle_group_styled_view(props_of)
+  let internal = @Reactive.Graph::default_graph().signal(
+    toggle_group_initial(props_of()),
+  )
+  registrar.register(toggle_group_agent_hooks(props_of, internal))
+  let styled = toggle_group_styled_view(props_of, internal)
   fn(h, env2, props) {
     let p = props_of()
     if p.multiple {
       return styled(h, env2, props)
     }
-    let ids : Array[String] = match p.selected_sig {
-      Some(s) => s.get()
-      None =>
-        if !p.selected_ids.is_empty() {
-          p.selected_ids
-        } else if !p.active.is_empty() {
-          [p.active]
-        } else {
-          []
-        }
-    }
+    let ids = bound(p.selected, internal).get()
     let cur = ids.get(0).unwrap_or("")
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
@@ -1194,7 +1155,7 @@ fn toggle_group_system_setup(
       b = b.on_ex("change", fn(payload) {
         let next = payload.value()
         if next != cur && props_of().items.any(fn(it) { it.id == next }) {
-          ignore(toggle_group_apply(props_of, next))
+          ignore(toggle_group_apply(props_of, internal, next))
         }
         None
       })
@@ -1217,13 +1178,16 @@ pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
 }
 
 ///|
-/// Render a styled `ToggleGroup` from either `(id, label)` `options` or rich `ToggleItem`s.
+/// Render a styled `ToggleGroup` from either `(id, label)` `options` or rich
+/// `ToggleItem`s. `selected` binds the selected ids (`@Ui.Bind::signal` /
+/// `@Ui.Bind::of`); unbound, the group keeps its own selection, seeded from
+/// `selected_ids` (else `active`).
 pub fn[Msg, R] toggle_group(
   options~ : Array[(String, String)] = [],
   items~ : Array[@behaviors.ToggleItem] = [],
   active~ : String = "",
   selected_ids~ : Array[String] = [],
-  selected_sig? : @Reactive.Signal[Array[String]],
+  selected? : @Ui.Bind[Array[String]],
   multiple~ : Bool = false,
   disabled~ : Bool = false,
   fill~ : Bool = false,
@@ -1243,7 +1207,7 @@ pub fn[Msg, R] toggle_group(
     items: resolved_items,
     active,
     selected_ids,
-    selected_sig,
+    selected,
     multiple,
     disabled,
     fill,
@@ -1262,8 +1226,8 @@ pub fn[Msg, R] toggle_group(
 
 ///|
 pub(all) struct PaginationProps {
-  page : Int32
-  page_sig : @Reactive.Signal[Int32]?
+  page : @Ui.Bind[Int32]?
+  initial : Int32
   total_pages : Int32
   visible_pages : Int32
   disabled : Bool
@@ -1280,13 +1244,8 @@ pub let pagination_props_key : @Ui.SlotKey[PaginationProps] = @Ui.SlotKey::new()
 
 ///|
 fn pagination_props_eq(a : PaginationProps, b : PaginationProps) -> Bool {
-  let sig_eq = match (a.page_sig, b.page_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  a.page == b.page &&
-  sig_eq &&
+  same_bind(a.page, b.page) &&
+  a.initial == b.initial &&
   a.total_pages == b.total_pages &&
   a.visible_pages == b.visible_pages &&
   a.disabled == b.disabled &&
@@ -1319,20 +1278,18 @@ fn pagination_window(
 }
 
 ///|
-fn pagination_go(props_of : () -> PaginationProps, next_p : Int32) -> Int32 {
+fn pagination_go(
+  props_of : () -> PaginationProps,
+  internal : @Reactive.Signal[Int32],
+  next_p : Int32,
+) -> Int32 {
   let p = props_of()
   let total = p.total_pages.max(1)
-  let cur = match p.page_sig {
-    Some(s) => s.peek().max(1).min(total)
-    None => p.page.max(1).min(total)
-  }
+  let cur = bound(p.page, internal).peek().max(1).min(total)
   if p.disabled || next_p < 1 || next_p > total || next_p == cur {
     return cur
   }
-  match p.page_sig {
-    Some(s) => ignore(s.set(next_p))
-    None => ()
-  }
+  bound(p.page, internal).set(next_p)
   match p.on_change {
     Some(cb) => cb(next_p)
     None => ()
@@ -1349,15 +1306,13 @@ fn pagination_setup(
   Silent,
   @Ui.NoEnv,
 ] {
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
         let total = p.total_pages.max(1)
-        let cur = match p.page_sig {
-          Some(s) => s.peek().max(1).min(total)
-          None => p.page.max(1).min(total)
-        }
+        let cur = bound(p.page, internal).peek().max(1).min(total)
         Map([
           ("page", Json::number(cur.to_double())),
           ("total_pages", Json::number(total.to_double())),
@@ -1369,19 +1324,26 @@ fn pagination_setup(
           return Denied("Pagination is disabled")
         }
         let total = p.total_pages.max(1)
-        let cur = match p.page_sig {
-          Some(s) => s.peek().max(1).min(total)
-          None => p.page.max(1).min(total)
-        }
+        let cur = bound(p.page, internal).peek().max(1).min(total)
         match action {
           "next" =>
-            Ok(Json::number(pagination_go(props_of, cur + 1).to_double()))
+            Ok(
+              Json::number(
+                pagination_go(props_of, internal, cur + 1).to_double(),
+              ),
+            )
           "prev" =>
-            Ok(Json::number(pagination_go(props_of, cur - 1).to_double()))
+            Ok(
+              Json::number(
+                pagination_go(props_of, internal, cur - 1).to_double(),
+              ),
+            )
           "set_page" =>
             match parse_agent_int(payload) {
               Some(n) =>
-                Ok(Json::number(pagination_go(props_of, n).to_double()))
+                Ok(
+                  Json::number(pagination_go(props_of, internal, n).to_double()),
+                )
               None => InvalidAction("set_page expects integer page")
             }
           _ => InvalidAction("unsupported Pagination action: " + action)
@@ -1393,12 +1355,7 @@ fn pagination_setup(
     let p = props_of()
     let design = env.design()
     let total = p.total_pages.max(1)
-    let cur = (match p.page_sig {
-        Some(s) => s.get()
-        None => p.page
-      })
-      .max(1)
-      .min(total)
+    let cur = bound(p.page, internal).get().max(1).min(total)
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
     let prefix = if eff_id.is_empty() { "pagination" } else { eff_id }
@@ -1463,7 +1420,7 @@ fn pagination_setup(
       ).attr("aria-current", if selected { "page" } else { "false" })
       if !is_dis {
         b = b.on_ex("click", fn(_) {
-          ignore(pagination_go(props_of, target_p))
+          ignore(pagination_go(props_of, internal, target_p))
           None
         })
       }
@@ -1537,10 +1494,12 @@ pub fn pagination_def() -> ComponentDef[PaginationProps] {
 }
 
 ///|
-/// Render a styled `Pagination` bar controlled by `page` or `page_sig`.
+/// Render a styled `Pagination` bar. `page` binds the current page
+/// (`@Ui.Bind::signal` / `@Ui.Bind::of`); unbound, the bar keeps its own
+/// page from `initial`.
 pub fn[Msg, R] pagination(
-  page~ : Int32 = 1,
-  page_sig? : @Reactive.Signal[Int32],
+  page? : @Ui.Bind[Int32],
+  initial~ : Int32 = 1,
   total_pages~ : Int32 = 1,
   visible_pages~ : Int32 = 5,
   disabled~ : Bool = false,
@@ -1554,7 +1513,7 @@ pub fn[Msg, R] pagination(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : PaginationProps = {
     page,
-    page_sig,
+    initial,
     total_pages,
     visible_pages,
     disabled,

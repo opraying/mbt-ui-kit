@@ -4,7 +4,8 @@
 ///|
 pub(all) struct CollapsibleProps {
   title : String
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   subtitle : String
   disabled : Bool
@@ -18,12 +19,8 @@ pub let collapsible_props_key : @Ui.SlotKey[CollapsibleProps] = @Ui.SlotKey::new
 
 ///|
 fn collapsible_props_eq(a : CollapsibleProps, b : CollapsibleProps) -> Bool {
-  let open_eq = match (a.open, b.open) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  open_eq &&
+  same_bind(a.open, b.open) &&
+  a.initial == b.initial &&
   a.title == b.title &&
   a.subtitle == b.subtitle &&
   a.disabled == b.disabled &&
@@ -39,7 +36,7 @@ fn collapsible_set_open(
   source : @spec.ActionSource,
 ) -> Bool {
   let p = props_of()
-  let sig = p.open.unwrap_or(internal)
+  let sig = bound(p.open, internal)
   if p.disabled {
     return sig.peek()
   }
@@ -61,14 +58,14 @@ fn collapsible_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal = graph.signal(false)
+  let internal = graph.signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
         Map([
           ("title", Json::string(p.title)),
-          ("open", Json::boolean(p.open.unwrap_or(internal).peek())),
+          ("open", Json::boolean(bound(p.open, internal).peek())),
           ("disabled", Json::boolean(p.disabled)),
         ])
       },
@@ -77,7 +74,7 @@ fn collapsible_setup(
         if p.disabled {
           return Denied("Collapsible is disabled")
         }
-        let sig = p.open.unwrap_or(internal)
+        let sig = bound(p.open, internal)
         match action {
           "toggle" =>
             Ok(
@@ -106,7 +103,7 @@ fn collapsible_setup(
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
-    let is_open = p.open.unwrap_or(internal).get()
+    let is_open = bound(p.open, internal).get()
     let title_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
       text_el(p.title, class=@skin.part_class(design, "accordion.title")),
     ]
@@ -134,7 +131,7 @@ fn collapsible_setup(
     )
     if !p.disabled {
       trigger = trigger.on_ex("click", fn(_) {
-        let cur = props_of().open.unwrap_or(internal).peek()
+        let cur = bound(props_of().open, internal).peek()
         ignore(
           collapsible_set_open(
             props_of,
@@ -193,7 +190,8 @@ pub fn collapsible_def() -> ComponentDef[CollapsibleProps] {
 ///|
 pub fn[Msg, R] collapsible(
   title : String,
-  open? : @Reactive.Signal[Bool],
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   content~ : @Ui.ViewNode[Msg, R],
   subtitle~ : String = "",
   disabled~ : Bool = false,
@@ -201,16 +199,12 @@ pub fn[Msg, R] collapsible(
   id~ : String = "kit-collapsible",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   let props : CollapsibleProps = {
     title,
     open,
-    content: pack_content(content, ck),
+    initial,
+    content: pack_content(content),
     subtitle,
     disabled,
     on_change,
@@ -222,7 +216,7 @@ pub fn[Msg, R] collapsible(
     collapsible_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }
 

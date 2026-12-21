@@ -68,7 +68,7 @@ fn make_batch_comp(
         ),
         @UiKitAuthoring.secure_field(
           model.sec_sig,
-          revealed=model.rev_sig,
+          revealed=@Ui.Bind::signal(model.rev_sig),
           on_change=fn(v) { model.log.val.push("sec:\{v}") },
           id="sec",
         ),

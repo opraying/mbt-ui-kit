@@ -14,13 +14,13 @@ import {
 }
 
 // Values
-pub fn[Msg, R] alert_dialog(open? : @Reactive.Signal[Bool], title? : String, description? : String, confirm_label? : String, cancel_label? : String, destructive? : Bool, close_on_backdrop? : Bool, on_confirm? : (@UiKitSpec.ActionSource) -> Unit, on_cancel? : (@UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] alert_dialog(open? : @Ui.Bind[Bool], initial? : Bool, title? : String, description? : String, confirm_label? : String, cancel_label? : String, destructive? : Bool, close_on_backdrop? : Bool, on_confirm? : (@UiKitSpec.ActionSource) -> Unit, on_cancel? : (@UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn alert_dialog_def() -> ComponentDef[AlertDialogProps]
 
 pub let alert_dialog_props_key : @Ui.SlotKey[AlertDialogProps]
 
-pub fn[Msg, R] aspect_ratio_box(ratio? : Double, aspect? : @UiKitBehaviors.AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] aspect_ratio_box(ratio? : Double, aspect? : @UiKitBehaviors.AspectRatio, width? : Double, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn aspect_ratio_box_def() -> ComponentDef[AspectRatioBoxProps]
 
@@ -56,31 +56,31 @@ pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps]
 
 pub let calendar_grid_props_key : @Ui.SlotKey[CalendarGridProps]
 
-pub fn[Msg, R] card(title? : String, detail? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] card(title? : String, detail? : String, subtitle? : String, children? : Array[@Ui.ViewNode[Msg, R]], class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn card_def() -> ComponentDef[CardProps]
 
 pub let card_props_key : @Ui.SlotKey[CardProps]
 
-pub fn[Msg, R] carousel(Array[@Ui.ViewNode[Msg, R]], active_index? : @Reactive.Signal[Int32], looping? : Bool, show_dots? : Bool, on_change? : (Int32, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] carousel(Array[@Ui.ViewNode[Msg, R]], active_index? : @Ui.Bind[Int32], initial? : Int32, looping? : Bool, show_dots? : Bool, on_change? : (Int32, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn carousel_def() -> ComponentDef[CarouselProps]
 
 pub let carousel_props_key : @Ui.SlotKey[CarouselProps]
 
-pub fn[Msg, R] checkbox(checked? : Bool, checked_sig? : @Reactive.Signal[Bool], label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] checkbox(checked? : @Ui.Bind[Bool], initial? : Bool, label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn checkbox_def() -> ComponentDef[CheckboxProps]
 
 pub let checkbox_props_key : @Ui.SlotKey[CheckboxProps]
 
-pub fn[Msg, R] collapsible(String, open? : @Reactive.Signal[Bool], content~ : @Ui.ViewNode[Msg, R], subtitle? : String, disabled? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] collapsible(String, open? : @Ui.Bind[Bool], initial? : Bool, content~ : @Ui.ViewNode[Msg, R], subtitle? : String, disabled? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn collapsible_def() -> ComponentDef[CollapsibleProps]
 
 pub let collapsible_props_key : @Ui.SlotKey[CollapsibleProps]
 
-pub fn[Msg, R] collapsing_header(String, @Reactive.Signal[Double], subtitle? : String, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double, trailing? : Array[@Ui.ViewNode[Msg, R]], id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] collapsing_header(String, @Reactive.Signal[Double], subtitle? : String, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double, trailing? : Array[@Ui.ViewNode[Msg, R]], id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn collapsing_header_def() -> ComponentDef[CollapsingHeaderProps]
 
@@ -98,7 +98,7 @@ pub fn combobox_def() -> ComponentDef[ComboboxProps]
 
 pub let combobox_props_key : @Ui.SlotKey[ComboboxProps]
 
-pub fn[Msg, R] command_palette(state? : @UiKitBehaviors.CommandPaletteState, open? : Bool, open_sig? : @Reactive.Signal[Bool], commands? : Array[@UiKitBehaviors.CommandItem], query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_execute? : (@UiKitBehaviors.CommandItem) -> Unit, on_dismiss? : () -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] command_palette(state? : @UiKitBehaviors.CommandPaletteState, open? : @Ui.Bind[Bool], initial? : Bool, commands? : Array[@UiKitBehaviors.CommandItem], query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_execute? : (@UiKitBehaviors.CommandItem) -> Unit, on_dismiss? : () -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn command_palette_def() -> ComponentDef[CommandPaletteProps]
 
@@ -106,7 +106,7 @@ pub let command_palette_props_key : @Ui.SlotKey[CommandPaletteProps]
 
 pub fn component_fn_name(String) -> (String, String)
 
-pub fn[Msg] content_on_emit(@Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
+pub fn[Msg] content_on_emit(key? : @Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
@@ -130,13 +130,13 @@ pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, A
 
 pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], impls? : Array[Realization], props_eq? : (Props, Props) -> Bool, system_setup? : (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], cache_view? : Bool) -> ComponentDef[Props]
 
-pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn dialog_def() -> ComponentDef[DialogProps]
 
 pub let dialog_props_key : @Ui.SlotKey[DialogProps]
 
-pub fn[Msg, R] emoji_picker(items? : Array[@UiKitBehaviors.EmojiItem], initial_recent? : Array[String], selected? : @Reactive.Signal[String], placeholder? : String, on_select? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] emoji_picker(items? : Array[@UiKitBehaviors.EmojiItem], initial_recent? : Array[String], selected? : @Ui.Bind[String], initial_selected? : String, placeholder? : String, on_select? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn emoji_picker_def() -> ComponentDef[EmojiPickerProps]
 
@@ -144,7 +144,7 @@ pub let emoji_picker_props_key : @Ui.SlotKey[EmojiPickerProps]
 
 pub fn encode_str_array(Array[String]) -> @UiKitSpec.PropValue
 
-pub fn[Msg, R] hover_card(open? : @Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], title? : String, description? : String, placement? : @UiKitBehaviors.OverlaySide, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] hover_card(open? : @Ui.Bind[Bool], initial? : Bool, trigger~ : @Ui.ViewNode[Msg, R], title? : String, description? : String, placement? : @UiKitBehaviors.OverlaySide, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn hover_card_def() -> ComponentDef[HoverCardProps]
 
@@ -154,7 +154,7 @@ pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Mod
 
 pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
 
-pub fn[Msg, R] menu_bar(Array[@UiKitBehaviors.MenubarMenu], active_menu? : @Reactive.Signal[String], on_select? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] menu_bar(Array[@UiKitBehaviors.MenubarMenu], active_menu? : @Ui.Bind[String], initial? : String, on_select? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn menu_bar_def() -> ComponentDef[MenuBarProps]
 
@@ -164,9 +164,9 @@ pub fn[Msg, R] mount_bag(RegistryEntry, BagProps, key? : String) -> @Ui.ViewNode
 
 pub fn[Msg, R] mount_bag_named(String, RegistryEntry, BagProps, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] mount_bag_named_slots(String, RegistryEntry, BagProps, Array[(String, @Ui.ViewNode[Msg, R])], key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] mount_bag_named_slots(String, RegistryEntry, BagProps, Array[(String, @Ui.ViewNode[Msg, R])], key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] mount_bag_slots(RegistryEntry, BagProps, Array[(String, @Ui.ViewNode[Msg, R])], key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] mount_bag_slots(RegistryEntry, BagProps, Array[(String, @Ui.ViewNode[Msg, R])], key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Props, Msg, R] mount_component(RegistryEntry, @Ui.SlotKey[Props], Props, key? : String, on_emit? : (@Ui.Dyn) -> Msg?) -> @Ui.ViewNode[Msg, R]
 
@@ -182,7 +182,7 @@ pub fn number_roller_def() -> ComponentDef[NumberRollerProps]
 
 pub let number_roller_props_key : @Ui.SlotKey[NumberRollerProps]
 
-pub fn[Msg, R] object_inspector(@UiKitBehaviors.ObjectValue, expanded? : @Reactive.Signal[Array[String]], query? : String, limit? : Int32, hide_root? : Bool, on_copy_path? : (String, @UiKitSpec.ActionSource) -> Unit, on_load_lazy? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] object_inspector(@UiKitBehaviors.ObjectValue, expanded? : @Ui.Bind[Array[String]], initial? : Array[String], query? : String, limit? : Int32, hide_root? : Bool, on_copy_path? : (String, @UiKitSpec.ActionSource) -> Unit, on_load_lazy? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn object_inspector_def() -> ComponentDef[ObjectInspectorProps]
 
@@ -194,27 +194,27 @@ pub fn otp_input_def() -> ComponentDef[OtpInputProps]
 
 pub let otp_input_props_key : @Ui.SlotKey[OtpInputProps]
 
-pub fn[Msg, R] pack_content(@Ui.ViewNode[Msg, R], @Ui.SlotKey[Msg]) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
+pub fn[Msg, R] pack_content(@Ui.ViewNode[Msg, R], key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
 
-pub fn[Msg, R] pagination(page? : Int32, page_sig? : @Reactive.Signal[Int32], total_pages? : Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] pagination(page? : @Ui.Bind[Int32], initial? : Int32, total_pages? : Int32, visible_pages? : Int32, disabled? : Bool, prev_label? : String, next_label? : String, on_change? : (Int32) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn pagination_def() -> ComponentDef[PaginationProps]
 
 pub let pagination_props_key : @Ui.SlotKey[PaginationProps]
 
-pub fn[Msg, R] popover(open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] popover(open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn popover_def() -> ComponentDef[PopoverProps]
 
 pub let popover_props_key : @Ui.SlotKey[PopoverProps]
 
-pub fn[Msg, R] radio_group(options? : Array[(String, String)], value? : String, value_sig? : @Reactive.Signal[String], direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] radio_group(options? : Array[(String, String)], value? : @Ui.Bind[String], initial? : String, direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn radio_group_def() -> ComponentDef[RadioGroupProps]
 
 pub let radio_group_props_key : @Ui.SlotKey[RadioGroupProps]
 
-pub fn[Msg, R] secure_field(@Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] secure_field(@Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Ui.Bind[Bool], initial_revealed? : Bool, on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn secure_field_def() -> ComponentDef[SecureFieldProps]
 
@@ -248,7 +248,7 @@ pub fn terminal_view_def() -> ComponentDef[TerminalViewProps]
 
 pub let terminal_view_props_key : @Ui.SlotKey[TerminalViewProps]
 
-pub fn[Msg, R] text_area(value? : String, value_sig? : @Reactive.Signal[String], label? : String, placeholder? : String, rows? : Int32, max_length? : Int32, error_text? : String, disabled? : Bool, on_input? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] text_area(value? : @Ui.Bind[String], initial? : String, label? : String, placeholder? : String, rows? : Int32, max_length? : Int32, error_text? : String, disabled? : Bool, on_input? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn text_area_def() -> ComponentDef[TextAreaProps]
 
@@ -260,7 +260,7 @@ pub fn time_field_def() -> ComponentDef[TimeFieldProps]
 
 pub let time_field_props_key : @Ui.SlotKey[TimeFieldProps]
 
-pub fn[Msg, R] toggle_group(options? : Array[(String, String)], items? : Array[@UiKitBehaviors.ToggleItem], active? : String, selected_ids? : Array[String], selected_sig? : @Reactive.Signal[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toggle_group(options? : Array[(String, String)], items? : Array[@UiKitBehaviors.ToggleItem], active? : String, selected_ids? : Array[String], selected? : @Ui.Bind[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps]
 
@@ -268,13 +268,13 @@ pub let toggle_group_props_key : @Ui.SlotKey[ToggleGroupProps]
 
 pub fn toggle_in_array(Array[String], String) -> (Array[String], Bool)
 
-pub fn[Msg, R] tooltip(text? : String, open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tooltip(text? : String, open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tooltip_def() -> ComponentDef[TooltipProps]
 
 pub let tooltip_props_key : @Ui.SlotKey[TooltipProps]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected_id? : String, selected_sig? : @Reactive.Signal[String?], row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected_id? : String, selected? : @Ui.Bind[String?], row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tree_view_def() -> ComponentDef[TreeViewProps]
 
@@ -299,7 +299,8 @@ pub fn AgentRegistrar::new() -> Self
 pub fn AgentRegistrar::register(Self, AgentHooks) -> Unit
 
 pub(all) struct AlertDialogProps {
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   title : String
   description : String
   confirm_label : String
@@ -435,7 +436,8 @@ pub(all) struct CardProps {
 
 pub(all) struct CarouselProps {
   slides : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
-  active_index : @Reactive.Signal[Int32]?
+  active_index : @Ui.Bind[Int32]?
+  initial : Int32
   looping : Bool
   show_dots : Bool
   on_change : ((Int32, @UiKitSpec.ActionSource) -> Unit)?
@@ -445,8 +447,8 @@ pub(all) struct CarouselProps {
 
 pub(all) struct CheckboxProps {
   label : String
-  checked : Bool
-  checked_sig : @Reactive.Signal[Bool]?
+  checked : @Ui.Bind[Bool]?
+  initial : Bool
   disabled : Bool
   on_change : ((Bool) -> Unit)?
   extra_class : String
@@ -456,7 +458,8 @@ pub(all) struct CheckboxProps {
 
 pub(all) struct CollapsibleProps {
   title : String
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   subtitle : String
   disabled : Bool
@@ -501,8 +504,8 @@ pub(all) struct ComboboxProps {
 
 pub(all) struct CommandPaletteProps {
   state : @UiKitBehaviors.CommandPaletteState?
-  open : Bool
-  open_sig : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   commands : Array[@UiKitBehaviors.CommandItem]
   query : String
   placeholder : String
@@ -563,7 +566,8 @@ pub(all) struct DatePickerProps {
 }
 
 pub(all) struct DialogProps {
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   on_close : ((@UiKitSpec.ActionSource) -> Unit)?
   testid : String
@@ -574,7 +578,8 @@ pub(all) struct DialogProps {
 pub(all) struct EmojiPickerProps {
   items : Array[@UiKitBehaviors.EmojiItem]
   initial_recent : Array[String]
-  selected : @Reactive.Signal[String]?
+  selected : @Ui.Bind[String]?
+  initial_selected : String
   placeholder : String
   on_select : ((String, @UiKitSpec.ActionSource) -> Unit)?
   id : String
@@ -596,7 +601,8 @@ pub(all) struct HostProps {
 }
 
 pub(all) struct HoverCardProps {
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   title : String
   description : String
@@ -649,7 +655,8 @@ pub(all) enum KitInMsg {
 
 pub(all) struct MenuBarProps {
   menus : Array[@UiKitBehaviors.MenubarMenu]
-  active_menu : @Reactive.Signal[String]?
+  active_menu : @Ui.Bind[String]?
+  initial : String
   on_select : ((String, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -681,7 +688,8 @@ pub(all) struct NumberRollerProps {
 
 pub(all) struct ObjectInspectorProps {
   value : @UiKitBehaviors.ObjectValue
-  expanded : @Reactive.Signal[Array[String]]?
+  expanded : @Ui.Bind[Array[String]]?
+  initial : Array[String]
   query : String
   limit : Int32
   hide_root : Bool
@@ -699,8 +707,8 @@ pub(all) struct OtpInputProps {
 }
 
 pub(all) struct PaginationProps {
-  page : Int32
-  page_sig : @Reactive.Signal[Int32]?
+  page : @Ui.Bind[Int32]?
+  initial : Int32
   total_pages : Int32
   visible_pages : Int32
   disabled : Bool
@@ -713,8 +721,8 @@ pub(all) struct PaginationProps {
 }
 
 pub(all) struct PopoverProps {
-  open : Bool
-  open_sig : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
   placement : @UiKitBehaviors.OverlaySide
@@ -728,8 +736,8 @@ pub(all) struct PopoverProps {
 
 pub(all) struct RadioGroupProps {
   options : Array[(String, String)]
-  value : String
-  value_sig : @Reactive.Signal[String]?
+  value : @Ui.Bind[String]?
+  initial : String
   direction : String
   disabled : Bool
   on_change : ((String) -> Unit)?
@@ -767,7 +775,8 @@ pub(all) struct SecureFieldProps {
   label : String
   placeholder : String
   disabled : Bool
-  revealed : @Reactive.Signal[Bool]?
+  revealed : @Ui.Bind[Bool]?
+  initial_revealed : Bool
   on_change : ((String, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -817,8 +826,8 @@ pub(all) struct TerminalViewProps {
 }
 
 pub(all) struct TextAreaProps {
-  value : String
-  value_sig : @Reactive.Signal[String]?
+  value : @Ui.Bind[String]?
+  initial : String
   label : String
   placeholder : String
   rows : Int32
@@ -843,7 +852,7 @@ pub(all) struct ToggleGroupProps {
   items : Array[@UiKitBehaviors.ToggleItem]
   active : String
   selected_ids : Array[String]
-  selected_sig : @Reactive.Signal[Array[String]]?
+  selected : @Ui.Bind[Array[String]]?
   multiple : Bool
   disabled : Bool
   fill : Bool
@@ -856,8 +865,8 @@ pub(all) struct ToggleGroupProps {
 
 pub(all) struct TooltipProps {
   text : String
-  open : Bool?
-  open_sig : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
   placement : @UiKitBehaviors.OverlaySide
   extra_class : String
@@ -868,7 +877,7 @@ pub(all) struct TooltipProps {
 pub(all) struct TreeViewProps {
   rows : Array[@UiKitBehaviors.TreeViewRow]
   selected_id : String
-  selected_sig : @Reactive.Signal[String?]?
+  selected : @Ui.Bind[String?]?
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?

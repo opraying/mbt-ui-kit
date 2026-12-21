@@ -441,7 +441,6 @@ pub fn[Msg, R] sheet(
   testid~ : String = "",
   class~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("open", Bool(seed(open, initial))),
@@ -470,7 +469,6 @@ pub fn[Msg, R] sheet(
     ),
     slots,
     key?,
-    content_key?,
   )
 }
 
@@ -1162,7 +1160,7 @@ pub fn[T, Msg, R] tree_view_items(
   let eff = if !testid.is_empty() { testid } else { id }
   @UiKitAuthoring.tree_view(
     rows~,
-    selected_sig=selected_id,
+    selected=@Ui.Bind::signal(selected_id),
     row_testid_prefix=if eff.is_empty() { "" } else { "\{eff}-node-" },
     on_toggle=toggle_expand,
     on_select=fn(rid) {
@@ -1302,7 +1300,6 @@ pub fn[Msg, R] toolbar(
   testid~ : String = "",
   class~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("title", Str(title)),
@@ -1330,7 +1327,6 @@ pub fn[Msg, R] toolbar(
     @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
     slots,
     key?,
-    content_key?,
   )
 }
 
@@ -1352,7 +1348,6 @@ pub fn[Msg, R] list_row(
   testid~ : String = "",
   class~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("title", Str(title)),
@@ -1375,7 +1370,6 @@ pub fn[Msg, R] list_row(
     ),
     slots,
     key?,
-    content_key?,
   )
 }
 
@@ -1389,7 +1383,6 @@ pub fn[Msg, R] list_section(
   testid~ : String = "",
   class~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([("title", Str(title)), ("footer", Str(footer))])
   let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
@@ -1400,6 +1393,5 @@ pub fn[Msg, R] list_section(
     @UiKitAuthoring.BagProps::new(common_props(bag, testid, class)),
     slots,
     key?,
-    content_key?,
   )
 }

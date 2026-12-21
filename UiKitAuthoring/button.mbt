@@ -277,7 +277,7 @@ pub fn[Msg, R] button(
     testid,
   }
   let on_emit = if on_press_msg is Some(_) {
-    Some(content_on_emit(mk))
+    Some(content_on_emit(key=mk))
   } else {
     None
   }

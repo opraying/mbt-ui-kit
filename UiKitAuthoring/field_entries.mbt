@@ -503,7 +503,8 @@ pub(all) struct SecureFieldProps {
   label : String
   placeholder : String
   disabled : Bool
-  revealed : @Reactive.Signal[Bool]?
+  revealed : @Ui.Bind[Bool]?
+  initial_revealed : Bool
   on_change : ((String, @spec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -514,13 +515,9 @@ pub let secure_field_props_key : @Ui.SlotKey[SecureFieldProps] = @Ui.SlotKey::ne
 
 ///|
 fn secure_field_props_eq(a : SecureFieldProps, b : SecureFieldProps) -> Bool {
-  let revealed_eq = match (a.revealed, b.revealed) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   physical_equal(a.value, b.value) &&
-  revealed_eq &&
+  same_bind(a.revealed, b.revealed) &&
+  a.initial_revealed == b.initial_revealed &&
   a.label == b.label &&
   a.placeholder == b.placeholder &&
   a.disabled == b.disabled &&
@@ -548,12 +545,7 @@ fn secure_agent_hooks(
   props_of : () -> SecureFieldProps,
   internal : @Reactive.Signal[Bool],
 ) -> AgentHooks {
-  let eff_rev = fn() -> @Reactive.Signal[Bool] {
-    match props_of().revealed {
-      Some(s) => s
-      None => internal
-    }
-  }
+  let eff_rev = fn() -> Bound[Bool] { bound(props_of().revealed, internal) }
   AgentHooks::new(
     state=fn() {
       let p = props_of()
@@ -604,15 +596,14 @@ fn secure_field_setup_for(
   Silent,
   @Ui.NoEnv,
 ] {
-  let internal_rev = @Reactive.Graph::default_graph().signal(false)
+  let internal_rev = @Reactive.Graph::default_graph().signal(
+    props_of().initial_revealed,
+  )
   registrar.register(secure_agent_hooks(props_of, internal_rev))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let rev_sig = match p.revealed {
-      Some(s) => s
-      None => internal_rev
-    }
+    let rev_sig = bound(p.revealed, internal_rev)
     let revealed_now = rev_sig.get()
     let mut inp = slot_el(
         "ui:text_field",
@@ -653,10 +644,7 @@ fn secure_field_setup_for(
       .prop_str("title", title)
       .on_ex("click", fn(_) {
         let cur = props_of()
-        let sig = match cur.revealed {
-          Some(s) => s
-          None => internal_rev
-        }
+        let sig = bound(cur.revealed, internal_rev)
         ignore(sig.set(!sig.peek()))
         None
       })
@@ -677,10 +665,7 @@ fn secure_field_setup_for(
       .attr("aria-label", "Toggle password visibility")
       .on_ex("click", fn(_) {
         let cur = props_of()
-        let sig = match cur.revealed {
-          Some(s) => s
-          None => internal_rev
-        }
+        let sig = bound(cur.revealed, internal_rev)
         ignore(sig.set(!sig.peek()))
         None
       })
@@ -688,10 +673,7 @@ fn secure_field_setup_for(
         dyn_text_el(
           fn() {
             let cur = props_of()
-            let sig = match cur.revealed {
-              Some(s) => s
-              None => internal_rev
-            }
+            let sig = bound(cur.revealed, internal_rev)
             if sig.get() {
               "Hide"
             } else {
@@ -777,7 +759,8 @@ pub fn[Msg, R] secure_field(
   label~ : String = "",
   placeholder~ : String = "Enter password...",
   disabled~ : Bool = false,
-  revealed? : @Reactive.Signal[Bool],
+  revealed? : @Ui.Bind[Bool],
+  initial_revealed~ : Bool = false,
   on_change? : (String) -> Unit,
   id~ : String = "kit-secure-field",
   testid~ : String = "",
@@ -789,6 +772,7 @@ pub fn[Msg, R] secure_field(
     placeholder,
     disabled,
     revealed,
+    initial_revealed,
     on_change: match on_change {
       Some(cb) => Some(fn(v, _src) { cb(v) })
       None => None

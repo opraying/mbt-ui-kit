@@ -320,7 +320,8 @@ pub fn[Msg, R] terminal_view(
 ///|
 pub(all) struct CarouselProps {
   slides : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]]
-  active_index : @Reactive.Signal[Int32]?
+  active_index : @Ui.Bind[Int32]?
+  initial : Int32
   looping : Bool
   show_dots : Bool
   on_change : ((Int32, @spec.ActionSource) -> Unit)?
@@ -333,12 +334,8 @@ pub let carousel_props_key : @Ui.SlotKey[CarouselProps] = @Ui.SlotKey::new()
 
 ///|
 fn carousel_props_eq(a : CarouselProps, b : CarouselProps) -> Bool {
-  let idx_eq = match (a.active_index, b.active_index) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  idx_eq &&
+  same_bind(a.active_index, b.active_index) &&
+  a.initial == b.initial &&
   a.slides.length() == b.slides.length() &&
   a.looping == b.looping &&
   a.show_dots == b.show_dots &&
@@ -351,7 +348,7 @@ fn carousel_current_idx(
   props_of : () -> CarouselProps,
   internal : @Reactive.Signal[Int32],
 ) -> Int32 {
-  props_of().active_index.unwrap_or(internal).peek()
+  bound(props_of().active_index, internal).peek()
 }
 
 ///|
@@ -373,7 +370,7 @@ fn carousel_go_to(
   } else {
     next
   }
-  let sig = p.active_index.unwrap_or(internal)
+  let sig = bound(p.active_index, internal)
   ignore(sig.set(clamped))
   match p.on_change {
     Some(cb) => cb(clamped, source)
@@ -414,7 +411,7 @@ fn carousel_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal = graph.signal(0)
+  let internal = graph.signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
@@ -462,7 +459,7 @@ fn carousel_setup(
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
     let count = p.slides.length()
-    let idx = p.active_index.unwrap_or(internal).get()
+    let idx = bound(p.active_index, internal).get()
     let slide_node : @Ui.ViewNode[Silent, @Ui.NoEnv] = if count == 0 {
       text_el("No slides", class="text-[12px] text-muted-foreground")
     } else {
@@ -592,22 +589,19 @@ pub fn carousel_def() -> ComponentDef[CarouselProps] {
 ///|
 pub fn[Msg, R] carousel(
   slides : Array[@Ui.ViewNode[Msg, R]],
-  active_index? : @Reactive.Signal[Int32],
+  active_index? : @Ui.Bind[Int32],
+  initial~ : Int32 = 0,
   looping~ : Bool = true,
   show_dots~ : Bool = true,
   on_change? : (Int32, @spec.ActionSource) -> Unit,
   id~ : String = "kit-carousel",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   let props : CarouselProps = {
-    slides: slides.map(fn(s) { pack_content(s, ck) }),
+    slides: slides.map(fn(s) { pack_content(s) }),
     active_index,
+    initial,
     looping,
     show_dots,
     on_change,
@@ -619,7 +613,7 @@ pub fn[Msg, R] carousel(
     carousel_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }
 
@@ -774,12 +768,7 @@ pub fn[Msg, R] collapsing_header(
   id~ : String = "kit-collapsing-header",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   let props : CollapsingHeaderProps = {
     title,
     scroll_y,
@@ -787,7 +776,7 @@ pub fn[Msg, R] collapsing_header(
     expanded_height,
     collapsed_height,
     collapse_range,
-    trailing: trailing.map(fn(t) { pack_content(t, ck) }),
+    trailing: trailing.map(fn(t) { pack_content(t) }),
     id,
     testid,
   }
@@ -796,6 +785,6 @@ pub fn[Msg, R] collapsing_header(
     collapsing_header_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }

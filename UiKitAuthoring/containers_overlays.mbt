@@ -115,15 +115,10 @@ pub fn[Msg, R] card(
   id~ : String = "",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   let packed : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = []
   for ch in children {
-    packed.push(pack_content(ch, ck))
+    packed.push(pack_content(ch))
   }
   let props : CardProps = {
     title,
@@ -139,7 +134,7 @@ pub fn[Msg, R] card(
     card_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }
 
@@ -225,19 +220,14 @@ pub fn[Msg, R] aspect_ratio_box(
   id~ : String = "",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   let eff_ratio = match aspect {
     Some(a) => a.value()
     None => ratio
   }
   let packed : Array[@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = []
   for ch in children {
-    packed.push(pack_content(ch, ck))
+    packed.push(pack_content(ch))
   }
   let props : AspectRatioBoxProps = {
     ratio: eff_ratio,
@@ -252,16 +242,18 @@ pub fn[Msg, R] aspect_ratio_box(
     aspect_ratio_box_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }
 
 ///|
 /// `Popover` props. Supports both trigger+content anchored mode and
-/// standalone panel (`open`) mode for guest hosts.
+/// standalone panel mode for guest hosts. `open` binds visibility; when
+/// absent the internal signal, seeded from `initial`, keeps it (and the
+/// trigger toggles it).
 pub(all) struct PopoverProps {
-  open : Bool
-  open_sig : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
   placement : @behaviors.OverlaySide
@@ -278,13 +270,8 @@ pub let popover_props_key : @Ui.SlotKey[PopoverProps] = @Ui.SlotKey::new()
 
 ///|
 fn popover_props_eq(a : PopoverProps, b : PopoverProps) -> Bool {
-  let sig_eq = match (a.open_sig, b.open_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  a.open == b.open &&
-  sig_eq &&
+  same_bind(a.open, b.open) &&
+  a.initial == b.initial &&
   a.placement == b.placement &&
   a.align == b.align &&
   a.offset == b.offset &&
@@ -315,14 +302,12 @@ fn align_wire(a : @behaviors.OverlayAlign) -> String {
 ///|
 fn popover_set_open(
   props_of : () -> PopoverProps,
+  internal : @Reactive.Signal[Bool],
   next : Bool,
   source : @spec.ActionSource,
 ) -> Bool {
   let p = props_of()
-  match p.open_sig {
-    Some(sig) => ignore(sig.set(next))
-    None => ()
-  }
+  bound(p.open, internal).set(next)
   match p.on_open_change {
     Some(cb) => cb(next, source)
     None => ()
@@ -339,21 +324,21 @@ fn popover_setup(
   Silent,
   @Ui.NoEnv,
 ] {
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
-        let p = props_of()
-        let is_open = match p.open_sig {
-          Some(s) => s.peek()
-          None => p.open
-        }
+        let is_open = bound(props_of().open, internal).peek()
         Map([("open", Json::boolean(is_open))])
       },
       invoke=fn(action, _payload, source) {
         match action {
-          "open" => Ok(Json::boolean(popover_set_open(props_of, true, source)))
+          "open" =>
+            Ok(Json::boolean(popover_set_open(props_of, internal, true, source)))
           "close" | "dismiss" =>
-            Ok(Json::boolean(popover_set_open(props_of, false, source)))
+            Ok(
+              Json::boolean(popover_set_open(props_of, internal, false, source)),
+            )
           _ => InvalidAction("unsupported Popover action: " + action)
         }
       },
@@ -364,10 +349,7 @@ fn popover_setup(
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let is_open = match p.open_sig {
-      Some(s) => s.get()
-      None => p.open
-    }
+    let is_open = bound(p.open, internal).get()
     let panel_node = if is_open {
       let cls = @skin.part_class(design, "popover.panel", extra=p.extra_class)
       let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = match p.content {
@@ -391,7 +373,32 @@ fn popover_setup(
     }
     match p.trigger {
       Some(trig) => {
-        let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [content_slot(trig)]
+        // Unbound: the trigger toggles the internal state. Bound: the
+        // caller drives `open` (its own trigger writes the bind).
+        let eff_trig = if p.open is None {
+          let wrap_id = if eff_id.is_empty() {
+            "kit-popover-trigger"
+          } else {
+            "\{eff_id}-trigger-wrap"
+          }
+          with_identity(@Ui.ViewBuilder::make("ui:pressable"), wrap_id)
+          .prop_str("class", "self-start")
+          .on_ex("click", fn(_) {
+            ignore(
+              popover_set_open(
+                props_of,
+                internal,
+                !internal.peek(),
+                @spec.ActionSource::User,
+              ),
+            )
+            None
+          })
+          .children([content_slot(trig)])
+        } else {
+          content_slot(trig)
+        }
+        let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [eff_trig]
         match panel_node {
           Some(panel) => {
             let pop_id = if eff_id.is_empty() {
@@ -410,14 +417,24 @@ fn popover_setup(
               .prop_num("offset", p.offset)
               .on_ex("dismiss", fn(_) {
                 ignore(
-                  popover_set_open(props_of, false, @spec.ActionSource::User),
+                  popover_set_open(
+                    props_of,
+                    internal,
+                    false,
+                    @spec.ActionSource::User,
+                  ),
                 )
                 None
               })
               .on_ex("keydown", fn(ev) {
                 if ev.key() == "Escape" {
                   ignore(
-                    popover_set_open(props_of, false, @spec.ActionSource::User),
+                    popover_set_open(
+                      props_of,
+                      internal,
+                      false,
+                      @spec.ActionSource::User,
+                    ),
                   )
                 }
                 None
@@ -446,10 +463,14 @@ pub fn popover_def() -> ComponentDef[PopoverProps] {
 }
 
 ///|
-/// Anchored or standalone `Popover` entry.
+/// Anchored or standalone `Popover` entry. `open`:
+/// `@Ui.Bind::signal(sig)` / `@Ui.Bind::of(value, set)` binds visibility
+/// (dismissal writes `false` through it, then `on_open_change` fires);
+/// unbound, the popover keeps its own state from `initial` and the
+/// trigger toggles it.
 pub fn[Msg, R] popover(
-  open~ : Bool = false,
-  open_sig? : @Reactive.Signal[Bool],
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   trigger? : @Ui.ViewNode[Msg, R],
   content? : @Ui.ViewNode[Msg, R],
   placement~ : @behaviors.OverlaySide = Bottom,
@@ -460,17 +481,12 @@ pub fn[Msg, R] popover(
   id~ : String = "",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
-  let packed_trigger = trigger.map(fn(t) { pack_content(t, ck) })
-  let packed_content = content.map(fn(c) { pack_content(c, ck) })
+  let packed_trigger = trigger.map(fn(t) { pack_content(t) })
+  let packed_content = content.map(fn(c) { pack_content(c) })
   let props : PopoverProps = {
     open,
-    open_sig,
+    initial,
     trigger: packed_trigger,
     content: packed_content,
     placement,
@@ -486,16 +502,18 @@ pub fn[Msg, R] popover(
     popover_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }
 
 ///|
-/// `Tooltip` props.
+/// `Tooltip` props. `open` binds visibility; unbound, a tooltip with a
+/// trigger keeps its own state (seeded from `initial`, toggled by the
+/// trigger) and a trigger-less tooltip is a static, always-open panel.
 pub(all) struct TooltipProps {
   text : String
-  open : Bool?
-  open_sig : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?
   placement : @behaviors.OverlaySide
   extra_class : String
@@ -508,14 +526,9 @@ pub let tooltip_props_key : @Ui.SlotKey[TooltipProps] = @Ui.SlotKey::new()
 
 ///|
 fn tooltip_props_eq(a : TooltipProps, b : TooltipProps) -> Bool {
-  let sig_eq = match (a.open_sig, b.open_sig) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   a.text == b.text &&
-  a.open == b.open &&
-  sig_eq &&
+  same_bind(a.open, b.open) &&
+  a.initial == b.initial &&
   a.placement == b.placement &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
@@ -532,20 +545,12 @@ fn tooltip_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal = graph.signal(false)
+  let internal = graph.signal(props_of().initial)
   let current_open = fn() -> Bool {
     let p = props_of()
-    match p.open_sig {
-      Some(s) => s.peek()
-      None =>
-        match p.trigger {
-          Some(_) =>
-            match p.open {
-              Some(v) => v
-              None => internal.peek()
-            }
-          None => p.open.unwrap_or(true)
-        }
+    match (p.open, p.trigger) {
+      (None, None) => true
+      _ => bound(p.open, internal).peek()
     }
   }
   registrar.register(
@@ -567,17 +572,9 @@ fn tooltip_setup(
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let is_open = match p.open_sig {
-      Some(s) => s.get()
-      None =>
-        match p.trigger {
-          Some(_) =>
-            match p.open {
-              Some(v) => v
-              None => internal.get()
-            }
-          None => p.open.unwrap_or(true)
-        }
+    let is_open = match (p.open, p.trigger) {
+      (None, None) => true
+      _ => bound(p.open, internal).get()
     }
     let panel = if is_open {
       let panel_cls = @skin.part_class(
@@ -605,7 +602,7 @@ fn tooltip_setup(
     }
     match p.trigger {
       Some(trig) => {
-        let eff_trig = if p.open_sig is None && p.open is None {
+        let eff_trig = if p.open is None {
           let wrap_id = if eff_id.is_empty() {
             "kit-tooltip-trigger"
           } else {
@@ -639,10 +636,7 @@ fn tooltip_setup(
               .prop_str("align", "center")
               .prop_num("offset", 6.0)
               .on_ex("dismiss", fn(_) {
-                match props_of().open_sig {
-                  Some(s) => ignore(s.set(false))
-                  None => ignore(internal.set(false))
-                }
+                bound(props_of().open, internal).set(false)
                 None
               })
               .children([pnl]),
@@ -672,25 +666,20 @@ pub fn tooltip_def() -> ComponentDef[TooltipProps] {
 /// Anchored or standalone `Tooltip` entry.
 pub fn[Msg, R] tooltip(
   text~ : String = "",
-  open? : Bool,
-  open_sig? : @Reactive.Signal[Bool],
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   trigger? : @Ui.ViewNode[Msg, R],
   placement~ : @behaviors.OverlaySide = Top,
   class~ : String = "",
   id~ : String = "",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
-  let packed_trigger = trigger.map(fn(t) { pack_content(t, ck) })
+  let packed_trigger = trigger.map(fn(t) { pack_content(t) })
   let props : TooltipProps = {
     text,
     open,
-    open_sig,
+    initial,
     trigger: packed_trigger,
     placement,
     extra_class: class,
@@ -702,6 +691,6 @@ pub fn[Msg, R] tooltip(
     tooltip_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }

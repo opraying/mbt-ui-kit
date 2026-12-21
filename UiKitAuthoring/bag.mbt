@@ -802,38 +802,32 @@ pub fn[Msg, R] mount_bag_named(
 
 ///|
 /// Mount a bag entry with named Mode-3 content slots, packing each slot's
-/// subtree via `pack_content` + `content_on_emit(ck)`.
+/// subtree via `pack_content` + `content_on_emit()`.
 pub fn[Msg, R] mount_bag_slots(
   entry : RegistryEntry,
   props : BagProps,
   slots : Array[(String, @Ui.ViewNode[Msg, R])],
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck : @Ui.SlotKey[Msg] = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   mount_component(
     entry,
     bag_props_key,
-    { ..props, slots: pack_slots(props, slots, ck), },
+    { ..props, slots: pack_slots(props, slots), },
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }
 
 ///|
-/// The bag's own slots plus `slots`, each packed for content key `ck`.
+/// The bag's own slots plus `slots`, each packed with `pack_content`.
 fn[Msg, R] pack_slots(
   props : BagProps,
   slots : Array[(String, @Ui.ViewNode[Msg, R])],
-  ck : @Ui.SlotKey[Msg],
 ) -> Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] {
   let packed : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = Map([])
   props.slots.each(fn(k, v) { packed[k] = v })
   for pair in slots {
-    packed[pair.0] = pack_content(pair.1, ck)
+    packed[pair.0] = pack_content(pair.1)
   }
   packed
 }
@@ -847,13 +841,8 @@ pub fn[Msg, R] mount_bag_named_slots(
   props : BagProps,
   slots : Array[(String, @Ui.ViewNode[Msg, R])],
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck : @Ui.SlotKey[Msg] = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
-  let packed = pack_slots(props, slots, ck)
+  let packed = pack_slots(props, slots)
   with_kit_env(fn(env) {
     mount_in_env(
       env,
@@ -861,7 +850,7 @@ pub fn[Msg, R] mount_bag_named_slots(
       bag_props_key,
       { ..props, slots: packed, },
       key?,
-      on_emit=content_on_emit(ck),
+      on_emit=content_on_emit(),
     )
   })
 }

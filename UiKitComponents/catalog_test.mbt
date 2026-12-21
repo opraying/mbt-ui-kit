@@ -158,7 +158,7 @@ fn thin_app(
       .el("ui:vstack")
       .children([
         @UiKitComponents.checkbox(
-          checked=model.checked,
+          initial=model.checked,
           label="Wi-Fi",
           on_change=fn(v) { log.val.push("change:" + v.to_string()) },
           testid="thin-cb",

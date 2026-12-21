@@ -3,7 +3,8 @@
 
 ///|
 pub(all) struct AlertDialogProps {
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   title : String
   description : String
   confirm_label : String
@@ -21,12 +22,8 @@ pub let alert_dialog_props_key : @Ui.SlotKey[AlertDialogProps] = @Ui.SlotKey::ne
 
 ///|
 fn alert_dialog_props_eq(a : AlertDialogProps, b : AlertDialogProps) -> Bool {
-  let open_eq = match (a.open, b.open) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  open_eq &&
+  same_bind(a.open, b.open) &&
+  a.initial == b.initial &&
   a.title == b.title &&
   a.description == b.description &&
   a.confirm_label == b.confirm_label &&
@@ -42,7 +39,7 @@ fn alert_dialog_is_open(
   props_of : () -> AlertDialogProps,
   internal : @Reactive.Signal[Bool],
 ) -> Bool {
-  props_of().open.unwrap_or(internal).peek()
+  bound(props_of().open, internal).peek()
 }
 
 ///|
@@ -51,7 +48,7 @@ fn alert_dialog_set_open(
   internal : @Reactive.Signal[Bool],
   next : Bool,
 ) -> Unit {
-  let sig = props_of().open.unwrap_or(internal)
+  let sig = bound(props_of().open, internal)
   ignore(sig.set(next))
 }
 
@@ -99,7 +96,7 @@ fn alert_dialog_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal = graph.signal(false)
+  let internal = graph.signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
@@ -132,7 +129,7 @@ fn alert_dialog_setup(
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let is_open = p.open.unwrap_or(internal).get()
+    let is_open = bound(p.open, internal).get()
     if !is_open {
       return slot_el("ui:fragment", "alertdialog-root", "", state="closed").to_node()
     }
@@ -251,7 +248,8 @@ pub fn alert_dialog_def() -> ComponentDef[AlertDialogProps] {
 
 ///|
 pub fn[Msg, R] alert_dialog(
-  open? : @Reactive.Signal[Bool],
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   title~ : String = "Alert",
   description~ : String = "",
   confirm_label~ : String = "Confirm",
@@ -266,6 +264,7 @@ pub fn[Msg, R] alert_dialog(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : AlertDialogProps = {
     open,
+    initial,
     title,
     description,
     confirm_label,

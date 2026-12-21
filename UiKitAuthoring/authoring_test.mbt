@@ -813,7 +813,7 @@ fn make_dialog_app(
       )
       let dlg : @Ui.ViewNode[DialogTestMsg, String] = @UiKitAuthoring.dialog(
         content,
-        open=model.open_sig,
+        open=@Ui.Bind::signal(model.open_sig),
         on_close=fn(src) { model.clicks.val.push("closed:\{src.name()}") },
         testid="dlg",
       )
@@ -862,14 +862,14 @@ async test "gate 5: Dialog content slot survives multiple parent re-renders; lat
   root.fire(@UiTesting.Locator::test_id("nested-sw"), "click")
   root.settle()
   assert_eq(model.clicks.val, ["clicked-at-2", "nested:true"])
-  // Agent close drives the same on_close channel (controlled: the
-  // parent-owned signal is untouched, the callback observes "agent").
+  // Agent close drives the same on_close channel (bound: `false` is
+  // written through the bind, the callback observes "agent").
   let dlg = env.agents.query(component="Dialog")
   assert_eq(dlg.length(), 1)
   assert_eq(dlg[0].state.get("open"), Some(Json::boolean(true)))
-  assert_eq(env.agents.act(dlg[0].id, "close"), Ok(Json::boolean(true)))
+  assert_eq(env.agents.act(dlg[0].id, "close"), Ok(Json::boolean(false)))
   assert_eq(model.clicks.val, ["clicked-at-2", "nested:true", "closed:agent"])
-  assert_true(model.open_sig.peek())
+  assert_false(model.open_sig.peek())
   // Presence-lite: closing the signal removes the content entirely.
   ignore(model.open_sig.set(false))
   root.settle()
@@ -906,7 +906,7 @@ fn make_nested_switch_app(
       let nested = @UiKitAuthoring.switch(initial=false, testid="nested-sw2")
       let dlg = @UiKitAuthoring.dialog(
         nested,
-        open=model.open_sig,
+        open=@Ui.Bind::signal(model.open_sig),
         testid="dlg2",
       )
       h.el("ui:vstack").children([outer, dlg])
@@ -1160,11 +1160,6 @@ async test "B3: env swap away and back to the original env leaves no duplicate a
 }
 
 ///|
-/// Module-level content key for the per-render content test: one stable
-/// `SlotKey` per application `Msg` type, shared across renders.
-let per_render_content_key : @Ui.SlotKey[String] = @Ui.SlotKey::new()
-
-///|
 /// A component created fresh on every call (the `reactive_dyn` /
 /// `reactive_scoped` shape): each call mints a new `UiEmitComp` (new props
 /// and event slots), so reconciliation retains the first instance with its
@@ -1191,7 +1186,7 @@ fn per_render_button(
 }
 
 ///|
-async test "gate 5: per-render components inside Dialog content deliver across parent re-renders with a stable content_key" {
+async test "gate 5: per-render components inside Dialog content deliver across parent re-renders without a content key" {
   let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let open = @Reactive.Signal::new(true)
   let inits = Ref(0)
@@ -1245,11 +1240,7 @@ async test "gate 5: per-render components inside Dialog content deliver across p
       .children([
         h.text("n=\{m.1}"),
         plain("bump", "bump"),
-        @UiKitAuthoring.dialog(
-          content,
-          open~,
-          content_key=per_render_content_key,
-        ),
+        @UiKitAuthoring.dialog(content, open=@Ui.Bind::signal(open)),
       ])
     },
   )
@@ -1516,7 +1507,7 @@ fn presence_app(
     view=fn(h, model) {
       @UiKitAuthoring.dialog(
         h.text("dialog-body"),
-        open=model.open,
+        open=@Ui.Bind::signal(model.open),
         testid="dlg",
         animated=model.animated,
       )
@@ -1551,8 +1542,8 @@ async test "P2 Dialog Presence: animated enter/exit phases advance on transition
   assert_false(root.html().contains("data-starting"))
   assert_eq(phase(), Some(Json::string("open")))
   // Closing keeps the panel mounted with data-ending until the exit ends.
-  assert_eq(env.agents.act(id, "close"), Ok(Json::boolean(true)))
-  ignore(open.set(false))
+  assert_eq(env.agents.act(id, "close"), Ok(Json::boolean(false)))
+  assert_false(open.peek())
   root.settle()
   assert_true(root.html().contains("data-ending"))
   assert_true(root.text().contains("dialog-body"))
@@ -1813,7 +1804,7 @@ test "0.7.25: cache_view=false Dialog under synchronous on_dirty flush does not 
       .children([
         @UiKitAuthoring.dialog(
           h.text("Hello"),
-          open=open_sig,
+          open=@Ui.Bind::signal(open_sig),
           testid="sync-dlg",
         ),
       ])

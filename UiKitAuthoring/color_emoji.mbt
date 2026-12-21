@@ -439,7 +439,8 @@ pub fn[Msg, R] color_picker(
 pub(all) struct EmojiPickerProps {
   items : Array[@behaviors.EmojiItem]
   initial_recent : Array[String]
-  selected : @Reactive.Signal[String]?
+  selected : @Ui.Bind[String]?
+  initial_selected : String
   placeholder : String
   on_select : ((String, @spec.ActionSource) -> Unit)?
   id : String
@@ -451,14 +452,10 @@ pub let emoji_picker_props_key : @Ui.SlotKey[EmojiPickerProps] = @Ui.SlotKey::ne
 
 ///|
 fn emoji_picker_props_eq(a : EmojiPickerProps, b : EmojiPickerProps) -> Bool {
-  let sel_eq = match (a.selected, b.selected) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   a.items == b.items &&
   a.initial_recent == b.initial_recent &&
-  sel_eq &&
+  same_bind(a.selected, b.selected) &&
+  a.initial_selected == b.initial_selected &&
   a.placeholder == b.placeholder &&
   a.id == b.id &&
   a.testid == b.testid
@@ -471,11 +468,8 @@ fn emoji_agent_hooks(
   query_sig : @Reactive.Signal[String],
   recent_sig : @Reactive.Signal[Array[String]],
 ) -> AgentHooks {
-  let eff_selected = fn() -> @Reactive.Signal[String] {
-    match props_of().selected {
-      Some(s) => s
-      None => internal_selected
-    }
+  let eff_selected = fn() -> Bound[String] {
+    bound(props_of().selected, internal_selected)
   }
   let pick = fn(glyph : String, source : @spec.ActionSource) -> Unit {
     let p = props_of()
@@ -553,23 +547,17 @@ fn emoji_picker_setup(
   let active_cat = graph.signal(@behaviors.EmojiCategory::Smileys)
   let query_sig = graph.signal("")
   let recent_sig = graph.signal(props_of().initial_recent.copy())
-  let internal_selected = graph.signal("")
+  let internal_selected = graph.signal(props_of().initial_selected)
   registrar.register(
     emoji_agent_hooks(props_of, internal_selected, query_sig, recent_sig),
   )
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let eff_selected = match p.selected {
-      Some(s) => s
-      None => internal_selected
-    }
+    let eff_selected = bound(p.selected, internal_selected)
     let handle_pick = fn(glyph : String) -> Unit {
       let cur = props_of()
-      let sig = match cur.selected {
-        Some(s) => s
-        None => internal_selected
-      }
+      let sig = bound(cur.selected, internal_selected)
       ignore(sig.set(glyph))
       ignore(
         recent_sig.set(@behaviors.push_recent_emoji(recent_sig.peek(), glyph)),
@@ -760,7 +748,8 @@ pub fn emoji_picker_def() -> ComponentDef[EmojiPickerProps] {
 pub fn[Msg, R] emoji_picker(
   items~ : Array[@behaviors.EmojiItem] = @behaviors.default_emoji_catalog(),
   initial_recent~ : Array[String] = ["👍", "🚀", "✨", "✅"],
-  selected? : @Reactive.Signal[String],
+  selected? : @Ui.Bind[String],
+  initial_selected~ : String = "",
   placeholder~ : String = "Search emoji...",
   on_select? : (String) -> Unit,
   id~ : String = "kit-emoji-picker",
@@ -771,6 +760,7 @@ pub fn[Msg, R] emoji_picker(
     items,
     initial_recent,
     selected,
+    initial_selected,
     placeholder,
     on_select: match on_select {
       Some(cb) => Some(fn(v, _src) { cb(v) })

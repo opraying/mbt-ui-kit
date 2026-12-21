@@ -3,7 +3,8 @@
 
 ///|
 pub(all) struct HoverCardProps {
-  open : @Reactive.Signal[Bool]?
+  open : @Ui.Bind[Bool]?
+  initial : Bool
   trigger : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   title : String
   description : String
@@ -18,12 +19,8 @@ pub let hover_card_props_key : @Ui.SlotKey[HoverCardProps] = @Ui.SlotKey::new()
 
 ///|
 fn hover_card_props_eq(a : HoverCardProps, b : HoverCardProps) -> Bool {
-  let open_eq = match (a.open, b.open) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  open_eq &&
+  same_bind(a.open, b.open) &&
+  a.initial == b.initial &&
   a.title == b.title &&
   a.description == b.description &&
   a.placement == b.placement &&
@@ -39,7 +36,7 @@ fn hover_card_set_open(
   source : @spec.ActionSource,
 ) -> Bool {
   let p = props_of()
-  let sig = p.open.unwrap_or(internal)
+  let sig = bound(p.open, internal)
   if sig.peek() == next {
     return next
   }
@@ -61,13 +58,13 @@ fn hover_card_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal = graph.signal(false)
+  let internal = graph.signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
         Map([
-          ("open", Json::boolean(p.open.unwrap_or(internal).peek())),
+          ("open", Json::boolean(bound(p.open, internal).peek())),
           ("title", Json::string(p.title)),
         ])
       },
@@ -94,7 +91,7 @@ fn hover_card_setup(
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
-    let is_open = p.open.unwrap_or(internal).get()
+    let is_open = bound(p.open, internal).get()
     let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
       content_slot(p.trigger),
     ]
@@ -140,7 +137,8 @@ pub fn hover_card_def() -> ComponentDef[HoverCardProps] {
 
 ///|
 pub fn[Msg, R] hover_card(
-  open? : @Reactive.Signal[Bool],
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   trigger~ : @Ui.ViewNode[Msg, R],
   title~ : String = "",
   description~ : String = "",
@@ -149,15 +147,11 @@ pub fn[Msg, R] hover_card(
   id~ : String = "kit-hover-card",
   testid~ : String = "",
   key? : String,
-  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let ck = match content_key {
-    Some(k) => k
-    None => @Ui.SlotKey::new()
-  }
   let props : HoverCardProps = {
     open,
-    trigger: pack_content(trigger, ck),
+    initial,
+    trigger: pack_content(trigger),
     title,
     description,
     placement,
@@ -170,14 +164,15 @@ pub fn[Msg, R] hover_card(
     hover_card_props_key,
     props,
     key?,
-    on_emit=content_on_emit(ck),
+    on_emit=content_on_emit(),
   )
 }
 
 ///|
 pub(all) struct MenuBarProps {
   menus : Array[@behaviors.MenubarMenu]
-  active_menu : @Reactive.Signal[String]?
+  active_menu : @Ui.Bind[String]?
+  initial : String
   on_select : ((String, @spec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -188,12 +183,8 @@ pub let menu_bar_props_key : @Ui.SlotKey[MenuBarProps] = @Ui.SlotKey::new()
 
 ///|
 fn menu_bar_props_eq(a : MenuBarProps, b : MenuBarProps) -> Bool {
-  let active_eq = match (a.active_menu, b.active_menu) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  active_eq &&
+  same_bind(a.active_menu, b.active_menu) &&
+  a.initial == b.initial &&
   a.menus.length() == b.menus.length() &&
   a.id == b.id &&
   a.testid == b.testid
@@ -235,7 +226,7 @@ fn menubar_select_item(
         if disabled {
           return Err("MenuBar item is disabled: " + item_id)
         }
-        ignore(p.active_menu.unwrap_or(internal).set(""))
+        ignore(bound(p.active_menu, internal).set(""))
         cb()
         match p.on_select {
           Some(on_sel) => on_sel(item_id, source)
@@ -341,12 +332,12 @@ fn menu_bar_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal = graph.signal("")
+  let internal = graph.signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
-        let cur = p.active_menu.unwrap_or(internal).peek()
+        let cur = bound(p.active_menu, internal).peek()
         Map([
           ("active_menu", Json::string(cur)),
           ("menus", Json::array(p.menus.map(fn(m) { Json::string(m.id) }))),
@@ -354,7 +345,7 @@ fn menu_bar_setup(
       },
       invoke=fn(action, payload, source) {
         let p = props_of()
-        let sig = p.active_menu.unwrap_or(internal)
+        let sig = bound(p.active_menu, internal)
         match action {
           "open_menu" =>
             match payload {
@@ -389,7 +380,7 @@ fn menu_bar_setup(
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
-    let sig = p.active_menu.unwrap_or(internal)
+    let sig = bound(p.active_menu, internal)
     let active = sig.get()
     let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for menu in p.menus {
@@ -467,13 +458,21 @@ pub fn menu_bar_def() -> ComponentDef[MenuBarProps] {
 ///|
 pub fn[Msg, R] menu_bar(
   menus : Array[@behaviors.MenubarMenu],
-  active_menu? : @Reactive.Signal[String],
+  active_menu? : @Ui.Bind[String],
+  initial~ : String = "",
   on_select? : (String, @spec.ActionSource) -> Unit,
   id~ : String = "kit-menubar",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let props : MenuBarProps = { menus, active_menu, on_select, id, testid, }
+  let props : MenuBarProps = {
+    menus,
+    active_menu,
+    initial,
+    on_select,
+    id,
+    testid,
+  }
   mount_registered("MenuBar", menu_bar_props_key, props, key?)
 }
 
@@ -509,7 +508,8 @@ fn hex6_inspector(hex : UInt32) -> String {
 ///|
 pub(all) struct ObjectInspectorProps {
   value : @behaviors.ObjectValue
-  expanded : @Reactive.Signal[Array[String]]?
+  expanded : @Ui.Bind[Array[String]]?
+  initial : Array[String]
   query : String
   limit : Int32
   hide_root : Bool
@@ -585,12 +585,8 @@ fn object_inspector_props_eq(
   a : ObjectInspectorProps,
   b : ObjectInspectorProps,
 ) -> Bool {
-  let exp_eq = match (a.expanded, b.expanded) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  exp_eq &&
+  same_bind(a.expanded, b.expanded) &&
+  a.initial == b.initial &&
   object_value_eq(a.value, b.value) &&
   a.query == b.query &&
   a.limit == b.limit &&
@@ -606,7 +602,7 @@ fn inspector_set_path(
   path : String,
   expand_mode : Int32, // 0=toggle, 1=expand, -1=collapse
 ) -> Bool {
-  let sig = props_of().expanded.unwrap_or(internal)
+  let sig = bound(props_of().expanded, internal)
   let next = sig.peek().copy()
   let was = next.contains(path)
   let want = if expand_mode == 0 { !was } else { expand_mode > 0 }
@@ -629,12 +625,14 @@ fn object_inspector_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let internal : @Reactive.Signal[Array[String]] = graph.signal(["$"])
+  let internal : @Reactive.Signal[Array[String]] = graph.signal(
+    props_of().initial.copy(),
+  )
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
-        let exp = p.expanded.unwrap_or(internal).peek()
+        let exp = bound(p.expanded, internal).peek()
         Map([
           ("query", Json::string(p.query)),
           ("expanded_ids", Json::array(exp.map(Json::string))),
@@ -664,7 +662,7 @@ fn object_inspector_setup(
     let design = env.design()
     let pal = env.palette()
     let eff_id = eff_testid(p.id, p.testid)
-    let sig = p.expanded.unwrap_or(internal)
+    let sig = bound(p.expanded, internal)
     let exp_map : Map[String, Bool] = Map([])
     for path in sig.get() {
       exp_map.set(path, true)
@@ -808,7 +806,8 @@ pub fn object_inspector_def() -> ComponentDef[ObjectInspectorProps] {
 ///|
 pub fn[Msg, R] object_inspector(
   value : @behaviors.ObjectValue,
-  expanded? : @Reactive.Signal[Array[String]],
+  expanded? : @Ui.Bind[Array[String]],
+  initial~ : Array[String] = ["$"],
   query~ : String = "",
   limit~ : Int32 = 200,
   hide_root~ : Bool = false,
@@ -821,6 +820,7 @@ pub fn[Msg, R] object_inspector(
   let props : ObjectInspectorProps = {
     value,
     expanded,
+    initial,
     query,
     limit,
     hide_root,

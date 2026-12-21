@@ -63,7 +63,7 @@ fn make_batch2_comp(
           id="color",
         ),
         @UiKitAuthoring.emoji_picker(
-          selected=model.emoji_sig,
+          selected=@Ui.Bind::signal(model.emoji_sig),
           on_select=fn(g) { model.log.val.push("emoji:\{g}") },
           id="emoji",
         ),

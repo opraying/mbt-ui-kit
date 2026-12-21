@@ -20,6 +20,12 @@ _Milestone m0: pin-update, unpublished._
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Breaking (one `Bind` convention for authoring components; no `content_key`)
+
+- Every authoring component whose state was a `Signal` parameter takes an optional `@Ui.Bind` plus an initial value, like the bag components: `dialog` / `alert_dialog` / `collapsible` / `popover` / `tooltip` / `hover_card` / `command_palette` `open? : Bind[Bool]` + `initial`; `carousel` `active_index`, `menu_bar` `active_menu`, `object_inspector` `expanded`, `pagination` `page` + `initial`; `checkbox` `checked`, `radio_group` / `text_area` `value` + `initial`; `toggle_group` `selected` (seeded from `selected_ids` / `active`); `tree_view` `selected` (seeded from `selected_id`); `secure_field` `revealed` + `initial_revealed`; `emoji_picker` `selected` + `initial_selected`. The `open_sig` / `checked_sig` / `value_sig` / `page_sig` / `selected_sig` parameters are gone. Migrate `open=sig` / `open_sig=sig` to `open=@Ui.Bind::signal(sig)`, a static `open=true` to `initial=true`, and a model-driven value to `Bind::of(model.x, fn(v) { dispatch(SetX(v)) })`.
+- A bound component writes through the bind itself (`Bind::set`), then fires its callback once (`on_close`, `on_change`, `on_open_change`, …): closing a dialog bound with `Bind::signal(sig)` sets `sig` to `false`. Unbound, the component keeps its own state; an unbound `popover` with a `trigger` now opens and closes from that trigger.
+- `content_key` is removed from every facade and authoring thin function (`dialog`, `sheet`, `popover`, `tooltip`, `hover_card`, `collapsible`, `card`, `carousel`, `collapsing_header`, `aspect_ratio_box`, `list_row` / `list_section`, `pull_to_refresh`, `toolbar`, `mount_bag_slots` / `mount_bag_named_slots`). Content messages travel under one process-wide carrier key, so messages from components created per render (`reactive_dyn` / `reactive_scoped`) still reach the app after any number of parent re-renders. Delete app-level `SlotKey`s that only fed `content_key`. `pack_content(content, key?)` / `content_on_emit(key?)` keep an optional explicit key for custom hosts.
+
 ### Fixed (window-level overlays)
 
 - `Dialog` backdrops (facade `dialog` and authoring `Dialog`) are `fixed inset-0 z-50` like `Sheet` and `AlertDialog`. With the native host top layer (ui-runtime `HostOps::set_top_layer`, implemented by HostAppKit) every `fixed` backdrop now covers the whole window instead of being clipped inside its card.
@@ -43,7 +49,7 @@ Breaking changes accumulate here until the batched 0.8.0 release (spec §8 relea
 ### Added (UiKitComponents)
 
 - `slider(step=)` (default 1), `progress(tone=)` and `toast(tone=)` (`success` / `warning` / `danger` / `info`).
-- `sheet(title=, children=, content_key=)`: a titled sheet gets a header row (title + `Close`, testid `<testid>-close`); `children` is the sheet content. The sheet is pinned to its `side` edge (`left` / `right` / `bottom`) and Escape on the panel dismisses it. `testid` now names the panel; the backdrop is `<testid>-backdrop`.
+- `sheet(title=, children=)`: a titled sheet gets a header row (title + `Close`, testid `<testid>-close`); `children` is the sheet content. The sheet is pinned to its `side` edge (`left` / `right` / `bottom`) and Escape on the panel dismisses it. `testid` now names the panel; the backdrop is `<testid>-backdrop`.
 - `progress(variant="ring", size=)`: a determinate ring drawn on a canvas with the skin palette; `tone` colours the fill.
 - `menu(items=)` accepts separator entries (`{ "separator": true }` or `"-"`).
 - `UiKitAuthoring.dialog(title=)`: a titled dialog gets a header row (title + `Close`); Escape on the panel closes it through `on_close`, as backdrop clicks do. `DialogProps` gains a `title` field.

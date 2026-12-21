@@ -102,7 +102,7 @@ fn build_demo_page() -> @ui.ViewNode[String, @ui.NoEnv] {
       @kit.input(value="opraying/ui-kit", placeholder="Package name"),
       row([
         @kit.switch(initial=true),
-        @kit.checkbox(checked=true, label="Enable AgentBridge"),
+        @kit.checkbox(initial=true, label="Enable AgentBridge"),
         @kit.avatar(initials="UK", size="md", tone="accent"),
       ]),
       @kit.slider(initial=68.0, min=0.0, max=100.0, label="Opacity"),
@@ -123,7 +123,7 @@ fn build_demo_page() -> @ui.ViewNode[String, @ui.NoEnv] {
       ],
       selected_id="4",
     ),
-    @kit.pagination(page=1, total_pages=3),
+    @kit.pagination(initial=1, total_pages=3),
   ])
 }
 

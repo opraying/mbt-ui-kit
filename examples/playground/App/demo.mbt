@@ -111,7 +111,7 @@ fn make_authoring_demo_comp(
       )
       let dialog : @Ui.ViewNode[AuthoringDemoMsg, @Ui.NoEnv] = @UiKitAuthoring.dialog(
         content,
-        open=model.dialog_open,
+        open=@Ui.Bind::signal(model.dialog_open),
         on_close=fn(_) { ignore(model.dialog_open.set(false)) },
         testid="demo-dialog",
       )
