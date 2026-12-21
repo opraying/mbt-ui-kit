@@ -123,7 +123,7 @@ pub fn[PProps, Msg, R] pull_to_refresh(@Ui.ViewCtx[PProps], refreshing? : Bool, 
 
 pub fn[PProps, Msg, R] radio_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], value? : String, value_sig? : @Reactive.Signal[String], direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] rating(@Ui.ViewCtx[PProps], value? : Int32, max? : Int32, read_only? : Bool, disabled? : Bool, label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] rating(@Ui.ViewCtx[PProps], value? : @Ui.Bind[Int32], initial? : Int32, max? : Int32, read_only? : Bool, disabled? : Bool, label? : String, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] secure_field(@Ui.ViewCtx[PProps], @Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Reactive.Signal[Bool], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -139,7 +139,7 @@ pub fn[PProps, Msg, R] shortcut_sheet(@Ui.ViewCtx[PProps], entries? : @json.Json
 
 pub fn[PProps, Msg, R] skeleton(@Ui.ViewCtx[PProps], variant? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] slider(@Ui.ViewCtx[PProps], value? : Double, min? : Double, max? : Double, disabled? : Bool, label? : String, on_change? : (Double) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] slider(@Ui.ViewCtx[PProps], value? : @Ui.Bind[Double], initial? : Double, min? : Double, max? : Double, disabled? : Bool, label? : String, on_change? : (Double) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] spinner(@Ui.ViewCtx[PProps], label? : String, size? : Int32, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -147,7 +147,7 @@ pub fn[PProps, Msg, R] stat_card(@Ui.ViewCtx[PProps], String, String, accent? : 
 
 pub fn[PProps, Msg, R] stepper_control(@Ui.ViewCtx[PProps], @Reactive.Signal[Int32], min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[Bool], default_checked? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[PProps, Msg, R] tabs(@Ui.ViewCtx[PProps], items? : Array[(String, String)], active? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -161,7 +161,7 @@ pub fn[PProps, Msg, R] toast(@Ui.ViewCtx[PProps], title? : String, body? : Strin
 
 pub fn[PProps, Msg, R] toggle_group(@Ui.ViewCtx[PProps], options? : Array[(String, String)], items? : Array[@UiKitBehaviors.ToggleItem], active? : String, selected_ids? : Array[String], selected_sig? : @Reactive.Signal[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[PProps, Msg, R] token_input(@Ui.ViewCtx[PProps], tokens? : Array[String], value? : String, placeholder? : String, disabled? : Bool, on_add? : (String) -> Unit, on_remove? : (String) -> Unit, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] token_input(@Ui.ViewCtx[PProps], tokens? : @Ui.Bind[Array[String]], initial_tokens? : Array[String], value? : @Ui.Bind[String], initial_value? : String, placeholder? : String, disabled? : Bool, on_add? : (String) -> Unit, on_remove? : (String) -> Unit, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tone_part_key(@UiKitBehaviors.Tone) -> String
 

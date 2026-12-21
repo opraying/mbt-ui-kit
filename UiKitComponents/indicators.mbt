@@ -108,7 +108,7 @@ fn render_meter(c : BagCtx) -> KitNode {
 fn render_rating(c : BagCtx) -> KitNode {
   let max = c.int("max", default=5)
   let max = if max < 1 { 1 } else { max }
-  let value = c.int("value")
+  let value = c.state_int("value")
   let value = if value < 0 { 0 } else if value > max { max } else { value }
   let disabled = c.bool("disabled")
   let read_only = c.bool("read_only")
@@ -147,7 +147,8 @@ fn render_rating(c : BagCtx) -> KitNode {
     }
     if interactive {
       b = b.on_ex("click", fn(_) {
-        c.commit("value", Num(i.to_double()), "change", [Num(i.to_double())])
+        c.set_state("value", Num(i.to_double()))
+        c.emit("change", [Num(i.to_double())])
         None
       })
     } else {

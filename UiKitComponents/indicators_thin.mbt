@@ -58,10 +58,13 @@ fn int_change_emit(
 
 ///|
 /// `Rating` (catalog entry; see `@spec.find_component_spec("Rating")`):
-/// `max` stars, `value` filled; pressing star `i` emits `on_change(i)`.
+/// `max` stars, the value filled; pressing star `i` sets the value to `i`
+/// and reports `on_change(i)`. `value` binds the value (spec v11 §0.3);
+/// without it the component keeps it, starting at `initial`.
 pub fn[PProps, Msg, R] rating(
   h : @Ui.ViewCtx[PProps],
-  value~ : Int32 = 0,
+  value? : @Ui.Bind[Int32],
+  initial~ : Int32 = 0,
   max~ : Int32 = 5,
   read_only~ : Bool = false,
   disabled~ : Bool = false,
@@ -71,8 +74,12 @@ pub fn[PProps, Msg, R] rating(
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let current = match value {
+    Some(b) => b.peek()
+    None => initial
+  }
   let bag = @spec.PropBag::of([
-    ("value", Num(value.to_double())),
+    ("value", Num(current.to_double())),
     ("max", Num(max.to_double())),
     ("read_only", Bool(read_only)),
     ("disabled", Bool(disabled)),
@@ -85,6 +92,7 @@ pub fn[PProps, Msg, R] rating(
     @UiKitAuthoring.BagProps::new(
       common_props(bag, testid, class),
       emit=int_change_emit(on_change),
+      binds=bind_one("value", value.map(@UiKitAuthoring.BagBind::int)),
     ),
     key?,
   )

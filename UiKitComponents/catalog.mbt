@@ -199,13 +199,7 @@ fn render_input_system(c : BagCtx) -> KitNode {
 /// `Slider` Styled realization: self-drawn from the skin's `slider.*` parts
 /// (`@headless.styled_slider`); measured geometry lives in per-instance cells.
 fn render_slider(c : BagCtx) -> KitNode {
-  // Controlled when the owner feeds `value` back, uncontrolled otherwise:
-  // a user change is shown against the prop it was made from, and any new
-  // prop value from the owner wins.
-  let prop_v = c.num("value", default=c.num("num_value"))
-  let live_base = c.num_cell("slider.live_base", init=prop_v)
-  let live = c.num_cell("slider.live", init=prop_v)
-  let shown = if live_base.val == prop_v { live.val } else { prop_v }
+  let shown = c.state_num("value", default=c.num("num_value"))
   let design = c.design
   @headless.styled_slider(
     fn() { shown },
@@ -224,12 +218,8 @@ fn render_slider(c : BagCtx) -> KitNode {
     thumb_class=@skin.part_class(design, "slider.thumb"),
     accessibility_label=Some(c.str("label")),
     on_change=Some(fn(val) {
-      live_base.val = prop_v
-      live.val = val
-      c.sync("value", Num(val))
+      c.set_state("value", Num(val))
       c.emit("change", [Num(val)])
-      c.invalidate()
-      c.refresh()
     }),
     testid?=c.testid(),
   )
@@ -240,14 +230,15 @@ fn render_slider(c : BagCtx) -> KitNode {
 /// NSSlider / UISlider / …) in system chrome, tinted with the skin primary.
 fn render_slider_system(c : BagCtx) -> KitNode {
   prim_slider(
-    value=c.num("value", default=c.num("num_value")),
+    value=c.state_num("value", default=c.num("num_value")),
     min=c.num("min"),
     max=c.num("max", default=100.0),
     design=c.design,
     disabled=c.bool("disabled"),
     label=c.str("label"),
     on_change=fn(val) {
-      c.sync("value", Num(val))
+      // The native widget already shows the value it reports.
+      c.set_state("value", Num(val), render=false)
       c.emit("change", [Num(val)])
       c.inert()
     },

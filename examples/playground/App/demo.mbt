@@ -48,8 +48,7 @@ fn make_system_panel(
     view=fn(h, model) {
       @UiKitAuthoring.switch(
         h,
-        checked=model.sig,
-        on_change=fn(next, _) { ignore(model.sig.set(next)) },
+        checked=@Ui.Bind::signal(model.sig),
         testid="demo-system-switch",
       )
     },
@@ -82,8 +81,7 @@ fn make_authoring_demo_comp(
       // (a) Styled Switch: the root env's default binding.
       let styled = @UiKitAuthoring.switch(
         h,
-        checked=model.styled_sig,
-        on_change=fn(next, _) { ignore(model.styled_sig.set(next)) },
+        checked=@Ui.Bind::signal(model.styled_sig),
         testid="demo-styled-switch",
       )
       // (b) System Switch: the subtree panel carries the

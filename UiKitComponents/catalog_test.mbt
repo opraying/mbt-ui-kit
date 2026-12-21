@@ -302,14 +302,14 @@ async test "P1 Slider Styled: self-drawn from skin parts; press, drag, keys shar
   root.fire_value(sl, "pointerdown", "108,12,0")
   root.settle()
   assert_eq(model.log.val, [
-    "sync:value=Num(50)", "emit:change[Num(50)]", "refresh",
+    "sync:value=Num(50)", "refresh", "emit:change[Num(50)]",
   ])
   model.log.val.clear()
   root.fire_value(sl, "pointermove", "200,12,1")
   root.fire_value(sl, "pointerup", "200,12,2")
   root.settle()
   assert_eq(model.log.val, [
-    "sync:value=Num(96)", "emit:change[Num(96)]", "refresh",
+    "sync:value=Num(96)", "refresh", "emit:change[Num(96)]",
   ])
   model.log.val.clear()
   // Hover moves without a press never change the value.
@@ -320,7 +320,7 @@ async test "P1 Slider Styled: self-drawn from skin parts; press, drag, keys shar
   root.press_key(sl, "ArrowRight")
   root.settle()
   assert_eq(model.log.val, [
-    "sync:value=Num(97)", "emit:change[Num(97)]", "refresh",
+    "sync:value=Num(97)", "refresh", "emit:change[Num(97)]",
   ])
   model.log.val.clear()
   // Controlled: a new owner value wins over the local one.
@@ -329,7 +329,7 @@ async test "P1 Slider Styled: self-drawn from skin parts; press, drag, keys shar
   root.press_key(sl, "Home")
   root.settle()
   assert_eq(model.log.val, [
-    "sync:value=Num(0)", "emit:change[Num(0)]", "refresh",
+    "sync:value=Num(0)", "refresh", "emit:change[Num(0)]",
   ])
   root.dispose()
 }

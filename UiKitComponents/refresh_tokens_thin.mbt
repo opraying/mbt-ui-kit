@@ -47,10 +47,15 @@ pub fn[PProps, Msg, R] pull_to_refresh(
 ///|
 /// `TokenInput` (catalog entry; see `@spec.find_component_spec("TokenInput")`):
 /// `tokens` as removable chips plus a draft field; Enter / comma commits.
+/// `tokens` binds the token list and `value` the draft (spec v11 §0.3);
+/// unbound, the component keeps them, starting at `initial_tokens` /
+/// `initial_value`. `on_add` / `on_remove` / `on_input` report changes.
 pub fn[PProps, Msg, R] token_input(
   h : @Ui.ViewCtx[PProps],
-  tokens~ : Array[String] = [],
-  value~ : String = "",
+  tokens? : @Ui.Bind[Array[String]],
+  initial_tokens~ : Array[String] = [],
+  value? : @Ui.Bind[String],
+  initial_value~ : String = "",
   placeholder~ : String = "",
   disabled~ : Bool = false,
   on_add? : (String) -> Unit,
@@ -60,9 +65,24 @@ pub fn[PProps, Msg, R] token_input(
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let binds : Map[String, @UiKitAuthoring.BagBind] = Map([])
+  let cur_tokens = match tokens {
+    Some(b) => {
+      binds["tokens"] = @UiKitAuthoring.BagBind::str_array(b)
+      b.peek()
+    }
+    None => initial_tokens
+  }
+  let cur_value = match value {
+    Some(b) => {
+      binds["value"] = @UiKitAuthoring.BagBind::str(b)
+      b.peek()
+    }
+    None => initial_value
+  }
   let bag = @spec.PropBag::of([
-    ("tokens", @UiKitAuthoring.encode_str_array(tokens)),
-    ("value", Str(value)),
+    ("tokens", @UiKitAuthoring.encode_str_array(cur_tokens)),
+    ("value", Str(cur_value)),
     ("placeholder", Str(placeholder)),
     ("disabled", Bool(disabled)),
   ])
@@ -70,29 +90,30 @@ pub fn[PProps, Msg, R] token_input(
     h,
     "TokenInput",
     fallback_entry("TokenInput"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("add", [Str(t), ..]) =>
-          match on_add {
-            Some(f) => f(t)
-            None => ()
-          }
-        ("remove", [Str(t), ..]) =>
-          match on_remove {
-            Some(f) => f(t)
-            None => ()
-          }
-        ("input", [Str(t), ..]) =>
-          match on_input {
-            Some(f) => f(t)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("add", [Str(t), ..]) =>
+            match on_add {
+              Some(f) => f(t)
+              None => ()
+            }
+          ("remove", [Str(t), ..]) =>
+            match on_remove {
+              Some(f) => f(t)
+              None => ()
+            }
+          ("input", [Str(t), ..]) =>
+            match on_input {
+              Some(f) => f(t)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds~,
+    ),
     key?,
   )
 }

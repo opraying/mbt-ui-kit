@@ -236,7 +236,7 @@ pub fn stepper_control_def() -> ComponentDef[StepperControlProps]
 
 pub let stepper_control_props_key : @Ui.SlotKey[StepperControlProps]
 
-pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Reactive.Signal[Bool], default_checked? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[PProps, Msg, R] switch(@Ui.ViewCtx[PProps], checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn switch_def() -> ComponentDef[SwitchProps]
 
@@ -323,6 +323,15 @@ pub(all) struct AspectRatioBoxProps {
   testid : String
 }
 
+pub struct BagBind {
+  // private fields
+}
+pub fn BagBind::bool(@Ui.Bind[Bool]) -> Self
+pub fn BagBind::int(@Ui.Bind[Int32]) -> Self
+pub fn BagBind::num(@Ui.Bind[Double]) -> Self
+pub fn BagBind::str(@Ui.Bind[String]) -> Self
+pub fn BagBind::str_array(@Ui.Bind[Array[String]]) -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) enum BagCommandError {
   BadCommandArgs(String)
@@ -352,8 +361,15 @@ pub fn BagCtx::num_cell(Self, String, init? : Double) -> @ref.Ref[Double]
 pub fn BagCtx::pairs(Self, String) -> Array[(String, String)]
 pub fn BagCtx::palette(Self) -> @UiKitSkinCore.SemanticPalette
 pub fn BagCtx::refresh(Self) -> Unit
+pub fn BagCtx::set_state(Self, String, @UiKitSpec.PropValue, render? : Bool) -> Unit
 pub fn BagCtx::slot(Self, String, class? : String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?
 pub fn BagCtx::slot_or_empty(Self, String, class? : String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
+pub fn BagCtx::state(Self, String) -> @UiKitSpec.PropValue?
+pub fn BagCtx::state_bool(Self, String, default? : Bool) -> Bool
+pub fn BagCtx::state_int(Self, String, default? : Int32) -> Int32
+pub fn BagCtx::state_num(Self, String, default? : Double) -> Double
+pub fn BagCtx::state_str(Self, String, default? : String) -> String
+pub fn BagCtx::state_str_array(Self, String) -> Array[String]
 pub fn BagCtx::str(Self, String, default? : String) -> String
 pub fn BagCtx::str_array(Self, String) -> Array[String]
 pub fn BagCtx::sync(Self, String, @UiKitSpec.PropValue) -> Unit
@@ -378,8 +394,9 @@ pub(all) struct BagProps {
   emit : (String, Array[@UiKitSpec.PropValue]) -> Unit
   sync : (String, @UiKitSpec.PropValue) -> Unit
   refresh : () -> Unit
+  binds : Map[String, BagBind]
 }
-pub fn BagProps::new(@UiKitSpec.PropBag, design? : @TailwindTokens.DesignSystemSpec, slots? : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]], slot_outlet? : (String, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?, has_slot_fn? : (String) -> Bool, slot_rev? : Int32, emit? : (String, Array[@UiKitSpec.PropValue]) -> Unit, sync? : (String, @UiKitSpec.PropValue) -> Unit, refresh? : () -> Unit) -> Self
+pub fn BagProps::new(@UiKitSpec.PropBag, design? : @TailwindTokens.DesignSystemSpec, slots? : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]], slot_outlet? : (String, String) -> @Ui.ViewNode[Silent, @Ui.NoEnv]?, has_slot_fn? : (String) -> Bool, slot_rev? : Int32, emit? : (String, Array[@UiKitSpec.PropValue]) -> Unit, sync? : (String, @UiKitSpec.PropValue) -> Unit, refresh? : () -> Unit, binds? : Map[String, BagBind]) -> Self
 
 pub struct BindingPolicy {
   // private fields
@@ -781,8 +798,8 @@ pub(all) struct StepperControlProps {
 }
 
 pub(all) struct SwitchProps {
-  checked : @Reactive.Signal[Bool]?
-  default_checked : Bool
+  checked : @Ui.Bind[Bool]?
+  initial : Bool
   on_change : ((Bool, @UiKitSpec.ActionSource) -> Unit)?
   disabled : Bool
   testid : String

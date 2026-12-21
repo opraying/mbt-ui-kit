@@ -42,14 +42,14 @@ fn indicators_app(
         ),
         @UiKitComponents.rating(
           h,
-          value=2,
+          initial=2,
           label="Stars",
           on_change=fn(v) { log.val.push("rate:\{v}") },
           testid="rate",
         ),
         @UiKitComponents.rating(
           h,
-          value=4,
+          initial=4,
           read_only=true,
           on_change=fn(v) { log.val.push("ro:\{v}") },
           testid="rate-ro",

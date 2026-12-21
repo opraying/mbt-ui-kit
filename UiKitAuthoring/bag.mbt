@@ -6,9 +6,13 @@
 /// two paths share one implementation by construction.
 ///
 /// * `emit(name, args)` reports a component event (`change`, `select`, …).
-/// * `sync(key, value)` reports a controlled-state change the owner may
-///   apply (guest hosts write it into the instance props and re-render;
-///   MoonBit callers own the state and usually ignore it).
+/// * State (spec v11 §0.3): a render reads a stateful key with
+///   `BagCtx::state*` and writes it with `BagCtx::set_state`. A key the
+///   caller bound (`binds`, from a typed `@Ui.Bind`) reads and writes the
+///   binding; an unbound key lives in a per-instance cell seeded from the
+///   bag (a new bag value from the owner re-seeds it).
+/// * `sync(key, value)` is the write-back sink for unbound state: guest
+///   hosts write it into the instance props; MoonBit callers ignore it.
 
 ///|
 /// Props of a bag entry. Equality is by `bag` (and `design` name); the
@@ -23,6 +27,68 @@ pub(all) struct BagProps {
   emit : (String, Array[@spec.PropValue]) -> Unit
   sync : (String, @spec.PropValue) -> Unit
   refresh : () -> Unit
+  binds : Map[String, BagBind]
+}
+
+///|
+/// A type-erased two-way binding for one bag key, made from a typed
+/// `@Ui.Bind` (`BagBind::num` / `int` / `bool` / `str` / `str_array`).
+/// Thin functions also put the bind's current value into the bag, so props
+/// equality covers snapshot binds; signal-backed binds compare by signal.
+pub struct BagBind {
+  priv get : () -> @spec.PropValue
+  priv set : (@spec.PropValue) -> Unit
+  priv source : Int32?
+}
+
+///|
+/// Bind a `Double` key.
+pub fn BagBind::num(b : @Ui.Bind[Double]) -> BagBind {
+  {
+    get: fn() { Num(b.get()) },
+    set: fn(v) { if v is Num(n) { b.set(n) } },
+    source: b.signal_id(),
+  }
+}
+
+///|
+/// Bind an `Int` key (carried as `Num` in the bag).
+pub fn BagBind::int(b : @Ui.Bind[Int32]) -> BagBind {
+  {
+    get: fn() { Num(b.get().to_double()) },
+    set: fn(v) { if v is Num(n) { b.set(n.to_int()) } },
+    source: b.signal_id(),
+  }
+}
+
+///|
+/// Bind a `Bool` key.
+pub fn BagBind::bool(b : @Ui.Bind[Bool]) -> BagBind {
+  {
+    get: fn() { Bool(b.get()) },
+    set: fn(v) { if v is Bool(x) { b.set(x) } },
+    source: b.signal_id(),
+  }
+}
+
+///|
+/// Bind a `String` key.
+pub fn BagBind::str(b : @Ui.Bind[String]) -> BagBind {
+  {
+    get: fn() { Str(b.get()) },
+    set: fn(v) { if v is Str(s) { b.set(s) } },
+    source: b.signal_id(),
+  }
+}
+
+///|
+/// Bind a string-array key (carried as a JSON array in the bag).
+pub fn BagBind::str_array(b : @Ui.Bind[Array[String]]) -> BagBind {
+  {
+    get: fn() { encode_str_array(b.get()) },
+    set: fn(v) { b.set(bag_str_array(@spec.PropBag::of([("v", v)]), "v")) },
+    source: b.signal_id(),
+  }
 }
 
 ///|
@@ -37,6 +103,7 @@ pub fn BagProps::new(
   emit? : (String, Array[@spec.PropValue]) -> Unit,
   sync? : (String, @spec.PropValue) -> Unit,
   refresh? : () -> Unit,
+  binds~ : Map[String, BagBind] = Map([]),
 ) -> BagProps {
   {
     bag,
@@ -48,6 +115,7 @@ pub fn BagProps::new(
     emit: emit.unwrap_or(fn(_, _) { () }),
     sync: sync.unwrap_or(fn(_, _) { () }),
     refresh: refresh.unwrap_or(fn() { () }),
+    binds,
   }
 }
 
@@ -67,7 +135,24 @@ fn bag_props_eq(a : BagProps, b : BagProps) -> Bool {
     (Some(x), Some(y)) => x.name == y.name
     _ => false
   }) &&
-  (a.slot_outlet is Some(_)) == (b.slot_outlet is Some(_))
+  (a.slot_outlet is Some(_)) == (b.slot_outlet is Some(_)) &&
+  bag_binds_eq(a.binds, b.binds)
+}
+
+///|
+/// Binds are equal when they cover the same keys with the same sources
+/// (snapshot values are compared through the bag).
+fn bag_binds_eq(a : Map[String, BagBind], b : Map[String, BagBind]) -> Bool {
+  if a.length() != b.length() {
+    return false
+  }
+  for k, x in a {
+    match b.get(k) {
+      Some(y) => if x.source != y.source { return false }
+      None => return false
+    }
+  }
+  true
 }
 
 ///|
@@ -88,7 +173,175 @@ priv struct BagCells {
   nums : Map[String, Ref[Double]]
   flags : Map[String, Ref[Bool]]
   texts : Map[String, Ref[String]]
+  states : Map[String, StateCell]
   rev : @Reactive.Signal[Int32]
+}
+
+///|
+/// Unbound state of one key: `seed` is the bag value the cell was seeded
+/// from; `live` the value the component set since (shown until the owner
+/// passes a different bag value).
+priv struct StateCell {
+  mut seed : @spec.PropValue?
+  mut live : @spec.PropValue?
+}
+
+///|
+fn BagCells::state_of(
+  self : BagCells,
+  key : String,
+  bag_value : @spec.PropValue?,
+) -> StateCell {
+  match self.states.get(key) {
+    Some(cell) => {
+      if cell.seed != bag_value {
+        cell.seed = bag_value
+        cell.live = None
+      }
+      cell
+    }
+    None => {
+      let cell = { seed: bag_value, live: None, }
+      self.states[key] = cell
+      cell
+    }
+  }
+}
+
+///|
+/// The effective value of a stateful key: the binding, else the cell's
+/// live value, else the bag value.
+fn bag_state(p : BagProps, cells : BagCells, key : String) -> @spec.PropValue? {
+  match p.binds.get(key) {
+    Some(b) => Some((b.get)())
+    None => {
+      let bag_value = p.bag.get(key)
+      match cells.state_of(key, bag_value).live {
+        Some(v) => Some(v)
+        None => bag_value
+      }
+    }
+  }
+}
+
+///|
+/// Write a stateful key: through the binding when bound (the owner
+/// re-renders), else into the instance cell (re-rendering the instance)
+/// plus the `sync` / `refresh` write-back sinks (guest hosts).
+fn bag_set_state(
+  p : BagProps,
+  cells : BagCells,
+  key : String,
+  value : @spec.PropValue,
+  render~ : Bool = true,
+) -> Unit {
+  match p.binds.get(key) {
+    Some(b) => (b.set)(value)
+    None => {
+      let cell = cells.state_of(key, p.bag.get(key))
+      cell.live = Some(value)
+      (p.sync)(key, value)
+      if render {
+        (p.refresh)()
+        ignore(cells.rev.set(cells.rev.peek() + 1))
+      }
+    }
+  }
+}
+
+///|
+/// The bag with every stateful key replaced by its effective value (agent
+/// snapshots and commands see what the user sees).
+fn bag_effective(p : BagProps, cells : BagCells) -> @spec.PropBag {
+  let mut bag = p.bag
+  for k, _ in cells.states {
+    match bag_state(p, cells, k) {
+      Some(v) => bag = bag.set(k, v)
+      None => ()
+    }
+  }
+  for k, b in p.binds {
+    bag = bag.set(k, (b.get)())
+  }
+  bag
+}
+
+///|
+/// The effective value of stateful key `key` (see `BagProps`): reads a
+/// signal-backed binding tracked, so the instance re-renders on change.
+pub fn BagCtx::state(self : BagCtx, key : String) -> @spec.PropValue? {
+  bag_state((self.props_of)(), self.cells, key)
+}
+
+///|
+/// Numeric state (`default` when absent or not a number).
+pub fn BagCtx::state_num(
+  self : BagCtx,
+  key : String,
+  default~ : Double = 0.0,
+) -> Double {
+  match self.state(key) {
+    Some(v) => @spec.PropBag::of([("v", v)]).num_opt("v").unwrap_or(default)
+    None => default
+  }
+}
+
+///|
+/// Integer state.
+pub fn BagCtx::state_int(
+  self : BagCtx,
+  key : String,
+  default~ : Int32 = 0,
+) -> Int32 {
+  self.state_num(key, default=default.to_double()).to_int()
+}
+
+///|
+/// Boolean state.
+pub fn BagCtx::state_bool(
+  self : BagCtx,
+  key : String,
+  default~ : Bool = false,
+) -> Bool {
+  match self.state(key) {
+    Some(Bool(b)) => b
+    _ => default
+  }
+}
+
+///|
+/// String state.
+pub fn BagCtx::state_str(
+  self : BagCtx,
+  key : String,
+  default~ : String = "",
+) -> String {
+  match self.state(key) {
+    Some(Str(s)) => s
+    _ => default
+  }
+}
+
+///|
+/// String-array state (JSON array, or a JSON-encoded string as guests send).
+pub fn BagCtx::state_str_array(self : BagCtx, key : String) -> Array[String] {
+  match self.state(key) {
+    Some(v) => bag_str_array(@spec.PropBag::of([("v", v)]), "v")
+    None => []
+  }
+}
+
+///|
+/// Set stateful key `key` (see `BagProps`). Events are separate: report
+/// them with `emit`. `render=false` skips re-rendering an unbound key's
+/// instance (live text edits the native field already shows).
+pub fn BagCtx::set_state(
+  self : BagCtx,
+  key : String,
+  value : @spec.PropValue,
+  render~ : Bool = true,
+) -> Unit {
+  bag_set_state((self.props_of)(), self.cells, key, value, render~)
 }
 
 ///|
@@ -399,13 +652,14 @@ fn bag_setup(
 ) -> SetupFn[BagProps] {
   fn(_env, props_of, registrar) {
     bag_setups.val += 1
-    registrar.register(bag_agent_hooks(spec.js_name, props_of, command))
     let cells : BagCells = {
       nums: Map([]),
       flags: Map([]),
       texts: Map([]),
+      states: Map([]),
       rev: @Reactive.Graph::default_graph().signal(0),
     }
+    registrar.register(bag_agent_hooks(spec.js_name, props_of, cells, command))
     fn(_h, env2, _p) {
       ignore(cells.rev.get())
       bag_renders.val += 1
@@ -470,20 +724,33 @@ fn json_arg_string(payload : Json) -> String {
 fn bag_agent_hooks(
   tag : String,
   props_of : () -> BagProps,
+  cells : BagCells,
   command : BagCommandFn,
 ) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
-      match props_of().bag.to_json() {
+      match bag_effective(props_of(), cells).to_json() {
         Object(m) => m
         _ => Map([])
       }
     },
     invoke=fn(action, payload, _source) {
       let p = props_of()
-      match command(tag, p.bag, action, json_arg_string(payload)) {
+      match
+        command(tag, bag_effective(p, cells), action, json_arg_string(payload)) {
         Ok(out) => {
-          out.apply_to(p)
+          // Patches are state writes (binding or instance cell), exactly
+          // like a user edit; events go to the owner.
+          for kv in out.patch {
+            bag_set_state(p, cells, kv.0, kv.1, render=false)
+          }
+          for e in out.events {
+            (p.emit)(e.0, e.1)
+          }
+          if !out.patch.is_empty() {
+            (p.refresh)()
+            ignore(cells.rev.set(cells.rev.peek() + 1))
+          }
           Ok(Json::string(out.result))
         }
         Err(BadCommandArgs(msg)) => InvalidAction(msg)

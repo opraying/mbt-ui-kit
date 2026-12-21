@@ -37,6 +37,18 @@ fn fallback_entry(name : String) -> @UiKitAuthoring.RegistryEntry {
 }
 
 ///|
+/// The binds map of a thin function with one bindable key.
+fn bind_one(
+  key : String,
+  bind : @UiKitAuthoring.BagBind?,
+) -> Map[String, @UiKitAuthoring.BagBind] {
+  match bind {
+    Some(b) => Map([(key, b)])
+    None => Map([])
+  }
+}
+
+///|
 fn common_props(
   bag : @spec.PropBag,
   testid : String,
@@ -180,9 +192,12 @@ pub fn[PProps, Msg, R] field(
 
 ///|
 /// `Slider` (catalog entry; see `@spec.find_component_spec("Slider")`).
+/// `value` binds the value (spec v11 §0.3); without it the component keeps
+/// it, starting at `initial`. `on_change` reports each change.
 pub fn[PProps, Msg, R] slider(
   h : @Ui.ViewCtx[PProps],
-  value~ : Double = 0.0,
+  value? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
   disabled~ : Bool = false,
@@ -192,8 +207,12 @@ pub fn[PProps, Msg, R] slider(
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
+  let current = match value {
+    Some(b) => b.peek()
+    None => initial
+  }
   let bag = @spec.PropBag::of([
-    ("value", Num(value)),
+    ("value", Num(current)),
     ("min", Num(min)),
     ("max", Num(max)),
     ("disabled", Bool(disabled)),
@@ -203,19 +222,20 @@ pub fn[PProps, Msg, R] slider(
     h,
     "Slider",
     fallback_entry("Slider"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("change", [Num(v), ..]) =>
-          match on_change {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("change", [Num(v), ..]) =>
+            match on_change {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds=bind_one("value", value.map(@UiKitAuthoring.BagBind::num)),
+    ),
     key?,
   )
 }

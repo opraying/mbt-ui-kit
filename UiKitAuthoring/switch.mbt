@@ -1,16 +1,16 @@
 ///|
-/// Pilot component: `Switch` (Styled + System impls), following the controlled /
-/// uncontrolled pattern of spec §3.2. The internal signal for the
-/// uncontrolled case is created once in setup (inside the instance owner),
-/// never in render (§4 N9).
+/// Pilot component: `Switch` (Styled + System impls) with a two-way
+/// `checked` bind (spec v11 §0.3). The internal signal used when `checked`
+/// is not bound is created once in setup (inside the instance owner), never
+/// in render (§4 N9).
 
 ///|
-/// Props of the pilot `Switch`. `checked` is the controlled signal;
-/// `default_checked` seeds the internal signal used when `checked` is
-/// absent. `on_change` is the single callback channel (§3.4).
+/// Props of the pilot `Switch`. `checked` binds the value (a caller
+/// signal or a model snapshot + setter); `initial` seeds the internal
+/// signal used when `checked` is absent. `on_change` reports each change.
 pub(all) struct SwitchProps {
-  checked : @Reactive.Signal[Bool]?
-  default_checked : Bool
+  checked : @Ui.Bind[Bool]?
+  initial : Bool
   on_change : ((Bool, @spec.ActionSource) -> Unit)?
   disabled : Bool
   testid : String
@@ -23,34 +23,45 @@ pub(all) struct SwitchProps {
 pub let switch_props_key : @Ui.SlotKey[SwitchProps] = @Ui.SlotKey::new()
 
 ///|
-/// `Switch` props equality: `Signal` by physical identity, config by `==`,
-/// callback excluded (spec §3.2 generation rule).
+/// `Switch` props equality: binds by `Bind::same` (signal identity or
+/// snapshot), config by `==`, callbacks excluded.
 fn switch_props_eq(a : SwitchProps, b : SwitchProps) -> Bool {
   let checked_eq = match (a.checked, b.checked) {
-    (Some(x), Some(y)) => physical_equal(x, y)
+    (Some(x), Some(y)) => x.same(y)
     (None, None) => true
     _ => false
   }
   checked_eq &&
-  a.default_checked == b.default_checked &&
+  a.initial == b.initial &&
   a.disabled == b.disabled &&
   a.testid == b.testid
 }
 
 ///|
-/// Current effective checked value from the latest props (controlled
-/// signal when present, otherwise the uncontrolled internal signal).
+/// Current checked value from the latest props (the bind when present,
+/// otherwise the internal signal), untracked.
 fn switch_current(
   props_of : () -> SwitchProps,
   internal : @Reactive.Signal[Bool],
 ) -> Bool {
-  let p = props_of()
-  p.checked.unwrap_or(internal).peek()
+  match props_of().checked {
+    Some(b) => b.peek()
+    None => internal.peek()
+  }
+}
+
+///|
+/// The checked value for a render (tracked).
+fn switch_shown(p : SwitchProps, internal : @Reactive.Signal[Bool]) -> Bool {
+  match p.checked {
+    Some(b) => b.get()
+    None => internal.get()
+  }
 }
 
 ///|
 /// Drive a new checked value through the single change channel (§3.4):
-/// updates the internal signal only when uncontrolled, then invokes the
+/// writes the bind (or the internal signal when unbound), then invokes the
 /// latest `on_change` with `source`. Returns `false` (no change, no
 /// callback) when disabled. User clicks and agent `act()` both go through
 /// here, so their behavior cannot drift apart.
@@ -78,7 +89,7 @@ fn switch_apply(
     return true
   }
   match latest.checked {
-    Some(_) => ()
+    Some(b) => b.set(next)
     None => ignore(internal.set(next))
   }
   match latest.on_change {
@@ -151,15 +162,12 @@ fn switch_setup(
   @Ui.NoEnv,
 ] {
   let initial = props_of()
-  let internal = @Reactive.Graph::default_graph().signal(
-    initial.default_checked,
-  )
+  let internal = @Reactive.Graph::default_graph().signal(initial.initial)
   registrar.register(switch_agent_hooks(props_of, internal))
   fn(_h, env2, _props) {
     let p = props_of()
     let design = env2.design()
-    let effective = p.checked.unwrap_or(internal)
-    let cur = effective.get()
+    let cur = switch_shown(p, internal)
     let state = if cur { "checked" } else { "unchecked" }
     let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
     let track_cls = @skin.part_class(design, "switch.track") +
@@ -215,13 +223,11 @@ fn switch_system_setup(
   @Ui.NoEnv,
 ] {
   let initial = props_of()
-  let internal = @Reactive.Graph::default_graph().signal(
-    initial.default_checked,
-  )
+  let internal = @Reactive.Graph::default_graph().signal(initial.initial)
   registrar.register(switch_agent_hooks(props_of, internal))
   fn(_h, _env2, _props) {
     let p = props_of()
-    let cur = p.checked.unwrap_or(internal).get()
+    let cur = switch_shown(p, internal)
     let state = if cur { "checked" } else { "unchecked" }
     let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
     let a11y_label = if !p.testid.is_empty() {
@@ -499,21 +505,17 @@ pub fn builtin_env(skin : @skin.Skin) -> KitEnv {
 /// Thin mount function for `Switch` (the codegen shape, §4): assembles
 /// `SwitchProps` from labelled arguments and mounts the registered entry.
 /// Reads the env (and thus the registry + binding) from `kit_env_slot`.
+/// `checked` binds the value (spec v11 §0.3); unbound, the switch keeps
+/// it, starting at `initial`.
 pub fn[PProps, Msg, R] switch(
   h : @Ui.ViewCtx[PProps],
-  checked? : @Reactive.Signal[Bool],
-  default_checked~ : Bool = false,
+  checked? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   on_change? : (Bool, @spec.ActionSource) -> Unit,
   disabled~ : Bool = false,
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let props : SwitchProps = {
-    checked,
-    default_checked,
-    on_change,
-    disabled,
-    testid,
-  }
+  let props : SwitchProps = { checked, initial, on_change, disabled, testid, }
   mount_builtin(h, "Switch", switch_props_key, props, key?)
 }

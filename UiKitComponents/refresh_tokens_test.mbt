@@ -72,7 +72,7 @@ fn tokens_app(
     view=fn(h, _m) {
       @UiKitComponents.token_input(
         h,
-        tokens=["alpha", "beta"],
+        initial_tokens=["alpha", "beta"],
         placeholder="Add tag",
         on_add=fn(t) { log.val.push("add:\{t}") },
         on_remove=fn(t) { log.val.push("remove:\{t}") },

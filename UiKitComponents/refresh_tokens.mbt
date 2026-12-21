@@ -77,42 +77,14 @@ fn render_pull_to_refresh(c : BagCtx) -> KitNode {
 }
 
 ///|
-fn decode_tokens(raw : String) -> Array[String] {
-  @UiKitAuthoring.bag_str_array(@spec.PropBag::of([("t", Str(raw))]), "t")
-}
-
-///|
-fn encode_tokens(tokens : Array[String]) -> String {
-  Json::array(tokens.map(Json::string)).stringify()
-}
-
-///|
 fn render_token_input(c : BagCtx) -> KitNode {
   let disabled = c.bool("disabled")
-  // Tokens and draft live in per-instance cells: handlers may outlive this
-  // render and typing does not re-render. New props from the owner
-  // re-seed them.
-  let prop_tokens = encode_tokens(c.str_array("tokens"))
-  let prop_value = c.str("value")
-  let seen_tokens = c.text_cell("tokens.seen", init=prop_tokens)
-  let live_tokens = c.text_cell("tokens.live", init=prop_tokens)
-  if seen_tokens.val != prop_tokens {
-    seen_tokens.val = prop_tokens
-    live_tokens.val = prop_tokens
-  }
-  let seen_value = c.text_cell("draft.seen", init=prop_value)
-  let draft = c.text_cell("draft.live", init=prop_value)
-  if seen_value.val != prop_value {
-    seen_value.val = prop_value
-    draft.val = prop_value
-  }
-  let tokens = decode_tokens(live_tokens.val)
-  let store = fn(next : Array[String]) {
-    live_tokens.val = encode_tokens(next)
-    c.sync("tokens", @UiKitAuthoring.encode_str_array(next))
-  }
+  // `tokens` and the draft `value` are state (spec v11 §0.3): bound by
+  // the caller or kept per instance. Handlers read them at event time.
+  let tokens = c.state_str_array("tokens")
+  let draft = c.state_str("value")
   let add_pieces = fn(pieces : Array[String], rest : String) {
-    let next = decode_tokens(live_tokens.val)
+    let next = c.state_str_array("tokens")
     let added : Array[String] = []
     for p in pieces {
       let t = p.trim().to_owned()
@@ -121,22 +93,20 @@ fn render_token_input(c : BagCtx) -> KitNode {
         added.push(t)
       }
     }
-    draft.val = rest
-    store(next)
-    c.sync("value", Str(rest))
+    c.set_state("tokens", @UiKitAuthoring.encode_str_array(next))
+    c.set_state("value", Str(rest))
     for t in added {
       c.emit("add", [Str(t)])
     }
-    c.invalidate()
-    c.refresh()
   }
   let remove_token = fn(t : String) {
-    let cur = decode_tokens(live_tokens.val)
+    let cur = c.state_str_array("tokens")
     guard cur.contains(t) else { return }
-    store(cur.filter(fn(x) { x != t }))
+    c.set_state(
+      "tokens",
+      @UiKitAuthoring.encode_str_array(cur.filter(fn(x) { x != t })),
+    )
     c.emit("remove", [Str(t)])
-    c.invalidate()
-    c.refresh()
   }
   let tid = c.testid()
   let kids : Array[KitNode] = []
@@ -183,8 +153,8 @@ fn render_token_input(c : BagCtx) -> KitNode {
     .attr("role", "textbox")
     .class_name(field_cls)
     .prop_str("class", field_cls)
-    .attr("value", draft.val)
-    .prop_str("value", draft.val)
+    .attr("value", draft)
+    .prop_str("value", draft)
   let placeholder = c.str("placeholder")
   if placeholder != "" && tokens.is_empty() {
     field = field
@@ -211,18 +181,22 @@ fn render_token_input(c : BagCtx) -> KitNode {
           let rest = parts.pop().unwrap_or("")
           add_pieces(parts, rest)
         } else {
-          draft.val = val
-          c.sync("value", Str(val))
+          c.set_state("value", Str(val), render=false)
           c.emit("input", [Str(val)])
         }
         c.inert()
       })
       .on_ex("keydown", fn(ev) {
         match ev.key() {
-          "Enter" => if draft.val.trim() != "" { add_pieces([draft.val], "") }
+          "Enter" => {
+            let d = c.state_str("value")
+            if d.trim() != "" {
+              add_pieces([d], "")
+            }
+          }
           "Backspace" =>
-            if draft.val == "" {
-              let cur = decode_tokens(live_tokens.val)
+            if c.state_str("value") == "" {
+              let cur = c.state_str_array("tokens")
               match cur.last() {
                 Some(last) => remove_token(last)
                 None => ()

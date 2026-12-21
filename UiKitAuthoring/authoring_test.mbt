@@ -86,7 +86,7 @@ fn make_app_comp(
         kids.push(
           @UiKitAuthoring.switch(
             h,
-            checked=active,
+            checked=@Ui.Bind::signal(active),
             on_change=fn(next, src) {
               model.last_change.val = Some(next)
               model.last_source.val = Some(src.name())
@@ -100,7 +100,7 @@ fn make_app_comp(
         kids.push(
           @UiKitAuthoring.switch(
             h,
-            default_checked=false,
+            initial=false,
             on_change=fn(next, src) {
               model.last_change.val = Some(next)
               model.last_source.val = Some(src.name())
@@ -134,7 +134,7 @@ fn make_panel(
     view=fn(h, model) {
       @UiKitAuthoring.switch(
         h,
-        checked=model.sig,
+        checked=@Ui.Bind::signal(model.sig),
         on_change=fn(next, _) { ignore(model.sig.set(next)) },
         testid="panel-switch",
       )
@@ -419,7 +419,7 @@ async test "fresh-registry swap truly remounts: uncontrolled state reseeds (in-p
   // retargeted in place (env_changed branch), its internal signal
   // would stay checked=true under the new design. A real remount
   // (ui@0.5.7 opt-in unpack-failure dispose + remount) recreates the setup,
-  // reseeding internal state from default_checked=false.
+  // reseeding internal state from initial=false.
   let env2 = @UiKitAuthoring.builtin_env(
     custom_design("authoring-reseed2", "track-reseed2"),
   )
@@ -520,12 +520,10 @@ fn make_two_switch_app(
       // Both Switches are unkeyed: reconciliation appends "#2" to the
       // second sibling's mount key.
       let kids : Array[@Ui.ViewNode[TwoSwitchMsg, @Ui.NoEnv]] = [
-        @UiKitAuthoring.switch(h, default_checked=false, testid="sw-first"),
+        @UiKitAuthoring.switch(h, initial=false, testid="sw-first"),
       ]
       if model.show_second {
-        kids.push(
-          @UiKitAuthoring.switch(h, default_checked=true, testid="sw-second"),
-        )
+        kids.push(@UiKitAuthoring.switch(h, initial=true, testid="sw-second"))
       }
       h.el("ui:vstack").children(kids)
     },
@@ -806,7 +804,7 @@ fn make_dialog_app(
         .to_node()
       let nested = @UiKitAuthoring.switch(
         h,
-        default_checked=false,
+        initial=false,
         on_change=fn(next, _) { model.clicks.val.push("nested:\{next}") },
         testid="nested-sw",
       )
@@ -909,16 +907,8 @@ fn make_nested_switch_app(
       // (`…/Dialog[…]/Switch[…]`), so the two derive distinct agent
       // ids even though realization stripping removes `|Styled` /
       // `|System` from every path segment.
-      let outer = @UiKitAuthoring.switch(
-        h,
-        default_checked=false,
-        testid="outer-sw",
-      )
-      let nested = @UiKitAuthoring.switch(
-        h,
-        default_checked=false,
-        testid="nested-sw2",
-      )
+      let outer = @UiKitAuthoring.switch(h, initial=false, testid="outer-sw")
+      let nested = @UiKitAuthoring.switch(h, initial=false, testid="nested-sw2")
       let dlg = @UiKitAuthoring.dialog(
         h,
         nested,
@@ -991,9 +981,7 @@ fn make_wrap_probe() -> @Ui.UiComp[String, Unit, WrapProbeMsg, @Ui.NoEnv] {
     "Wrap",
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _) { ctx.set(()) },
-    view=fn(h, _) {
-      @UiKitAuthoring.switch(h, default_checked=false, testid=h.props())
-    },
+    view=fn(h, _) { @UiKitAuthoring.switch(h, initial=false, testid=h.props()) },
   )
 }
 
@@ -1025,11 +1013,7 @@ fn make_wrap_probe_app(
         kids.push(h.child(model.wrap, "sw-in-plain-wrap", key="x"))
       }
       kids.push(
-        @UiKitAuthoring.switch(
-          h,
-          default_checked=false,
-          testid="sw-outer-probe",
-        ),
+        @UiKitAuthoring.switch(h, initial=false, testid="sw-outer-probe"),
       )
       h.el("ui:vstack").children(kids)
     },
