@@ -314,8 +314,7 @@ pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps] {
 
 ///|
 /// Thin mount function for `CalendarGrid` (the codegen shape, §4).
-pub fn[PProps, Msg, R] calendar_grid(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] calendar_grid(
   selected : @Reactive.Signal[@behaviors.CalDate],
   on_change? : (@behaviors.CalDate) -> Unit,
   id~ : String = "kit-calendar",
@@ -331,7 +330,7 @@ pub fn[PProps, Msg, R] calendar_grid(
     id,
     testid,
   }
-  mount_builtin(h, "CalendarGrid", calendar_grid_props_key, props, key?)
+  mount_registered("CalendarGrid", calendar_grid_props_key, props, key?)
 }
 
 ///|
@@ -564,8 +563,7 @@ pub fn date_picker_def() -> ComponentDef[DatePickerProps] {
 
 ///|
 /// Thin mount function for `DatePicker` (the codegen shape, §4).
-pub fn[PProps, Msg, R] date_picker(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] date_picker(
   selected : @Reactive.Signal[@behaviors.CalDate],
   on_change? : (@behaviors.CalDate) -> Unit,
   id~ : String = "kit-date-picker",
@@ -581,7 +579,7 @@ pub fn[PProps, Msg, R] date_picker(
     id,
     testid,
   }
-  mount_builtin(h, "DatePicker", date_picker_props_key, props, key?)
+  mount_registered("DatePicker", date_picker_props_key, props, key?)
 }
 
 ///|
@@ -783,8 +781,7 @@ pub fn time_field_def() -> ComponentDef[TimeFieldProps] {
 
 ///|
 /// Thin mount function for `TimeField` (the codegen shape, §4).
-pub fn[PProps, Msg, R] time_field(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] time_field(
   time : @Reactive.Signal[@behaviors.TimeOfDay],
   use_24h~ : Bool = true,
   on_change? : (@behaviors.TimeOfDay) -> Unit,
@@ -802,5 +799,5 @@ pub fn[PProps, Msg, R] time_field(
     id,
     testid,
   }
-  mount_builtin(h, "TimeField", time_field_props_key, props, key?)
+  mount_registered("TimeField", time_field_props_key, props, key?)
 }

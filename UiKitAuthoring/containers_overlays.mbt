@@ -106,8 +106,7 @@ pub fn card_def() -> ComponentDef[CardProps] {
 
 ///|
 /// Render a styled `Card` surface with optional header and erased child nodes.
-pub fn[PProps, Msg, R] card(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] card(
   title? : String,
   detail? : String,
   subtitle? : String,
@@ -135,8 +134,7 @@ pub fn[PProps, Msg, R] card(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "Card",
     card_props_key,
     props,
@@ -218,8 +216,7 @@ pub fn aspect_ratio_box_def() -> ComponentDef[AspectRatioBoxProps] {
 
 ///|
 /// Fixed aspect-ratio container (`ratio` numeric or `aspect : AspectRatio`).
-pub fn[PProps, Msg, R] aspect_ratio_box(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] aspect_ratio_box(
   ratio~ : Double = 16.0 / 9.0,
   aspect? : @behaviors.AspectRatio,
   width~ : Double = 240.0,
@@ -250,8 +247,7 @@ pub fn[PProps, Msg, R] aspect_ratio_box(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "AspectRatioBox",
     aspect_ratio_box_props_key,
     props,
@@ -451,8 +447,7 @@ pub fn popover_def() -> ComponentDef[PopoverProps] {
 
 ///|
 /// Anchored or standalone `Popover` entry.
-pub fn[PProps, Msg, R] popover(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] popover(
   open~ : Bool = false,
   open_sig? : @Reactive.Signal[Bool],
   trigger? : @Ui.ViewNode[Msg, R],
@@ -486,8 +481,7 @@ pub fn[PProps, Msg, R] popover(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "Popover",
     popover_props_key,
     props,
@@ -676,8 +670,7 @@ pub fn tooltip_def() -> ComponentDef[TooltipProps] {
 
 ///|
 /// Anchored or standalone `Tooltip` entry.
-pub fn[PProps, Msg, R] tooltip(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] tooltip(
   text~ : String = "",
   open? : Bool,
   open_sig? : @Reactive.Signal[Bool],
@@ -704,8 +697,7 @@ pub fn[PProps, Msg, R] tooltip(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "Tooltip",
     tooltip_props_key,
     props,

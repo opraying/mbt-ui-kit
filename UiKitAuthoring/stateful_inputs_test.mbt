@@ -46,14 +46,12 @@ fn make_batch_comp(
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.segmented_control(
-          h,
           [("a", "Alpha"), ("b", "Beta")],
           model.seg_sig,
           on_change=fn(v) { model.log.val.push("seg:\{v}") },
           id="seg",
         ),
         @UiKitAuthoring.stepper_control(
-          h,
           model.step_sig,
           min=0,
           max=2,
@@ -62,7 +60,6 @@ fn make_batch_comp(
           id="step",
         ),
         @UiKitAuthoring.number_input(
-          h,
           model.num_sig,
           min=Some(0.0),
           max=Some(10.0),
@@ -70,14 +67,12 @@ fn make_batch_comp(
           id="num",
         ),
         @UiKitAuthoring.secure_field(
-          h,
           model.sec_sig,
           revealed=model.rev_sig,
           on_change=fn(v) { model.log.val.push("sec:\{v}") },
           id="sec",
         ),
         @UiKitAuthoring.otp_input(
-          h,
           model.otp_state,
           on_complete=fn(v) { model.log.val.push("otp:\{v}") },
           id="otp",

@@ -465,8 +465,7 @@ pub fn number_input_def() -> ComponentDef[NumberInputProps] {
 
 ///|
 /// Thin mount function for `NumberInput` (the codegen shape, §4).
-pub fn[PProps, Msg, R] number_input(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] number_input(
   value : @Reactive.Signal[Double],
   min~ : Double? = None,
   max~ : Double? = None,
@@ -492,7 +491,7 @@ pub fn[PProps, Msg, R] number_input(
     id,
     testid,
   }
-  mount_builtin(h, "NumberInput", number_input_props_key, props, key?)
+  mount_registered("NumberInput", number_input_props_key, props, key?)
 }
 
 ///|
@@ -773,8 +772,7 @@ pub fn secure_field_def() -> ComponentDef[SecureFieldProps] {
 
 ///|
 /// Thin mount function for `SecureField` (the codegen shape, §4).
-pub fn[PProps, Msg, R] secure_field(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] secure_field(
   value : @Reactive.Signal[String],
   label~ : String = "",
   placeholder~ : String = "Enter password...",
@@ -798,7 +796,7 @@ pub fn[PProps, Msg, R] secure_field(
     id,
     testid,
   }
-  mount_builtin(h, "SecureField", secure_field_props_key, props, key?)
+  mount_registered("SecureField", secure_field_props_key, props, key?)
 }
 
 ///|
@@ -904,8 +902,7 @@ pub fn otp_input_def() -> ComponentDef[OtpInputProps] {
 
 ///|
 /// Thin mount function for `OtpInput` (the codegen shape, §4).
-pub fn[PProps, Msg, R] otp_input(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] otp_input(
   state : @behaviors.OtpState,
   on_complete? : (String) -> Unit,
   id~ : String = "kit-otp",
@@ -921,5 +918,5 @@ pub fn[PProps, Msg, R] otp_input(
     id,
     testid,
   }
-  mount_builtin(h, "OtpInput", otp_input_props_key, props, key?)
+  mount_registered("OtpInput", otp_input_props_key, props, key?)
 }

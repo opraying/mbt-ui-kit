@@ -250,8 +250,7 @@ pub fn alert_dialog_def() -> ComponentDef[AlertDialogProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] alert_dialog(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] alert_dialog(
   open? : @Reactive.Signal[Bool],
   title~ : String = "Alert",
   description~ : String = "",
@@ -278,5 +277,5 @@ pub fn[PProps, Msg, R] alert_dialog(
     id,
     testid,
   }
-  mount_builtin(h, "AlertDialog", alert_dialog_props_key, props, key?)
+  mount_registered("AlertDialog", alert_dialog_props_key, props, key?)
 }

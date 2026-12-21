@@ -15,9 +15,8 @@ async test "Bind::signal: Rating writes the caller's signal and follows it" {
     "SignalRating",
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _) { ctx.set(()) },
-    view=fn(h, _) {
+    view=fn(_, _) {
       @UiKitComponents.rating(
-        h,
         value=@Ui.Bind::signal(rating),
         on_change=fn(v) { log.push("change:\{v}") },
         testid="r",
@@ -47,9 +46,8 @@ async test "Bind::of: Rating in an Effect UI component goes through the update" 
     init=fn(ctx) { ctx.set(3) },
     // The owner clamps to 1..=4: the component shows what the model holds.
     update=fn(ctx, v) { ctx.set(if v > 4 { 4 } else { v }) },
-    view=fn(h, model) {
+    view=fn(_, model) {
       @UiKitComponents.rating(
-        h,
         value=@Ui.Bind::of(model, fn(v) { (dispatch.val)(v) }),
         testid="r",
       )
@@ -75,9 +73,8 @@ async test "no bind: Slider keeps its value; a new initial from the owner re-see
     "OwnSlider",
     init=fn(ctx) { ctx.set(10.0) },
     update=fn(ctx, v) { ctx.set(v) },
-    view=fn(h, start) {
+    view=fn(_, start) {
       @UiKitComponents.slider(
-        h,
         initial=start,
         on_change=fn(v) { changes.push(v) },
         testid="s",
@@ -105,9 +102,8 @@ async test "Bind::signal: TokenInput tokens and draft live in the caller's signa
     "SignalTokens",
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _) { ctx.set(()) },
-    view=fn(h, _) {
+    view=fn(_, _) {
       @UiKitComponents.token_input(
-        h,
         tokens=@Ui.Bind::signal(tokens),
         value=@Ui.Bind::signal(draft),
         testid="t",
@@ -140,9 +136,8 @@ async test "Bind::of: Styled Slider takes a direct set-value (host ChangeNum), s
     "SetValueSlider",
     init=fn(ctx) { ctx.set(20.0) },
     update=fn(ctx, v) { ctx.set(v) },
-    view=fn(h, model) {
+    view=fn(_, model) {
       @UiKitComponents.slider(
-        h,
         value=@Ui.Bind::of(model, fn(v) { (dispatch.val)(v) }),
         testid="s",
       )

@@ -9,7 +9,6 @@ fn ptr_app(log : Ref[Array[String]]) -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] 
       .el("ui:vstack")
       .children([
         @UiKitComponents.pull_to_refresh(
-          h,
           title="Syncing",
           indicator="inline",
           on_refresh=fn() { log.val.push("refresh") },
@@ -17,14 +16,12 @@ fn ptr_app(log : Ref[Array[String]]) -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] 
           testid="ptr",
         ),
         @UiKitComponents.pull_to_refresh(
-          h,
           indicator="native",
           refreshing=true,
           children=[@Ui.ViewBuilder::make("ui:label").text_child("Native")],
           testid="ptr-native",
         ),
         @UiKitComponents.pull_to_refresh(
-          h,
           disabled=true,
           on_refresh=fn() { log.val.push("disabled-refresh") },
           testid="ptr-off",
@@ -69,9 +66,8 @@ fn tokens_app(
     "TokensApp",
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _msg) { ctx.set(()) },
-    view=fn(h, _m) {
+    view=fn(_, _m) {
       @UiKitComponents.token_input(
-        h,
         initial_tokens=["alpha", "beta"],
         placeholder="Add tag",
         on_add=fn(t) { log.val.push("add:\{t}") },

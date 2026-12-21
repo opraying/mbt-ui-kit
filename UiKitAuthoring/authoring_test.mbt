@@ -85,7 +85,6 @@ fn make_app_comp(
       if model.controlled {
         kids.push(
           @UiKitAuthoring.switch(
-            h,
             checked=@Ui.Bind::signal(active),
             on_change=fn(next, src) {
               model.last_change.val = Some(next)
@@ -99,7 +98,6 @@ fn make_app_comp(
       } else {
         kids.push(
           @UiKitAuthoring.switch(
-            h,
             initial=false,
             on_change=fn(next, src) {
               model.last_change.val = Some(next)
@@ -131,9 +129,8 @@ fn make_panel(
     shares=[
       @UiKitAuthoring.kit_env_share(fn(m : PanelModel) { Some(m.env_ref) }),
     ],
-    view=fn(h, model) {
+    view=fn(_, model) {
       @UiKitAuthoring.switch(
-        h,
         checked=@Ui.Bind::signal(model.sig),
         on_change=fn(next, _) { ignore(model.sig.set(next)) },
         testid="panel-switch",
@@ -520,10 +517,10 @@ fn make_two_switch_app(
       // Both Switches are unkeyed: reconciliation appends "#2" to the
       // second sibling's mount key.
       let kids : Array[@Ui.ViewNode[TwoSwitchMsg, @Ui.NoEnv]] = [
-        @UiKitAuthoring.switch(h, initial=false, testid="sw-first"),
+        @UiKitAuthoring.switch(initial=false, testid="sw-first"),
       ]
       if model.show_second {
-        kids.push(@UiKitAuthoring.switch(h, initial=true, testid="sw-second"))
+        kids.push(@UiKitAuthoring.switch(initial=true, testid="sw-second"))
       }
       h.el("ui:vstack").children(kids)
     },
@@ -803,7 +800,6 @@ fn make_dialog_app(
         .on_ex("click", fn(_) { Some(ContentClicked(tag)) })
         .to_node()
       let nested = @UiKitAuthoring.switch(
-        h,
         initial=false,
         on_change=fn(next, _) { model.clicks.val.push("nested:\{next}") },
         testid="nested-sw",
@@ -816,7 +812,6 @@ fn make_dialog_app(
         ],
       )
       let dlg : @Ui.ViewNode[DialogTestMsg, String] = @UiKitAuthoring.dialog(
-        h,
         content,
         open=model.open_sig,
         on_close=fn(src) { model.clicks.val.push("closed:\{src.name()}") },
@@ -907,10 +902,9 @@ fn make_nested_switch_app(
       // (`…/Dialog[…]/Switch[…]`), so the two derive distinct agent
       // ids even though realization stripping removes `|Styled` /
       // `|System` from every path segment.
-      let outer = @UiKitAuthoring.switch(h, initial=false, testid="outer-sw")
-      let nested = @UiKitAuthoring.switch(h, initial=false, testid="nested-sw2")
+      let outer = @UiKitAuthoring.switch(initial=false, testid="outer-sw")
+      let nested = @UiKitAuthoring.switch(initial=false, testid="nested-sw2")
       let dlg = @UiKitAuthoring.dialog(
-        h,
         nested,
         open=model.open_sig,
         testid="dlg2",
@@ -981,7 +975,7 @@ fn make_wrap_probe() -> @Ui.UiComp[String, Unit, WrapProbeMsg, @Ui.NoEnv] {
     "Wrap",
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _) { ctx.set(()) },
-    view=fn(h, _) { @UiKitAuthoring.switch(h, initial=false, testid=h.props()) },
+    view=fn(h, _) { @UiKitAuthoring.switch(initial=false, testid=h.props()) },
   )
 }
 
@@ -1012,9 +1006,7 @@ fn make_wrap_probe_app(
       if model.show_plain {
         kids.push(h.child(model.wrap, "sw-in-plain-wrap", key="x"))
       }
-      kids.push(
-        @UiKitAuthoring.switch(h, initial=false, testid="sw-outer-probe"),
-      )
+      kids.push(@UiKitAuthoring.switch(initial=false, testid="sw-outer-probe"))
       h.el("ui:vstack").children(kids)
     },
   )
@@ -1254,7 +1246,6 @@ async test "gate 5: per-render components inside Dialog content deliver across p
         h.text("n=\{m.1}"),
         plain("bump", "bump"),
         @UiKitAuthoring.dialog(
-          h,
           content,
           open~,
           content_key=per_render_content_key,
@@ -1409,7 +1400,6 @@ fn button_app(
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.button(
-          h,
           model.label,
           variant="primary",
           disabled=model.disabled,
@@ -1525,7 +1515,6 @@ fn presence_app(
     ],
     view=fn(h, model) {
       @UiKitAuthoring.dialog(
-        h,
         h.text("dialog-body"),
         open=model.open,
         testid="dlg",
@@ -1770,7 +1759,6 @@ async test "0.7.23: cache_view typed component renders 1x on mount, 0x on equal 
       @Ui.ViewBuilder::make("ui:vstack").children([
         h.text("parent:\{st.1}"),
         @UiKitAuthoring.mount_component(
-          h,
           reg.get("Badge").unwrap(),
           props_key,
           st.0,
@@ -1824,7 +1812,6 @@ test "0.7.25: cache_view=false Dialog under synchronous on_dirty flush does not 
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.dialog(
-          h,
           h.text("Hello"),
           open=open_sig,
           testid="sync-dlg",
@@ -1922,9 +1909,8 @@ async test "BagCtx::slot and mount_bag_named_slots project Mode 3 named slots wi
         SetBadge(next) => ctx.set(next)
       }
     },
-    view=fn(h, label) {
+    view=fn(_, label) {
       @UiKitAuthoring.mount_bag_named_slots(
-        h,
         "acme:SlotScanner",
         entry,
         @UiKitAuthoring.BagProps::new(
@@ -2013,9 +1999,8 @@ async test "SlotSpec::unstyled bypasses part_key validation and BagCtx typed ext
     shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
     init=fn(ctx) { ctx.set(()) },
     update=fn(ctx, _m) { ctx.set(()) },
-    view=fn(h, _) {
+    view=fn(_, _) {
       @UiKitAuthoring.mount_bag(
-        h,
         entry,
         @UiKitAuthoring.BagProps::new(
           @spec.PropBag::of([

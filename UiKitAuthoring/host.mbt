@@ -962,55 +962,29 @@ pub fn[Props] ComponentRegistry::add(
 }
 
 ///|
-/// Mount the registered entry `name` from the `KitEnv` read off `h`, or a
-/// diagnostic node naming what is missing (no env provider, empty provider,
-/// component not registered). Shared by the built-in thin functions.
-fn[PProps, Props, Msg, R] mount_builtin(
-  h : @Ui.ViewCtx[PProps],
+/// Mount the entry registered as `name` in the `KitEnv` in scope (see
+/// `with_kit_env`), or a diagnostic node naming what is missing. Shared by
+/// the built-in thin functions.
+fn[Props, Msg, R] mount_registered(
   name : String,
   props_key : @Ui.SlotKey[Props],
   props : Props,
   key? : String,
   on_emit? : (@Ui.Dyn) -> Msg?,
 ) -> @Ui.ViewNode[Msg, R] {
-  let cannot_render = name + " cannot render"
-  match h.read_shared(kit_env_slot) {
-    Some(env_ref) =>
-      match env_ref.env() {
-        Some(env) =>
-          match env.registry.get(name) {
-            Some(entry) =>
-              mount_component(h, entry, props_key, props, key?, on_emit?)
-            None =>
-              diagnostic_node(
-                h,
-                "UiKitAuthoring: " +
-                name +
-                " not registered in KitEnv.registry; " +
-                cannot_render,
-              )
-          }
-        None =>
-          diagnostic_node(
-            h,
-            "UiKitAuthoring: KitEnv provider present but empty; " +
-            cannot_render,
-          )
-      }
-    None =>
-      match default_kit_env().registry.get(name) {
-        Some(entry) =>
-          mount_component(h, entry, props_key, props, key?, on_emit?)
-        None =>
-          diagnostic_node(
-            h,
-            "UiKitAuthoring: " +
-            name +
-            " not in the default registry; " +
-            cannot_render,
-          )
-      }
-  }
+  with_kit_env(fn(env) {
+    match env.registry.get(name) {
+      Some(entry) => mount_in_env(env, entry, props_key, props, key?, on_emit?)
+      None =>
+        kit_diagnostic(
+          "UiKitAuthoring: " +
+          name +
+          " not registered in KitEnv.registry; " +
+          name +
+          " cannot render",
+        )
+    }
+  })
 }
 
 ///|
@@ -1077,14 +1051,9 @@ pub fn ComponentRegistry::names(self : ComponentRegistry) -> Array[String] {
 }
 
 ///|
-/// Visible diagnostic node for a mount that cannot proceed (missing
-/// `KitEnv` provider, or a binding with no declared impl). This is the
-/// only rendering-time fallback branch in the spec (§3.8).
-fn[PProps, Msg, R] diagnostic_node(
-  h : @Ui.ViewCtx[PProps],
-  message : String,
-) -> @Ui.ViewNode[Msg, R] {
-  let _ = h
+/// A visible diagnostic label (role `alert`) in place of a kit component
+/// that cannot render.
+fn[Msg, R] kit_diagnostic(message : String) -> @Ui.ViewNode[Msg, R] {
   let b : @Ui.ViewBuilder[Msg, R] = slot_el(
     "ui:label",
     "kit-diagnostic",
@@ -1095,7 +1064,8 @@ fn[PProps, Msg, R] diagnostic_node(
 }
 
 ///|
-/// Thin mount function (§4): reads the `KitEnv` from `h`, selects the
+/// Thin mount function (§4): reads the `KitEnv` in scope where the node is
+/// rendered (`with_kit_env`; no `ViewCtx` needed), selects the
 /// realization by binding policy, and mounts the entry's static host via
 /// `child_on(...).relax()` so any application `Msg`/`R` works. The mount
 /// key is exactly `"<key>|<Realization>"`; switching the binding therefore
@@ -1122,47 +1092,76 @@ fn[PProps, Msg, R] diagnostic_node(
 /// `ComponentDef` (the key the def was registered with and the registry
 /// entry created from that def); mixing them makes props unpack fail and
 /// the host `init` aborts.
-pub fn[PProps, Props, Msg, R] mount_component(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Props, Msg, R] mount_component(
   entry : RegistryEntry,
   props_key : @Ui.SlotKey[Props],
   props : Props,
   key? : String,
   on_emit? : (@Ui.Dyn) -> Msg?,
 ) -> @Ui.ViewNode[Msg, R] {
-  let env = match h.read_shared(kit_env_slot) {
-    Some(env_ref) =>
-      match env_ref.env() {
-        Some(env) => env
-        None =>
-          return diagnostic_node(
-            h,
-            "UiKitAuthoring: KitEnv provider present but empty; " +
-            entry.spec.js_name +
-            " cannot render",
-          )
-      }
-    // No provider: the slot default is the Default base env (§3.7 v2),
-    // so an unprovided tree still renders styled.
-    None => default_kit_env()
-  }
+  mount_entry(entry, props_key, props, key?, on_emit?)
+}
+
+///|
+/// Render `build` with the `KitEnv` in scope where the node is rendered: the
+/// nearest `kit_env_share` provider's, or the Default base env when there is
+/// none (§3.7 v2). Read at render time through `@Ui.with_shared`, so callers
+/// need no `ViewCtx`; a provider change re-renders the enclosing component.
+pub fn[Msg, R] with_kit_env(
+  build : (KitEnv) -> @Ui.ViewNode[Msg, R],
+) -> @Ui.ViewNode[Msg, R] {
+  @Ui.with_shared(kit_env_slot, fn(provided) {
+    match provided {
+      Some(env_ref) =>
+        match env_ref.env() {
+          Some(env) => build(env)
+          None =>
+            kit_diagnostic(
+              "UiKitAuthoring: KitEnv provider present but empty; cannot render",
+            )
+        }
+      None => build(default_kit_env())
+    }
+  })
+}
+
+///|
+/// Body of `mount_component` (see there).
+fn[Props, Msg, R] mount_entry(
+  entry : RegistryEntry,
+  props_key : @Ui.SlotKey[Props],
+  props : Props,
+  key? : String,
+  on_emit? : (@Ui.Dyn) -> Msg?,
+) -> @Ui.ViewNode[Msg, R] {
+  with_kit_env(fn(env) {
+    mount_in_env(env, entry, props_key, props, key?, on_emit?)
+  })
+}
+
+///|
+fn[Props, Msg, R] mount_in_env(
+  env : KitEnv,
+  entry : RegistryEntry,
+  props_key : @Ui.SlotKey[Props],
+  props : Props,
+  key? : String,
+  on_emit? : (@Ui.Dyn) -> Msg?,
+) -> @Ui.ViewNode[Msg, R] {
   let name = entry.spec.js_name
   let realization = env.binding_of(name)
   if !entry.impls.has(realization) {
-    diagnostic_node(
-      h,
+    kit_diagnostic(
       "UiKitAuthoring: no " + realization.name() + " impl for " + name,
     )
   } else {
     let mount_key = key.unwrap_or("") + "|" + realization.name()
     let emit_fn = on_emit.unwrap_or(fn(_) { None })
-    h
-    .child_on(
+    @Ui.child_on(
       entry.host,
       host_props_key.pack({ env, props_dyn: props_key.pack(props), }),
       on_emit=emit_fn,
       key=mount_key,
-    )
-    .relax()
+    ).relax()
   }
 }

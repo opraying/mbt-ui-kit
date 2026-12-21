@@ -764,43 +764,40 @@ fn bag_agent_hooks(
 ///|
 /// Mount a bag entry directly (thin-function helper). Unprovided trees use
 /// the slot-default env; the binding comes from the env.
-pub fn[PProps, Msg, R] mount_bag(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] mount_bag(
   entry : RegistryEntry,
   props : BagProps,
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  mount_component(h, entry, bag_props_key, props, key?)
+  mount_component(entry, bag_props_key, props, key?)
 }
 
 ///|
-/// Mount the bag entry registered as `name` in the env read off `h`
+/// Mount the bag entry registered as `name` in the `KitEnv` in scope
 /// (the binding/registry of the nearest `kit_env_share`), falling back to
 /// `fallback` (the static catalog entry) when the env registry does not
 /// hold `name` or no env is provided. Used by the generated thin functions.
-pub fn[PProps, Msg, R] mount_bag_named(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] mount_bag_named(
   name : String,
   fallback : RegistryEntry,
   props : BagProps,
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let entry = match h.read_shared(kit_env_slot) {
-    Some(env_ref) =>
-      match env_ref.env() {
-        Some(env) => env.registry.get(name).unwrap_or(fallback)
-        None => fallback
-      }
-    None => fallback
-  }
-  mount_component(h, entry, bag_props_key, props, key?)
+  with_kit_env(fn(env) {
+    mount_in_env(
+      env,
+      env.registry.get(name).unwrap_or(fallback),
+      bag_props_key,
+      props,
+      key?,
+    )
+  })
 }
 
 ///|
 /// Mount a bag entry with named Mode-3 content slots, packing each slot's
 /// subtree via `pack_content` + `content_on_emit(ck)`.
-pub fn[PProps, Msg, R] mount_bag_slots(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] mount_bag_slots(
   entry : RegistryEntry,
   props : BagProps,
   slots : Array[(String, @Ui.ViewNode[Msg, R])],
@@ -811,26 +808,34 @@ pub fn[PProps, Msg, R] mount_bag_slots(
     Some(k) => k
     None => @Ui.SlotKey::new()
   }
-  let packed : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = Map([])
-  props.slots.each(fn(k, v) { packed[k] = v })
-  for pair in slots {
-    packed[pair.0] = pack_content(pair.1, ck)
-  }
   mount_component(
-    h,
     entry,
     bag_props_key,
-    { ..props, slots: packed, },
+    { ..props, slots: pack_slots(props, slots, ck), },
     key?,
     on_emit=content_on_emit(ck),
   )
 }
 
 ///|
+/// The bag's own slots plus `slots`, each packed for content key `ck`.
+fn[Msg, R] pack_slots(
+  props : BagProps,
+  slots : Array[(String, @Ui.ViewNode[Msg, R])],
+  ck : @Ui.SlotKey[Msg],
+) -> Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] {
+  let packed : Map[String, @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]] = Map([])
+  props.slots.each(fn(k, v) { packed[k] = v })
+  for pair in slots {
+    packed[pair.0] = pack_content(pair.1, ck)
+  }
+  packed
+}
+
+///|
 /// Mount the bag entry registered as `name` in the env (falling back to
 /// `fallback`) together with named Mode-3 content slots.
-pub fn[PProps, Msg, R] mount_bag_named_slots(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] mount_bag_named_slots(
   name : String,
   fallback : RegistryEntry,
   props : BagProps,
@@ -838,15 +843,21 @@ pub fn[PProps, Msg, R] mount_bag_named_slots(
   key? : String,
   content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
-  let entry = match h.read_shared(kit_env_slot) {
-    Some(env_ref) =>
-      match env_ref.env() {
-        Some(env) => env.registry.get(name).unwrap_or(fallback)
-        None => fallback
-      }
-    None => fallback
+  let ck : @Ui.SlotKey[Msg] = match content_key {
+    Some(k) => k
+    None => @Ui.SlotKey::new()
   }
-  mount_bag_slots(h, entry, props, slots, key?, content_key?)
+  let packed = pack_slots(props, slots, ck)
+  with_kit_env(fn(env) {
+    mount_in_env(
+      env,
+      env.registry.get(name).unwrap_or(fallback),
+      bag_props_key,
+      { ..props, slots: packed, },
+      key?,
+      on_emit=content_on_emit(ck),
+    )
+  })
 }
 
 ///|

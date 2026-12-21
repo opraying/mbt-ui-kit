@@ -106,8 +106,7 @@ let fallback : Ref[@UiKitAuthoring.RegistryEntry?] = Ref(None)
 
 ///|
 /// Thin function (the codegen shape): `@acme.rating(h, value=3, ...)`.
-pub fn[PProps, Msg, R] rating(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] rating(
   value~ : Double = 0.0,
   max~ : Int32 = 5,
   on_change? : (Double) -> Unit,
@@ -123,7 +122,6 @@ pub fn[PProps, Msg, R] rating(
     }
   }
   @UiKitAuthoring.mount_bag_named(
-    h,
     "acme:Rating",
     entry,
     @UiKitAuthoring.BagProps::new(
@@ -159,15 +157,11 @@ pub fn acme_app(
       h
       .el("ui:vstack")
       .children([
-        rating(h, value=v, on_change=fn(x) {
+        rating(value=v, on_change=fn(x) {
           changes.val.push(x)
           value.val = x
         }),
-        @UiKitComponents.badge(
-          h,
-          label="\{v.to_int()} / 5",
-          testid="acme-badge",
-        ),
+        @UiKitComponents.badge(label="\{v.to_int()} / 5", testid="acme-badge"),
       ])
     },
   )

@@ -564,8 +564,7 @@ pub fn combobox_def() -> ComponentDef[ComboboxProps] {
 
 ///|
 /// Render a filterable `Combobox` from either a `ComboboxState` or stateless `options`+`query`.
-pub fn[PProps, Msg, R] combobox(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] combobox(
   state? : @behaviors.ComboboxState,
   options~ : Array[(String, String)] = [],
   query~ : String = "",
@@ -592,7 +591,7 @@ pub fn[PProps, Msg, R] combobox(
     id,
     testid,
   }
-  mount_builtin(h, "Combobox", combobox_props_key, props, key?)
+  mount_registered("Combobox", combobox_props_key, props, key?)
 }
 
 // =============================================================================
@@ -990,8 +989,7 @@ pub fn command_palette_def() -> ComponentDef[CommandPaletteProps] {
 
 ///|
 /// Render a `CommandPalette` overlay driven by `CommandPaletteState` or static commands.
-pub fn[PProps, Msg, R] command_palette(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] command_palette(
   state? : @behaviors.CommandPaletteState,
   open~ : Bool = false,
   open_sig? : @Reactive.Signal[Bool],
@@ -1024,7 +1022,7 @@ pub fn[PProps, Msg, R] command_palette(
     id,
     testid,
   }
-  mount_builtin(h, "CommandPalette", command_palette_props_key, props, key?)
+  mount_registered("CommandPalette", command_palette_props_key, props, key?)
 }
 
 // =============================================================================
@@ -1402,8 +1400,7 @@ pub fn data_table_def() -> ComponentDef[DataTableProps] {
 ///|
 /// Render a styled `DataTable` from either `@behaviors.TableColumns` + `rows_fn`
 /// or static `(id, label)` `columns` + `rows`.
-pub fn[PProps, Msg, R] data_table(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] data_table(
   columns~ : Array[(String, String)] = [],
   rows~ : Array[@behaviors.DataTableRow] = [],
   table_columns? : @behaviors.TableColumns,
@@ -1442,7 +1439,7 @@ pub fn[PProps, Msg, R] data_table(
     id,
     testid,
   }
-  mount_builtin(h, "DataTable", data_table_props_key, props, key?)
+  mount_registered("DataTable", data_table_props_key, props, key?)
 }
 
 // =============================================================================
@@ -1655,8 +1652,7 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
 
 ///|
 /// Render a styled `TreeView` from flat `@behaviors.TreeViewRow` items.
-pub fn[PProps, Msg, R] tree_view(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] tree_view(
   rows~ : Array[@behaviors.TreeViewRow] = [],
   selected_id~ : String = "",
   selected_sig? : @Reactive.Signal[String?],
@@ -1679,5 +1675,5 @@ pub fn[PProps, Msg, R] tree_view(
     id,
     testid,
   }
-  mount_builtin(h, "TreeView", tree_view_props_key, props, key?)
+  mount_registered("TreeView", tree_view_props_key, props, key?)
 }

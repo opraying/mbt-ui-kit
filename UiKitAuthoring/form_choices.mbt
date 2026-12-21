@@ -296,8 +296,7 @@ pub fn checkbox_def() -> ComponentDef[CheckboxProps] {
 
 ///|
 /// Render a styled `Checkbox` controlled by either `checked` or `checked_sig`.
-pub fn[PProps, Msg, R] checkbox(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] checkbox(
   checked~ : Bool = false,
   checked_sig? : @Reactive.Signal[Bool],
   label~ : String = "Option",
@@ -318,7 +317,7 @@ pub fn[PProps, Msg, R] checkbox(
     id,
     testid,
   }
-  mount_builtin(h, "Checkbox", checkbox_props_key, props, key?)
+  mount_registered("Checkbox", checkbox_props_key, props, key?)
 }
 
 // =============================================================================
@@ -588,8 +587,7 @@ pub fn radio_group_def() -> ComponentDef[RadioGroupProps] {
 
 ///|
 /// Render a styled `RadioGroup` controlled by `value` or `value_sig`.
-pub fn[PProps, Msg, R] radio_group(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] radio_group(
   options~ : Array[(String, String)] = [],
   value~ : String = "",
   value_sig? : @Reactive.Signal[String],
@@ -612,7 +610,7 @@ pub fn[PProps, Msg, R] radio_group(
     id,
     testid,
   }
-  mount_builtin(h, "RadioGroup", radio_group_props_key, props, key?)
+  mount_registered("RadioGroup", radio_group_props_key, props, key?)
 }
 
 // =============================================================================
@@ -857,8 +855,7 @@ pub fn text_area_def() -> ComponentDef[TextAreaProps] {
 
 ///|
 /// Render a styled multi-line `TextArea` controlled by `value` or `value_sig`.
-pub fn[PProps, Msg, R] text_area(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] text_area(
   value~ : String = "",
   value_sig? : @Reactive.Signal[String],
   label~ : String = "",
@@ -887,7 +884,7 @@ pub fn[PProps, Msg, R] text_area(
     id,
     testid,
   }
-  mount_builtin(h, "TextArea", text_area_props_key, props, key?)
+  mount_registered("TextArea", text_area_props_key, props, key?)
 }
 
 // =============================================================================
@@ -1221,8 +1218,7 @@ pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
 
 ///|
 /// Render a styled `ToggleGroup` from either `(id, label)` `options` or rich `ToggleItem`s.
-pub fn[PProps, Msg, R] toggle_group(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] toggle_group(
   options~ : Array[(String, String)] = [],
   items~ : Array[@behaviors.ToggleItem] = [],
   active~ : String = "",
@@ -1257,7 +1253,7 @@ pub fn[PProps, Msg, R] toggle_group(
     id,
     testid,
   }
-  mount_builtin(h, "ToggleGroup", toggle_group_props_key, props, key?)
+  mount_registered("ToggleGroup", toggle_group_props_key, props, key?)
 }
 
 // =============================================================================
@@ -1542,8 +1538,7 @@ pub fn pagination_def() -> ComponentDef[PaginationProps] {
 
 ///|
 /// Render a styled `Pagination` bar controlled by `page` or `page_sig`.
-pub fn[PProps, Msg, R] pagination(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] pagination(
   page~ : Int32 = 1,
   page_sig? : @Reactive.Signal[Int32],
   total_pages~ : Int32 = 1,
@@ -1570,5 +1565,5 @@ pub fn[PProps, Msg, R] pagination(
     id,
     testid,
   }
-  mount_builtin(h, "Pagination", pagination_props_key, props, key?)
+  mount_registered("Pagination", pagination_props_key, props, key?)
 }

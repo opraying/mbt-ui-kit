@@ -43,31 +43,26 @@ fn make_batch2_comp(
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.calendar_grid(
-          h,
           model.date_sig,
           on_change=fn(d) { model.log.val.push("cal:\{d.format_iso()}") },
           id="cal",
         ),
         @UiKitAuthoring.date_picker(
-          h,
           model.pick_sig,
           on_change=fn(d) { model.log.val.push("pick:\{d.format_iso()}") },
           id="pick",
         ),
         @UiKitAuthoring.time_field(
-          h,
           model.time_sig,
           on_change=fn(t) { model.log.val.push("time:\{t.format_24h()}") },
           id="time",
         ),
         @UiKitAuthoring.color_picker(
-          h,
           model.color_sig,
           on_change=fn(_v) { model.log.val.push("color") },
           id="color",
         ),
         @UiKitAuthoring.emoji_picker(
-          h,
           selected=model.emoji_sig,
           on_select=fn(g) { model.log.val.push("emoji:\{g}") },
           id="emoji",

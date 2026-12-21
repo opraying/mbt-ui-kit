@@ -14,7 +14,6 @@ async test "Phase B typed entries: Checkbox user click & agent toggle/set_checke
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.checkbox(
-          h,
           checked_sig=sig,
           label="Accept terms",
           on_change=fn(v) { log.val.push(v) },
@@ -63,7 +62,6 @@ async test "Phase B typed entries: Card, AspectRatioBox, Popover, Tooltip forwar
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.card(
-            h,
             title="Card Title",
             subtitle="Card Sub",
             children=[
@@ -77,21 +75,18 @@ async test "Phase B typed entries: Card, AspectRatioBox, Popover, Tooltip forwar
             testid="pb-card",
           ),
           @UiKitAuthoring.aspect_ratio_box(
-            h,
             aspect=@UiKitBehaviors.Ratio16x9,
             width=320.0,
             children=[h.text("16:9 Box")],
             testid="pb-ar",
           ),
           @UiKitAuthoring.popover(
-            h,
             open_sig=pop_open,
             trigger=h.text("Open Pop"),
             content=h.text("Pop Content"),
             testid="pb-pop",
           ),
           @UiKitAuthoring.tooltip(
-            h,
             text="Helpful hint",
             open=true,
             trigger=h.text("Hover Me"),
@@ -149,20 +144,17 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.radio_group(
-          h,
           options=[("a", "One"), ("b", "Two")],
           value_sig=rg_sig,
           testid="pb-rg",
         ),
         @UiKitAuthoring.text_area(
-          h,
           value_sig=ta_sig,
           label="Notes",
           max_length=10,
           testid="pb-ta",
         ),
         @UiKitAuthoring.toggle_group(
-          h,
           items=[
             @UiKitBehaviors.ToggleItem::new("bold", "B"),
             @UiKitBehaviors.ToggleItem::new("italic", "I"),
@@ -172,20 +164,17 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
           testid="pb-tg",
         ),
         @UiKitAuthoring.pagination(
-          h,
           page_sig=pg_sig,
           total_pages=5,
           testid="pb-pg",
         ),
-        @UiKitAuthoring.combobox(h, state=combo_state, id="pb-combo"),
+        @UiKitAuthoring.combobox(state=combo_state, id="pb-combo"),
         @UiKitAuthoring.command_palette(
-          h,
           state=cp_state,
           open_sig=cp_open,
           id="pb-cp",
         ),
         @UiKitAuthoring.data_table(
-          h,
           table_columns=dt_cols,
           rows_fn=fn() {
             [
@@ -196,7 +185,6 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
           testid="pb-dt",
         ),
         @UiKitAuthoring.tree_view(
-          h,
           rows=[
             @UiKitBehaviors.TreeViewRow::new(
               "n1",
@@ -266,7 +254,6 @@ async test "P2 Checkbox System: native ui:checkbox, same snapshot, change + agen
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.checkbox(
-            h,
             checked_sig=sig,
             label="Accept terms",
             on_change=fn(v) { log.val.push(v) },
@@ -346,7 +333,6 @@ async test "P2 RadioGroup System: one native radio per option, same snapshot, cl
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.radio_group(
-            h,
             options=[
               ("fast", "Fast"),
               ("balanced", "Balanced"),
@@ -417,7 +403,6 @@ async test "P2 SegmentedControl System: native ui:segmented, same snapshot, chan
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.segmented_control(
-            h,
             [("day", "Day"), ("week", "Week"), ("month", "Month")],
             sig,
             on_change=fn(v) { log.val.push(v) },
@@ -490,14 +475,12 @@ async test "P2 ToggleGroup System: single-select is native ui:segmented; multipl
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.toggle_group(
-          h,
           options=[("notes", "Notes"), ("proofs", "Proofs")],
           selected_sig=single,
           on_change=fn(v) { log.val.push(v.join(",")) },
           id="p2-tg",
         ),
         @UiKitAuthoring.toggle_group(
-          h,
           options=[("a", "A"), ("b", "B")],
           selected_sig=multi,
           multiple=true,
@@ -547,8 +530,8 @@ async test "P2 SecureField + TextArea System: native editors, same snapshot and 
         h
         .el("ui:vstack")
         .children([
-          @UiKitAuthoring.secure_field(h, pw, id="p2-pw"),
-          @UiKitAuthoring.text_area(h, value_sig=notes, testid="p2-ta"),
+          @UiKitAuthoring.secure_field(pw, id="p2-pw"),
+          @UiKitAuthoring.text_area(value_sig=notes, testid="p2-ta"),
         ])
       },
     )
@@ -617,14 +600,12 @@ async test "P2 StepperControl + NumberInput System: native steppers, same snapsh
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.stepper_control(
-            h,
             count,
             max=10,
             on_change=fn(v) { log.val.push("count=\{v}") },
             id="p2-st",
           ),
           @UiKitAuthoring.number_input(
-            h,
             qty,
             min=Some(0.0),
             step=0.5,
@@ -695,7 +676,6 @@ async test "P2 DatePicker System: native picker on the noon-UTC wire, same snaps
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.date_picker(
-            h,
             sel,
             on_change=fn(d) { log.val.push(d.format_iso()) },
             id="p2-dp",
@@ -763,7 +743,6 @@ async test "P2 ColorPicker System: native color well, same snapshot and channel"
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.color_picker(
-            h,
             color,
             on_change=fn(v) { log.val.push(v) },
             id="p2-cp",

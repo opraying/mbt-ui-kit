@@ -14,7 +14,6 @@ fn bars_lists_app(
       .el("ui:vstack")
       .children([
         @UiKitComponents.toolbar(
-          h,
           title="Inbox",
           leading=[
             @Ui.ViewBuilder::make("ui:label")
@@ -29,12 +28,10 @@ fn bars_lists_app(
           testid="tb",
         ),
         @UiKitComponents.list_section(
-          h,
           title="Network",
           footer="Footer note",
           children=[
             @UiKitComponents.list_row(
-              h,
               "Wi-Fi",
               detail="Connected",
               chevron=true,
@@ -42,7 +39,6 @@ fn bars_lists_app(
               testid="row-wifi",
             ),
             @UiKitComponents.list_row(
-              h,
               "Bluetooth",
               subtitle="Off",
               disabled=true,
@@ -53,7 +49,6 @@ fn bars_lists_app(
           testid="sec",
         ),
         @UiKitComponents.toolbar(
-          h,
           placement=Bottom,
           leading=[@Ui.ViewBuilder::make("ui:label").text_child("3 items")],
           testid="status",
@@ -109,31 +104,27 @@ fn links_app() -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] {
       h
       .el("ui:vstack")
       .children([
-        @UiKitComponents.link_view(h, "Docs", href="/docs", testid="lk-doc"),
+        @UiKitComponents.link_view("Docs", href="/docs", testid="lk-doc"),
         @UiKitComponents.link_view(
-          h,
           "Site",
           href="https://example.com",
           kind="external",
           testid="lk-ext",
         ),
         @UiKitComponents.link_view(
-          h,
           "Route",
           href="/settings",
           kind="route",
           testid="lk-route",
         ),
-        @UiKitComponents.link_view(h, "Anchor", href="#guide", testid="lk-hash"),
+        @UiKitComponents.link_view("Anchor", href="#guide", testid="lk-hash"),
         @UiKitComponents.link_view(
-          h,
           "Off",
           href="/off",
           disabled=true,
           testid="lk-off",
         ),
         @UiKitComponents.breadcrumb(
-          h,
           items=[("home", "Home"), ("docs", "Docs"), ("page", "Page")],
           hrefs=["/", "", "/docs/page"],
           testid="crumbs",

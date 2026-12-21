@@ -2,8 +2,7 @@
 /// `Meter` (catalog entry; see `@spec.find_component_spec("Meter")`):
 /// scalar gauge in `min`..`max`. `low` / `high` / `optimum` follow
 /// HTML `<meter>` and pick the fill tone (good / warn / danger).
-pub fn[PProps, Msg, R] meter(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] meter(
   value~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 1.0,
@@ -34,7 +33,6 @@ pub fn[PProps, Msg, R] meter(
     None => ()
   }
   @UiKitAuthoring.mount_bag_named(
-    h,
     "Meter",
     fallback_entry("Meter"),
     @UiKitAuthoring.BagProps::new(
@@ -61,8 +59,7 @@ fn int_change_emit(
 /// `max` stars, the value filled; pressing star `i` sets the value to `i`
 /// and reports `on_change(i)`. `value` binds the value (spec v11 §0.3);
 /// without it the component keeps it, starting at `initial`.
-pub fn[PProps, Msg, R] rating(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] rating(
   value? : @Ui.Bind[Int32],
   initial~ : Int32 = 0,
   max~ : Int32 = 5,
@@ -86,7 +83,6 @@ pub fn[PProps, Msg, R] rating(
     ("label", Str(label)),
   ])
   @UiKitAuthoring.mount_bag_named(
-    h,
     "Rating",
     fallback_entry("Rating"),
     @UiKitAuthoring.BagProps::new(
@@ -102,8 +98,7 @@ pub fn[PProps, Msg, R] rating(
 /// `PageIndicator` (catalog entry; see
 /// `@spec.find_component_spec("PageIndicator")`): `count` dots, `page`
 /// (0-based) active; pressing a dot emits `on_change(index)`.
-pub fn[PProps, Msg, R] page_indicator(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] page_indicator(
   count~ : Int32,
   page~ : Int32 = 0,
   disabled~ : Bool = false,
@@ -118,7 +113,6 @@ pub fn[PProps, Msg, R] page_indicator(
     ("disabled", Bool(disabled)),
   ])
   @UiKitAuthoring.mount_bag_named(
-    h,
     "PageIndicator",
     fallback_entry("PageIndicator"),
     @UiKitAuthoring.BagProps::new(

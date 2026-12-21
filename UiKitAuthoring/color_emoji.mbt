@@ -408,8 +408,7 @@ pub fn color_picker_def() -> ComponentDef[ColorPickerProps] {
 
 ///|
 /// Thin mount function for `ColorPicker` (the codegen shape, §4).
-pub fn[PProps, Msg, R] color_picker(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] color_picker(
   color : @Reactive.Signal[UInt32],
   swatches~ : Array[UInt32] = [
     0xef4444U, 0xf59e0bU, 0x10b981U, 0x3b82f6U, 0x6366f1U, 0xec4899U, 0xf8fafcU,
@@ -430,7 +429,7 @@ pub fn[PProps, Msg, R] color_picker(
     id,
     testid,
   }
-  mount_builtin(h, "ColorPicker", color_picker_props_key, props, key?)
+  mount_registered("ColorPicker", color_picker_props_key, props, key?)
 }
 
 ///|
@@ -758,8 +757,7 @@ pub fn emoji_picker_def() -> ComponentDef[EmojiPickerProps] {
 
 ///|
 /// Thin mount function for `EmojiPicker` (the codegen shape, §4).
-pub fn[PProps, Msg, R] emoji_picker(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] emoji_picker(
   items~ : Array[@behaviors.EmojiItem] = @behaviors.default_emoji_catalog(),
   initial_recent~ : Array[String] = ["👍", "🚀", "✨", "✅"],
   selected? : @Reactive.Signal[String],
@@ -781,5 +779,5 @@ pub fn[PProps, Msg, R] emoji_picker(
     id,
     testid,
   }
-  mount_builtin(h, "EmojiPicker", emoji_picker_props_key, props, key?)
+  mount_registered("EmojiPicker", emoji_picker_props_key, props, key?)
 }

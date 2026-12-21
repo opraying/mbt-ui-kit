@@ -11,10 +11,9 @@ fn indicators_app(
       h
       .el("ui:vstack")
       .children([
-        @UiKitComponents.meter(h, value=0.5, label="Disk", testid="m-plain"),
+        @UiKitComponents.meter(value=0.5, label="Disk", testid="m-plain"),
         // optimum high: value in the high region is good, low region danger
         @UiKitComponents.meter(
-          h,
           value=90.0,
           max=100.0,
           low=20.0,
@@ -23,7 +22,6 @@ fn indicators_app(
           testid="m-good",
         ),
         @UiKitComponents.meter(
-          h,
           value=50.0,
           max=100.0,
           low=20.0,
@@ -32,7 +30,6 @@ fn indicators_app(
           testid="m-warn",
         ),
         @UiKitComponents.meter(
-          h,
           value=10.0,
           max=100.0,
           low=20.0,
@@ -41,21 +38,18 @@ fn indicators_app(
           testid="m-danger",
         ),
         @UiKitComponents.rating(
-          h,
           initial=2,
           label="Stars",
           on_change=fn(v) { log.val.push("rate:\{v}") },
           testid="rate",
         ),
         @UiKitComponents.rating(
-          h,
           initial=4,
           read_only=true,
           on_change=fn(v) { log.val.push("ro:\{v}") },
           testid="rate-ro",
         ),
         @UiKitComponents.page_indicator(
-          h,
           count=3,
           page=1,
           on_change=fn(p) { log.val.push("page:\{p}") },

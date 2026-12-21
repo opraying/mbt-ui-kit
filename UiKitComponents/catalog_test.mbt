@@ -61,7 +61,6 @@ fn bag_app(
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.mount_bag(
-          h,
           entry,
           @UiKitAuthoring.BagProps::new(
             model.bag,
@@ -159,21 +158,18 @@ fn thin_app(
       .el("ui:vstack")
       .children([
         @UiKitComponents.checkbox(
-          h,
           checked=model.checked,
           label="Wi-Fi",
           on_change=fn(v) { log.val.push("change:" + v.to_string()) },
           testid="thin-cb",
         ),
         @UiKitComponents.tabs(
-          h,
           items=[("a", "Alpha"), ("b", "Beta")],
           active="a",
           on_select=fn(id) { log.val.push("select:" + id) },
           testid="thin-tabs",
         ),
         @UiKitComponents.button(
-          h,
           "Go",
           on_press=fn(_) { log.val.push("press") },
           testid="thin-btn",
@@ -233,9 +229,7 @@ fn perf_app(n : Int32) -> @Ui.UiComp[Unit, PerfModel, (Int32, Bool), @Ui.NoEnv] 
     view=fn(h, model) {
       let rows : Array[@Ui.ViewNode[(Int32, Bool), @Ui.NoEnv]] = []
       for i, c in model.checked {
-        rows.push(
-          @UiKitComponents.chip(h, "Row \{i}", selected=c, key="row-\{i}"),
-        )
+        rows.push(@UiKitComponents.chip("Row \{i}", selected=c, key="row-\{i}"))
       }
       h.el("ui:vstack").children(rows)
     },

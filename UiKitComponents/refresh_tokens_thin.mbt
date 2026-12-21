@@ -4,8 +4,7 @@
 /// pull (or `refresh` action) emits `on_refresh`; feed `refreshing` back.
 /// `indicator`: "auto" (native control; inline row on web), "native",
 /// "inline".
-pub fn[PProps, Msg, R] pull_to_refresh(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] pull_to_refresh(
   refreshing~ : Bool = false,
   title~ : String = "",
   indicator~ : String = "auto",
@@ -26,7 +25,6 @@ pub fn[PProps, Msg, R] pull_to_refresh(
   let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
   push_slot(slots, "default", children, column=true)
   @UiKitAuthoring.mount_bag_named_slots(
-    h,
     "PullToRefresh",
     fallback_entry("PullToRefresh"),
     @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
@@ -50,8 +48,7 @@ pub fn[PProps, Msg, R] pull_to_refresh(
 /// `tokens` binds the token list and `value` the draft (spec v11 §0.3);
 /// unbound, the component keeps them, starting at `initial_tokens` /
 /// `initial_value`. `on_add` / `on_remove` / `on_input` report changes.
-pub fn[PProps, Msg, R] token_input(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] token_input(
   tokens? : @Ui.Bind[Array[String]],
   initial_tokens~ : Array[String] = [],
   value? : @Ui.Bind[String],
@@ -87,7 +84,6 @@ pub fn[PProps, Msg, R] token_input(
     ("disabled", Bool(disabled)),
   ])
   @UiKitAuthoring.mount_bag_named(
-    h,
     "TokenInput",
     fallback_entry("TokenInput"),
     @UiKitAuthoring.BagProps::new(

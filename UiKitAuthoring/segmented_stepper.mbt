@@ -334,8 +334,7 @@ pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps] {
 
 ///|
 /// Thin mount function for `SegmentedControl` (the codegen shape, §4).
-pub fn[PProps, Msg, R] segmented_control(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] segmented_control(
   segments : Array[(String, String)],
   selected : @Reactive.Signal[String],
   on_change? : (String) -> Unit,
@@ -353,7 +352,7 @@ pub fn[PProps, Msg, R] segmented_control(
     id,
     testid,
   }
-  mount_builtin(h, "SegmentedControl", segmented_control_props_key, props, key?)
+  mount_registered("SegmentedControl", segmented_control_props_key, props, key?)
 }
 
 ///|
@@ -657,8 +656,7 @@ pub fn stepper_control_def() -> ComponentDef[StepperControlProps] {
 
 ///|
 /// Thin mount function for `StepperControl` (the codegen shape, §4).
-pub fn[PProps, Msg, R] stepper_control(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] stepper_control(
   value : @Reactive.Signal[Int32],
   min~ : Int32 = 0,
   max~ : Int32 = 100,
@@ -682,5 +680,5 @@ pub fn[PProps, Msg, R] stepper_control(
     id,
     testid,
   }
-  mount_builtin(h, "StepperControl", stepper_control_props_key, props, key?)
+  mount_registered("StepperControl", stepper_control_props_key, props, key?)
 }

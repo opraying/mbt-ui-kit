@@ -11,9 +11,8 @@ async test "Switch Bind::of: a click dispatches and the model decides" {
     update=fn(ctx, next) {
       ctx.set(if locked.val { ctx.model() } else { next })
     },
-    view=fn(h, on) {
+    view=fn(_, on) {
       @UiKitAuthoring.switch(
-        h,
         checked=@Ui.Bind::of(on, fn(v) { (dispatch.val)(v) }),
         on_change=fn(v, _) { changes.push(v) },
         testid="sw",

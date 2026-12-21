@@ -1,5 +1,5 @@
 ///|
-/// P6a batch 3 & pure-Msg `with_kit_ctx` bridge verification.
+/// P6a batch 3 & pure-Msg facade (no `ViewCtx`) verification.
 
 ///|
 enum PureMsg {
@@ -29,96 +29,84 @@ let pure_content_key : @Ui.SlotKey[PureMsg] = @Ui.SlotKey::new()
 
 ///|
 fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
-  @UiKitAuthoring.with_kit_ctx(content_key=pure_content_key, fn(h) {
-    @Ui.ViewBuilder::make("ui:vstack").children([
-      @UiKitAuthoring.button(
-        h,
-        "PureClick",
-        on_press_msg=PureMsg::Clicked,
-        msg_key=pure_content_key,
-        class="extra-cls",
-        testid="pure-btn",
-      ),
-      @UiKitAuthoring.alert_dialog(
-        h,
-        open=model.alert_open,
-        title="Delete item?",
-        description="Cannot be undone.",
-        on_confirm=fn(_) { model.log.val.push("alert-confirm") },
-        on_cancel=fn(_) { model.log.val.push("alert-cancel") },
-        id="ad",
-      ),
-      @UiKitAuthoring.terminal_view(
-        h,
-        model.term_lines,
-        on_command=fn(cmd, _) { model.log.val.push("term:" + cmd) },
-        on_clear=fn(_) { model.log.val.push("term-clear") },
-        id="term",
-      ),
-      @UiKitAuthoring.carousel(
-        h,
-        [
-          @UiKitAuthoring.button(
-            h,
-            "SlideOneAction",
-            on_press_msg=PureMsg::SlideAction,
-            msg_key=pure_content_key,
-            testid="slide-btn",
-          ),
-          @Ui.ViewNode::text("Slide 2"),
-        ],
-        active_index=model.carousel_idx,
-        on_change=fn(idx, _) { model.log.val.push("car:\{idx}") },
-        id="car",
-        content_key=pure_content_key,
-      ),
-      @UiKitAuthoring.collapsing_header(
-        h,
-        "Inbox",
-        model.scroll_y,
-        subtitle="All caught up",
-        id="chdr",
-      ),
-      @UiKitAuthoring.hover_card(
-        h,
-        open=model.hover_open,
-        trigger=@Ui.ViewNode::text("HoverMe"),
-        title="CardTitle",
-        description="Details",
-        id="hc",
-        content_key=pure_content_key,
-      ),
-      @UiKitAuthoring.menu_bar(
-        h,
-        [
-          @UiKitBehaviors.MenubarMenu::new("file", "File", [
-            @UiKitBehaviors.menu_item("save", "Save", shortcut="Cmd+S"),
-          ]),
-        ],
-        active_menu=model.menu_active,
-        on_select=fn(item, _) { model.log.val.push("menu:" + item) },
-        id="mb",
-      ),
-      @UiKitAuthoring.object_inspector(
-        h,
-        @UiKitBehaviors.ObjectValue::VObj([
-          ("count", @UiKitBehaviors.ObjectValue::VNum(42.0)),
+  @Ui.ViewBuilder::make("ui:vstack").children([
+    @UiKitAuthoring.button(
+      "PureClick",
+      on_press_msg=PureMsg::Clicked,
+      msg_key=pure_content_key,
+      class="extra-cls",
+      testid="pure-btn",
+    ),
+    @UiKitAuthoring.alert_dialog(
+      open=model.alert_open,
+      title="Delete item?",
+      description="Cannot be undone.",
+      on_confirm=fn(_) { model.log.val.push("alert-confirm") },
+      on_cancel=fn(_) { model.log.val.push("alert-cancel") },
+      id="ad",
+    ),
+    @UiKitAuthoring.terminal_view(
+      model.term_lines,
+      on_command=fn(cmd, _) { model.log.val.push("term:" + cmd) },
+      on_clear=fn(_) { model.log.val.push("term-clear") },
+      id="term",
+    ),
+    @UiKitAuthoring.carousel(
+      [
+        @UiKitAuthoring.button(
+          "SlideOneAction",
+          on_press_msg=PureMsg::SlideAction,
+          msg_key=pure_content_key,
+          testid="slide-btn",
+        ),
+        @Ui.ViewNode::text("Slide 2"),
+      ],
+      active_index=model.carousel_idx,
+      on_change=fn(idx, _) { model.log.val.push("car:\{idx}") },
+      id="car",
+      content_key=pure_content_key,
+    ),
+    @UiKitAuthoring.collapsing_header(
+      "Inbox",
+      model.scroll_y,
+      subtitle="All caught up",
+      id="chdr",
+    ),
+    @UiKitAuthoring.hover_card(
+      open=model.hover_open,
+      trigger=@Ui.ViewNode::text("HoverMe"),
+      title="CardTitle",
+      description="Details",
+      id="hc",
+      content_key=pure_content_key,
+    ),
+    @UiKitAuthoring.menu_bar(
+      [
+        @UiKitBehaviors.MenubarMenu::new("file", "File", [
+          @UiKitBehaviors.menu_item("save", "Save", shortcut="Cmd+S"),
         ]),
-        expanded=model.insp_expanded,
-        id="insp",
-      ),
-      @UiKitAuthoring.collapsible(
-        h,
-        "Advanced",
-        open=model.coll_open,
-        content=@Ui.ViewNode::text("InnerSecret"),
-        on_change=fn(v, _) { model.log.val.push("coll:\{v}") },
-        id="coll",
-        content_key=pure_content_key,
-      ),
-      @UiKitAuthoring.number_roller(h, model.roller_val, id="roll"),
-    ])
-  })
+      ],
+      active_menu=model.menu_active,
+      on_select=fn(item, _) { model.log.val.push("menu:" + item) },
+      id="mb",
+    ),
+    @UiKitAuthoring.object_inspector(
+      @UiKitBehaviors.ObjectValue::VObj([
+        ("count", @UiKitBehaviors.ObjectValue::VNum(42.0)),
+      ]),
+      expanded=model.insp_expanded,
+      id="insp",
+    ),
+    @UiKitAuthoring.collapsible(
+      "Advanced",
+      open=model.coll_open,
+      content=@Ui.ViewNode::text("InnerSecret"),
+      on_change=fn(v, _) { model.log.val.push("coll:\{v}") },
+      id="coll",
+      content_key=pure_content_key,
+    ),
+    @UiKitAuthoring.number_roller(model.roller_val, id="roll"),
+  ])
 }
 
 ///|
@@ -164,7 +152,7 @@ fn make_pure_model(env : @UiKitAuthoring.KitEnv) -> PureModel {
 }
 
 ///|
-async test "with_kit_ctx reads shared KitEnv skin, updates reactively, and forwards on_press_msg" {
+async test "pure-Msg facade reads shared KitEnv skin, updates reactively, and forwards on_press_msg" {
   let skin1 = @skin.Skin::new(
     "skin-v1",
     base=@tw.default_design_system(),
@@ -190,7 +178,7 @@ async test "with_kit_ctx reads shared KitEnv skin, updates reactively, and forwa
   assert_eq(root.model().clicks, 1)
   assert_eq(root.model().slide_clicks, 1)
 
-  // Live skin update propagates through with_kit_ctx without remounting.
+  // Live skin update reaches ctx-free facade nodes without remounting.
   ignore(env.skin.set(skin2))
   root.settle()
   assert_true(root.html().contains("custom-btn-v2"))
@@ -286,17 +274,15 @@ async test "object_inspector settles without looping when passed freshly allocat
     shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
     init=fn(ctx) { ctx.set(0) },
     update=fn(ctx, n) { ctx.set(ctx.model() + n) },
-    view=fn(h, m) {
+    view=fn(_, m) {
       renders.val += 1
       @Ui.ViewBuilder::make("ui:vstack").children([
         @UiKitAuthoring.button(
-          h,
           "Bump:\{m}",
           on_press_msg=1,
           testid="fresh-insp-bump",
         ),
         @UiKitAuthoring.object_inspector(
-          h,
           @UiKitBehaviors.ObjectValue::VObj([
             ("version", @UiKitBehaviors.ObjectValue::VStr("0.7.20")),
           ]),

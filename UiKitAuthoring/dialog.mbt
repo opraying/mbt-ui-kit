@@ -238,8 +238,7 @@ pub fn dialog_def() -> ComponentDef[DialogProps] {
 /// that mounted them; with a per-call key the refreshed clawback cannot
 /// unpack those messages and they are dropped. A stable key keeps both
 /// sides on the same key.
-pub fn[PProps, Msg, R] dialog(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] dialog(
   content : @Ui.ViewNode[Msg, R],
   open? : @Reactive.Signal[Bool],
   on_close? : (@spec.ActionSource) -> Unit,
@@ -259,8 +258,7 @@ pub fn[PProps, Msg, R] dialog(
     testid,
     animated,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "Dialog",
     dialog_props_key,
     props,

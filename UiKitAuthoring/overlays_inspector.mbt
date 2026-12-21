@@ -139,8 +139,7 @@ pub fn hover_card_def() -> ComponentDef[HoverCardProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] hover_card(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] hover_card(
   open? : @Reactive.Signal[Bool],
   trigger~ : @Ui.ViewNode[Msg, R],
   title~ : String = "",
@@ -166,8 +165,7 @@ pub fn[PProps, Msg, R] hover_card(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "HoverCard",
     hover_card_props_key,
     props,
@@ -467,8 +465,7 @@ pub fn menu_bar_def() -> ComponentDef[MenuBarProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] menu_bar(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] menu_bar(
   menus : Array[@behaviors.MenubarMenu],
   active_menu? : @Reactive.Signal[String],
   on_select? : (String, @spec.ActionSource) -> Unit,
@@ -477,7 +474,7 @@ pub fn[PProps, Msg, R] menu_bar(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : MenuBarProps = { menus, active_menu, on_select, id, testid, }
-  mount_builtin(h, "MenuBar", menu_bar_props_key, props, key?)
+  mount_registered("MenuBar", menu_bar_props_key, props, key?)
 }
 
 ///|
@@ -809,8 +806,7 @@ pub fn object_inspector_def() -> ComponentDef[ObjectInspectorProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] object_inspector(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] object_inspector(
   value : @behaviors.ObjectValue,
   expanded? : @Reactive.Signal[Array[String]],
   query~ : String = "",
@@ -833,5 +829,5 @@ pub fn[PProps, Msg, R] object_inspector(
     id,
     testid,
   }
-  mount_builtin(h, "ObjectInspector", object_inspector_props_key, props, key?)
+  mount_registered("ObjectInspector", object_inspector_props_key, props, key?)
 }

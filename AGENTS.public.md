@@ -24,7 +24,7 @@ let comp = @Ui.UiComp::make(
   shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
   init=fn(ctx) { ctx.set(()) },
   update=fn(ctx, _) { ctx.set(()) },
-  view=fn(h, _) { @UiKitComponents.button(h, "Confirm", variant="primary") },
+  view=fn(_, _) { @UiKitComponents.button("Confirm", variant="primary") },
 )
 ```
 

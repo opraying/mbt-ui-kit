@@ -41,11 +41,10 @@ let app = @Ui.UiComp::make(
   shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
   init=fn(ctx) { ctx.set(()) },
   update=fn(ctx, _) { ctx.set(()) },
-  view=fn(h, _) {
+  view=fn(_, _) {
     @UiKitComponents.card(
-      h,
       title="Actions",
-      children=[@UiKitComponents.button(h, "Save", variant="primary")],
+      children=[@UiKitComponents.button("Save", variant="primary")],
     )
   },
 )

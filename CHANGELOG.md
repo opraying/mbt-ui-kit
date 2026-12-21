@@ -20,6 +20,16 @@ _Milestone m0: pin-update, unpublished._
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Breaking (facade without `ViewCtx` — spec v11 P4)
+
+- Every `UiKitComponents` facade function and every `UiKitAuthoring` built-in thin function drops its first `h : @Ui.ViewCtx[PProps]` parameter: `button(h, "Save")` becomes `button("Save")`. The `KitEnv` (registry, binding, skin) is read where the node is rendered, through `@Ui.with_shared`, so facade calls work in any pure view function. A `KitEnv` change still re-renders the component that renders the node.
+- `mount_component`, `mount_bag`, `mount_bag_named`, `mount_bag_slots` and `mount_bag_named_slots` drop the `h` parameter too.
+- Removed `with_kit_ctx` and `kit_ctx_props_key` (also from the `UiKitComponents` re-exports). The bridge only built a `ViewCtx` for facade calls; call the facade directly instead. Each removed bridge was one extra component instance.
+
+### Added (UiKitAuthoring)
+
+- `with_kit_env(fn(env) { ... })`: build a view from the `KitEnv` in scope (the nearest `kit_env_share` provider, or the Default base env).
+
 ### Removed (UiKitBase — spec v11 P4a)
 
 - 84 unused `UiKitBase` view functions (`button`, `checkbox`, `dialog`, `table_*`, …): every catalog component renders through the `UiKitComponents` facade. `UiKitBase` keeps the headless parts (state masks, component specs, overlay placement, `SelectItemSpec`, `SliderGeometry`) plus `slider` / `styled_slider` / `toggle`, which `UiKitComponents` and `UiKitReactive` still render through.

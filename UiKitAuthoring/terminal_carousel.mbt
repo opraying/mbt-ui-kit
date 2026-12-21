@@ -291,8 +291,7 @@ pub fn terminal_view_def() -> ComponentDef[TerminalViewProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] terminal_view(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] terminal_view(
   lines : @Reactive.Signal[Array[@behaviors.TerminalLine]],
   title~ : String = "Terminal",
   prompt~ : String = "$",
@@ -315,7 +314,7 @@ pub fn[PProps, Msg, R] terminal_view(
     id,
     testid,
   }
-  mount_builtin(h, "TerminalView", terminal_view_props_key, props, key?)
+  mount_registered("TerminalView", terminal_view_props_key, props, key?)
 }
 
 ///|
@@ -591,8 +590,7 @@ pub fn carousel_def() -> ComponentDef[CarouselProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] carousel(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] carousel(
   slides : Array[@Ui.ViewNode[Msg, R]],
   active_index? : @Reactive.Signal[Int32],
   looping~ : Bool = true,
@@ -616,8 +614,7 @@ pub fn[PProps, Msg, R] carousel(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "Carousel",
     carousel_props_key,
     props,
@@ -766,8 +763,7 @@ pub fn collapsing_header_def() -> ComponentDef[CollapsingHeaderProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] collapsing_header(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] collapsing_header(
   title : String,
   scroll_y : @Reactive.Signal[Double],
   subtitle~ : String = "",
@@ -795,8 +791,7 @@ pub fn[PProps, Msg, R] collapsing_header(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "CollapsingHeader",
     collapsing_header_props_key,
     props,

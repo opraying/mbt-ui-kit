@@ -45,9 +45,8 @@ fn make_system_panel(
     shares=[
       @UiKitAuthoring.kit_env_share(fn(m : SystemPanelModel) { Some(m.env_ref) }),
     ],
-    view=fn(h, model) {
+    view=fn(_, model) {
       @UiKitAuthoring.switch(
-        h,
         checked=@Ui.Bind::signal(model.sig),
         testid="demo-system-switch",
       )
@@ -80,7 +79,6 @@ fn make_authoring_demo_comp(
     view=fn(h, model) {
       // (a) Styled Switch: the root env's default binding.
       let styled = @UiKitAuthoring.switch(
-        h,
         checked=@Ui.Bind::signal(model.styled_sig),
         testid="demo-styled-switch",
       )
@@ -112,7 +110,6 @@ fn make_authoring_demo_comp(
         ],
       )
       let dialog : @Ui.ViewNode[AuthoringDemoMsg, @Ui.NoEnv] = @UiKitAuthoring.dialog(
-        h,
         content,
         open=model.dialog_open,
         on_close=fn(_) { ignore(model.dialog_open.set(false)) },

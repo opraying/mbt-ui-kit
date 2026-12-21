@@ -246,8 +246,7 @@ pub fn button_def() -> ComponentDef[ButtonProps] {
 
 ///|
 /// Thin mount function for `Button` (codegen shape, §4).
-pub fn[PProps, Msg, R] button(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] button(
   label : String,
   variant~ : String = "primary",
   size~ : String = "md",
@@ -282,5 +281,5 @@ pub fn[PProps, Msg, R] button(
   } else {
     None
   }
-  mount_builtin(h, "Button", button_props_key, props, key?, on_emit?)
+  mount_registered("Button", button_props_key, props, key?, on_emit?)
 }

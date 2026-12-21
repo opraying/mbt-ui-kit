@@ -32,7 +32,7 @@ OTHERS=(UiKitAuthoring UiKit UiKitBase UiKitReactive UiKitBehaviors UiKitSpec Ui
 FROZEN=(UiKit UiKitBase)
 
 facade="$(mktemp)"; dups="$(mktemp)"; trap 'rm -f "$facade" "$dups"' EXIT
-{ grep -E '^pub fn(\[[^]]*\])? [a-z_0-9]+\(@Ui\.ViewCtx' "${FACADE}/pkg.generated.mbti" \
+{ grep -E '^pub fn(\[[^]]*\])? [a-z_0-9]+\(.*-> @Ui\.ViewNode\[' "${FACADE}/pkg.generated.mbti" \
     | sed -E 's/^pub fn(\[[^]]*\])? ([a-z_0-9]+)\(.*/\2/'
   printf '%s\n' button switch dialog; } | sort -u >"$facade"
 

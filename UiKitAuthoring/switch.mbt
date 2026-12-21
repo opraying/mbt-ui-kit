@@ -507,8 +507,7 @@ pub fn builtin_env(skin : @skin.Skin) -> KitEnv {
 /// Reads the env (and thus the registry + binding) from `kit_env_slot`.
 /// `checked` binds the value (spec v11 §0.3); unbound, the switch keeps
 /// it, starting at `initial`.
-pub fn[PProps, Msg, R] switch(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] switch(
   checked? : @Ui.Bind[Bool],
   initial~ : Bool = false,
   on_change? : (Bool, @spec.ActionSource) -> Unit,
@@ -517,5 +516,5 @@ pub fn[PProps, Msg, R] switch(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : SwitchProps = { checked, initial, on_change, disabled, testid, }
-  mount_builtin(h, "Switch", switch_props_key, props, key?)
+  mount_registered("Switch", switch_props_key, props, key?)
 }

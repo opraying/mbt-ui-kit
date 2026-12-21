@@ -191,8 +191,7 @@ pub fn collapsible_def() -> ComponentDef[CollapsibleProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] collapsible(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] collapsible(
   title : String,
   open? : @Reactive.Signal[Bool],
   content~ : @Ui.ViewNode[Msg, R],
@@ -218,8 +217,7 @@ pub fn[PProps, Msg, R] collapsible(
     id,
     testid,
   }
-  mount_builtin(
-    h,
+  mount_registered(
     "Collapsible",
     collapsible_props_key,
     props,
@@ -446,8 +444,7 @@ pub fn number_roller_def() -> ComponentDef[NumberRollerProps] {
 }
 
 ///|
-pub fn[PProps, Msg, R] number_roller(
-  h : @Ui.ViewCtx[PProps],
+pub fn[Msg, R] number_roller(
   value : @Reactive.Signal[Int32],
   prefix~ : String = "",
   suffix~ : String = "",
@@ -470,5 +467,5 @@ pub fn[PProps, Msg, R] number_roller(
     id,
     testid,
   }
-  mount_builtin(h, "NumberRoller", number_roller_props_key, props, key?)
+  mount_registered("NumberRoller", number_roller_props_key, props, key?)
 }

@@ -35,6 +35,7 @@ fn[Msg] dump_vnode(
           walk(c)
         }
       Child(cm) => sb.write_string("child:" + cm.comp_name + "\n")
+      WithShared(_) => sb.write_string("shared\n")
       BoundPlace(fallback~, ..) =>
         match fallback {
           Some(f) => walk(f)

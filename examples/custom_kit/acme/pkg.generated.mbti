@@ -16,7 +16,7 @@ pub fn acme_env(@UiKitSkinCore.Skin) -> @UiKitAuthoring.KitEnv
 
 pub fn acme_registry() -> @UiKitAuthoring.ComponentRegistry
 
-pub fn[PProps, Msg, R] rating(@Ui.ViewCtx[PProps], value? : Double, max? : Int32, on_change? : (Double) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] rating(value? : Double, max? : Int32, on_change? : (Double) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn rating_def() -> @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]
 
