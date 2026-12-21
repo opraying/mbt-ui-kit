@@ -10,8 +10,9 @@
 #    scripts/single-definition/legacy-duplicates.txt. The list is a ratchet:
 #    a duplicate not on it fails (new duplicate), and an entry that no
 #    longer exists fails too (shrink the list when you remove one).
-# 3. Frozen packages (UiKitBase, stateless UiKit): their public function set
-#    may only shrink (scripts/single-definition/frozen-<Pkg>.txt).
+# 3. Frozen packages: their public function set may only shrink
+#    (scripts/single-definition/frozen-<Pkg>.txt). None remain since the
+#    stateless UiKit and UiKitBase packages were deleted; keep the hook.
 # 4. No `kit_`-prefixed public component functions in kernel packages
 #    (spec §3.5 rule 2), except the frozen helper allowlist.
 #
@@ -28,8 +29,8 @@ pub_fns() { # <pkg> -> sorted public fn names from the generated interface
 }
 
 FACADE=UiKitComponents
-OTHERS=(UiKitAuthoring UiKit UiKitBase UiKitReactive UiKitBehaviors UiKitSpec UiKitSkinCore)
-FROZEN=(UiKit UiKitBase)
+OTHERS=(UiKitAuthoring UiKitReactive UiKitBehaviors UiKitSpec UiKitSkinCore)
+FROZEN=()
 
 facade="$(mktemp)"; dups="$(mktemp)"; trap 'rm -f "$facade" "$dups"' EXIT
 { grep -E '^pub fn(\[[^]]*\])? [a-z_0-9]+\(.*-> @Ui\.ViewNode\[' "${FACADE}/pkg.generated.mbti" \
@@ -48,7 +49,7 @@ done | sort -u >"$dups"
 if [[ "$mode" == update ]]; then
   mkdir -p "$LISTS"
   cp "$dups" "$LISTS/legacy-duplicates.txt"
-  for pkg in "${FROZEN[@]}"; do pub_fns "$pkg" >"$LISTS/frozen-$pkg.txt"; done
+  for pkg in "${FROZEN[@]+"${FROZEN[@]}"}"; do pub_fns "$pkg" >"$LISTS/frozen-$pkg.txt"; done
   echo "single-definition: lists rewritten ($(wc -l <"$dups" | tr -d ' ') legacy duplicates)"
   exit 0
 fi
@@ -64,7 +65,7 @@ if [[ -n "$stale" ]]; then
   echo "single-definition: removed duplicates still listed; shrink $LISTS/legacy-duplicates.txt:" >&2
   echo "$stale" | sed 's/^/  /' >&2; fail=1
 fi
-for pkg in "${FROZEN[@]}"; do
+for pkg in "${FROZEN[@]+"${FROZEN[@]}"}"; do
   added="$(pub_fns "$pkg" | comm -23 - "$LISTS/frozen-$pkg.txt")"
   if [[ -n "$added" ]]; then
     echo "single-definition: $pkg is frozen (maintenance only); new public functions:" >&2

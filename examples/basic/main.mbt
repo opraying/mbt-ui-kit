@@ -1,6 +1,6 @@
 ///|
 /// Minimal runnable `opraying/ui-kit` showcase:
-/// builds a real multi-component `@ui.ViewNode` tree across `UiKit` Tier 1–3 components,
+/// builds a real multi-component `@ui.ViewNode` tree from the `UiKitComponents` facade,
 /// collects every emitted Tailwind class into a `TailwindSheet`, and renders a self-contained
 /// HTML preview document (verified on both `native` and `js` targets).
 
@@ -19,20 +19,20 @@ fn map_ui_tag_to_html(tag : String) -> String {
 }
 
 ///|
-fn render_vnode_html(
-  node : @ui.VNode[String],
+fn render_html(
+  node : @ui.RenderedNode,
   sheet : @tw.TailwindSheet,
   sb : StringBuilder,
 ) -> Unit {
   match node {
-    Empty => ()
-    Text(s) => sb.write_string(s)
-    DynText(f) => sb.write_string(f())
-    Fragment(items) =>
+    REmpty => ()
+    RText(s) => sb.write_string(s)
+    RDynText(f) => sb.write_string(f())
+    RFragment(items) =>
       for child in items {
-        render_vnode_html(child, sheet, sb)
+        render_html(child, sheet, sb)
       }
-    Element(tag~, attrs~, children~, ..) => {
+    RElement(tag~, attrs~, props~, children~, ..) => {
       let html_tag = map_ui_tag_to_html(tag)
       sb.write_string("<\{html_tag}")
       if tag == "ui:slider" {
@@ -49,129 +49,98 @@ fn render_vnode_html(
         sb.write_string(" />")
       } else {
         sb.write_string(">")
+        for p in props {
+          match p {
+            ("text", Str(s)) => sb.write_string(s)
+            _ => ()
+          }
+        }
         for child in children {
-          render_vnode_html(child, sheet, sb)
+          render_html(child, sheet, sb)
         }
         sb.write_string("</\{html_tag}>")
       }
     }
-    _ => ()
   }
 }
 
 ///|
-fn build_demo_page(
-  design : @tw_tokens.DesignSystemSpec,
+fn row(
+  children : Array[@ui.ViewNode[String, @ui.NoEnv]],
 ) -> @ui.ViewNode[String, @ui.NoEnv] {
-  let main_content : @ui.ViewNode[String, @ui.NoEnv] = @ui.ViewBuilder::make(
-      "ui:vstack",
-    )
-    .class_name("flex flex-col gap-4 max-w-3xl")
-    .prop_str("chrome", "styled")
-    .children([
-      @kit.breadcrumb(
-        [("home", "UiKit"), ("gallery", "Basic Example")],
-        design~,
-      ),
-      @kit.tabs(
-        [
-          ("controls", "Controls"),
-          ("overlays", "Overlays"),
-          ("data", "Workbench"),
-        ],
-        active="controls",
-        design~,
-      ),
-      @kit.card(
-        [
-          @ui.ViewBuilder::make("ui:hstack")
-          .class_name("flex flex-row flex-wrap items-center gap-2")
-          .prop_str("chrome", "styled")
-          .children([
-            @kit.button("Primary", design~, variant="primary"),
-            @kit.button("Secondary", design~, variant="secondary"),
-            @kit.button("Outline", design~, variant="outline"),
-            @kit.button("Danger", design~, variant="danger"),
-            @kit.badge("v\{@kit.version()}", design~, tone="info"),
-            @kit.badge("PASS", design~, tone="success"),
-            @kit.kbd("⌘K", design~),
-          ]),
-          @kit.separator(design~),
-          @kit.field(
-            @kit.input(
-              value="opraying/ui-kit",
-              placeholder="Package name",
-              design~,
-            ),
-            label="Module",
-            hint="Zero-FFI native + js component kit",
-            design~,
-          ),
-          @ui.ViewBuilder::make("ui:hstack")
-          .class_name("flex flex-row items-center gap-4")
-          .prop_str("chrome", "styled")
-          .children([
-            @kit.switch_toggle(checked=true, label="Dark mode", design~),
-            @kit.checkbox(checked=true, label="Enable AgentBridge", design~),
-            @kit.avatar("UK", design~, size="md", tone="accent"),
-          ]),
-          @kit.slider(value=68.0, min=0.0, max=100.0, label="Opacity", design~),
-          @kit.progress(value=0.72, label="Migration progress", design~),
-          @kit.callout(
-            [@ui.ViewNode::text("All styles resolved from DesignSystemSpec.")],
-            title="Zero Hardcoded Colors",
-            tone="info",
-            design~,
-          ),
-        ],
-        title="UiKit Core Controls",
-        detail="Preset: \{design.name}",
-        design~,
-      ),
-      @kit.data_table(
-        [
-          { id: "pkg", label: "Package", },
-          { id: "tier", label: "Layer", },
-          { id: "status", label: "Status", },
-        ],
-        [
-          { id: "1", cells: ["UiKitBehaviors", "L0", "23 primitives"], },
-          { id: "2", cells: ["UiKitSpec", "L1", "26 specs + AgentBridge"], },
-          { id: "3", cells: ["UiKitSkinBuiltin", "L3", "8 skins"], },
-          { id: "4", cells: ["UiKit", "L4", "34 components"], },
-        ],
-        selected_id="4",
-        design~,
-      ),
-      @kit.pagination(page=1, total_pages=3, design~),
-    ])
+  @ui.ViewBuilder::make("ui:hstack")
+  .class_name("flex flex-row flex-wrap items-center gap-2")
+  .children(children)
+}
 
-  @kit.sidebar_shell(
-    [
-      {
-        title: "Design System",
-        items: [
-          ("default", "Default"),
-          ("cartridge", "Cartridge"),
-          ("apple-hig", "Apple HIG"),
-          ("material3", "Material 3"),
-          ("winui3", "WinUI 3"),
-        ],
-      },
-    ],
-    main_content,
-    active_id="apple-hig",
-    design~,
-  )
+///|
+/// Showcase page built only from the ctx-free `UiKitComponents` facade.
+fn build_demo_page() -> @ui.ViewNode[String, @ui.NoEnv] {
+  @ui.ViewBuilder::make("ui:vstack")
+  .class_name("flex flex-col gap-4 max-w-3xl")
+  .children([
+    @kit.breadcrumb(items=[("home", "UiKit"), ("gallery", "Basic Example")]),
+    @kit.tabs(
+      items=[
+        ("controls", "Controls"),
+        ("overlays", "Overlays"),
+        ("data", "Workbench"),
+      ],
+      initial="controls",
+    ),
+    @kit.card(title="UiKit Core Controls", detail="UiKitComponents facade", children=[
+      row([
+        @kit.button("Primary", variant="primary"),
+        @kit.button("Secondary", variant="secondary"),
+        @kit.button("Outline", variant="outline"),
+        @kit.button("Danger", variant="danger"),
+        @kit.badge(label="PASS", tone="success"),
+        @kit.kbd(text="⌘K"),
+      ]),
+      @kit.separator(),
+      @kit.field(label="Module", hint="Zero-FFI native + js component kit"),
+      @kit.input(value="opraying/ui-kit", placeholder="Package name"),
+      row([
+        @kit.switch(initial=true),
+        @kit.checkbox(checked=true, label="Enable AgentBridge"),
+        @kit.avatar(initials="UK", size="md", tone="accent"),
+      ]),
+      @kit.slider(initial=68.0, min=0.0, max=100.0, label="Opacity"),
+      @kit.progress(value=0.72, label="Migration progress"),
+      @kit.callout(
+        title="Zero Hardcoded Colors",
+        body="All styles resolved from DesignSystemSpec.",
+        tone="info",
+      ),
+    ]),
+    @kit.data_table(
+      columns=[("pkg", "Package"), ("tier", "Layer"), ("status", "Status")],
+      rows=[
+        { id: "1", cells: ["UiKitBehaviors", "L0", "headless primitives"], },
+        { id: "2", cells: ["UiKitSpec", "L1", "specs + AgentBridge"], },
+        { id: "3", cells: ["UiKitSkinBuiltin", "L3", "skins"], },
+        { id: "4", cells: ["UiKitComponents", "L4", "facade"], },
+      ],
+      selected_id="4",
+    ),
+    @kit.pagination(page=1, total_pages=3),
+  ])
 }
 
 ///|
 fn main {
   let design = @skins.apple_hig().design()
-  let page = build_demo_page(design)
+  let comp : @ui.UiComp[Unit, Unit, String, @ui.NoEnv] = @ui.UiComp::make(
+    "basic-demo",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) { build_demo_page() },
+  )
+  let tree = @ui.MountedTree::mount(comp, (), @ui.RuntimeContext::new())
   let sheet = @tw.TailwindSheet::new(design~)
   let body = StringBuilder()
-  render_vnode_html(page.to_vnode(), sheet, body)
+  render_html(tree.render(), sheet, body)
+  tree.dispose()
   let vars_css = design.to_css_variables_stylesheet()
   let tw_css = sheet.to_css()
   let html = "<!doctype html><html><head><meta charset=\"utf-8\"><style>\n" +
@@ -183,6 +152,6 @@ fn main {
     "\n</body></html>"
   let skill_md = @codegen.generate_agent_skill_md()
   println(
-    "mbt-ui-kit basic example: ok (version=\{@kit.version()}, preset=\{design.name}, specs=\{@kit.all_component_specs().length()}, html=\{html.length()}B, css=\{tw_css.length()}B, skill_md=\{skill_md.length()}B)",
+    "mbt-ui-kit basic example: ok (preset=\{design.name}, specs=\{@spec.all_component_specs().length()}, html=\{html.length()}B, css=\{tw_css.length()}B, skill_md=\{skill_md.length()}B)",
   )
 }

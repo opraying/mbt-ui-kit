@@ -73,7 +73,7 @@ fn parse_xy_payload(raw : String) -> (Double, Double)? {
   if parts.length() < 2 {
     return None
   }
-  match (parse_base_double(parts[0]), parse_base_double(parts[1])) {
+  match (parse_slider_double(parts[0]), parse_slider_double(parts[1])) {
     (Some(x), Some(y)) => Some((x, y))
     _ => None
   }
@@ -88,7 +88,7 @@ fn parse_layout_w(raw : String) -> Double? {
   if parts.length() != 4 {
     return None
   }
-  parse_base_double(parts[2])
+  parse_slider_double(parts[2])
 }
 
 ///|
@@ -149,7 +149,7 @@ pub fn[Msg, R] styled_slider(
   } else {
     root_class + " " + class
   }
-  let mut b : @Ui.ViewBuilder[Msg, R] = headless_el(
+  let mut b : @Ui.ViewBuilder[Msg, R] = slider_el(
       "ui:row_button",
       "slider-root",
       role="slider",
@@ -217,7 +217,7 @@ pub fn[Msg, R] styled_slider(
       // Direct set-value (assistive tech / automation, host `ChangeNum`):
       // snapped and clamped like a press at that value.
       .on_ex("change", fn(p) {
-        match parse_base_double(p.value()) {
+        match parse_slider_double(p.value()) {
           Some(v) if max > min =>
             deliver(model_of().press_at_fraction((v - min) / (max - min)))
           _ => None
@@ -274,4 +274,95 @@ pub fn[Msg, R] styled_slider(
     .class_name(overlay_cls)
     .children([lead, thumb, tail])
   b.children([track, overlay])
+}
+
+///|
+fn slider_testid(testid : String?, id : String) -> String? {
+  match testid {
+    Some(t) if !t.is_empty() => Some(t)
+    _ => if !id.is_empty() { Some(id) } else { None }
+  }
+}
+
+///|
+fn[Msg, R] slider_el(
+  tag : String,
+  slot : String,
+  role~ : String = "",
+  state~ : String = "",
+  disabled~ : Bool = false,
+  class~ : String = "",
+  id~ : String = "",
+  testid? : String,
+  key? : String,
+  accessibility_label~ : String? = None,
+) -> @Ui.ViewBuilder[Msg, R] {
+  let mut b : @Ui.ViewBuilder[Msg, R] = @Ui.ViewBuilder::make(tag).attr(
+    "data-slot", slot,
+  )
+  if !class.is_empty() {
+    b = b.class_name(class).prop_str("class", class)
+  }
+  if !role.is_empty() {
+    b = b.attr("role", role)
+  }
+  if !state.is_empty() {
+    b = b.attr("data-state", state).prop_str("data_state", state)
+  }
+  if disabled {
+    b = b.bool_attr("disabled", true).prop_bool("disabled", true)
+  }
+  match accessibility_label {
+    Some(lbl) if !lbl.is_empty() => b = b.attr("aria-label", lbl)
+    _ => ()
+  }
+  match slider_testid(testid, id) {
+    Some(tid) => b = b.attr("data-testid", tid).prop_str("testid", tid)
+    None => ()
+  }
+  match key {
+    Some(k) if !k.is_empty() => b = b.key(k)
+    _ => ()
+  }
+  b
+}
+
+///|
+fn parse_slider_double(raw : String) -> Double? {
+  let s = raw.trim().to_owned()
+  if s.is_empty() {
+    return None
+  }
+  let mut neg = false
+  let mut started = false
+  let mut seen_dot = false
+  let mut frac_div = 1.0
+  let mut acc = 0.0
+  for ch in s {
+    if !started && ch == '-' {
+      neg = true
+      started = true
+    } else if ch >= '0' && ch <= '9' {
+      started = true
+      let d = (ch.to_int() - '0'.to_int()).to_double()
+      if seen_dot {
+        frac_div = frac_div * 10.0
+        acc = acc + d / frac_div
+      } else {
+        acc = acc * 10.0 + d
+      }
+    } else if ch == '.' && !seen_dot {
+      seen_dot = true
+      started = true
+    } else {
+      return None
+    }
+  }
+  if !started {
+    None
+  } else if neg {
+    Some(-acc)
+  } else {
+    Some(acc)
+  }
 }

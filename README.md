@@ -17,7 +17,6 @@ Zero-FFI, dual-target (`native+js`) headless UI behaviors, primitive specs & age
 | `opraying/ui-kit/UiKitSkinTesting` | `check_skin(skin)` skin admission checks (`UnknownPartKey`, `EmptyPart`, `UncompiledPart`, `UnitlessBracketLength`) |
 | `opraying/ui-kit/UiKitReactive` | `@Reactive.Signal`-driven composite controls |
 | `opraying/ui-kit/UiKitSystem`, `UiKitIcons`, `UiKitWidgets`, `UiKitMacos`..`UiKitWatch`, `UiKitCodegen` | System controls, icons, widgets, and platform widget packs |
-| `opraying/ui-kit/UiKit`, `UiKitBase` | **Frozen**: `UiKit` stateless renderers; `UiKitBase` headless parts (state masks, specs, overlay placement) and the slider/toggle primitives the kit renders through (prefer `UiKitComponents`) |
 
 ## Usage
 
@@ -54,7 +53,6 @@ let app = @Ui.UiComp::make(
 
 - There are no ambient theme globals: themed components read `KitEnv` (`skin`, `dark`, `window_active` signals) from `kit_env_share`.
 - Builtin skins in `UiKitSkinBuiltin` are lazy; listing `builtin_skins()` constructs no `Skin` until `entry.skin()` is called.
-- `UiKit` and `UiKitBase` are frozen for compatibility; use `UiKitComponents` and `UiKitAuthoring` for new code.
 
 ## Changelog & License
 

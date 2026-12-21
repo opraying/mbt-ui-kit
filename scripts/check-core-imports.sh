@@ -11,7 +11,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${DIR}"
 
 # Kernel packages (§7). Add SkinCore / Components here when they land.
-KERNEL=(UiKitSpec UiKitBehaviors UiKitBase UiKit UiKitReactive UiKitAuthoring UiKitCodegen UiKitSkinCore UiKitSkinBuiltin UiKitSkinTesting UiKitComponents)
+KERNEL=(UiKitSpec UiKitBehaviors UiKitReactive UiKitAuthoring UiKitCodegen UiKitSkinCore UiKitSkinBuiltin UiKitSkinTesting UiKitComponents)
 
 # Modules a kernel package may never import (host SDKs and FFI bindings).
 FORBIDDEN_MODULES='opraying/(ui-host|ui-core|ui-native|ui-hermes|objc2|win32|linux|jni|js|webgpu|webaudio|hermes|caps|caps-native|caps-hermes)/'
@@ -52,13 +52,6 @@ for pkg in "${KERNEL[@]}"; do
   if grep -lE '^[[:space:]]*(pub[[:space:]]+)?extern[[:space:]]' "${pkg}"/*.mbt >/dev/null 2>&1; then
     echo "check-core-imports: ${pkg} declares extern (FFI) functions:" >&2
     grep -lE '^[[:space:]]*(pub[[:space:]]+)?extern[[:space:]]' "${pkg}"/*.mbt >&2
-    fail=1
-  fi
-done
-
-for clean_pkg in UiKitAuthoring UiKitComponents; do
-  if grep -qE '"opraying/ui-kit/(UiKit|UiKitBase)"' "${clean_pkg}/moon.pkg"; then
-    echo "check-core-imports: ${clean_pkg} must not import frozen UiKit/UiKitBase" >&2
     fail=1
   fi
 done

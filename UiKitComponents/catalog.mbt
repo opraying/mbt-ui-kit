@@ -200,13 +200,13 @@ fn render_input_system(c : BagCtx) -> KitNode {
 
 ///|
 /// `Slider` Styled realization: self-drawn from the skin's `slider.*` parts
-/// (`@headless.styled_slider`); measured geometry lives in per-instance cells.
+/// (`@UiKitReactive.styled_slider`); measured geometry lives in per-instance cells.
 fn render_slider(c : BagCtx) -> KitNode {
   let shown = c.state_num("value", default=c.num("num_value"))
   let design = c.design
-  @headless.styled_slider(
+  @UiKitReactive.styled_slider(
     fn() { shown },
-    geometry=@headless.SliderGeometry::of_cells(
+    geometry=@UiKitReactive.SliderGeometry::of_cells(
       track_w=c.num_cell("slider.track_w"),
       thumb_w=c.num_cell("slider.thumb_w"),
       dragging=c.flag_cell("slider.dragging"),

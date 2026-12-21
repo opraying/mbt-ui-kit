@@ -3,6 +3,7 @@ package "opraying/ui-kit/UiKitReactive"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/ref",
   "opraying/fabric/Fabric",
   "opraying/reactive/Reactive",
   "opraying/tailwind/TailwindTokens",
@@ -49,8 +50,6 @@ pub fn[Msg, R] comp_with_click(@Ui.ViewBuilder[Msg, R], Bool, (() -> Unit)?, Msg
 pub fn[Msg, R] comp_with_identity(@Ui.ViewBuilder[Msg, R], String, String?, String?) -> @Ui.ViewBuilder[Msg, R]
 
 pub fn default_emoji_catalog() -> Array[@UiKitBehaviors.EmojiItem]
-
-pub fn[Msg, R] divider(id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn emoji_category_id(@UiKitBehaviors.EmojiCategory) -> String
 
@@ -109,6 +108,8 @@ pub fn[T] reorder_array(Array[T], Int32, Int32) -> Array[T]
 pub fn[T, Msg, R] reorderable_list(() -> Array[T], render~ : (T, Int32, Bool) -> @Ui.ViewNode[Msg, R], on_reorder~ : (Int32, Int32) -> Unit, controller? : ReorderController?, item_height? : Double, spacing? : Double, disabled_indices? : Array[Int32], class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn resolve_palette(@UiKitSkinCore.SemanticPalette?) -> @UiKitSkinCore.SemanticPalette
+
+pub fn[Msg, R] styled_slider(() -> Double, geometry? : SliderGeometry, min? : Double, max? : Double, step? : Double, disabled? : Bool, root_class? : String, track_class? : String, range_class? : String, thumb_class? : String, accessibility_label? : String?, on_change? : ((Double) -> Unit)?, on_change_msg? : (Double) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn text_color_class(UInt32?) -> String
 
@@ -227,6 +228,15 @@ pub(all) enum ReorderPhase {
   Armed(index~ : Int32, start_x~ : Double, start_y~ : Double)
   Dragging(from_index~ : Int32, current_index~ : Int32, dx~ : Double, dy~ : Double)
 }
+
+pub(all) struct SliderGeometry {
+  track_w : @ref.Ref[Double]
+  thumb_w : @ref.Ref[Double]
+  dragging : @ref.Ref[Bool]
+}
+pub fn SliderGeometry::fraction_at(Self, Double) -> Double
+pub fn SliderGeometry::new() -> Self
+pub fn SliderGeometry::of_cells(track_w~ : @ref.Ref[Double], thumb_w~ : @ref.Ref[Double], dragging~ : @ref.Ref[Bool]) -> Self
 
 // Type aliases
 pub using @UiKitBehaviors {type OverlayRect as AnchorRect}

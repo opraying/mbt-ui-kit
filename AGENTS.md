@@ -1,6 +1,6 @@
 # ui-kit (`mbt-ui-kit`)
 
-`opraying/ui-kit` (`0.7.25`, `native+js`, zero platform FFI) provides headless behaviors, component specs, the skin contract (`UiKitSkinCore` / `UiKitSkinBuiltin` / `UiKitSkinTesting`; no ambient theme globals), headless base primitives, and portable `UiKitComponents` / `UiKit` / `UiKitReactive` components. It depends on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.11`, `opraying/fabric@0.5.23`, `opraying/reactive@0.1.6`, `opraying/ui@0.5.9`, and (for peripheral system/widget/canvas packages only) `opraying/ui-core@0.1.0` (zero `ui-host` / OS FFI).
+`opraying/ui-kit` (`0.7.25`, `native+js`, zero platform FFI) provides headless behaviors, component specs, the skin contract (`UiKitSkinCore` / `UiKitSkinBuiltin` / `UiKitSkinTesting`; no ambient theme globals), headless base primitives, and portable `UiKitComponents` components plus `UiKitReactive` layout primitives and reactive glue. It depends on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.11`, `opraying/fabric@0.5.23`, `opraying/reactive@0.1.6`, `opraying/ui@0.5.9`, and (for peripheral system/widget/canvas packages only) `opraying/ui-core@0.1.0` (zero `ui-host` / OS FFI).
 
 ## Layout
 
@@ -13,8 +13,6 @@
 | `UiKitSkinTesting/` | `check_skin` admission checks |
 | `UiKitAuthoring/` | `define_component` / `define_bag_component`, `KitEnv`, registry, static hosts, `bag_command` |
 | `UiKitComponents/` | **The component facade (P3/P4b):** prefix-free thin functions for every catalog component + the catalog registry (`catalog_registry()`, `catalog_env(skin)`) |
-| `UiKitBase/` | **Frozen** (maintenance only): headless parts (state masks, component specs, overlay placement, `SliderGeometry`) and the `slider` / `styled_slider` / `toggle` primitives the kit renders through |
-| `UiKit/` | **Frozen** stateless `@Ui.ViewNode` renderers — the internal implementation behind the catalog entries; not a component API for new code |
 | `UiKitReactive/` | `@Reactive.Signal` composites (pickers, inspectors, terminal, …); its legacy duplicates of catalog components are on the single-definition ratchet |
 | `UiKitCodegen/` | Recipe helpers |
 | `examples/` | Smoke examples (`basic`) and the third-party kit example `custom_kit/acme` (`acme:Rating` on the public authoring API) |
@@ -24,20 +22,20 @@
 
 ## Invariants
 
-- **Zero platform FFI & clean dependencies**: No `extern "C"` / `extern "js"`, no host SDK imports, and zero dependency on `opraying/ui-native` or `holt`. Core packages (`UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitAuthoring`, `UiKitComponents`, `UiKitBase`, `UiKit`, `UiKitReactive`) also stay strictly zero-`ui-core`/`ui-host` (enforced by `scripts/check-core-imports.sh`), while peripheral packages (`UiKitSystem`, `UiKitMacos`..`UiKitWeb`, `UiKitWidgets`, `UiKitIcons`) may import `opraying/ui-core/{UiHostCore,UiCanvas}`. Both targets (`native` and `js`) must pass.
+- **Zero platform FFI & clean dependencies**: No `extern "C"` / `extern "js"`, no host SDK imports, and zero dependency on `opraying/ui-native` or `holt`. Core packages (`UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitAuthoring`, `UiKitComponents`, `UiKitReactive`) also stay strictly zero-`ui-core`/`ui-host` (enforced by `scripts/check-core-imports.sh`), while peripheral packages (`UiKitSystem`, `UiKitMacos`..`UiKitWeb`, `UiKitWidgets`, `UiKitIcons`) may import `opraying/ui-core/{UiHostCore,UiCanvas}`. Both targets (`native` and `js`) must pass.
 - **Recipes & tokens stay semantic**: Part classes come from `opraying/tailwind@0.5.9` with semantic tokens (`text-foreground`, `bg-card`, `border-border`, `bg-primary`, `text-muted-foreground`) and valid `px` units (`[12px]`). Do not hardcode RGB in recipes or default-palette components.
-- **Token-driven Signature Style physics**: `UiKitSkinCore/base_parts.mbt` `btn_common` must never hardcode `active:scale-*` or `transition-all`; keep lift/press physics driven by tokens in `UiKit/lib.mbt`.
+- **Token-driven Signature Style physics**: `UiKitSkinCore/base_parts.mbt` `btn_common` must never hardcode `active:scale-*` or `transition-all`; keep lift/press physics driven by tokens in `UiKitComponents/primitives.mbt` / `UiKitAuthoring/button.mbt`.
 - **Single-process checking & loop bans**: `./scripts/ci.sh` runs one native test pass and one js test pass. Do not loop `moon check` per package and do not delete `_build` first.
 - **No machine-local paths or credentials**: Resolve tools via `PATH` and `MOON_HOME`.
 
-- **One definition per component (P3 gate)**: a component is defined once, with `define_component` / `define_bag_component`, and exposed once, as a prefix-free thin function in `UiKitComponents`. `./scripts/check-single-definition.sh` fails on a new same-named public function in another kernel package, on any new `kit_`-prefixed component function, and on any new public function in the frozen `UiKit` / `UiKitBase`. Pre-existing duplicates live on `scripts/single-definition/legacy-duplicates.txt` (a ratchet: it only shrinks; the gate fails on stale entries). Frozen lists: `scripts/single-definition/frozen-*.txt`.
+- **One definition per component (P3 gate)**: a component is defined once, with `define_component` / `define_bag_component`, and exposed once, as a prefix-free thin function in `UiKitComponents`. `./scripts/check-single-definition.sh` fails on a new same-named public function in another kernel package, on any new `kit_`-prefixed component function. Pre-existing duplicates live on `scripts/single-definition/legacy-duplicates.txt` (a ratchet: it only shrinks; the gate fails on stale entries).
 
 ## Forced Recipes
 
 | # | Situation | Command (from repo root) | Forbidden substitutes |
 | --- | --- | --- | --- |
 | R1 | Formatting | `./scripts/check-fmt.sh` | `moon fmt` on a dirty dependency tree |
-| R2 | Version string | `./scripts/check-version.sh UiKit/lib.mbt` | editing only one of `moon.mod` and `UiKit` |
+| R2 | Version string | `./scripts/check-version.sh UiKitSpec/version.mbt` | editing only one of `moon.mod` and `UiKitSpec/version.mbt` |
 | R3 | Interfaces | `moon info` | hand-editing `pkg.generated.mbti` |
 | R4 | Full CI gate (**once** at end) | `./scripts/ci.sh` | skipping either target |
 

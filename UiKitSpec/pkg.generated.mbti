@@ -165,6 +165,8 @@ pub fn secure_field_spec() -> ComponentSpec
 
 pub fn segmented_control_spec() -> ComponentSpec
 
+pub fn select_items_json(Array[SelectItemSpec]) -> @json.Json
+
 pub fn select_spec() -> ComponentSpec
 
 pub fn separator_spec() -> ComponentSpec
@@ -216,6 +218,8 @@ pub fn toolbar_spec() -> ComponentSpec
 pub fn tooltip_spec() -> ComponentSpec
 
 pub fn tree_view_spec() -> ComponentSpec
+
+pub fn version() -> String
 
 pub fn widget_component_specs() -> Array[ComponentSpec]
 
@@ -410,6 +414,15 @@ pub(all) enum PropValue {
   Json(@json.Json)
 }
 pub fn PropValue::to_json(Self) -> @json.Json
+
+pub(all) struct SelectItemSpec {
+  value : String
+  title : String
+  disabled : Bool
+  group : String?
+}
+pub fn SelectItemSpec::new(String, String, disabled? : Bool, group? : String?) -> Self
+pub fn SelectItemSpec::to_json(Self) -> @json.Json
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SlotSpec {
