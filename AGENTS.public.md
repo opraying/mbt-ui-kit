@@ -6,9 +6,8 @@
 
 ## Packages
 
-- Core (`native+js`): `UiKitComponents` (primary catalog facade), `UiKitAuthoring`, `UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`, `UiKitReactive`, `UiKitCodegen`.
-- Peripheral (`native+js`): `UiKitSystem`, `UiKitIcons`, `UiKitWidgets`, `UiKitMacos`, `UiKitIos`, `UiKitAndroid`, `UiKitLinux`, `UiKitWindows`, `UiKitWeb`, `UiKitWatch`.
-- Frozen (`native+js`): `UiKit`, `UiKitBase` (maintenance only).
+- Core (8, `native+js`, zero `ui-core`/`ui-host`): `UiKitComponents` (Styled-only primary catalog facade, 79 functions / 80 specs, universal `Bind[T]` + `initial~` + `testid~`), `UiKitAuthoring`, `UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`, `UiKitCodegen`.
+- Peripheral (9, `native+js`, `ui-core` protocol only): `UiKitIcons`, `UiKitSystem` (independent portable OS-native controls, zero layout primitives, single-channel `Unit` callbacks + `Bind[T]`), `UiKitMacos`, `UiKitIos`, `UiKitAndroid`, `UiKitLinux`, `UiKitWindows`, `UiKitWeb`, `UiKitWatch`.
 
 ## Common Usage Patterns
 
@@ -33,6 +32,6 @@ let comp = @Ui.UiComp::make(
 ## Consumer Invariants & Pitfalls
 
 - **Always provide `KitEnv`**: `UiKitComponents` reads `KitEnv` from `kit_env_share`; omitting it loses skin/dark-mode reactivity.
-- **No `kit_*` or `UiKit` expansion**: prefer `UiKitComponents` thin functions over frozen `UiKit` / `UiKitBase` APIs.
+- **Independent Styled vs Native modules**: use `UiKitComponents` for Styled skin-driven components and `UiKitSystem` / `UiKit<Os>` for OS-native controls; pass `@Ui.Bind[T]` + `initial~` + `testid~` (`Realization::System` / `BindingPolicy` / `UiKit` / `UiKitBase` / `UiKitReactive` / `UiKitWidgets` were retired in v12).
 - **Explicit units & semantic tokens**: custom skin parts compiled through `compile_part` / `part_class` must use semantic Tailwind tokens (`bg-card`, `text-foreground`, `border-border`) and explicit units (`[12px]`, never unitless `[12]`).
 - **Validate skins with `check_skin`**: catch unknown part keys, empty/uncompiled parts, or unitless bracket lengths early in tests.

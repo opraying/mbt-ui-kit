@@ -1,6 +1,6 @@
 # opraying/ui-kit
 
-Zero-FFI, dual-target (`native+js`) headless UI behaviors, primitive specs & agent bridge, skin contract (`UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`), component authoring (`UiKitAuthoring`), and portable component catalog (`UiKitComponents`, `UiKitReactive`).
+Zero-FFI, dual-target (`native+js`) headless UI behaviors, 80 primitive specs & agent bridge, skin contract (`UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`), component authoring (`UiKitAuthoring`), Styled-only component catalog (`UiKitComponents`, 79 facades, universal `Bind[T]`), and independent OS-native controls (`UiKitSystem` + 7 `UiKit<Os>` packages).
 
 - **Supported targets**: `native+js`
 
@@ -8,15 +8,15 @@ Zero-FFI, dual-target (`native+js`) headless UI behaviors, primitive specs & age
 
 | Package | Role |
 | --- | --- |
-| `opraying/ui-kit/UiKitComponents` | Prefix-free component facade (`button`, `switch`, `dialog`, `tabs`, `select`, …) and catalog registry (`catalog_registry()`, `catalog_env(skin)`, `catalog_spec(name)`) |
-| `opraying/ui-kit/UiKitAuthoring` | Component authoring (`define_component`, `define_component_with_key`, `define_bag_component`), `KitEnv`, `KitEnvRef`, `kit_env_share`, `ComponentRegistry`, `mount_component` |
+| `opraying/ui-kit/UiKitComponents` | Styled-only prefix-free facade (`button`, `switch`, `dialog`, `tabs`, `select`, `title_bar`, `split_view`, `dock_area`, `sidebar_shell`, …; universal `Bind[T]` + `initial~` + `testid~`) and catalog registry (`catalog_registry()`, `catalog_env(skin)`, `catalog_spec(name)`) |
+| `opraying/ui-kit/UiKitAuthoring` | Component authoring (`define_component`, `define_component_with_key`, `define_bag_component`), `KitEnv`, `KitEnvRef`, `kit_env_share`, `ComponentRegistry`, `mount_component`, internal `comp_*` primitives |
 | `opraying/ui-kit/UiKitBehaviors` | Pure interaction state machines (`ComboboxState`, `CommandPaletteState`, `TableColumns`, `TableSelectionState`, `OtpState`, `CalDate`, …) |
-| `opraying/ui-kit/UiKitSpec` | `ComponentSpec`, `PropSpec`, `EventSpec`, `SlotSpec`, `AgentRegistry`, `ActionSource` |
+| `opraying/ui-kit/UiKitSpec` | 80 `ComponentSpec` definitions, `PropSpec`, `EventSpec`, `SlotSpec`, `Item`, `AgentRegistry`, `ActionSource` |
 | `opraying/ui-kit/UiKitSkinCore` | `Skin`, `SkinPalette`, `SemanticPalette`, `base_parts`, `part_class`, `compile_part`, `palette_from_tokens` |
-| `opraying/ui-kit/UiKitSkinBuiltin` | Lazy builtin skins (`default_skin`, `shadcn`, `material3`, `apple_hig`, `winui3`, `eightbit`, `cartridge`, `tokyo90s`, `find_skin`) |
+| `opraying/ui-kit/UiKitSkinBuiltin` | 8 lazy builtin skins (`default_skin`, `shadcn`, `material3`, `apple_hig`, `winui3`, `eightbit`, `cartridge`, `tokyo90s`, `find_skin`) |
 | `opraying/ui-kit/UiKitSkinTesting` | `check_skin(skin)` skin admission checks (`UnknownPartKey`, `EmptyPart`, `UncompiledPart`, `UnitlessBracketLength`) |
-| `opraying/ui-kit/UiKitReactive` | `@Reactive.Signal`-driven composite controls |
-| `opraying/ui-kit/UiKitSystem`, `UiKitIcons`, `UiKitWidgets`, `UiKitMacos`..`UiKitWatch`, `UiKitCodegen` | System controls, icons, widgets, and platform widget packs |
+| `opraying/ui-kit/UiKitSystem` | Independent portable OS-native controls (zero layout primitives, single-channel `Unit` callbacks + `Bind[T]` + `size?` + `testid?`) |
+| `opraying/ui-kit/UiKitIcons`, `UiKitMacos`..`UiKitWatch`, `UiKitCodegen` | Icons (`icon_view`, `drawing_batch_canvas`), platform-specific controls/prop structs, and codegen helpers |
 
 ## Usage
 

@@ -1,6 +1,6 @@
 # ui-kit (`mbt-ui-kit`)
 
-`opraying/ui-kit` (`0.7.25`, `native+js`, zero platform FFI) provides headless behaviors, component specs, the skin contract (`UiKitSkinCore` / `UiKitSkinBuiltin` / `UiKitSkinTesting`; no ambient theme globals), headless base primitives, and portable `UiKitComponents` components plus `UiKitReactive` layout primitives and reactive glue. It depends on `opraying/colors@0.4.2`, `opraying/tailwind@0.5.11`, `opraying/fabric@0.5.23`, `opraying/reactive@0.1.6`, `opraying/ui@0.5.9`, and (for peripheral system/widget/canvas packages only) `opraying/ui-core@0.1.0` (zero `ui-host` / OS FFI).
+`opraying/ui-kit` (`0.7.33`, `native+js`, zero platform FFI) provides headless behaviors, 80 component specs, the skin contract (`UiKitSkinCore` / `UiKitSkinBuiltin` / `UiKitSkinTesting`; no ambient theme globals), `UiKitAuthoring`, Styled-only `UiKitComponents` (79 prefix-free facades, universal `Bind[T]` + `initial~` + `testid~`, 0 duplicates), and independent portable OS-native controls (`UiKitSystem` + 7 `UiKit<Os>` packages). Core kernel packages (8) stay strictly zero-`ui-core`/`ui-host`; peripheral packages (9) may import `opraying/ui-core` protocol only (zero `ui-host` / OS FFI).
 
 ## Layout
 
@@ -11,10 +11,12 @@
 | `UiKitSkinCore/` | Skin contract, Default base part table (= required key list), `part_class`, palettes; no ambient theme |
 | `UiKitSkinBuiltin/` | 8 builtin skins as lazy entries + Shadcn/8bit overlay deltas |
 | `UiKitSkinTesting/` | `check_skin` admission checks |
-| `UiKitAuthoring/` | `define_component` / `define_bag_component`, `KitEnv`, registry, static hosts, `bag_command` |
-| `UiKitComponents/` | **The component facade (P3/P4b):** prefix-free thin functions for every catalog component + the catalog registry (`catalog_registry()`, `catalog_env(skin)`) |
-| `UiKitReactive/` | `@Reactive.Signal` composites (pickers, inspectors, terminal, …); its legacy duplicates of catalog components are on the single-definition ratchet |
-| `UiKitCodegen/` | Recipe helpers |
+| `UiKitAuthoring/` | `define_component` / `define_bag_component`, `KitEnv`, registry, static hosts, `bag_command`, internal `comp_*` primitives |
+| `UiKitComponents/` | **Styled-only component facade (v12):** 79 prefix-free thin functions over 80 specs (`Bind[T]` + `initial~` + `testid~`, 0 duplicates), catalog registry (`catalog_registry()`, `catalog_env(skin)`), and host-free shell layouts (`title_bar`, `split_view`, `dock_area`, `sidebar_shell`, `stat_card`, `lazy_grid`, `reorderable_list`) |
+| `UiKitCodegen/` | Recipe & native-control codegen helpers |
+| `UiKitIcons/` | Peripheral (`ui-core` only): `icon_view`, `icon_by_name`, `drawing_batch_canvas` |
+| `UiKitSystem/` | Peripheral (`ui-core` only): independent portable OS-native controls (zero layout primitives, zero `switch_toggle`/`popup_select` aliases, single-channel `Unit` callbacks + `Bind[T]` + `size?` + `testid?`) |
+| `UiKit{Macos,Ios,Android,Linux,Windows,Watch,Web}/` | Peripheral (`ui-core` only): platform-specific controls, `is_available()`, and typed platform prop structs (`macos={...}`, `ios={...}`, etc.) |
 | `examples/` | Smoke examples (`basic`) and the third-party kit example `custom_kit/acme` (`acme:Rating` on the public authoring API) |
 | `examples/playground/` | Separate dev-only module `opraying/ui-kit-playground` (never published, workspace member via `--extra-member`): `App` (`native+js`) + `cmd/Macos` window on `ui-native` |
 | `scripts/` | `ci.sh`, `check-fmt.sh`, `check-version.sh`, `check-core-imports.sh`, `check-single-definition.sh`, `check-facade-props.sh` |
@@ -22,7 +24,8 @@
 
 ## Invariants
 
-- **Zero platform FFI & clean dependencies**: No `extern "C"` / `extern "js"`, no host SDK imports, and zero dependency on `opraying/ui-native` or `holt`. Core packages (`UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitAuthoring`, `UiKitComponents`, `UiKitReactive`) also stay strictly zero-`ui-core`/`ui-host` (enforced by `scripts/check-core-imports.sh`), while peripheral packages (`UiKitSystem`, `UiKitMacos`..`UiKitWeb`, `UiKitWidgets`, `UiKitIcons`) may import `opraying/ui-core/{UiHostCore,UiCanvas}`. Both targets (`native` and `js`) must pass.
+- **Zero platform FFI & clean dependencies**: No `extern "C"` / `extern "js"`, no host SDK imports, and zero dependency on `opraying/ui-native` or `holt`. The 8 core kernel packages (`UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`, `UiKitAuthoring`, `UiKitComponents`, `UiKitCodegen`) stay strictly zero-`ui-core`/`ui-host` (enforced by `scripts/check-core-imports.sh`), while the 9 peripheral packages (`UiKitIcons`, `UiKitSystem`, `UiKitMacos`..`UiKitWeb`) may import `opraying/ui-core` protocol packages only. Both targets (`native` and `js`) must pass.
+- **Independent Styled vs Native modules (v12)**: `UiKitComponents` is Styled-only (no `Realization::System` or `BindingPolicy` switching), `UiKitSystem` holds standalone portable OS-native controls (no layout primitives, single-channel `Unit` callbacks + `Bind[T]`), and `UiKit<Os>` holds platform-specific controls/props. Legacy packages `UiKit`, `UiKitBase`, `UiKitRecipes`, `UiKitReactive`, and `UiKitWidgets` are retired and deleted.
 - **Recipes & tokens stay semantic**: Part classes come from `opraying/tailwind@0.5.9` with semantic tokens (`text-foreground`, `bg-card`, `border-border`, `bg-primary`, `text-muted-foreground`) and valid `px` units (`[12px]`). Do not hardcode RGB in recipes or default-palette components.
 - **Token-driven Signature Style physics**: `UiKitSkinCore/base_parts.mbt` `btn_common` must never hardcode `active:scale-*` or `transition-all`; keep lift/press physics driven by tokens in `UiKitComponents/primitives.mbt` / `UiKitAuthoring/button.mbt`.
 - **Single-process checking & loop bans**: `./scripts/ci.sh` runs one native test pass and one js test pass. Do not loop `moon check` per package and do not delete `_build` first.
