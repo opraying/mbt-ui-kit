@@ -130,7 +130,6 @@ pub fn hover_card_def() -> ComponentDef[HoverCardProps] {
     @spec.hover_card_spec(),
     hover_card_setup,
     hover_card_props_key,
-    impls=[Styled],
     props_eq=hover_card_props_eq,
   )
 }
@@ -477,7 +476,6 @@ pub fn menu_bar_def() -> ComponentDef[MenuBarProps] {
     @spec.menu_bar_spec(),
     menu_bar_setup,
     menu_bar_props_key,
-    impls=[Styled],
     props_eq=menu_bar_props_eq,
     cache_view=true,
   )
@@ -833,7 +831,6 @@ pub fn object_inspector_def() -> ComponentDef[ObjectInspectorProps] {
     @spec.object_inspector_spec(),
     object_inspector_setup,
     object_inspector_props_key,
-    impls=[Styled],
     props_eq=object_inspector_props_eq,
     cache_view=true,
   )

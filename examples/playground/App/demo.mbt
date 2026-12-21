@@ -1,14 +1,8 @@
 ///|
-/// Authoring demo app (Component Authoring P1 integration slice): mounts the
+/// Authoring demo app (Styled-only `UiKitAuthoring` slice): mounts the
 /// `UiKitAuthoring` builtin components (`Switch`, `Dialog`) through
-/// `kit_env_share` — the root env binds `Switch` to its Styled realization,
-/// and a subtree component overrides the env with `Switch` bound to System
-/// (the `NSSwitch`-backed `Custom("switch")` spec registered on the session
-/// by the macOS entry). The `Dialog` is open on launch; the button inside its
+/// `kit_env_share`. The `Dialog` is open on launch; the button inside its
 /// content increments the counter label in the main view.
-///
-/// Runtime proof is the headless gate-④ test in `UiAppKit`
-/// (`appkit_authoring_test.mbt`); this package only needs to build.
 
 ///|
 pub enum AuthoringDemoMsg {
@@ -19,39 +13,9 @@ pub enum AuthoringDemoMsg {
 ///|
 pub struct AuthoringDemoModel {
   env_ref : @UiKitAuthoring.KitEnvRef
-  system_panel : @Ui.UiComp[Unit, SystemPanelModel, Unit, @Ui.NoEnv]
   styled_sig : @Reactive.Signal[Bool]
   dialog_open : @Reactive.Signal[Bool]
   count : Int32
-}
-
-///|
-pub struct SystemPanelModel {
-  env_ref : @UiKitAuthoring.KitEnvRef
-  sig : @Reactive.Signal[Bool]
-}
-
-///|
-fn make_system_panel(
-  env_ref : @UiKitAuthoring.KitEnvRef,
-  sig : @Reactive.Signal[Bool],
-) -> @Ui.UiComp[Unit, SystemPanelModel, Unit, @Ui.NoEnv] {
-  @Ui.UiComp::make(
-    "AuthoringDemoSystemPanel",
-    init=fn(ctx) { ctx.set({ env_ref, sig, }) },
-    update=fn(ctx, _) { ctx.set(ctx.model()) },
-    // Subtree env override: descendants see this panel's env (Switch bound
-    // to System via `KitEnv::with_binding`), shadowing the root env.
-    shares=[
-      @UiKitAuthoring.kit_env_share(fn(m : SystemPanelModel) { Some(m.env_ref) }),
-    ],
-    view=fn(_, model) {
-      @UiKitAuthoring.switch(
-        checked=@Ui.Bind::signal(model.sig),
-        testid="demo-system-switch",
-      )
-    },
-  )
 }
 
 ///|
@@ -77,15 +41,12 @@ fn make_authoring_demo_comp(
       }),
     ],
     view=fn(h, model) {
-      // (a) Styled Switch: the root env's default binding.
+      // Styled Switch using the root env.
       let styled = @UiKitAuthoring.switch(
         checked=@Ui.Bind::signal(model.styled_sig),
         testid="demo-styled-switch",
       )
-      // (b) System Switch: the subtree panel carries the
-      // `env.with_binding("Switch", System)`-derived env.
-      let system = h.child(model.system_panel, ())
-      // (c) Dialog whose content button increments the counter label.
+      // (b) Dialog whose content button increments the counter label.
       let content = @UiNative.vstack(
         spacing=10.0,
         padding=@UiHostCore.Insets::all(14.0),
@@ -126,12 +87,6 @@ fn make_authoring_demo_comp(
             @UiNative.label("Styled switch", color=Primary),
             @UiNative.spacer(),
             styled,
-          ]),
-          @UiNative.divider(),
-          @UiNative.hstack(spacing=12.0, align=Center, [
-            @UiNative.label("System switch (NSSwitch)", color=Primary),
-            @UiNative.spacer(),
-            system,
           ]),
         ],
       )
@@ -179,7 +134,7 @@ fn make_authoring_demo_comp(
               color=Primary,
             ),
             @UiNative.label(
-              "KitEnv subtree override: Styled vs System (NSSwitch)",
+              "Styled-only KitEnv authoring demo",
               font_size=12.0,
               color=Secondary,
             ),
@@ -195,11 +150,7 @@ fn make_authoring_demo_comp(
 }
 
 ///|
-/// Build the demo app: a builtin-registry root env (all-Styled default) plus
-/// a derived env with `Switch` bound to System for the subtree panel. Both
-/// envs share one component registry (the derived env keeps the root's
-/// hosts), so switching realizations remounts cleanly via the host-seq
-/// mount key.
+/// Build the demo app with a builtin-registry root env.
 pub fn authoring_demo_app() -> @Ui.UiComp[
   Unit,
   AuthoringDemoModel,
@@ -208,17 +159,8 @@ pub fn authoring_demo_app() -> @Ui.UiComp[
 ] {
   let design = @UiKitSkinCore.default_skin()
   let root_env = @UiKitAuthoring.builtin_env(design)
-  let system_env = match
-    root_env.with_binding("Switch", @UiKitAuthoring.Realization::System) {
-    Ok(env) => env
-    Err(_) => abort("Authoring demo: Switch System binding failed")
-  }
   let model : AuthoringDemoModel = {
     env_ref: @UiKitAuthoring.KitEnvRef::new(root_env),
-    system_panel: make_system_panel(
-      @UiKitAuthoring.KitEnvRef::new(system_env),
-      @Reactive.Signal::new(true),
-    ),
     styled_sig: @Reactive.Signal::new(true),
     dialog_open: @Reactive.Signal::new(false),
     count: 0,

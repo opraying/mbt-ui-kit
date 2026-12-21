@@ -680,35 +680,21 @@ fn bag_setup(
 }
 
 ///|
-/// Define a bag entry for `spec` with a Styled render (and optionally a
-/// System render). `command` interprets agent actions (default:
-/// `bag_command`, the built-in catalog interpreter); third-party
+/// Define a Styled bag entry for `spec`. `command` interprets agent actions
+/// (default: `bag_command`, the built-in catalog interpreter); third-party
 /// components supply their own for custom actions.
 pub fn define_bag_component(
   spec : @spec.ComponentSpec,
   styled : BagRender,
-  system? : BagRender,
   command? : BagCommandFn,
 ) -> ComponentDef[BagProps] {
   let command = command.unwrap_or(bag_command)
-  let def = match system {
-    Some(sys) =>
-      define_component_with_key(
-        spec,
-        bag_setup(styled, spec, command),
-        bag_props_key,
-        impls=[Styled, System],
-        props_eq=bag_props_eq,
-        system_setup=bag_setup(sys, spec, command),
-      )
-    None =>
-      define_component_with_key(
-        spec,
-        bag_setup(styled, spec, command),
-        bag_props_key,
-        props_eq=bag_props_eq,
-      )
-  }
+  let def = define_component_with_key(
+    spec,
+    bag_setup(styled, spec, command),
+    bag_props_key,
+    props_eq=bag_props_eq,
+  )
   // Bag renders read callbacks through `BagCtx` at event time, so the
   // host may reuse its last view on equal props (P5).
   { ..def, cache_view: true, bag_command: Some(command), }

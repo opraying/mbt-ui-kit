@@ -212,71 +212,16 @@ fn switch_setup(
 /// share `switch_apply` with the Styled impl. The native element reports
 /// its new value on the single `"change"` channel (payload `checked`),
 /// rather than a click-toggle derivation — required for the ui-native
-/// single-channel convergence, where the native control owns the gesture
-/// and reports the resulting value.
-fn switch_system_setup(
-  _env : KitEnv,
-  props_of : () -> SwitchProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SwitchProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  let initial = props_of()
-  let internal = @Reactive.Graph::default_graph().signal(initial.initial)
-  registrar.register(switch_agent_hooks(props_of, internal))
-  fn(_h, _env2, _props) {
-    let p = props_of()
-    let cur = switch_shown(p, internal)
-    let state = if cur { "checked" } else { "unchecked" }
-    let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
-    let a11y_label = if !p.testid.is_empty() {
-      p.testid
-    } else {
-      "Toggle switch"
-    }
-    let mut b = slot_el(
-        "ui:custom:switch",
-        "switch-track",
-        "",
-        role="switch",
-        state~,
-        disabled=p.disabled,
-        checked=cur,
-        testid?=tid,
-      )
-      .attr("aria-checked", if cur { "true" } else { "false" })
-      .attr("aria-label", a11y_label)
-      .prop_bool("checked", cur)
-      .prop_bool("disabled", p.disabled)
-    if !p.disabled {
-      b = b.on_ex("change", fn(payload) {
-        ignore(
-          switch_apply(
-            props_of,
-            internal,
-            payload.checked(),
-            @spec.ActionSource::User,
-          ),
-        )
-        None
-      })
-    }
-    b.to_node()
-  }
-}
 
 ///|
-/// The `Switch` component definition (Styled + System impls; the binding
-/// in `KitEnv` selects between them without changing the component name).
+/// The `Switch` component definition (Styled). OS-native switch lives in
+/// `UiKitSystem::switch`.
 pub fn switch_def() -> ComponentDef[SwitchProps] {
   define_component_with_key(
     @spec.switch_spec(),
     switch_setup,
     switch_props_key,
-    impls=[Styled, System],
     props_eq=switch_props_eq,
-    system_setup=switch_system_setup,
     cache_view=true,
   )
 }

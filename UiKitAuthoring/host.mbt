@@ -134,79 +134,22 @@ pub struct HostModel {
 }
 
 ///|
-/// Declared implementations of a component, erased. System impls are
-/// injected by peripheral packages later (P1 registers `Styled` only);
-/// a struct (rather than `Map[Realization, _]`) keeps the two slots
-/// explicit.
-pub struct ImplSet {
-  priv styled : ErasedSetupFn?
-  priv system : ErasedSetupFn?
-}
-
-///|
-/// Build an impl set from the available erased setups.
-pub fn ImplSet::make(
-  styled : ErasedSetupFn?,
-  system : ErasedSetupFn?,
-) -> ImplSet {
-  { styled, system, }
-}
-
-///|
-/// Whether impl `realization` is available.
-pub fn ImplSet::has(self : ImplSet, realization : Realization) -> Bool {
-  match realization {
-    Styled => self.styled is Some(_)
-    System => self.system is Some(_)
-  }
-}
-
-///|
-/// The erased setup for `realization`, if available.
-pub fn ImplSet::get(
-  self : ImplSet,
-  realization : Realization,
-) -> ErasedSetupFn? {
-  match realization {
-    Styled => self.styled
-    System => self.system
-  }
-}
-
-///|
-/// Declared realizations, in `[Styled, System]` order.
-pub fn ImplSet::declared(self : ImplSet) -> Array[Realization] {
-  let out : Array[Realization] = []
-  if self.styled is Some(_) {
-    out.push(Styled)
-  }
-  if self.system is Some(_) {
-    out.push(System)
-  }
-  out
-}
-
-///|
-/// Non-generic registry entry (§4): spec + the one static host + impls.
-/// `props_key` deliberately does not live here (it is not type-erased);
+/// Non-generic registry entry (§4): spec + the one static host + erased Styled
+/// setup. `props_key` deliberately does not live here (it is not type-erased);
 /// it stays in `ComponentDef` and is passed to `mount_component`.
 pub(all) struct RegistryEntry {
   spec : @spec.ComponentSpec
   host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
-  impls : ImplSet
   bag_command : BagCommandFn?
 }
 
 ///|
 /// A pure component definition value (`define_component` result).
-/// `define_component` has no registry side effects; `props_key` is created
-/// here and stored in the def (P1: a module-level `pub let` per component
-/// is codegen's job later; `Switch` already uses one shared key).
+/// Styled-only (Component Authoring Spec v12 §0.8): OS-native controls live in
+/// the separate `UiKitSystem` / `UiKit<Os>` modules.
 pub struct ComponentDef[Props] {
   priv spec : @spec.ComponentSpec
   priv setup_fn : SetupFn[Props]
-  priv system_setup_fn : SetupFn[Props]?
-  priv impls_declared : Array[Realization]
   priv props_eq : (Props, Props) -> Bool
   priv props_key : @Ui.SlotKey[Props]
   /// Reuse the last view output on equal props (only sound when the
@@ -234,37 +177,17 @@ pub fn[Props] ComponentDef::props_key(
 }
 
 ///|
-/// Realizations the author declared (P1: the given setup registers as the
-/// `Styled` impl when `Styled` is declared).
-pub fn[Props] ComponentDef::declared_impls(
-  self : ComponentDef[Props],
-) -> Array[Realization] {
-  self.impls_declared.copy()
-}
-
-///|
-/// Declare a component (spec §4): a pure value bundling spec + setup +
-/// declared realizations + props equality. `props_eq` should compare
-/// config fields with `==`, `Signal` fields with `physical_equal`, and
-/// exclude callback fields (closures cannot derive `Eq`); the default is
-/// "never equal" (re-render on every props push). That default is a safe
-/// fallback for hand-written pilots only: production components must have
-/// codegen supply a real `props_eq` (config `Eq`, `Signal` fields
-/// `physical_equal`, callbacks excluded) — a never-equal `props_eq` in a
-/// shipped component re-renders the host on every parent push.
+/// Declare a component (spec §4 / v12 §0.8): a pure value bundling spec,
+/// Styled setup, and props equality.
 pub fn[Props] define_component(
   spec : @spec.ComponentSpec,
   setup : SetupFn[Props],
-  impls~ : Array[Realization] = [Styled],
   props_eq~ : (Props, Props) -> Bool = fn(_, _) { false },
-  system_setup? : SetupFn[Props],
   cache_view~ : Bool = false,
 ) -> ComponentDef[Props] {
   {
     spec,
     setup_fn: setup,
-    system_setup_fn: system_setup,
-    impls_declared: impls.copy(),
     props_eq,
     props_key: @Ui.SlotKey::new(),
     cache_view,
@@ -274,29 +197,15 @@ pub fn[Props] define_component(
 
 ///|
 /// Declare a component with a caller-supplied `props_key` (module-level
-/// `pub let` per component, the codegen shape). The thin mount function
-/// must pack props with this same key. The `props_eq` default is
-/// "never equal" (see `define_component`): production components must
-/// have codegen supply a real `props_eq`.
+/// `pub let` per component, the codegen shape).
 pub fn[Props] define_component_with_key(
   spec : @spec.ComponentSpec,
   setup : SetupFn[Props],
   props_key : @Ui.SlotKey[Props],
-  impls~ : Array[Realization] = [Styled],
   props_eq~ : (Props, Props) -> Bool = fn(_, _) { false },
-  system_setup? : SetupFn[Props],
   cache_view~ : Bool = false,
 ) -> ComponentDef[Props] {
-  {
-    spec,
-    setup_fn: setup,
-    system_setup_fn: system_setup,
-    impls_declared: impls.copy(),
-    props_eq,
-    props_key,
-    cache_view,
-    bag_command: None,
-  }
+  { spec, setup_fn: setup, props_eq, props_key, cache_view, bag_command: None, }
 }
 
 ///|
@@ -327,160 +236,14 @@ fn[Props] erase_setup(
 }
 
 ///|
-/// Length of the `|<Realization>` needle starting at `i` in `chars`, or
-/// 0 when there is none. A needle counts only as a segment suffix:
-/// optionally `#<digits>`, optionally the closing `]`, then `/` or end
-/// of input. So `Switch[|Styled]`, `Switch[|Styled#2]` and
-/// `Switch[my-key|Styled]` match, while a user key merely containing
-/// `|Styled` earlier (`Switch[|Styled-x]`, `Switch[a|Styled|b]`) does
-/// not.
-fn realization_suffix_len_at(chars : Array[Char], i : Int32) -> Int32 {
-  for name in ["Styled", "System"] {
-    let needle = ("|" + name).to_array()
-    if i + needle.length() > chars.length() {
-      continue
-    }
-    let mut matches = true
-    for j in 0..<needle.length() {
-      if chars[i + j] != needle[j] {
-        matches = false
-        break
-      }
-    }
-    if !matches {
-      continue
-    }
-    let mut k = i + needle.length()
-    let mut ok = true
-    if k < chars.length() && chars[k] == '#' {
-      k += 1
-      let digit_start = k
-      while k < chars.length() && chars[k] >= '0' && chars[k] <= '9' {
-        k += 1
-      }
-      if k == digit_start {
-        ok = false
-      }
-    }
-    if ok && k < chars.length() && chars[k] == ']' {
-      k += 1
-    }
-    if ok && (k == chars.length() || chars[k] == '/') {
-      return needle.length()
-    }
-  }
-  0
-}
-
-///|
-/// Whether the path segment starting at `start` in `chars` names a
-/// component registered in `registry`. The segment name is the text
-/// from `start` up to the first `[` (every component segment is
-/// `Name[key]`) or `/` (a bracket-less segment such as the `root`
-/// prefix), so a user key containing `[` cannot fake a name: only the
-/// part before the first `[` is compared.
-fn segment_is_registered(
-  chars : Array[Char],
-  start : Int32,
-  registry : ComponentRegistry,
-) -> Bool {
-  let sb = StringBuilder()
-  let mut j = start
-  while j < chars.length() && chars[j] != '[' && chars[j] != '/' {
-    sb.write_char(chars[j])
-    j += 1
-  }
-  registry.contains(sb.to_string())
-}
-
-///|
-/// Remove the exact `|Styled` / `|System` mount-key suffix from every
-/// `/`-separated path segment whose component name is registered in
-/// `registry`, so ancestor and descendant ids stay
-/// hierarchy-consistent across binding switches:
-/// `…/Dialog[|Styled]/Switch[|Styled]` → `…/Dialog[]/Switch[]`
-/// (`Dialog` is a registered host, so its segment strips too).
-/// Segments belonging to components that are NOT in the registry are
-/// copied untouched — only this package's `mount_component` appends
-/// `|<Realization>` to a mount key, and only for registered hosts.
-/// That gating is what keeps a non-kit wrapper whose user key merely
-/// ENDS with the literal text `|System` (e.g. `Wrap[x|System]`)
-/// distinct from a sibling `Wrap[x]` (I4): stripping every segment
-/// would collapse both to `Wrap[x]` and one agent registration would
-/// overwrite the other. A positional `#n` suffix reconciliation
-/// appends to a duplicate sibling's effective key is preserved
-/// (`Switch[|Styled#2]` → `Switch[#2]`), as is any explicit user key
-/// preceding the realization (`Switch[my-key|Styled]` →
-/// `Switch[my-key]`); the `#<digits>` boundary conditions live in
-/// `realization_suffix_len_at`.
-fn strip_registered_segment_realizations(
-  input : String,
-  registry : ComponentRegistry,
-) -> String {
-  let chars = input.to_array()
-  let sb = StringBuilder()
-  let mut i = 0
-  // The current segment is "registered" when its component name (the
-  // text before `[`) is in the registry; recomputed at each `/`
-  // boundary that is outside a `[...]` key (a user key containing `/`
-  // must not start a phantom segment).
-  let mut seg_registered = segment_is_registered(chars, 0, registry)
-  let mut in_key = false
-  while i < chars.length() {
-    let c = chars[i]
-    if c == '[' {
-      in_key = true
-      sb.write_char(c)
-      i += 1
-    } else if c == ']' {
-      in_key = false
-      sb.write_char(c)
-      i += 1
-    } else if c == '/' && !in_key {
-      sb.write_char(c)
-      i += 1
-      seg_registered = segment_is_registered(chars, i, registry)
-    } else {
-      let skip = if seg_registered {
-        realization_suffix_len_at(chars, i)
-      } else {
-        0
-      }
-      if skip > 0 {
-        i += skip
-      } else {
-        sb.write_char(c)
-        i += 1
-      }
-    }
-  }
-  sb.to_string()
-}
-
-///|
 /// Derive the agent instance id from the host's instance path (`h.id("")`),
-/// dropping the trailing `-` separator and — from every segment whose
-/// component is registered in `registry` — the `|<Realization>`
-/// mount-key suffix this package inserted (so the id is stable across
-/// binding switches, §4 duty 4, and a nested component's id matches
-/// its parent's shape: `…/Dialog[]/Switch[]`). Segments of
-/// non-registered components keep their user keys verbatim, including
-/// a trailing `|Styled`/`|System`-looking suffix (I4).
-/// The `#n` positional suffix reconciliation appends to duplicate
-/// unkeyed siblings is preserved: two unkeyed `Switch`es derive
-/// `…/Switch[]` and `…/Switch[#2]`, never the same id.
-///
-/// Membership is checked against the registry of the env the instance
-/// registers under (its own env at first view). An ancestor host whose
-/// component name is missing from that registry — possible only when a
-/// subtree overrides the env with a registry that does not register the
-/// ancestor's component — keeps its `|<Realization>` segment, so ids
-/// under such an override are shaped differently from ids outside it.
-/// The builtin registries register every builtin component, so this does
-/// not arise with them.
+/// dropping the trailing `-` separator. The `#n` positional suffix
+/// reconciliation appends to duplicate unkeyed siblings is preserved:
+/// two unkeyed `Switch`es derive `…/Switch[]` and `…/Switch[#2]`, never
+/// the same id.
 fn derive_agent_id(
   h : @Ui.ViewCtx[@Ui.Dyn],
-  registry : ComponentRegistry,
+  _registry : ComponentRegistry,
 ) -> String {
   let raw = h.id("")
   let chars = raw.to_array()
@@ -492,7 +255,7 @@ fn derive_agent_id(
   for i in 0..<end {
     sb.write_char(chars[i])
   }
-  strip_registered_segment_realizations(sb.to_string(), registry)
+  sb.to_string()
 }
 
 ///|
@@ -573,7 +336,7 @@ fn make_agent_target(
 /// default retains the stale instance and silently drops the new props.
 fn[Props] make_host(
   spec : @spec.ComponentSpec,
-  impls : ImplSet,
+  setup_erased : ErasedSetupFn,
   props_key : @Ui.SlotKey[Props],
   props_eq : (Props, Props) -> Bool,
   cache_view : Bool,
@@ -585,7 +348,6 @@ fn[Props] make_host(
     }
   }
   let host_spec = spec
-  let host_impls = impls
   let host = @Ui.UiEmitComp::make(
     spec.js_name,
     remount_on_props_mismatch=true,
@@ -595,18 +357,6 @@ fn[Props] make_host(
         None => abort("UiKitAuthoring: HostProps unpack failed in host init")
       }
       let env = hp.env
-      let realization = env.binding_of(host_spec.js_name)
-      let setup_erased = match host_impls.get(realization) {
-        Some(s) => s
-        None =>
-          abort(
-            "UiKitAuthoring: no " +
-            realization.name() +
-            " impl for " +
-            host_spec.js_name +
-            " (validate the KitEnv binding at construction)",
-          )
-      }
       let latest_props : Ref[@Ui.Dyn] = Ref(hp.props_dyn)
       let props_sig_cell : Ref[@Reactive.Signal[@Ui.Dyn]?] = Ref(None)
       let rev_sig_cell : Ref[@Reactive.Signal[Int32]?] = Ref(None)
@@ -901,12 +651,8 @@ pub fn ComponentRegistry::new() -> ComponentRegistry {
 }
 
 ///|
-/// Register `def`: validates (non-empty unique bare name, declared impls,
-/// slot part keys declared) and creates the component's one static host.
-/// The given setup is registered as the `Styled` impl when `Styled` is
-/// among the declared impls; `system_setup` (when supplied and `System`
-/// is declared) registers as the `System` impl. A declared-but-unavailable
-/// realization fails later at `KitEnv` binding validation, as spec'd.
+/// Register `def`: validates (non-empty unique bare name and slot part keys
+/// declared) and creates the component's one static Styled host.
 pub fn[Props] ComponentRegistry::add(
   self : ComponentRegistry,
   def : ComponentDef[Props],
@@ -923,39 +669,19 @@ pub fn[Props] ComponentRegistry::add(
   if self.fn_names.contains(fn_key) {
     return Err(DuplicateName(name + " (function name " + fn_name + ")"))
   }
-  if def.impls_declared.is_empty() {
-    return Err(NoImplsDeclared(name))
-  }
   for slot in def.spec.slots {
     if !slot.unstyled && slot.part_key.is_empty() {
       return Err(UnknownPartKey(slot.name))
     }
   }
-  let impls = ImplSet::make(
-    if def.impls_declared.contains(Styled) {
-      Some(erase_setup(def.setup_fn, def.props_key))
-    } else {
-      None
-    },
-    match def.system_setup_fn {
-      Some(setup) if def.impls_declared.contains(System) =>
-        Some(erase_setup(setup, def.props_key))
-      _ => None
-    },
-  )
   let host = make_host(
     def.spec,
-    impls,
+    erase_setup(def.setup_fn, def.props_key),
     def.props_key,
     def.props_eq,
     def.cache_view,
   )
-  self.entries[name] = {
-    spec: def.spec,
-    host,
-    impls,
-    bag_command: def.bag_command,
-  }
+  self.entries[name] = { spec: def.spec, host, bag_command: def.bag_command, }
   self.order.push(name)
   self.fn_names[fn_key] = true
   Ok(())
@@ -1065,11 +791,9 @@ fn[Msg, R] kit_diagnostic(message : String) -> @Ui.ViewNode[Msg, R] {
 
 ///|
 /// Thin mount function (§4): reads the `KitEnv` in scope where the node is
-/// rendered (`with_kit_env`; no `ViewCtx` needed), selects the
-/// realization by binding policy, and mounts the entry's static host via
-/// `child_on(...).relax()` so any application `Msg`/`R` works. The mount
-/// key is exactly `"<key>|<Realization>"`; switching the binding therefore
-/// remounts (instance state is lost — spec §3.5). Mounting through a
+/// rendered (`with_kit_env`; no `ViewCtx` needed) and mounts the entry's
+/// static Styled host via `child_on(...).relax()` so any application `Msg`/`R`
+/// works. The mount key is `key.unwrap_or("")`. Mounting through a
 /// different registry's entry needs no key segment: that entry's host is a
 /// distinct `UiEmitComp` value with a fresh props slot, so props packed by
 /// the new host cannot unpack in the old instance, and — because the
@@ -1148,20 +872,11 @@ fn[Props, Msg, R] mount_in_env(
   key? : String,
   on_emit? : (@Ui.Dyn) -> Msg?,
 ) -> @Ui.ViewNode[Msg, R] {
-  let name = entry.spec.js_name
-  let realization = env.binding_of(name)
-  if !entry.impls.has(realization) {
-    kit_diagnostic(
-      "UiKitAuthoring: no " + realization.name() + " impl for " + name,
-    )
-  } else {
-    let mount_key = key.unwrap_or("") + "|" + realization.name()
-    let emit_fn = on_emit.unwrap_or(fn(_) { None })
-    @Ui.child_on(
-      entry.host,
-      host_props_key.pack({ env, props_dyn: props_key.pack(props), }),
-      on_emit=emit_fn,
-      key=mount_key,
-    ).relax()
-  }
+  let emit_fn = on_emit.unwrap_or(fn(_) { None })
+  @Ui.child_on(
+    entry.host,
+    host_props_key.pack({ env, props_dyn: props_key.pack(props), }),
+    on_emit=emit_fn,
+    key=key.unwrap_or(""),
+  ).relax()
 }

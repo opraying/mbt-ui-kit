@@ -280,7 +280,6 @@ pub fn dialog_def() -> ComponentDef[DialogProps] {
     @spec.dialog_spec(),
     dialog_setup,
     dialog_props_key,
-    impls=[Styled],
     props_eq=dialog_props_eq,
   )
 }

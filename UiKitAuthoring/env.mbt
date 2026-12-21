@@ -17,101 +17,27 @@ pub struct Silent {
 }
 
 ///|
-/// Implementation binding (renderer realization) of a component (§3.5).
-/// The component name does not change between realizations; only this
-/// binding, carried in `KitEnv`, selects how it renders.
-#derive(Eq, Debug)
-pub(all) enum Realization {
-  Styled
-  System
-}
-
-///|
-/// Canonical segment name (`"Styled"` / `"System"`), used in mount keys.
-pub fn Realization::name(self : Realization) -> String {
-  match self {
-    Styled => "Styled"
-    System => "System"
-  }
-}
-
-///|
-/// Registration / binding validation failures. All authoring validation is
-/// reported through `Result` at construction time (spec §4 error channel);
-/// rendering never panics on a validated env.
+/// Registration validation failures. All authoring validation is reported
+/// through `Result` at construction time (spec §4 error channel); rendering
+/// never panics on a validated env.
 #derive(Eq, Debug)
 pub(all) enum RegisterError {
   DuplicateName(String)
   InvalidName(String)
   UnknownComponent(String)
-  MissingImpl(String, Realization)
-  NoImplsDeclared(String)
   UnknownPartKey(String)
 }
 
 ///|
-/// Per-component implementation-binding policy: a default realization plus
-/// per-component-name overrides (§3.8). Immutable value; derive a new policy
-/// with `with_override` (typically inside an app `update`, storing the
-/// result in the app model).
-pub struct BindingPolicy {
-  priv default_realization : Realization
-  priv overrides : Map[String, Realization]
-}
-
-///|
-/// A binding policy with the given default realization and no overrides.
-pub fn BindingPolicy::new(
-  default_realization~ : Realization = Styled,
-  overrides~ : Map[String, Realization] = Map([]),
-) -> BindingPolicy {
-  { default_realization, overrides, }
-}
-
-///|
-/// The all-`Styled` policy (the P1 default).
-pub fn BindingPolicy::styled() -> BindingPolicy {
-  BindingPolicy::new(default_realization=Styled)
-}
-
-///|
-/// The all-`System` policy.
-pub fn BindingPolicy::system() -> BindingPolicy {
-  BindingPolicy::new(default_realization=System)
-}
-
-///|
-/// Resolve the realization for component `name`: per-name override if
-/// present, otherwise the policy default.
-pub fn BindingPolicy::binding_of(
-  self : BindingPolicy,
-  name : String,
-) -> Realization {
-  self.overrides.get(name).unwrap_or(self.default_realization)
-}
-
-///|
-/// Return a copy of this policy with `name` bound to `realization`.
-pub fn BindingPolicy::with_override(
-  self : BindingPolicy,
-  name : String,
-  realization : Realization,
-) -> BindingPolicy {
-  let overrides = self.overrides.copy()
-  overrides[name] = realization
-  { default_realization: self.default_realization, overrides, }
-}
-
-///|
-/// The kit rendering environment (§3.8). Dynamic parts are `Signal`s so a
-/// skin/dark change patches descendants without remounting; `binding`,
-/// `registry` and `agents` are structural and change only by deriving a new
-/// `KitEnv` (stored in the application model of the providing component).
+/// The kit rendering environment (Component Authoring Spec v12 §0.8). Dynamic
+/// parts are `Signal`s so a skin/dark change patches descendants without
+/// remounting; `registry` and `agents` are structural. Styled components live
+/// here; OS-native controls live in the separate `UiKitSystem` / `UiKit<Os>`
+/// modules.
 pub(all) struct KitEnv {
   skin : @Reactive.Signal[@skin.Skin]
   dark : @Reactive.Signal[Bool]
   window_active : @Reactive.Signal[Bool]
-  binding : BindingPolicy
   registry : ComponentRegistry
   agents : @spec.AgentRegistry
 }
@@ -127,13 +53,11 @@ pub fn KitEnv::new(
   agents : @spec.AgentRegistry,
   dark~ : Bool = false,
   window_active~ : Bool = true,
-  binding~ : BindingPolicy = BindingPolicy::styled(),
 ) -> KitEnv {
   {
     skin: @Reactive.Signal::new_with(skin, same=fn(a, b) { a.name == b.name }),
     dark: @Reactive.Signal::new(dark),
     window_active: @Reactive.Signal::new(window_active),
-    binding,
     registry,
     agents,
   }
@@ -156,48 +80,6 @@ pub fn KitEnv::design_peek(self : KitEnv) -> @tw.DesignSystemSpec {
 /// (tracked read of `skin` and `dark`).
 pub fn KitEnv::palette(self : KitEnv) -> @skin.SemanticPalette {
   self.skin.get().palette_for(self.dark.get())
-}
-
-///|
-/// Resolve the realization bound for component `name` in this env.
-pub fn KitEnv::binding_of(self : KitEnv, name : String) -> Realization {
-  self.binding.binding_of(name)
-}
-
-///|
-/// Derive an env with component `name` bound to `realization`, validating
-/// against the registry: the component must exist and declare that impl.
-/// Returns `Err` (never panics) when the binding cannot be satisfied (§3.5
-/// coverage matrix: no silent fallback at render time).
-pub fn KitEnv::with_binding(
-  self : KitEnv,
-  name : String,
-  realization : Realization,
-) -> Result[KitEnv, RegisterError] {
-  match self.registry.get(name) {
-    Some(entry) =>
-      if entry.impls.has(realization) {
-        Ok({ ..self, binding: self.binding.with_override(name, realization), })
-      } else {
-        Err(MissingImpl(name, realization))
-      }
-    None => Err(UnknownComponent(name))
-  }
-}
-
-///|
-/// Validate this env's whole binding policy against its registry: every
-/// registered component must declare the realization its binding resolves
-/// to (default or override). Call at root-env construction time.
-pub fn KitEnv::validate_bindings(self : KitEnv) -> Result[Unit, RegisterError] {
-  for entry in self.registry.entries() {
-    let name = entry.spec.js_name
-    let realization = self.binding_of(name)
-    if !entry.impls.has(realization) {
-      return Err(MissingImpl(name, realization))
-    }
-  }
-  Ok(())
 }
 
 ///|
@@ -224,15 +106,9 @@ pub fn KitEnv::validate_parts(self : KitEnv) -> Result[Unit, RegisterError] {
 }
 
 ///|
-/// Root-env construction check (§3.5/§3.6/§4): `validate_bindings` then
-/// `validate_parts`. Call once on the root env (and on any env derived
-/// with a different design or registry); all failures are `Err`, never a
-/// render-time panic.
+/// Root-env construction check (§3.6/§4): validates every slot part key.
 pub fn KitEnv::validate(self : KitEnv) -> Result[Unit, RegisterError] {
-  match self.validate_bindings() {
-    Ok(_) => self.validate_parts()
-    Err(e) => Err(e)
-  }
+  self.validate_parts()
 }
 
 ///|
@@ -277,8 +153,7 @@ pub fn KitEnvRef::env(self : KitEnvRef) -> KitEnv? {
 /// is invisible to descendants: the slot's `same=physical_equal` prunes
 /// propagation because the `KitEnvRef` identity did not change. To change
 /// the env of a mounted tree, derive a new env instead (e.g. store a new
-/// `KitEnvRef` in the provider's model via `update`, or a derived
-/// `KitEnv` via `KitEnv::with_binding` wrapped in a fresh `KitEnvRef`).
+/// `KitEnvRef` in the provider's model via `update`).
 pub fn KitEnvRef::set_env_before_mount(self : KitEnvRef, env : KitEnv?) -> Unit {
   self.inner.val = env
 }

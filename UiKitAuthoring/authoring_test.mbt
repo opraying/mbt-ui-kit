@@ -176,36 +176,11 @@ test "registry: builtin Switch registered once, duplicate and missing impl are R
     registry,
     @spec.AgentRegistry::new(),
   )
-  assert_eq(env.binding_of("Switch"), Styled)
-  match env.with_binding("Switch", System) {
-    Ok(_) => ()
-    Err(_) => abort("expected Ok for System Switch (P1 System impl)")
-  }
-  match env.with_binding("Dialog", System) {
-    Err(e) => assert_eq(e, MissingImpl("Dialog", System))
-    Ok(_) => abort("expected MissingImpl for System Dialog (Styled only)")
-  }
-  match env.with_binding("Switch", Styled) {
-    Ok(_) => ()
-    Err(_) => abort("expected Ok for Styled Switch")
-  }
-  match env.with_binding("Nope", Styled) {
-    Err(e) => assert_eq(e, UnknownComponent("Nope"))
-    Ok(_) => abort("expected UnknownComponent")
-  }
-  let bad = { ..env, binding: @UiKitAuthoring.BindingPolicy::system(), }
-  // Switch declares System (passes); Dialog is Styled-only (fails).
-  assert_eq(bad.validate_bindings(), Err(MissingImpl("Dialog", System)))
+  assert_true(env.validate() is Ok(_))
 }
 
 ///|
-test "binding policy: default plus per-name override, KitEnvRef physical Eq/Show" {
-  let policy = @UiKitAuthoring.BindingPolicy::styled().with_override(
-    "Switch",
-    System,
-  )
-  assert_eq(policy.binding_of("Switch"), System)
-  assert_eq(policy.binding_of("Button"), Styled)
+test "KitEnvRef physical Eq/Show" {
   let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let a = @UiKitAuthoring.KitEnvRef::new(env)
   let b = @UiKitAuthoring.KitEnvRef::new(env)
@@ -590,7 +565,7 @@ test "no provider: the slot default (Default base env) renders styled; empty pro
 }
 
 ///|
-async test "gate 4: Switch snapshot identical across Styled/System bindings; element layer differs; agent act drives on_change" {
+async test "gate 4: Switch Styled element layer and agent act drives on_change" {
   let design = @skin.default_skin()
   // --- Styled binding ---
   let sig_s = @Reactive.Signal::new(false)
@@ -632,85 +607,7 @@ async test "gate 4: Switch snapshot identical across Styled/System bindings; ele
     env_s.agents.act(snap_s.id, "set_checked", payload=Json::string("yes"))
     is InvalidAction(_),
   )
-  let snap_s2 = env_s.agents.snapshot()[0]
   root_s.dispose()
-  // --- System binding (env.with_binding override) ---
-  let sig_m = @Reactive.Signal::new(false)
-  let env_m0 = @UiKitAuthoring.builtin_env(design)
-  let env_m = match env_m0.with_binding("Switch", System) {
-    Ok(e) => e
-    Err(_) => abort("expected Ok binding Switch to System")
-  }
-  let model_m = app_model(@UiKitAuthoring.KitEnvRef::new(env_m), sig_m, sig_m)
-  let root_m = @UiTesting.mount_test_root(make_app_comp(model_m), ())
-  root_m.settle()
-  let snap_m = env_m.agents.snapshot()[0]
-  let html_m = root_m.html()
-  assert_true(html_m.contains("ui:custom:switch"))
-  assert_false(html_m.contains("switch-thumb"))
-  // Snapshot above the element layer is identical across bindings
-  // (id has no realization segment, so it matches too).
-  assert_eq(snap_m.id, snap_s2.id)
-  assert_eq(snap_m.component, snap_s2.component)
-  assert_eq(snap_m.role, snap_s2.role)
-  assert_eq(snap_m.label, snap_s2.label)
-  assert_eq(snap_m.disabled, snap_s2.disabled)
-  assert_eq(snap_m.state, snap_s2.state)
-  assert_eq(snap_m.actions, snap_s2.actions)
-  assert_eq(snap_m.state.get("checked"), Some(Json::boolean(false)))
-  // System realization reports the new value on the single "change"
-  // channel (payload), not a click-toggle derivation: a change event
-  // carrying checked=true drives on_change(true, user) even though the
-  // current value is also the payload's to decide.
-  root_m.fire_payload(
-    @UiTesting.Locator::test_id("sw"),
-    "change",
-    @Ui.DomEventPayload::make(checked=true),
-  )
-  root_m.settle()
-  assert_eq(model_m.last_change.val, Some(true))
-  assert_eq(model_m.last_source.val, Some("user"))
-  assert_true(sig_m.peek())
-  // Same-value short-circuit (user/change path): a native "change"
-  // reporting the already-held checked=true must not fire on_change
-  // again (tags counter unchanged, source not overwritten).
-  assert_eq(model_m.tags.val.length(), 1)
-  root_m.fire_payload(
-    @UiTesting.Locator::test_id("sw"),
-    "change",
-    @Ui.DomEventPayload::make(checked=true),
-  )
-  root_m.settle()
-  assert_eq(model_m.tags.val.length(), 1)
-  assert_eq(model_m.last_source.val, Some("user"))
-  assert_true(sig_m.peek())
-  // Same-value short-circuit (agent path, System binding):
-  // set_checked(true) while already true is Ok(true) with no firing —
-  // last_source staying "user" proves the agent channel did not fire.
-  assert_eq(
-    env_m.agents.act(snap_m.id, "set_checked", payload=Json::boolean(true)),
-    Ok(Json::boolean(true)),
-  )
-  root_m.settle()
-  assert_eq(model_m.tags.val.length(), 1)
-  assert_eq(model_m.last_source.val, Some("user"))
-  // A click carries no handler under the System realization: the native
-  // element owns the gesture and reports via "change" only.
-  root_m.fire_payload(
-    @UiTesting.Locator::test_id("sw"),
-    "click",
-    @Ui.DomEventPayload::make(checked=false),
-  )
-  root_m.settle()
-  assert_true(sig_m.peek())
-  assert_eq(model_m.last_change.val, Some(true))
-  // Agent act works identically under the System realization.
-  assert_eq(env_m.agents.act(snap_m.id, "toggle"), Ok(Json::boolean(false)))
-  root_m.settle()
-  assert_eq(model_m.last_change.val, Some(false))
-  assert_eq(model_m.last_source.val, Some("agent"))
-  assert_false(sig_m.peek())
-  root_m.dispose()
 }
 
 ///|
@@ -1073,56 +970,6 @@ async test "agent ids (I4): non-kit Wrap keyed x|System vs x keep distinct Switc
 }
 
 ///|
-async test "B3/I3: same-root binding switch Styled->System->Styled keeps exactly one Switch agent at each step, act works" {
-  let sig = @Reactive.Signal::new(false)
-  let env_styled0 = @UiKitAuthoring.builtin_env(@skin.default_skin())
-  let env_system = match env_styled0.with_binding("Switch", System) {
-    Ok(e) => e
-    Err(_) => abort("expected Ok binding Switch to System")
-  }
-  let model = app_model(@UiKitAuthoring.KitEnvRef::new(env_styled0), sig, sig)
-  let root = @UiTesting.mount_test_root(make_app_comp(model), ())
-  root.settle()
-  // Step 1: Styled (initial binding).
-  let snaps1 = env_styled0.agents.query(component="Switch")
-  assert_eq(snaps1.length(), 1)
-  assert_eq(env_styled0.agents.snapshot().length(), 1)
-  let id1 = snaps1[0].id
-  assert_false(id1.contains("|Styled"))
-  assert_false(id1.contains("|System"))
-  assert_true(root.html().contains("switch-thumb"))
-  assert_eq(env_styled0.agents.act(id1, "toggle"), Ok(Json::boolean(true)))
-  root.settle()
-  assert_true(sig.peek())
-  // Step 2: System (same root, derived env sharing registry+agents).
-  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env_system)))
-  root.settle()
-  assert_true(root.html().contains("ui:custom:switch"))
-  let snaps2 = env_system.agents.query(component="Switch")
-  assert_eq(snaps2.length(), 1)
-  assert_eq(env_system.agents.snapshot().length(), 1)
-  assert_eq(snaps2[0].id, id1)
-  assert_eq(env_system.agents.act(id1, "toggle"), Ok(Json::boolean(false)))
-  root.settle()
-  assert_false(sig.peek())
-  assert_eq(model.last_source.val, Some("agent"))
-  // Step 3: back to Styled (the original env value).
-  root.send(AppMsg::SetEnv(@UiKitAuthoring.KitEnvRef::new(env_styled0)))
-  root.settle()
-  assert_true(root.html().contains("switch-thumb"))
-  let snaps3 = env_styled0.agents.query(component="Switch")
-  assert_eq(snaps3.length(), 1)
-  assert_eq(env_styled0.agents.snapshot().length(), 1)
-  assert_eq(snaps3[0].id, id1)
-  assert_eq(env_styled0.agents.act(id1, "toggle"), Ok(Json::boolean(true)))
-  root.settle()
-  assert_true(sig.peek())
-  assert_eq(model.last_source.val, Some("agent"))
-  root.dispose()
-  assert_eq(env_styled0.agents.snapshot().length(), 0)
-}
-
-///|
 async test "B3: env swap away and back to the original env leaves no duplicate agent snapshots (order clean)" {
   let sig = @Reactive.Signal::new(false)
   let env_orig = @UiKitAuthoring.builtin_env(
@@ -1345,14 +1192,6 @@ test "P1 KitEnv::validate checks bindings and slot part keys against the design"
     Err(UnknownPartKey(msg)) => assert_true(msg.contains("swtich.root"))
     _ => fail("expected UnknownPartKey")
   }
-  // System binding without a System impl fails the same check.
-  let env3 = @UiKitAuthoring.KitEnv::new(
-    design,
-    @UiKitAuthoring.builtin_registry(),
-    @spec.AgentRegistry::new(),
-    binding=@UiKitAuthoring.BindingPolicy::system(),
-  )
-  assert_true(env3.validate() is Err(MissingImpl(_, _)))
 }
 
 ///|
@@ -1442,48 +1281,6 @@ async test "P2 Button pilot: Styled press via click and agent share one channel;
   assert_true(env.agents.act(snap.id, "toggle") is InvalidAction(_))
   assert_eq(model.log.val.length(), 3)
   root.dispose()
-}
-
-///|
-async test "P2 Button pilot: System binding emits ui:button with the same snapshot" {
-  let design = @skin.default_skin()
-  let env_s = @UiKitAuthoring.builtin_env(design)
-  let env_m = match
-    @UiKitAuthoring.builtin_env(design).with_binding("Button", System) {
-    Ok(e) => e
-    Err(_) => abort("expected Button to declare a System impl")
-  }
-  let mk = fn(env : @UiKitAuthoring.KitEnv) -> ButtonAppModel {
-    {
-      env_ref: @UiKitAuthoring.KitEnvRef::new(env),
-      label: "Go",
-      disabled: false,
-      log: Ref([]),
-    }
-  }
-  let model_s = mk(env_s)
-  let root_s = @UiTesting.mount_test_root(button_app(model_s), ())
-  root_s.settle()
-  let snap_s = env_s.agents.snapshot()[0]
-  assert_false(root_s.html().contains("ui:button"))
-  root_s.dispose()
-  let model_m = mk(env_m)
-  let root_m = @UiTesting.mount_test_root(button_app(model_m), ())
-  root_m.settle()
-  let html_m = root_m.html()
-  assert_true(html_m.contains("ui:button"))
-  assert_false(html_m.contains("button-label"))
-  let snap_m = env_m.agents.snapshot()[0]
-  assert_eq(snap_m.id, snap_s.id)
-  assert_eq(snap_m.component, snap_s.component)
-  assert_eq(snap_m.role, snap_s.role)
-  assert_eq(snap_m.state, snap_s.state)
-  assert_eq(snap_m.actions, snap_s.actions)
-  root_m.fire(@UiTesting.Locator::test_id("btn"), "click")
-  root_m.settle()
-  assert_eq(env_m.agents.act(snap_m.id, "press"), Ok(Json::null()))
-  assert_eq(model_m.log.val, ["Go:user", "Go:agent"])
-  root_m.dispose()
 }
 
 ///|
@@ -1585,103 +1382,6 @@ async test "P2 Dialog Presence: non-animated edges are immediate" {
   assert_false(root.text().contains("dialog-body"))
   assert_false(root.html().contains("data-ending"))
   root.dispose()
-}
-
-///|
-test "P2 coverage matrix (§3.5): declared realizations per built-in; a missing System impl is a construction-time Err" {
-  let reg = @UiKitAuthoring.builtin_registry()
-  let expected : Array[(String, Array[@UiKitAuthoring.Realization])] = [
-    ("Button", [Styled, System]),
-    ("Switch", [Styled, System]),
-    ("Dialog", [Styled]),
-    ("SegmentedControl", [Styled, System]),
-    ("StepperControl", [Styled, System]),
-    ("NumberInput", [Styled, System]),
-    ("SecureField", [Styled, System]),
-    ("OtpInput", [Styled]),
-    ("CalendarGrid", [Styled]),
-    ("DatePicker", [Styled, System]),
-    ("TimeField", [Styled]),
-    ("ColorPicker", [Styled, System]),
-    ("EmojiPicker", [Styled]),
-    ("AlertDialog", [Styled]),
-    ("TerminalView", [Styled]),
-    ("Carousel", [Styled]),
-    ("CollapsingHeader", [Styled]),
-    ("HoverCard", [Styled]),
-    ("MenuBar", [Styled]),
-    ("ObjectInspector", [Styled]),
-    ("Collapsible", [Styled]),
-    ("NumberRoller", [Styled]),
-    ("Card", [Styled]),
-    ("AspectRatioBox", [Styled]),
-    ("Popover", [Styled]),
-    ("Tooltip", [Styled]),
-    ("Checkbox", [Styled, System]),
-    ("RadioGroup", [Styled, System]),
-    ("TextArea", [Styled, System]),
-    ("ToggleGroup", [Styled, System]),
-    ("Pagination", [Styled]),
-    ("Combobox", [Styled]),
-    ("CommandPalette", [Styled]),
-    ("DataTable", [Styled]),
-    ("TreeView", [Styled]),
-  ]
-  for row in expected {
-    let (name, impls) = row
-    match reg.get(name) {
-      Some(entry) => assert_eq(entry.impls.declared(), impls)
-      None => fail("missing built-in " + name)
-    }
-  }
-  let design = @skin.default_skin()
-  let env = @UiKitAuthoring.KitEnv::new(
-    design,
-    reg,
-    @spec.AgentRegistry::new(),
-    binding=@UiKitAuthoring.BindingPolicy::system(),
-  )
-  assert_eq(env.validate(), Err(MissingImpl("Dialog", System)))
-  let ok = @UiKitAuthoring.KitEnv::new(
-    design,
-    reg,
-    @spec.AgentRegistry::new(),
-    binding=@UiKitAuthoring.BindingPolicy::system()
-      .with_override("Dialog", Styled)
-      .with_override("SegmentedControl", Styled)
-      .with_override("StepperControl", Styled)
-      .with_override("NumberInput", Styled)
-      .with_override("SecureField", Styled)
-      .with_override("OtpInput", Styled)
-      .with_override("CalendarGrid", Styled)
-      .with_override("DatePicker", Styled)
-      .with_override("TimeField", Styled)
-      .with_override("ColorPicker", Styled)
-      .with_override("EmojiPicker", Styled)
-      .with_override("AlertDialog", Styled)
-      .with_override("TerminalView", Styled)
-      .with_override("Carousel", Styled)
-      .with_override("CollapsingHeader", Styled)
-      .with_override("HoverCard", Styled)
-      .with_override("MenuBar", Styled)
-      .with_override("ObjectInspector", Styled)
-      .with_override("Collapsible", Styled)
-      .with_override("NumberRoller", Styled)
-      .with_override("Card", Styled)
-      .with_override("AspectRatioBox", Styled)
-      .with_override("Popover", Styled)
-      .with_override("Tooltip", Styled)
-      .with_override("Checkbox", Styled)
-      .with_override("RadioGroup", Styled)
-      .with_override("TextArea", Styled)
-      .with_override("ToggleGroup", Styled)
-      .with_override("Pagination", Styled)
-      .with_override("Combobox", Styled)
-      .with_override("CommandPalette", Styled)
-      .with_override("DataTable", Styled)
-      .with_override("TreeView", Styled),
-  )
-  assert_true(ok.validate() is Ok(_))
 }
 
 ///|

@@ -33,21 +33,6 @@ fn bag(
 }
 
 ///|
-/// A bag entry with both realizations (Styled self-drawn + System native).
-fn bag_dual(
-  name : String,
-  styled : (BagCtx) -> KitNode,
-  system : (BagCtx) -> KitNode,
-) -> @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps] {
-  @UiKitAuthoring.define_bag_component(catalog_spec(name), styled, system~)
-}
-
-///|
-/// Classes that put a native widget in system chrome and tint it with the
-/// skin primary (Fabric resolves `accent-*` into the native tint color).
-let system_chrome_class : String = "appearance-auto accent-primary"
-
-///|
 fn json_menu_items(
   b : @spec.PropBag,
   key : String,
@@ -141,58 +126,6 @@ fn render_input(c : BagCtx) -> KitNode {
 }
 
 ///|
-/// `Input` System realization: the native text field (`ui:text_field`;
-/// `kind="search"` → `ui:search_field`, `kind="password"` → secure entry) in
-/// system chrome, tinted with the skin primary; same `input` channel.
-fn render_input_system(c : BagCtx) -> KitNode {
-  let kind = c.str("kind", default=c.str("input_type", default="text"))
-  let tag = if kind == "search" {
-    "ui:search_field"
-  } else {
-    prim_tag_text_field
-  }
-  let disabled = c.bool("disabled")
-  let invalid = c.bool("invalid")
-  let value = c.str("value")
-  let placeholder = c.str("placeholder")
-  let mut b = prim_styled_el(
-      tag,
-      "input-root",
-      (system_chrome_class + " " + c.extra_class()).trim().to_owned(),
-      role="textbox",
-      state=if disabled {
-        "disabled"
-      } else if invalid {
-        "invalid"
-      } else {
-        "idle"
-      },
-      disabled~,
-      testid?=c.testid(),
-    )
-    .attr("type", kind)
-    .attr("value", value)
-    .prop_str("value", value)
-  if kind == "password" {
-    b = b.prop_bool("__secure", true)
-  }
-  if invalid {
-    b = b.attr("aria-invalid", "true")
-  }
-  if !placeholder.is_empty() {
-    b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
-  }
-  if !disabled {
-    b = b.on_input(fn(val) {
-      c.sync("value", Str(val))
-      c.emit("input", [Str(val)])
-      c.inert()
-    })
-  }
-  b.to_node()
-}
-
-///|
 /// `Slider` Styled realization: self-drawn from the skin's `slider.*` parts
 /// (`@UiKitReactive.styled_slider`); measured geometry lives in per-instance cells.
 fn render_slider(c : BagCtx) -> KitNode {
@@ -223,28 +156,6 @@ fn render_slider(c : BagCtx) -> KitNode {
 }
 
 ///|
-/// `Slider` System realization: the native slider widget (`ui:slider` →
-/// NSSlider / UISlider / …) in system chrome, tinted with the skin primary.
-fn render_slider_system(c : BagCtx) -> KitNode {
-  prim_slider(
-    value=c.state_num("value", default=c.num("num_value")),
-    min=c.num("min"),
-    max=c.num("max", default=100.0),
-    design=c.design,
-    disabled=c.bool("disabled"),
-    label=c.str("label"),
-    on_change=fn(val) {
-      // The native widget already shows the value it reports.
-      c.set_state("value", Num(val), render=false)
-      c.emit("change", [Num(val)])
-      c.inert()
-    },
-    extra_class=(system_chrome_class + " " + c.extra_class()).trim().to_owned(),
-    testid?=c.testid(),
-  )
-}
-
-///|
 /// `Progress` Styled realization: self-drawn track + indicator.
 fn render_progress(c : BagCtx) -> KitNode {
   if c.str("variant") == "ring" {
@@ -255,23 +166,6 @@ fn render_progress(c : BagCtx) -> KitNode {
     indeterminate=c.bool("indeterminate"),
     label=c.str("label"),
     tone=c.str("tone"),
-    design=c.design,
-    extra_class=c.extra_class(),
-    testid?=c.testid(),
-  )
-}
-
-///|
-/// `Progress` System realization: the native progress widget in system
-/// chrome, tinted with the skin primary.
-fn render_progress_system(c : BagCtx) -> KitNode {
-  if c.str("variant") == "ring" {
-    return render_progress_ring(c)
-  }
-  prim_progress(
-    value=c.num("value"),
-    indeterminate=c.bool("indeterminate"),
-    label=c.str("label"),
     design=c.design,
     extra_class=c.extra_class(),
     testid?=c.testid(),
@@ -514,57 +408,6 @@ fn render_select(c : BagCtx) -> KitNode {
     extra_class=c.extra_class(),
     testid?=c.testid(),
   )
-}
-
-///|
-/// `(id, label)` options in the host `items` wire format (`[["id","label"],…]`).
-fn native_items_json(items : Array[(String, String)]) -> String {
-  Json::array(
-    items.map(fn(p) { Json::array([Json::string(p.0), Json::string(p.1)]) }),
-  ).stringify()
-}
-
-///|
-/// `Select` System realization: the native pop-up menu button
-/// (`ui:menu_button`: NSButton + NSMenu / PopupMenu / GtkMenuButton …) titled
-/// with the selected label; the native menu owns open/close and reports the
-/// chosen value on `select`, synced like the Styled list.
-fn render_select_system(c : BagCtx) -> KitNode {
-  let opts = select_items(c.props)
-  let value = c.str("value")
-  let mut title = c.str("placeholder", default="Select…")
-  for o in opts {
-    if o.0 == value {
-      title = o.1
-    }
-  }
-  let disabled = c.bool("disabled")
-  let mut b = prim_styled_el(
-      "ui:menu_button",
-      "select-trigger",
-      (system_chrome_class + " " + c.extra_class()).trim().to_owned(),
-      role="combobox",
-      state=if disabled { "disabled" } else { "idle" },
-      disabled~,
-      testid?=c.testid(),
-    )
-    .attr("aria-label", title)
-    .prop_str("title", title)
-    .prop_str("items", native_items_json(opts))
-  if !disabled {
-    b = b.on_with("select", fn(p) {
-      let v = p.value()
-      if v == "" || !opts.iter().any(fn(o) { o.0 == v }) {
-        return None
-      }
-      c.sync("value", Str(v))
-      c.sync("open", Bool(false))
-      c.emit("change", [Str(v)])
-      c.refresh()
-      Some(c.inert())
-    })
-  }
-  b.text_child(title)
 }
 
 ///|
@@ -1105,22 +948,6 @@ fn render_glass_card(c : BagCtx) -> KitNode {
 }
 
 ///|
-/// `GlassCard` System realization: the platform material
-/// (`ui:custom:glass_view`: NSGlassEffectView / NSVisualEffectView /
-/// UIVisualEffectView; translucent fallback elsewhere) holding the same rows.
-fn render_glass_card_system(c : BagCtx) -> KitNode {
-  glass_card_root(
-    c,
-    "ui:custom:glass_view",
-    (system_chrome_class + " p-4 gap-3 rounded-2xl " + c.extra_class())
-    .trim()
-    .to_owned(),
-  )
-  .prop_str("material", c.str("material", default="regular"))
-  .children(glass_card_body(c))
-}
-
-///|
 fn render_shortcut_sheet(c : BagCtx) -> KitNode {
   if !c.bool("open") {
     return @Ui.ViewNode::empty()
@@ -1359,13 +1186,13 @@ pub fn catalog_bag_defs() -> Array[
     bag("KeyValueTable", render_key_value_table),
     bag("LinkView", render_link_view),
     bag("AvatarGroup", render_avatar_group),
-    bag_dual("GlassCard", render_glass_card, render_glass_card_system),
+    bag("GlassCard", render_glass_card),
     bag("ShortcutSheet", render_shortcut_sheet),
     bag("Tabs", render_tabs),
-    bag_dual("Input", render_input, render_input_system),
+    bag("Input", render_input),
     bag("Field", render_field),
-    bag_dual("Slider", render_slider, render_slider_system),
-    bag_dual("Progress", render_progress, render_progress_system),
+    bag("Slider", render_slider),
+    bag("Progress", render_progress),
     bag("Separator", render_separator),
     bag("Callout", render_callout),
     bag("Skeleton", render_skeleton),
@@ -1382,7 +1209,7 @@ pub fn catalog_bag_defs() -> Array[
     bag("Accordion", render_accordion),
     bag("Sheet", render_sheet),
     bag("Menu", render_menu),
-    bag_dual("Select", render_select, render_select_system),
+    bag("Select", render_select),
     bag("Toast", render_toast),
     bag("Breadcrumb", render_breadcrumb),
     bag("EmptyState", render_empty_state),

@@ -556,7 +556,6 @@ pub fn combobox_def() -> ComponentDef[ComboboxProps] {
     @spec.combobox_spec(),
     combobox_setup,
     combobox_props_key,
-    impls=[Styled],
     props_eq=combobox_props_eq,
     cache_view=true,
   )
@@ -999,7 +998,6 @@ pub fn command_palette_def() -> ComponentDef[CommandPaletteProps] {
     @spec.command_palette_spec(),
     command_palette_setup,
     command_palette_props_key,
-    impls=[Styled],
     props_eq=command_palette_props_eq,
     cache_view=true,
   )
@@ -1413,7 +1411,6 @@ pub fn data_table_def() -> ComponentDef[DataTableProps] {
     @spec.data_table_spec(),
     data_table_setup,
     data_table_props_key,
-    impls=[Styled],
     props_eq=data_table_props_eq,
   )
 }
@@ -1655,7 +1652,6 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
     @spec.tree_view_spec(),
     tree_view_setup,
     tree_view_props_key,
-    impls=[Styled],
     props_eq=tree_view_props_eq,
     cache_view=true,
   )

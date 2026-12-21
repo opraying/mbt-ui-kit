@@ -232,65 +232,15 @@ fn checkbox_setup(
 
 ///|
 /// `Checkbox` setup (System): the native `ui:checkbox` element (NSButton
-/// checkbox / CheckBox / GtkCheckButton / WinUI CheckBox / input). The label
-/// travels as `title`; the native control owns the gesture and reports the
-/// resulting value on the single `"change"` channel, which goes through the
-/// same `checkbox_apply` as the Styled click and the agent actions.
-fn checkbox_system_setup(
-  _env : KitEnv,
-  props_of : () -> CheckboxProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, CheckboxProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
-  registrar.register(checkbox_agent_hooks(props_of, internal))
-  fn(_h, _env2, _props) {
-    let p = props_of()
-    let cur = bound(p.checked, internal).get()
-    let state = if cur { "checked" } else { "unchecked" }
-    let eff_id = eff_testid(p.id, p.testid)
-    let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let cls = (system_realization_class + " " + p.extra_class).trim().to_owned()
-    let mut b = slot_el(
-        "ui:checkbox",
-        "checkbox-root",
-        cls,
-        role="checkbox",
-        state~,
-        disabled=p.disabled,
-        checked=cur,
-        testid?=tid,
-      )
-      .attr("aria-checked", if cur { "true" } else { "false" })
-      .attr("aria-label", p.label)
-      .prop_str("title", p.label)
-      .prop_bool("checked", cur)
-      .prop_bool("disabled", p.disabled)
-    if !p.disabled {
-      b = b.on_ex("change", fn(payload) {
-        let next = payload.checked()
-        if next != checkbox_cur(props_of, internal) {
-          ignore(checkbox_apply(props_of, internal, next))
-        }
-        None
-      })
-    }
-    b.text_child(p.label)
-  }
-}
 
 ///|
-/// The `Checkbox` component definition (Styled + System).
+/// The `Checkbox` component definition (Styled).
 pub fn checkbox_def() -> ComponentDef[CheckboxProps] {
   define_component_with_key(
     @spec.checkbox_spec(),
     checkbox_setup,
     checkbox_props_key,
-    impls=[Styled, System],
     props_eq=checkbox_props_eq,
-    system_setup=checkbox_system_setup,
     cache_view=true,
   )
 }
@@ -492,85 +442,15 @@ fn radio_group_setup(
 /// `RadioGroup` setup (System): a chrome-less layout container holding one
 /// native radio per option (`ui:custom:radio`: NSButton radio / RadioButton /
 /// GtkCheckButton group / WinUI RadioButton / input radio). Each native radio
-/// reports `click`; selecting the held option is a no-op, otherwise it goes
-/// through the same `radio_select` as the Styled rows and agent `select`.
-fn radio_group_system_setup(
-  _env : KitEnv,
-  props_of : () -> RadioGroupProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, RadioGroupProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
-  registrar.register(radio_group_agent_hooks(props_of, internal))
-  fn(_h, _env2, _props) {
-    let p = props_of()
-    let cur = bound(p.value, internal).get()
-    let row = p.direction == "horizontal" || p.direction == "row"
-    let root_cls = ((if row {
-        "flex-row flex-wrap gap-3"
-      } else {
-        "flex-col gap-1.5"
-      }) +
-      " " +
-      p.extra_class)
-      .trim()
-      .to_owned()
-    let eff_id = eff_testid(p.id, p.testid)
-    let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let items : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-    for opt in p.options {
-      let (opt_id, opt_lbl) = opt
-      let is_checked = opt_id == cur
-      let item_tid = if eff_id.is_empty() {
-        None
-      } else {
-        Some("\{eff_id}-\{opt_id}")
-      }
-      let mut item = slot_el(
-          "ui:custom:radio",
-          "radio-option",
-          system_realization_class,
-          role="radio",
-          state=if is_checked { "checked" } else { "unchecked" },
-          disabled=p.disabled,
-          checked=is_checked,
-          testid?=item_tid,
-          key=opt_id,
-        )
-        .attr("aria-checked", if is_checked { "true" } else { "false" })
-        .attr("aria-label", opt_lbl)
-        .prop_str("title", opt_lbl)
-        .prop_bool("checked", is_checked)
-        .prop_bool("disabled", p.disabled)
-      if !p.disabled {
-        item = item.on_ex("click", fn(_) {
-          let held = bound(props_of().value, internal).peek()
-          if held != opt_id {
-            ignore(radio_select(props_of, internal, opt_id))
-          }
-          None
-        })
-      }
-      items.push(item.to_node())
-    }
-    slot_el("ui:vstack", "radio-root", root_cls, role="radiogroup", testid?=tid).children(
-      items,
-    )
-  }
-}
 
 ///|
-/// The `RadioGroup` component definition (Styled + System).
+/// The `RadioGroup` component definition (Styled).
 pub fn radio_group_def() -> ComponentDef[RadioGroupProps] {
   define_component_with_key(
     @spec.radio_group_spec(),
     radio_group_setup,
     radio_group_props_key,
-    impls=[Styled, System],
     props_eq=radio_group_props_eq,
-    system_setup=radio_group_system_setup,
     cache_view=true,
   )
 }
@@ -666,7 +546,6 @@ fn text_area_apply(
 
 ///|
 fn text_area_setup_for(
-  system : Bool,
   props_of : () -> TextAreaProps,
   registrar : AgentRegistrar,
 ) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, TextAreaProps) -> @Ui.ViewNode[
@@ -722,17 +601,9 @@ fn text_area_setup_for(
     } else {
       p.extra_class
     }
-    let cls = if system {
-      (system_realization_class + " " + extra).trim().to_owned()
-    } else {
-      @skin.part_class(design, "field.multi", extra~)
-    }
+    let cls = @skin.part_class(design, "field.multi", extra~)
     let mut b = slot_el(
-        if system {
-          "ui:custom:text_area"
-        } else {
-          "ui:text_field"
-        },
+        "ui:text_field",
         "textarea-root",
         cls,
         role="textbox",
@@ -809,35 +680,17 @@ fn text_area_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  text_area_setup_for(false, props_of, registrar)
+  text_area_setup_for(props_of, registrar)
 }
 
 ///|
-/// `TextArea` setup (System): the native multi-line editor
-/// (`ui:custom:text_area`: NSTextView / UITextView / GtkTextView / multi-line
-/// EditText / TextBox / textarea) in system chrome; same `text_area_apply`
-/// channel, label / counter / error chrome and agent hooks as Styled.
-fn text_area_system_setup(
-  _env : KitEnv,
-  props_of : () -> TextAreaProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, TextAreaProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  text_area_setup_for(true, props_of, registrar)
-}
-
-///|
-/// The `TextArea` component definition (Styled + System).
+/// The `TextArea` component definition (Styled).
 pub fn text_area_def() -> ComponentDef[TextAreaProps] {
   define_component_with_key(
     @spec.textarea_spec(),
     text_area_setup,
     text_area_props_key,
-    impls=[Styled, System],
     props_eq=text_area_props_eq,
-    system_setup=text_area_system_setup,
     cache_view=true,
   )
 }
@@ -1112,62 +965,6 @@ fn toggle_group_setup(
 ///|
 /// `ToggleGroup` setup (System): single-select groups are the native
 /// `ui:segmented` (items + `selected`, value reported on `"change"` and routed
-/// through the same `toggle_group_apply`); `multiple` groups fall back to the
-/// Styled view inside this realization.
-fn toggle_group_system_setup(
-  _env : KitEnv,
-  props_of : () -> ToggleGroupProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, ToggleGroupProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  let internal = @Reactive.Graph::default_graph().signal(
-    toggle_group_initial(props_of()),
-  )
-  registrar.register(toggle_group_agent_hooks(props_of, internal))
-  let styled = toggle_group_styled_view(props_of, internal)
-  fn(h, env2, props) {
-    let p = props_of()
-    if p.multiple {
-      return styled(h, env2, props)
-    }
-    let ids = bound(p.selected, internal).get()
-    let cur = ids.get(0).unwrap_or("")
-    let eff_id = eff_testid(p.id, p.testid)
-    let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let cls = (system_realization_class +
-      (if p.fill { " w-full" } else { "" }) +
-      " " +
-      p.extra_class)
-      .trim()
-      .to_owned()
-    let mut b = slot_el(
-        "ui:segmented",
-        "toggle-row",
-        cls,
-        role="group",
-        disabled=p.disabled,
-        testid?=tid,
-      )
-      .prop_str(
-        "items",
-        native_items_wire(p.items.map(fn(it) { (it.id, it.label) })),
-      )
-      .prop_str("selected", cur)
-      .prop_bool("disabled", p.disabled)
-    if !p.disabled {
-      b = b.on_ex("change", fn(payload) {
-        let next = payload.value()
-        if next != cur && props_of().items.any(fn(it) { it.id == next }) {
-          ignore(toggle_group_apply(props_of, internal, next))
-        }
-        None
-      })
-    }
-    b.to_node()
-  }
-}
 
 ///|
 pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
@@ -1175,9 +972,7 @@ pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
     @spec.toggle_group_spec(),
     toggle_group_setup,
     toggle_group_props_key,
-    impls=[Styled, System],
     props_eq=toggle_group_props_eq,
-    system_setup=toggle_group_system_setup,
     cache_view=true,
   )
 }
@@ -1491,7 +1286,6 @@ pub fn pagination_def() -> ComponentDef[PaginationProps] {
     @spec.pagination_spec(),
     pagination_setup,
     pagination_props_key,
-    impls=[Styled],
     props_eq=pagination_props_eq,
     cache_view=true,
   )

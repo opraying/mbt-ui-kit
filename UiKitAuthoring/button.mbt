@@ -152,94 +152,13 @@ fn button_setup(
 }
 
 ///|
-/// Kit variant -> native bezel variant token understood by the host's
-/// `ui:button` (`None` = default push button).
-fn button_system_variant(variant : String) -> String? {
-  match variant {
-    "primary" | "success" | "info" => Some("accent")
-    "destructive" | "danger" | "warning" => Some("destructive")
-    "ghost" => Some("borderless")
-    "secondary" | "outline" => Some("secondary")
-    _ => None
-  }
-}
-
-///|
-/// Class every System realization puts on its native element: the host
-/// resolves System chrome only from `appearance-auto` (its default chrome is
-/// Styled for every kind), and `accent-primary` hands the skin's primary
-/// color to the control tint. Layout classes may be appended; appearance
-/// classes have no effect on native chrome.
-pub let system_realization_class : String = "appearance-auto accent-primary"
-
-///|
-/// `(id, label)` options in the host's `items` wire format
-/// (`[["id","label"],…]`, the same JSON `UiHostCore.decode_items` reads),
-/// for native choice controls (`ui:segmented`, menus).
-fn native_items_wire(items : Array[(String, String)]) -> String {
-  Json::array(
-    items.map(fn(p) { Json::array([Json::string(p.0), Json::string(p.1)]) }),
-  ).stringify()
-}
-
-///|
-/// `Button` setup (System): the native `ui:button` element (NSButton on
-/// AppKit). Label, variant token and disabled travel as props; the native
-/// control reports `click`, which goes through the same press channel.
-fn button_system_setup(
-  _env : KitEnv,
-  props_of : () -> ButtonProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, ButtonProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  registrar.register(button_agent_hooks(props_of))
-  fn(_h, _env2, _props) {
-    let p = props_of()
-    let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
-    let mut b = slot_el(
-        "ui:button",
-        "button-root",
-        system_realization_class,
-        role="button",
-        state=if p.disabled { "disabled" } else { "idle" },
-        disabled=p.disabled,
-        testid?=tid,
-      )
-      .attr("aria-label", p.label)
-      .prop_str("title", p.label)
-      .prop_bool("disabled", p.disabled)
-    match button_system_variant(p.variant) {
-      Some(v) => b = b.prop_str("variant", v)
-      None => ()
-    }
-    if !p.disabled {
-      b = b.on_ex("click", fn(_) {
-        if button_press(props_of, @spec.ActionSource::User) {
-          match props_of().press_msg {
-            Some(d) => Some({ fwd: Some(d), })
-            None => None
-          }
-        } else {
-          None
-        }
-      })
-    }
-    b.text_child(p.label)
-  }
-}
-
-///|
-/// The `Button` component definition (Styled + System).
+/// The `Button` component definition (Styled).
 pub fn button_def() -> ComponentDef[ButtonProps] {
   define_component_with_key(
     @spec.button_spec(),
     button_setup,
     button_props_key,
-    impls=[Styled, System],
     props_eq=button_props_eq,
-    system_setup=button_system_setup,
     cache_view=true,
   )
 }

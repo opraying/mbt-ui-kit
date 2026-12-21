@@ -185,7 +185,6 @@ pub fn collapsible_def() -> ComponentDef[CollapsibleProps] {
     @spec.collapsible_spec(),
     collapsible_setup,
     collapsible_props_key,
-    impls=[Styled],
     props_eq=collapsible_props_eq,
   )
 }
@@ -434,7 +433,6 @@ pub fn number_roller_def() -> ComponentDef[NumberRollerProps] {
     @spec.number_roller_spec(),
     number_roller_setup,
     number_roller_props_key,
-    impls=[Styled],
     props_eq=number_roller_props_eq,
     cache_view=true,
   )

@@ -287,7 +287,6 @@ pub fn terminal_view_def() -> ComponentDef[TerminalViewProps] {
     @spec.terminal_view_spec(),
     terminal_view_setup,
     terminal_view_props_key,
-    impls=[Styled],
     props_eq=terminal_view_props_eq,
     cache_view=true,
   )
@@ -586,7 +585,6 @@ pub fn carousel_def() -> ComponentDef[CarouselProps] {
     @spec.carousel_spec(),
     carousel_setup,
     carousel_props_key,
-    impls=[Styled],
     props_eq=carousel_props_eq,
   )
 }
@@ -756,7 +754,6 @@ pub fn collapsing_header_def() -> ComponentDef[CollapsingHeaderProps] {
     @spec.collapsing_header_spec(),
     collapsing_header_setup,
     collapsing_header_props_key,
-    impls=[Styled],
     props_eq=collapsing_header_props_eq,
   )
 }

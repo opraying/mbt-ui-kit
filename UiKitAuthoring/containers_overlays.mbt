@@ -95,7 +95,6 @@ pub fn card_def() -> ComponentDef[CardProps] {
     @spec.card_spec(),
     card_setup,
     card_props_key,
-    impls=[Styled],
     props_eq=card_props_eq,
   )
 }
@@ -200,7 +199,6 @@ pub fn aspect_ratio_box_def() -> ComponentDef[AspectRatioBoxProps] {
     @spec.aspect_ratio_box_spec(),
     aspect_ratio_box_setup,
     aspect_ratio_box_props_key,
-    impls=[Styled],
     props_eq=aspect_ratio_box_props_eq,
   )
 }
@@ -330,7 +328,9 @@ fn popover_setup(
       invoke=fn(action, _payload, source) {
         match action {
           "open" =>
-            Ok(Json::boolean(popover_set_open(props_of, internal, true, source)))
+            Ok(
+              Json::boolean(popover_set_open(props_of, internal, true, source)),
+            )
           "close" | "dismiss" =>
             Ok(
               Json::boolean(popover_set_open(props_of, internal, false, source)),
@@ -453,7 +453,6 @@ pub fn popover_def() -> ComponentDef[PopoverProps] {
     @spec.popover_spec(),
     popover_setup,
     popover_props_key,
-    impls=[Styled],
     props_eq=popover_props_eq,
   )
 }
@@ -653,7 +652,6 @@ pub fn tooltip_def() -> ComponentDef[TooltipProps] {
     @spec.tooltip_spec(),
     tooltip_setup,
     tooltip_props_key,
-    impls=[Styled],
     props_eq=tooltip_props_eq,
   )
 }

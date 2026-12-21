@@ -352,115 +352,15 @@ fn number_input_setup(
 
 ///|
 /// `NumberInput` setup (System): a native text field plus the native stepper
-/// (`ui:custom:stepper`), the platform's standard numeric entry pairing
-/// (NSTextField + NSStepper, NumberBox, GtkSpinButton …). Typed text and
-/// stepper changes both go through `number_apply`; the field keeps the
-/// Styled path's `peek` + reactive `value` binding so typing is never reset.
-fn number_input_system_setup(
-  _env : KitEnv,
-  props_of : () -> NumberInputProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, NumberInputProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  registrar.register(number_agent_hooks(props_of))
-  fn(_h, _env2, _props) {
-    let p = props_of()
-    let eff_step = if p.step > 0.0 { p.step } else { 1.0 }
-    let mut inp = slot_el(
-        "ui:text_field",
-        "number-input",
-        system_realization_class + " w-[80px] shrink-0",
-        role="textbox",
-        disabled=p.disabled,
-        testid="\{p.id}-input",
-      )
-      .prop_str("value", format_value_text(p.value.peek()))
-      .attr("placeholder", "0")
-      .prop_str("placeholder", "0")
-      .dyn_attr("ui_prop:value", fn() {
-        format_value_text(props_of().value.get())
-      })
-    let mut stepper = slot_el(
-        "ui:custom:stepper",
-        "number-stepper",
-        system_realization_class + " shrink-0",
-        role="spinbutton",
-        disabled=p.disabled,
-        testid="\{p.id}-stepper",
-      )
-      .prop_num("num_value", p.value.peek())
-      .prop_num("min", p.min.unwrap_or(-1.0e9))
-      .prop_num("max", p.max.unwrap_or(1.0e9))
-      .prop_num("step", eff_step)
-      .prop_bool("disabled", p.disabled)
-      .dyn_attr("ui_num:num_value", fn() { "\{props_of().value.get()}" })
-    if !p.disabled {
-      inp = inp.on_ex("input", fn(ev) {
-        match parse_value_text(ev.value()) {
-          Some(n) =>
-            ignore(
-              number_apply(
-                props_of,
-                n,
-                @spec.ActionSource::User,
-                fire_same=true,
-              ),
-            )
-          None => ()
-        }
-        None
-      })
-      stepper = stepper.on_ex("change", fn(ev) {
-        match parse_value_text(ev.value()) {
-          Some(n) =>
-            ignore(
-              number_apply(
-                props_of,
-                n,
-                @spec.ActionSource::User,
-                fire_same=false,
-              ),
-            )
-          None => ()
-        }
-        None
-      })
-    }
-    let control = @UiKitReactive.comp_row(class="items-center gap-1 shrink-0", children=[
-      inp.to_node(),
-      stepper.to_node(),
-    ])
-    if p.label == "" {
-      @UiKitReactive.comp_row(
-        id=eff_testid(p.id, p.testid),
-        class="items-center self-start shrink-0",
-        children=[control],
-      )
-    } else {
-      @UiKitReactive.comp_col(
-        id=eff_testid(p.id, p.testid),
-        class="gap-1.5 self-start min-w-0",
-        children=[
-          text_el(p.label, class="text-[12px] font-semibold text-foreground"),
-          control,
-        ],
-      )
-    }
-  }
-}
 
 ///|
-/// The `NumberInput` component definition (Styled + System).
+/// The `NumberInput` component definition (Styled).
 pub fn number_input_def() -> ComponentDef[NumberInputProps] {
   define_component_with_key(
     @spec.number_input_spec(),
     number_input_setup,
     number_input_props_key,
-    impls=[Styled, System],
     props_eq=number_input_props_eq,
-    system_setup=number_input_system_setup,
     cache_view=true,
   )
 }
@@ -591,7 +491,6 @@ fn secure_agent_hooks(
 
 ///|
 fn secure_field_setup_for(
-  system : Bool,
   props_of : () -> SecureFieldProps,
   registrar : AgentRegistrar,
 ) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SecureFieldProps) -> @Ui.ViewNode[
@@ -610,11 +509,7 @@ fn secure_field_setup_for(
     let mut inp = slot_el(
         "ui:text_field",
         "secure-field",
-        if system {
-          system_realization_class + " flex-1 min-w-0"
-        } else {
-          @skin.part_class(design, "input.root", extra="flex-1 min-w-0")
-        },
+        @skin.part_class(design, "input.root", extra="flex-1 min-w-0"),
         role="textbox",
         disabled=p.disabled,
         testid="\{p.id}-input",
@@ -632,27 +527,7 @@ fn secure_field_setup_for(
         None
       })
     }
-    let toggle : @Ui.ViewNode[Silent, @Ui.NoEnv] = if system {
-      let title = if revealed_now { "Hide" } else { "Show" }
-      slot_el(
-        "ui:button",
-        "secure-toggle",
-        system_realization_class + " shrink-0",
-        role="button",
-        disabled=p.disabled,
-        testid="\{p.id}-toggle",
-      )
-      .attr("aria-label", "Toggle password visibility")
-      .prop_str("title", title)
-      .on_ex("click", fn(_) {
-        let cur = props_of()
-        let sig = bound(cur.revealed, internal_rev)
-        ignore(sig.set(!sig.peek()))
-        None
-      })
-      .text_child(title)
-    } else {
-      slot_el(
+    let toggle : @Ui.ViewNode[Silent, @Ui.NoEnv] = slot_el(
         "ui:row_button",
         "secure-toggle",
         @skin.part_class(
@@ -685,7 +560,6 @@ fn secure_field_setup_for(
           class="text-[12px] font-semibold text-foreground",
         ),
       ])
-    }
     let row_cls = if p.disabled {
       "w-full items-center gap-2 opacity-40"
     } else {
@@ -725,34 +599,17 @@ fn secure_field_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  secure_field_setup_for(false, props_of, registrar)
+  secure_field_setup_for(props_of, registrar)
 }
 
 ///|
-/// `SecureField` setup (System): the native secure text field (NSSecureTextField
-/// / secureTextEntry / PasswordBox …) in system chrome and a native reveal
-/// button; same `secure_apply` channel and agent hooks as Styled.
-fn secure_field_system_setup(
-  _env : KitEnv,
-  props_of : () -> SecureFieldProps,
-  registrar : AgentRegistrar,
-) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, SecureFieldProps) -> @Ui.ViewNode[
-  Silent,
-  @Ui.NoEnv,
-] {
-  secure_field_setup_for(true, props_of, registrar)
-}
-
-///|
-/// The `SecureField` component definition (Styled + System).
+/// The `SecureField` component definition (Styled).
 pub fn secure_field_def() -> ComponentDef[SecureFieldProps] {
   define_component_with_key(
     @spec.secure_field_spec(),
     secure_field_setup,
     secure_field_props_key,
-    impls=[Styled, System],
     props_eq=secure_field_props_eq,
-    system_setup=secure_field_system_setup,
     cache_view=true,
   )
 }

@@ -255,7 +255,6 @@ pub fn alert_dialog_def() -> ComponentDef[AlertDialogProps] {
     @spec.alert_dialog_spec(),
     alert_dialog_setup,
     alert_dialog_props_key,
-    impls=[Styled],
     props_eq=alert_dialog_props_eq,
     cache_view=true,
   )
