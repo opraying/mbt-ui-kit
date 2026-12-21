@@ -183,7 +183,7 @@ fn render_rating(c : BagCtx) -> KitNode {
 ///|
 fn render_page_indicator(c : BagCtx) -> KitNode {
   let count = c.int("count")
-  let page = c.int("page")
+  let page = c.state_int("page")
   let disabled = c.bool("disabled")
   let dots : Array[KitNode] = []
   for i in 0..<count {

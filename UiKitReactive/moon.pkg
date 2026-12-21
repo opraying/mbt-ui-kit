@@ -5,7 +5,6 @@ import {
   "opraying/tailwind/TailwindTokens",
   "opraying/fabric/Fabric" @fabric,
   "opraying/ui-kit/UiKit",
-  "opraying/ui-kit/UiKitBase" @headless,
   "opraying/ui-kit/UiKitBehaviors",
   "opraying/ui-kit/UiKitSkinCore",
   "moonbitlang/core/math",

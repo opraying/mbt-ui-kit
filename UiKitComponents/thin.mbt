@@ -49,6 +49,30 @@ fn bind_one(
 }
 
 ///|
+/// The value a stateful key starts from: the binding's current value, else
+/// the caller's initial value.
+fn[T] seed(bind : @Ui.Bind[T]?, initial : T) -> T {
+  match bind {
+    Some(b) => b.peek()
+    None => initial
+  }
+}
+
+///|
+fn binds_of(
+  pairs : Array[(String, @UiKitAuthoring.BagBind?)],
+) -> Map[String, @UiKitAuthoring.BagBind] {
+  let out : Map[String, @UiKitAuthoring.BagBind] = Map([])
+  for p in pairs {
+    match p.1 {
+      Some(b) => out[p.0] = b
+      None => ()
+    }
+  }
+  out
+}
+
+///|
 fn common_props(
   bag : @spec.PropBag,
   testid : String,
@@ -89,7 +113,8 @@ pub fn[Msg, R] badge(
 /// `Tabs` (catalog entry; see `@spec.find_component_spec("Tabs")`).
 pub fn[Msg, R] tabs(
   items~ : Array[(String, String)] = [],
-  active~ : String = "",
+  active? : @Ui.Bind[String],
+  initial~ : String = "",
   on_select? : (String) -> Unit,
   testid~ : String = "",
   class~ : String = "",
@@ -97,24 +122,25 @@ pub fn[Msg, R] tabs(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("items", pairs_value(items)),
-    ("active", Str(active)),
+    ("active", Str(seed(active, initial))),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Tabs",
     fallback_entry("Tabs"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("select", [Str(v), ..]) =>
-          match on_select {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("select", [Str(v), ..]) =>
+            match on_select {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds=bind_one("active", active.map(@UiKitAuthoring.BagBind::str)),
+    ),
     key?,
   )
 }
@@ -191,6 +217,7 @@ pub fn[Msg, R] slider(
   initial~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
+  step~ : Double = 1.0,
   disabled~ : Bool = false,
   label~ : String = "",
   on_change? : (Double) -> Unit,
@@ -198,14 +225,11 @@ pub fn[Msg, R] slider(
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let current = match value {
-    Some(b) => b.peek()
-    None => initial
-  }
   let bag = @spec.PropBag::of([
-    ("value", Num(current)),
+    ("value", Num(seed(value, initial))),
     ("min", Num(min)),
     ("max", Num(max)),
+    ("step", Num(step)),
     ("disabled", Bool(disabled)),
     ("label", Str(label)),
   ])
@@ -236,6 +260,7 @@ pub fn[Msg, R] progress(
   value~ : Double = 0.0,
   indeterminate~ : Bool = false,
   label~ : String = "",
+  tone~ : String = "",
   testid~ : String = "",
   class~ : String = "",
   key? : String,
@@ -244,6 +269,7 @@ pub fn[Msg, R] progress(
     ("value", Num(value)),
     ("indeterminate", Bool(indeterminate)),
     ("label", Str(label)),
+    ("tone", Str(tone)),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Progress",
@@ -364,7 +390,8 @@ pub fn[Msg, R] kbd(
 /// `Accordion` (catalog entry; see `@spec.find_component_spec("Accordion")`).
 pub fn[Msg, R] accordion(
   items~ : Array[(String, String)] = [],
-  active~ : String = "",
+  active? : @Ui.Bind[String],
+  initial~ : String = "",
   open_ids~ : Array[String] = [],
   on_toggle? : (String) -> Unit,
   testid~ : String = "",
@@ -373,25 +400,26 @@ pub fn[Msg, R] accordion(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("items", pairs_value(items)),
-    ("active", Str(active)),
+    ("active", Str(seed(active, initial))),
     ("open_ids", @UiKitAuthoring.encode_str_array(open_ids)),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Accordion",
     fallback_entry("Accordion"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("toggle", [Str(v), ..]) =>
-          match on_toggle {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("toggle", [Str(v), ..]) =>
+            match on_toggle {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds=bind_one("active", active.map(@UiKitAuthoring.BagBind::str)),
+    ),
     key?,
   )
 }
@@ -399,7 +427,8 @@ pub fn[Msg, R] accordion(
 ///|
 /// `Sheet` (catalog entry; see `@spec.find_component_spec("Sheet")`).
 pub fn[Msg, R] sheet(
-  open~ : Bool = false,
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   side~ : String = "right",
   close_on_backdrop~ : Bool = true,
   on_dismiss? : () -> Unit,
@@ -408,26 +437,27 @@ pub fn[Msg, R] sheet(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("open", Bool(open)),
+    ("open", Bool(seed(open, initial))),
     ("side", Str(side)),
     ("close_on_backdrop", Bool(close_on_backdrop)),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Sheet",
     fallback_entry("Sheet"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("dismiss", _) =>
-          match on_dismiss {
-            Some(f) => f()
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("dismiss", _) =>
+            match on_dismiss {
+              Some(f) => f()
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds=bind_one("open", open.map(@UiKitAuthoring.BagBind::bool)),
+    ),
     key?,
   )
 }
@@ -472,9 +502,11 @@ pub fn[Msg, R] menu(
 /// `Select` (catalog entry; see `@spec.find_component_spec("Select")`).
 pub fn[Msg, R] select(
   options~ : Array[(String, String)] = [],
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial_value~ : String = "",
   placeholder~ : String = "Select…",
-  open~ : Bool = false,
+  open? : @Ui.Bind[Bool],
+  initial_open~ : Bool = false,
   highlighted~ : String = "",
   disabled~ : Bool = false,
   on_open_change? : (Bool) -> Unit,
@@ -485,33 +517,37 @@ pub fn[Msg, R] select(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("options", pairs_value(options)),
-    ("value", Str(value)),
+    ("value", Str(seed(value, initial_value))),
     ("placeholder", Str(placeholder)),
-    ("open", Bool(open)),
+    ("open", Bool(seed(open, initial_open))),
     ("highlighted", Str(highlighted)),
     ("disabled", Bool(disabled)),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Select",
     fallback_entry("Select"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("open_change", [Bool(v), ..]) =>
-          match on_open_change {
-            Some(f) => f(v)
-            None => ()
-          }
-        ("select", [Str(v), ..]) =>
-          match on_select {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("open_change", [Bool(v), ..]) =>
+            match on_open_change {
+              Some(f) => f(v)
+              None => ()
+            }
+          ("select", [Str(v), ..]) =>
+            match on_select {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds=binds_of([
+        ("value", value.map(@UiKitAuthoring.BagBind::str)),
+        ("open", open.map(@UiKitAuthoring.BagBind::bool)),
+      ]),
+    ),
     key?,
   )
 }
@@ -521,7 +557,9 @@ pub fn[Msg, R] select(
 pub fn[Msg, R] toast(
   title~ : String = "Notification",
   body~ : String = "",
-  open~ : Bool = true,
+  tone~ : String = "",
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = true,
   on_dismiss? : () -> Unit,
   testid~ : String = "",
   class~ : String = "",
@@ -530,24 +568,26 @@ pub fn[Msg, R] toast(
   let bag = @spec.PropBag::of([
     ("title", Str(title)),
     ("body", Str(body)),
-    ("open", Bool(open)),
+    ("tone", Str(tone)),
+    ("open", Bool(seed(open, initial))),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Toast",
     fallback_entry("Toast"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("dismiss", _) =>
-          match on_dismiss {
-            Some(f) => f()
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("dismiss", _) =>
+            match on_dismiss {
+              Some(f) => f()
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds=bind_one("open", open.map(@UiKitAuthoring.BagBind::bool)),
+    ),
     key?,
   )
 }
@@ -670,7 +710,8 @@ pub fn[Msg, R] nav_stack(
 /// `NavTabs` (catalog entry; see `@spec.find_component_spec("NavTabs")`).
 pub fn[Msg, R] nav_tabs(
   items~ : Array[(String, String)] = [],
-  active~ : String = "",
+  active? : @Ui.Bind[String],
+  initial~ : String = "",
   placement~ : String = "top",
   on_change? : (String) -> Unit,
   testid~ : String = "",
@@ -679,25 +720,26 @@ pub fn[Msg, R] nav_tabs(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("items", pairs_value(items)),
-    ("active", Str(active)),
+    ("active", Str(seed(active, initial))),
     ("placement", Str(placement)),
   ])
   @UiKitAuthoring.mount_bag_named(
     "NavTabs",
     fallback_entry("NavTabs"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("change", [Str(v), ..]) =>
-          match on_change {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("change", [Str(v), ..]) =>
+            match on_change {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+      binds=bind_one("active", active.map(@UiKitAuthoring.BagBind::str)),
+    ),
     key?,
   )
 }

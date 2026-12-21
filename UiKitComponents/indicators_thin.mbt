@@ -100,7 +100,8 @@ pub fn[Msg, R] rating(
 /// (0-based) active; pressing a dot emits `on_change(index)`.
 pub fn[Msg, R] page_indicator(
   count~ : Int32,
-  page~ : Int32 = 0,
+  page? : @Ui.Bind[Int32],
+  initial~ : Int32 = 0,
   disabled~ : Bool = false,
   on_change? : (Int32) -> Unit,
   testid~ : String = "",
@@ -109,7 +110,7 @@ pub fn[Msg, R] page_indicator(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("count", Num(count.to_double())),
-    ("page", Num(page.to_double())),
+    ("page", Num(seed(page, initial).to_double())),
     ("disabled", Bool(disabled)),
   ])
   @UiKitAuthoring.mount_bag_named(
@@ -118,6 +119,7 @@ pub fn[Msg, R] page_indicator(
     @UiKitAuthoring.BagProps::new(
       common_props(bag, testid, class),
       emit=int_change_emit(on_change),
+      binds=bind_one("page", page.map(@UiKitAuthoring.BagBind::int)),
     ),
     key?,
   )

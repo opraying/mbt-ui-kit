@@ -158,3 +158,67 @@ async test "Bind::of: Styled Slider takes a direct set-value (host ChangeNum), s
   assert_eq(root.model(), 100.0)
   root.dispose()
 }
+
+///|
+/// Whether the `tabs-<id>` trigger's opening tag carries the selected state.
+fn tab_selected(html : String, id : String) -> Bool {
+  let marker = "data-testid=\"tabs-\{id}\""
+  // Each `<`-split segment is one opening tag (attributes up to its text).
+  for seg in html.split("<") {
+    if seg.contains(marker) {
+      return seg.contains("data-state=\"selected\"")
+    }
+  }
+  false
+}
+
+///|
+async test "no bind: Tabs keeps the selection itself; Bind::signal writes the caller's signal" {
+  let selects : Array[String] = []
+  let tab = @Reactive.Graph::default_graph().signal("b")
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "OwnTabs",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.tabs(
+        items=[("a", "A"), ("b", "B")],
+        on_select=fn(id) { selects.push(id) },
+        testid="own",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  assert_true(tab_selected(root.html(), "a"))
+  root.fire(@UiTesting.Locator::test_id("tabs-b"), "click")
+  root.settle()
+  assert_eq(selects, ["b"])
+  assert_true(tab_selected(root.html(), "b"))
+  assert_false(tab_selected(root.html(), "a"))
+  root.dispose()
+  let bound : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "SignalTabs",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.tabs(
+        items=[("a", "A"), ("b", "B")],
+        active=@Ui.Bind::signal(tab),
+        testid="sig",
+      )
+    },
+  )
+  let root2 = @UiTesting.mount_test_root(bound, ())
+  root2.settle()
+  assert_true(tab_selected(root2.html(), "b"))
+  root2.fire(@UiTesting.Locator::test_id("tabs-a"), "click")
+  root2.settle()
+  assert_eq(tab.peek(), "a")
+  assert_true(tab_selected(root2.html(), "a"))
+  // The owner writes the signal: the instance follows.
+  ignore(tab.set("b"))
+  root2.settle()
+  assert_true(tab_selected(root2.html(), "b"))
+  root2.dispose()
+}

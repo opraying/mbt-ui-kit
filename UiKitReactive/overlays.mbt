@@ -302,39 +302,6 @@ pub fn[Msg, R] modal_dialog(
 }
 
 ///|
-pub fn[Msg, R] toast_banner(
-  visible : @Reactive.Signal[Bool],
-  message~ : () -> String,
-  tone~ : Tone = Info,
-  id~ : String = "kit-toast",
-) -> @Ui.ViewNode[Msg, R] {
-  let box_cls = tone_surface_class(tone)
-  let tid = if id.is_empty() { None } else { Some(id) }
-  reactive_show(
-    fn() { visible.get() },
-    fn() {
-      reactive_dyn(key="toast-body-" + id, fn() {
-        @UiKit.toast(
-          title=message(),
-          design=@UiKitSkinCore.default_design(),
-          action=styled_button(
-            "Dismiss",
-            size=Sm,
-            variant=Ghost,
-            on_click=Some(fn() { ignore(visible.set(false)) }),
-            id=id + "-dismiss",
-          ),
-          title_extra_class="text-xs font-semibold",
-          extra_class="w-auto max-w-none flex-row items-center justify-between gap-3 px-4 \{box_cls}",
-          testid?=tid,
-        )
-      })
-    },
-    key="toast-" + id,
-  )
-}
-
-///|
 fn[Msg, R] render_menu_list(
   items : Array[MenuEntry],
   close_all : () -> Unit,

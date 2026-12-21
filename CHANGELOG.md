@@ -30,6 +30,20 @@ Breaking changes accumulate here until the batched 0.8.0 release (spec §8 relea
 
 - `with_kit_env(fn(env) { ... })`: build a view from the `KitEnv` in scope (the nearest `kit_env_share` provider, or the Default base env).
 
+### Breaking (`Bind` on stateful facade components — spec v11 P4b)
+
+- The stateful value of these facade components is a `Bind` plus an initial value instead of a plain value: `tabs` / `nav_tabs` / `accordion` `active? : Bind[String]` + `initial`; `sheet` / `toast` `open? : Bind[Bool]` + `initial`; `select` `value? : Bind[String]` + `initial_value` and `open? : Bind[Bool]` + `initial_open`; `page_indicator` `page? : Bind[Int]` + `initial`. Migrate `active="a"` to `initial="a"` (the component keeps the state) or to `active=Bind::of(model.tab, fn(v) { dispatch(SetTab(v)) })` / `Bind::signal(sig)`.
+- `BagCtx::commit` writes the state (`set_state`: the binding when bound, else the instance cell) before it reports the event. An unbound Tabs / Accordion / Sheet / Select / Toast / NavTabs / PageIndicator now updates itself on a user change; before, it only reported the event and kept showing the old value.
+- `tabs` with no (or an empty) active id selects the first tab.
+
+### Added (UiKitComponents)
+
+- `slider(step=)` (default 1), `progress(tone=)` and `toast(tone=)` (`success` / `warning` / `danger` / `info`).
+
+### Removed (UiKitReactive — spec v11 P4b)
+
+- The duplicate components `switch_control`, `slider_bar`, `tabs_bar`, `toast_banner`, `breadcrumb_bar`, `progress_bar`, `token_field`, `select_dropdown` and `comp_input`. Use the facade: `switch`, `slider`, `tabs`, `toast`, `breadcrumb`, `progress`, `token_input`, `select` (with `Bind::signal(sig)` where the old function took a signal). `progress` takes a 0..1 fraction; `switch` and `slider` have no visible label (compose one).
+
 ### Removed (UiKitBase — spec v11 P4a)
 
 - 84 unused `UiKitBase` view functions (`button`, `checkbox`, `dialog`, `table_*`, …): every catalog component renders through the `UiKitComponents` facade. `UiKitBase` keeps the headless parts (state masks, component specs, overlay placement, `SelectItemSpec`, `SliderGeometry`) plus `slider` / `styled_slider` / `toggle`, which `UiKitComponents` and `UiKitReactive` still render through.

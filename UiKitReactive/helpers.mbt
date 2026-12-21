@@ -316,58 +316,6 @@ pub fn[Msg, R] comp_dyn_text(
 }
 
 ///|
-pub fn[Msg, R] comp_input(
-  value~ : String = "",
-  placeholder~ : String = "",
-  class~ : String = "",
-  id~ : String = "",
-  disabled~ : Bool = false,
-  on_input~ : ((String) -> Unit)? = None,
-  on_submit~ : ((String) -> Unit)? = None,
-  value_fn~ : (() -> String)? = None,
-) -> @Ui.ViewNode[Msg, R] {
-  let mut b : @Ui.ViewBuilder[Msg, R] = comp_with_identity(
-      @Ui.ViewBuilder::make("ui:text_field"),
-      id,
-      None,
-      None,
-    )
-    .attr("role", "textbox")
-    .prop_str("value", value)
-  if !placeholder.is_empty() {
-    b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
-  }
-  if !class.is_empty() {
-    b = b.prop_str("class", class)
-  }
-  if disabled {
-    b = b.prop_bool("disabled", true).attr("aria-disabled", "true")
-  } else {
-    match on_input {
-      Some(cb) =>
-        b = b.on_ex("input", fn(ev) {
-          cb(ev.value())
-          None
-        })
-      None => ()
-    }
-    match on_submit {
-      Some(cb) =>
-        b = b.on_ex("submit", fn(ev) {
-          cb(ev.value())
-          None
-        })
-      None => ()
-    }
-  }
-  match value_fn {
-    Some(vf) => b = b.dyn_attr("ui_prop:value", vf)
-    None => ()
-  }
-  b.to_node()
-}
-
-///|
 fn parse_scroll_xy(raw : String) -> (Double, Double) {
   let parts : Array[String] = []
   for seg in raw.split(",") {

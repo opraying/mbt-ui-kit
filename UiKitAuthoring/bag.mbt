@@ -443,7 +443,9 @@ pub fn BagCtx::refresh(self : BagCtx) -> Unit {
 }
 
 ///|
-/// `sync` + `emit` + `refresh`: the usual controlled-change sequence.
+/// A user change of stateful key `key`: write it (`set_state`: the binding
+/// when bound, else the instance cell plus the guest `sync` sink), report
+/// `event`, then re-render an unbound instance.
 pub fn BagCtx::commit(
   self : BagCtx,
   key : String,
@@ -451,9 +453,13 @@ pub fn BagCtx::commit(
   event : String,
   args : Array[@spec.PropValue],
 ) -> Unit {
-  self.sync(key, value)
+  let bound = (self.props_of)().binds.contains(key)
+  self.set_state(key, value, render=false)
   self.emit(event, args)
-  self.refresh()
+  if !bound {
+    self.refresh()
+    self.invalidate()
+  }
 }
 
 ///|

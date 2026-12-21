@@ -663,6 +663,7 @@ fn[Msg, R] prim_progress_styled(
   value~ : Double = 0.0,
   indeterminate~ : Bool = false,
   label~ : String = "",
+  tone~ : String = "",
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
   extra_class~ : String = "",
   testid? : String,
@@ -672,7 +673,11 @@ fn[Msg, R] prim_progress_styled(
   let pct = (ratio * 100.0).round().to_int()
   let root_cls = @skin.part_class(design, "progress.root", extra=extra_class)
   let track_cls = @skin.part_class(design, "progress.track")
-  let ind_cls = @skin.part_class(design, "progress.indicator")
+  let ind_cls = @skin.part_class(
+    design,
+    "progress.indicator",
+    extra=prim_tone_fill_class(tone),
+  )
   let items : Array[@Ui.ViewNode[Msg, R]] = []
   if !label.is_empty() {
     let lbl_cls = @skin.part_class(design, "progress.label")
@@ -1357,6 +1362,17 @@ fn[Msg, R] prim_select(
   prim_styled_el(prim_tag_vstack, "select-root", "relative", testid?, key?).children(
     wrapper_children,
   )
+}
+
+///|
+/// Fill class for a `tone` ("" / "neutral" / "info": the skin's own fill).
+fn prim_tone_fill_class(tone : String) -> String {
+  match tone {
+    "success" => "bg-success"
+    "warning" => "bg-warning"
+    "danger" => "bg-destructive"
+    _ => ""
+  }
 }
 
 ///|

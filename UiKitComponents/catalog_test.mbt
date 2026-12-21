@@ -165,7 +165,7 @@ fn thin_app(
         ),
         @UiKitComponents.tabs(
           items=[("a", "Alpha"), ("b", "Beta")],
-          active="a",
+          initial="a",
           on_select=fn(id) { log.val.push("select:" + id) },
           testid="thin-tabs",
         ),

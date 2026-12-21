@@ -2,8 +2,6 @@
 test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
   assert_eq(@UiKitSkinCore.default_design().name, "@ui-kit/default")
 
-  let chk = @UiKitReactive.owned_signal(true)
-  let tab = @UiKitReactive.owned_signal(0)
   let sel = @UiKitReactive.owned_signal(["a"])
   let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.button(
     "Save",
@@ -11,18 +9,8 @@ test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
     size="md",
     testid="rx-btn",
   )
-  let sw : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.switch_control(
-    "Dark mode",
-    chk,
-    id="rx-sw",
-  )
-  let tb : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.tabs_bar(
-    [("one", "One"), ("two", "Two")],
-    tab,
-    id="rx-tabs",
-  )
   let card_node : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.card(
-    [btn, sw, tb],
+    [btn],
     title="Summary",
     detail="Live kit card",
     testid="rx-card",
@@ -32,22 +20,13 @@ test "UiKitReactive core/pro components construct cleanly (no ambient theme)" {
     _ => abort("expected Element VNode for card")
   }
 
-  let combo_state = @UiKitBehaviors.ComboboxState::new([
-    @UiKitBehaviors.SelectOption::new("alpha", "Alpha"),
-  ])
-  let tf : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.token_field(
-    combo_state,
-    id="rx-tf",
-  )
   let grid_view : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.lazy_grid(
     fn() { ["0", "1", "2", "3"] },
     render=fn(item, _idx) { @UiKitReactive.comp_text(item) },
     id="rx-grid",
   )
   let _ = sel
-  for n in [tf, grid_view] {
-    let _ = n.to_vnode()
-  }
+  let _ = grid_view.to_vnode()
 }
 
 ///|
@@ -68,33 +47,6 @@ fn collect_classes_rec(vnode : @Ui.VNode[Unit], out : Array[String]) -> Unit {
     }
     _ => ()
   }
-}
-
-///|
-test "UiKitReactive avatar, progress_bar, and checkbox emit semantic tokens without legacy aliases" {
-  let chk = @UiKitReactive.owned_signal(true)
-  let av : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.avatar("MK", testid="av")
-  let pb : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.progress_bar(
-    fn() { 60.0 },
-    label="Build",
-    id="pb",
-  )
-  let sw : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitReactive.switch_control(
-    "Enable",
-    chk,
-    id="cb",
-  )
-  let classes : Array[String] = []
-  for node in [av, pb, sw] {
-    collect_classes_rec(node.to_vnode(), classes)
-  }
-  let joined = classes.join(" ")
-  assert_true(joined.contains("bg-primary"))
-  assert_true(joined.contains("text-foreground"))
-  assert_false(joined.contains("text-label"))
-  assert_false(joined.contains("bg-surface"))
-  assert_false(joined.contains("border-line"))
-  assert_false(joined.contains("bg-accent"))
 }
 
 ///|
@@ -122,8 +74,6 @@ fn collect_rendered_attrs_rec(
 ///|
 test "UiKitReactive converged controls delegate to @UiKit with data-slot and lift/press tokens" {
   let clicked = Ref(0)
-  let sw = @UiKitReactive.owned_signal(false)
-  let tab = @UiKitReactive.owned_signal(0)
   let acc = @UiKitReactive.owned_signal(false)
 
   let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.button(
@@ -151,17 +101,7 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
         @UiKit.card([], title="Card", testid="conv-card"),
         @UiKit.callout([], title="Heads up", testid="conv-callout"),
         @UiKitReactive.divider(id="conv-div"),
-        @UiKitReactive.breadcrumb_bar(
-          [("Home", fn() { () }), ("Sub", fn() { () })],
-          id="conv-bc",
-        ),
         @UiKit.checkbox(checked=true, label="Chk", testid="conv-chk"),
-        @UiKitReactive.switch_control("Sw", sw, id="conv-sw"),
-        @UiKitReactive.tabs_bar(
-          [("one", "One"), ("two", "Two")],
-          tab,
-          id="conv-tabs",
-        ),
         @UiKitReactive.accordion_item(
           "Acc",
           acc,
@@ -189,10 +129,7 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
   assert_true(slots.contains("card-root"))
   assert_true(slots.contains("callout-root"))
   assert_true(slots.contains("separator-root"))
-  assert_true(slots.contains("breadcrumb-row"))
   assert_true(slots.contains("checkbox-root"))
-  assert_true(slots.contains("switch-track"))
-  assert_true(slots.contains("tabs-track"))
   assert_true(slots.contains("accordion-root"))
   assert_true(slots.contains("radio-root"))
   assert_true(slots.contains("toggle-row"))
@@ -233,10 +170,6 @@ fn count_empty_labels_rec(node : @Ui.RenderedNode) -> Int32 {
 
 ///|
 test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero empty labels" {
-  let toast_open = @UiKitReactive.owned_signal(true)
-  let sel_open = @UiKitReactive.owned_signal(true)
-  let sel_val = @UiKitReactive.owned_signal("a")
-
   let comp : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
     "batch2-test",
     init=fn(ctx) { ctx.set(()) },
@@ -249,20 +182,6 @@ test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero 
           testid="b2-pop",
         ),
         @UiKit.tooltip("Hint", open=true, testid="b2-tip"),
-        @UiKitReactive.toast_banner(
-          toast_open,
-          message=fn() { "Saved" },
-          id="b2-toast",
-        ),
-        @UiKitReactive.select_dropdown(
-          [
-            @UiKitBehaviors.SelectOption::new("a", "Alpha"),
-            @UiKitBehaviors.SelectOption::new("b", "Beta"),
-          ],
-          sel_val,
-          open=Some(sel_open),
-          id="b2-sel",
-        ),
         @UiKit.tree_view(
           [
             {
@@ -296,10 +215,6 @@ test "UiKitReactive Batch 2 overlays and workbench delegate to @UiKit with zero 
     .collect()
   assert_true(slots.contains("popover-panel"))
   assert_true(slots.contains("tooltip-panel"))
-  assert_true(slots.contains("toast-root"))
-  assert_true(slots.contains("select-trigger"))
-  assert_true(slots.contains("select-panel"))
-  assert_true(slots.contains("select-option"))
   assert_true(slots.contains("tree-root"))
   assert_true(slots.contains("tree-row"))
   assert_true(slots.contains("table-root"))

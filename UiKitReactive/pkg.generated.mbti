@@ -20,8 +20,6 @@ pub fn append_terminal_line(Array[@UiKitBehaviors.TerminalLine], @UiKitBehaviors
 
 pub fn bg_class(UInt32?) -> String
 
-pub fn[Msg, R] breadcrumb_bar(Array[(String, () -> Unit)], id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
 
 pub fn clamp_number(Double, min? : Double?, max? : Double?) -> Double
@@ -39,8 +37,6 @@ pub fn[Msg, R] comp_canvas(Int32, Int32, class? : String, rgba? : (Int32, Int32,
 pub fn[Msg, R] comp_col(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] comp_dyn_text(() -> String, class? : String, id? : String, color? : UInt32?, bg? : UInt32?) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] comp_input(value? : String, placeholder? : String, class? : String, id? : String, disabled? : Bool, on_input? : ((String) -> Unit)?, on_submit? : ((String) -> Unit)?, value_fn? : (() -> String)?) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] comp_pressable(class? : String, id? : String, testid? : String, key? : String, role? : String, disabled? : Bool, accessibility_label? : String?, bg? : UInt32?, width? : Double?, height? : Double?, on_click? : (() -> Unit)?, on_click_msg? : Msg, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
@@ -110,8 +106,6 @@ pub fn part_class(String, extra? : String, design? : @TailwindTokens.DesignSyste
 
 pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
 
-pub fn[Msg, R] progress_bar(() -> Double, max? : Double, label? : String, tone? : @UiKitBehaviors.Tone, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn[Msg, R] progress_ring(() -> Double, max? : Double, size? : Int32, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
@@ -128,21 +122,9 @@ pub fn[T, Msg, R] reorderable_list(() -> Array[T], render~ : (T, Int32, Bool) ->
 
 pub fn resolve_palette(@UiKitSkinCore.SemanticPalette?) -> @UiKitSkinCore.SemanticPalette
 
-pub fn[Msg, R] select_dropdown(Array[@UiKitBehaviors.SelectOption], @Reactive.Signal[String], placeholder? : String, palette? : @UiKitSkinCore.SemanticPalette?, open? : @Reactive.Signal[Bool]?, on_change? : ((String) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn[Msg, R] sheet_panel(@Reactive.Signal[Bool], title? : String, side? : SheetSide, body~ : () -> @Ui.ViewNode[Msg, R], close_on_backdrop? : Bool, on_close? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] slider_bar(String, @Reactive.Signal[Double], min? : Double, max? : Double, step? : Double, palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((Double) -> Unit)?, id? : String, native? : Bool) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] switch_control(String, @Reactive.Signal[Bool], on_change? : ((Bool) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] tabs_bar(Array[(String, String)], @Reactive.Signal[Int32], id? : String, on_change? : ((Int32) -> Unit)?) -> @Ui.ViewNode[Msg, R]
-
 pub fn text_color_class(UInt32?) -> String
-
-pub fn[Msg, R] toast_banner(@Reactive.Signal[Bool], message~ : () -> String, tone? : @UiKitBehaviors.Tone, id? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[Msg, R] token_field(@UiKitBehaviors.ComboboxState, placeholder? : String, palette? : @UiKitSkinCore.SemanticPalette?, on_change? : ((Array[String]) -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tone_part_key(@UiKitBehaviors.Tone) -> String
 

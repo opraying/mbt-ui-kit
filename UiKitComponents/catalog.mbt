@@ -254,6 +254,7 @@ fn render_progress(c : BagCtx) -> KitNode {
     value=c.num("value"),
     indeterminate=c.bool("indeterminate"),
     label=c.str("label"),
+    tone=c.str("tone"),
     design=c.design,
     extra_class=c.extra_class(),
     testid?=c.testid(),
@@ -390,10 +391,11 @@ fn render_skeleton(c : BagCtx) -> KitNode {
 ///|
 fn render_tabs(c : BagCtx) -> KitNode {
   let items = @UiKitAuthoring.bag_pairs(c.props, "items")
-  let active = c.str(
-    "active",
-    default=if items.is_empty() { "" } else { items[0].0 },
-  )
+  // No selection yet (or an empty initial): the first tab.
+  let active = match c.state_str("active") {
+    "" if !items.is_empty() => items[0].0
+    a => a
+  }
   prim_tabs(
     items[:],
     active~,
@@ -409,7 +411,7 @@ fn render_tabs(c : BagCtx) -> KitNode {
 ///|
 fn render_accordion(c : BagCtx) -> KitNode {
   let raw_items = @UiKitAuthoring.bag_pairs(c.props, "items")
-  let active = c.str("active")
+  let active = c.state_str("active")
   let open_ids = @UiKitAuthoring.bag_str_array(c.props, "open_ids")
   let items : Array[BagAccordionItem[@UiKitAuthoring.Silent, @Ui.NoEnv]] = []
   for pair in raw_items {
@@ -425,7 +427,7 @@ fn render_accordion(c : BagCtx) -> KitNode {
     items[:],
     design=c.design,
     on_toggle_cb=fn(item_id) {
-      let next = if c.str("active") == item_id { "" } else { item_id }
+      let next = if c.state_str("active") == item_id { "" } else { item_id }
       c.commit("active", Str(next), "toggle", [Str(item_id)])
     },
     extra_class=c.extra_class(),
@@ -437,7 +439,7 @@ fn render_accordion(c : BagCtx) -> KitNode {
 fn render_sheet(c : BagCtx) -> KitNode {
   prim_sheet(
     [],
-    open=c.bool("open"),
+    open=c.state_bool("open"),
     side=c.str("side", default="right"),
     design=c.design,
     close_on_backdrop=c.bool("close_on_backdrop", default=true),
@@ -467,21 +469,19 @@ fn render_select(c : BagCtx) -> KitNode {
   let opts = @UiKitAuthoring.bag_pairs(c.props, "options")
   prim_select(
     opts[:],
-    value=c.str("value"),
+    value=c.state_str("value"),
     placeholder=c.str("placeholder", default="Select…"),
-    open=c.bool("open"),
+    open=c.state_bool("open"),
     highlighted=c.str("highlighted"),
     design=c.design,
     disabled=c.bool("disabled"),
     on_toggle_cb=fn() {
-      let next = !c.bool("open")
+      let next = !c.state_bool("open")
       c.commit("open", Bool(next), "open_change", [Bool(next)])
     },
     on_select_cb=fn(val) {
-      c.sync("value", Str(val))
-      c.sync("open", Bool(false))
-      c.emit("select", [Str(val)])
-      c.refresh()
+      c.set_state("open", Bool(false), render=false)
+      c.commit("value", Str(val), "select", [Str(val)])
     },
     extra_class=c.extra_class(),
     testid?=c.testid(),
@@ -541,15 +541,21 @@ fn render_select_system(c : BagCtx) -> KitNode {
 
 ///|
 fn render_toast(c : BagCtx) -> KitNode {
-  if !c.bool("open", default=true) {
+  if !c.state_bool("open", default=true) {
     return @Ui.ViewNode::empty()
+  }
+  let tone = c.str("tone")
+  let tone_cls = if tone.is_empty() {
+    ""
+  } else {
+    @skin.part_class(c.design, "tone.surface.\{tone}")
   }
   prim_toast(
     title=c.str("title", default="Notification"),
     body=c.str("body"),
     design=c.design,
     on_dismiss_cb=fn() { c.commit("open", Bool(false), "dismiss", []) },
-    extra_class=c.extra_class(),
+    extra_class=[tone_cls, c.extra_class()].filter(s => !s.is_empty()).join(" "),
     testid?=c.testid(),
   )
 }
@@ -635,7 +641,7 @@ fn render_nav_tabs(c : BagCtx) -> KitNode {
   let testid = c.testid()
   prim_nav_tabs_bar(
     pairs[:],
-    active=c.str("active"),
+    active=c.state_str("active"),
     placement=c.str("placement", default="top"),
     design=c.design,
     on_change_cb=fn(val) { c.commit("active", Str(val), "change", [Str(val)]) },

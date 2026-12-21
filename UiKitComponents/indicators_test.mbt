@@ -51,7 +51,7 @@ fn indicators_app(
         ),
         @UiKitComponents.page_indicator(
           count=3,
-          page=1,
+          initial=1,
           on_change=fn(p) { log.val.push("page:\{p}") },
           testid="dots",
         ),
