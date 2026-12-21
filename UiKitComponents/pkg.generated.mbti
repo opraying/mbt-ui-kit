@@ -28,7 +28,7 @@ pub fn[Msg, R] badge(label? : String, tone? : String, dot? : Bool, testid? : Str
 
 pub fn[Msg, R] breadcrumb(items? : Array[@UiKitSpec.Item], separator? : String, on_navigate? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] button(String, variant? : String, size? : String, disabled? : Bool, on_press? : (@UiKitSpec.ActionSource) -> Unit, on_press_msg? : Msg, msg_key? : @Ui.SlotKey[Msg], class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] button(String, variant? : String, size? : String, disabled? : Bool, on_press? : (@UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] calendar_grid(@Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -48,7 +48,7 @@ pub fn catalog_spec(String) -> @UiKitSpec.ComponentSpec
 
 pub fn[Msg, R] checkbox(checked? : @Ui.Bind[Bool], initial? : Bool, label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] chip(String, selected? : Bool, on_press? : () -> Unit, on_change? : (Bool) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] chip(String, selected? : @Ui.Bind[Bool], initial? : Bool, on_press? : () -> Unit, on_change? : (Bool) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] collapsible(String, open? : @Ui.Bind[Bool], initial? : Bool, content~ : @Ui.ViewNode[Msg, R], subtitle? : String, disabled? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -76,7 +76,7 @@ pub fn[Msg, R] glass_card(title? : String, subtitle? : String, testid? : String,
 
 pub fn[Msg, R] hover_card(open? : @Ui.Bind[Bool], initial? : Bool, trigger~ : @Ui.ViewNode[Msg, R], title? : String, description? : String, placement? : @UiKitBehaviors.OverlaySide, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] input(value? : String, placeholder? : String, kind? : String, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] input(value? : @Ui.Bind[String], initial? : String, placeholder? : String, kind? : String, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] kbd(text? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -90,7 +90,7 @@ pub fn[Msg, R] list_row(String, subtitle? : String, detail? : String, chevron? :
 
 pub fn[Msg, R] list_section(title? : String, footer? : String, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] menu(items? : Array[@UiKitSpec.Item], open? : Bool, highlighted? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] menu(items? : Array[@UiKitSpec.Item], open? : @Ui.Bind[Bool], initial? : Bool, highlighted? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] menu_bar(menus? : Array[@UiKitSpec.Item], active_menu? : @Ui.Bind[String], initial? : String, on_select? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -120,7 +120,7 @@ pub fn[Msg, R] popover(open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.V
 
 pub fn[Msg, R] progress(value? : Double, indeterminate? : Bool, label? : String, tone? : String, variant? : String, size? : Int32, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] pull_to_refresh(refreshing? : Bool, title? : String, indicator? : String, disabled? : Bool, on_refresh? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] pull_to_refresh(refreshing? : @Ui.Bind[Bool], initial? : Bool, title? : String, indicator? : String, disabled? : Bool, on_refresh? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] radio_group(items? : Array[@UiKitSpec.Item], value? : @Ui.Bind[String], initial? : String, direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -140,7 +140,7 @@ pub fn[Msg, R] separator(vertical? : Bool, testid? : String, class? : String, ke
 
 pub fn[Msg, R] sheet(open? : @Ui.Bind[Bool], initial? : Bool, side? : String, title? : String, children? : Array[@Ui.ViewNode[Msg, R]], close_on_backdrop? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] shortcut_sheet(entries? : Array[@UiKitSpec.Item], open? : Bool, title? : String, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] shortcut_sheet(entries? : Array[@UiKitSpec.Item], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] skeleton(variant? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -164,7 +164,7 @@ pub fn[Msg, R] time_field(@Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? 
 
 pub fn[Msg, R] toast(title? : String, body? : String, tone? : String, open? : @Ui.Bind[Bool], initial? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], active? : String, selected_ids? : Array[String], selected? : @Ui.Bind[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[Array[String]], initial? : Array[String], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] token_input(tokens? : @Ui.Bind[Array[String]], initial_tokens? : Array[String], value? : @Ui.Bind[String], initial_value? : String, placeholder? : String, disabled? : Bool, on_add? : (String) -> Unit, on_remove? : (String) -> Unit, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -174,9 +174,7 @@ pub fn[Msg, R] toolbar(title? : String, leading? : Array[@Ui.ViewNode[Msg, R]], 
 
 pub fn[Msg, R] tooltip(text? : String, open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected_id? : String, selected? : @Ui.Bind[String?], row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
-
-pub fn[T, Msg, R] tree_view_items(() -> Array[@UiKitBehaviors.TreeItem[T]], @Reactive.Signal[String?], expanded_ids? : @Reactive.Signal[Array[String]], query? : () -> String, on_select? : (@UiKitBehaviors.TreeFlatRow[T]) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 

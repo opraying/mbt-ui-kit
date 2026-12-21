@@ -109,14 +109,14 @@ fn render_badge(c : BagCtx) -> KitNode {
 ///|
 fn render_input(c : BagCtx) -> KitNode {
   prim_input(
-    value=c.str("value"),
+    value=c.state_str("value"),
     placeholder=c.str("placeholder"),
     input_type=c.str("kind", default=c.str("input_type", default="text")),
     design=c.design,
     disabled=c.bool("disabled"),
     invalid=c.bool("invalid"),
     on_input=fn(val) {
-      c.sync("value", Str(val))
+      c.set_state("value", Str(val), render=false)
       c.emit("input", [Str(val)])
       c.inert()
     },
@@ -370,11 +370,16 @@ fn render_menu(c : BagCtx) -> KitNode {
   let (items, subtitles) = json_menu_items(c.props, "items")
   prim_menu(
     items[:],
-    open=c.bool("open", default=true),
+    open=c.state_bool("open", default=true),
     highlighted=c.str("highlighted"),
     subtitles~,
     design=c.design,
-    on_select_cb=fn(item_id) { c.emit("select", [Str(item_id)]) },
+    on_select_cb=fn(item_id) {
+      if c.state_bool("open", default=true) {
+        c.set_state("open", Bool(false), render=false)
+      }
+      c.emit("select", [Str(item_id)])
+    },
     extra_class=c.extra_class(),
     testid?=c.testid(),
   )
@@ -555,7 +560,7 @@ fn render_nothing(_c : BagCtx) -> KitNode {
 
 ///|
 fn render_chip(c : BagCtx) -> KitNode {
-  let selected = c.bool("selected")
+  let selected = c.state_bool("selected")
   let label = c.str("label", default=c.str("text", default="Chip"))
   let root_cls = if selected {
     @skin.part_class(
@@ -583,8 +588,8 @@ fn render_chip(c : BagCtx) -> KitNode {
     .prop_str("class", root_cls)
     .prop_bool("selected", selected)
     .on_ex("click", fn(_) {
-      let next = !c.bool("selected")
-      c.sync("selected", Bool(next))
+      let next = !c.state_bool("selected")
+      c.set_state("selected", Bool(next), render=false)
       c.emit("press", [])
       c.emit("change", [Bool(next)])
       c.refresh()
@@ -615,16 +620,23 @@ fn render_spinner(c : BagCtx) -> KitNode {
   let rgba = ring_rgba(px, 0.72, fg, ring_track_tint(fg, pal.surface))
   let ring = @Ui.ViewBuilder::make("ui:custom:canvas")
     .attr("data-slot", "spinner-ring")
+    .class_name("shrink-0")
+    .prop_str("class", "shrink-0")
     .prop_num("width", sz.to_double())
     .prop_num("height", sz.to_double())
     .prop_num("rgba_width", px.to_double())
     .prop_num("rgba_height", px.to_double())
     .prop_bytes("rgba", rgba)
     .to_node()
+  let ind_cls = @skin.part_class(
+    c.design,
+    "spinner.md",
+    extra="w-[\{sz}px] h-[\{sz}px]",
+  )
   let indicator = @Ui.ViewBuilder::make("ui:vstack")
     .attr("data-slot", "spinner-indicator")
-    .class_name(@skin.part_class(c.design, "spinner.md"))
-    .prop_str("class", @skin.part_class(c.design, "spinner.md"))
+    .class_name(ind_cls)
+    .prop_str("class", ind_cls)
     .prop_num("width", sz.to_double())
     .prop_num("height", sz.to_double())
     .children([ring])
@@ -998,7 +1010,7 @@ fn render_glass_card(c : BagCtx) -> KitNode {
 
 ///|
 fn render_shortcut_sheet(c : BagCtx) -> KitNode {
-  if !c.bool("open") {
+  if !c.state_bool("open") {
     return @Ui.ViewNode::empty()
   }
   let title = c.str("title", default="Keyboard Shortcuts")

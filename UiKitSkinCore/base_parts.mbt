@@ -366,9 +366,9 @@ fn base_component_parts() -> Map[String, String] {
   // Toolbar / ListRow / ListSection (platform-neutral bars and lists)
   parts["toolbar.bar"] = "w-full h-[44px] px-3 shrink-0 flex-row items-center gap-2 bg-card border-b border-border"
   parts["toolbar.bar.bottom"] = "w-full h-[32px] px-3 shrink-0 flex-row items-center gap-2 bg-card border-t border-border"
-  parts["toolbar.leading"] = "flex-1 min-w-0 flex-row items-center justify-start gap-2"
+  parts["toolbar.leading"] = "flex-1 basis-0 min-w-0 flex-row items-center justify-start gap-2"
   parts["toolbar.content"] = "shrink-0 max-w-[60%] flex-row items-center justify-center gap-2"
-  parts["toolbar.trailing"] = "flex-1 min-w-0 flex-row items-center justify-end gap-2"
+  parts["toolbar.trailing"] = "flex-1 basis-0 min-w-0 flex-row items-center justify-end gap-2"
   // Meter (HTML meter tones), Rating, PageIndicator
   parts["meter.root"] = "w-full flex-col gap-1"
   parts["meter.label"] = "text-xs text-muted-foreground"

@@ -90,9 +90,9 @@ async test "P4c bag entry: Chip click and agent toggle share one channel (sync, 
   let snap = env.agents.snapshot()[0]
   assert_eq(snap.component, "Chip")
   assert_eq(snap.state.get("label"), Some(Json::string("Notify")))
-  assert_eq(env.agents.act(snap.id, "toggle"), Ok(Json::string("true")))
+  assert_eq(env.agents.act(snap.id, "toggle"), Ok(Json::string("false")))
   assert_eq(model.log.val, [
-    "sync:selected=Bool(true)", "emit:change[Bool(true)]", "refresh",
+    "sync:selected=Bool(false)", "emit:change[Bool(false)]", "refresh",
   ])
   // Owner applies the state; the same instance re-renders with it.
   model.log.val.clear()
@@ -220,7 +220,7 @@ fn perf_app(n : Int32) -> @Ui.UiComp[Unit, PerfModel, (Int32, Bool), @Ui.NoEnv] 
     view=fn(h, model) {
       let rows : Array[@Ui.ViewNode[(Int32, Bool), @Ui.NoEnv]] = []
       for i, c in model.checked {
-        rows.push(@UiKitComponents.chip("Row \{i}", selected=c, key="row-\{i}"))
+        rows.push(@UiKitComponents.chip("Row \{i}", initial=c, key="row-\{i}"))
       }
       h.el("ui:vstack").children(rows)
     },

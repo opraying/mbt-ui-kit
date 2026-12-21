@@ -5,7 +5,8 @@
 /// `indicator`: "auto" (native control; inline row on web), "native",
 /// "inline".
 pub fn[Msg, R] pull_to_refresh(
-  refreshing~ : Bool = false,
+  refreshing? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   title~ : String = "",
   indicator~ : String = "auto",
   disabled~ : Bool = false,
@@ -16,7 +17,7 @@ pub fn[Msg, R] pull_to_refresh(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("refreshing", Bool(refreshing)),
+    ("refreshing", Bool(seed(refreshing, initial))),
     ("title", Str(title)),
     ("indicator", Str(indicator)),
     ("disabled", Bool(disabled)),
@@ -26,15 +27,19 @@ pub fn[Msg, R] pull_to_refresh(
   @UiKitAuthoring.mount_bag_named_slots(
     "PullToRefresh",
     fallback_entry("PullToRefresh"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      _args,
-    ) {
-      match (ev, on_refresh) {
-        ("refresh", Some(f)) => f()
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      binds=bind_one(
+        "refreshing",
+        refreshing.map(@UiKitAuthoring.BagBind::bool),
+      ),
+      emit=fn(ev, _args) {
+        match (ev, on_refresh) {
+          ("refresh", Some(f)) => f()
+          _ => ()
+        }
+      },
+    ),
     slots,
     key?,
   )

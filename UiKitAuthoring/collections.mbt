@@ -1467,8 +1467,8 @@ pub fn[Msg, R] data_table(
 ///|
 pub(all) struct TreeViewProps {
   rows : Array[@behaviors.TreeViewRow]
-  selected_id : String
   selected : @Ui.Bind[String?]?
+  initial : String?
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
@@ -1483,7 +1483,7 @@ pub let tree_view_props_key : @Ui.SlotKey[TreeViewProps] = @Ui.SlotKey::new()
 ///|
 fn tree_view_props_eq(a : TreeViewProps, b : TreeViewProps) -> Bool {
   a.rows == b.rows &&
-  a.selected_id == b.selected_id &&
+  a.initial == b.initial &&
   same_bind(a.selected, b.selected) &&
   a.row_testid_prefix == b.row_testid_prefix &&
   a.extra_class == b.extra_class &&
@@ -1501,11 +1501,7 @@ fn tree_view_setup(
   @Ui.NoEnv,
 ] {
   let internal : @Reactive.Signal[String?] = @Reactive.Graph::default_graph().signal(
-    if props_of().selected_id.is_empty() {
-      None
-    } else {
-      Some(props_of().selected_id)
-    },
+    props_of().initial,
   )
   registrar.register(
     AgentHooks::new(
@@ -1661,8 +1657,8 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
 /// Render a styled `TreeView` from flat `@behaviors.TreeViewRow` items.
 pub fn[Msg, R] tree_view(
   rows~ : Array[@behaviors.TreeViewRow] = [],
-  selected_id~ : String = "",
   selected? : @Ui.Bind[String?],
+  initial~ : String? = None,
   row_testid_prefix~ : String = "",
   on_toggle? : (String) -> Unit,
   on_select? : (String) -> Unit,
@@ -1673,8 +1669,8 @@ pub fn[Msg, R] tree_view(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : TreeViewProps = {
     rows,
-    selected_id,
     selected,
+    initial,
     row_testid_prefix,
     on_toggle,
     on_select,

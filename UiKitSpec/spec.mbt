@@ -599,10 +599,14 @@ pub fn otp_input_spec() -> ComponentSpec {
     layer: Core,
     slots: [SlotSpec::new("otp-slot", part_key="otp.slot", role="textbox")],
     props: [
+      PropSpec::value("value", ty=Text),
       PropSpec::value("length", ty=Int),
       PropSpec::value("alphanumeric", ty=Bool),
     ],
-    events: [EventSpec::new("complete", payload=Text)],
+    events: [
+      EventSpec::new("change", payload=Text),
+      EventSpec::new("complete", payload=Text),
+    ],
     actions: [],
   }
 }

@@ -84,7 +84,7 @@ awk '$2 == "P" && $4 == "req" { print $1, $3 }' "$tmp/spec" | while read -r fn p
   grep -q "^$fn $p$" "$tmp/facade" || echo "$fn: required PropSpec \"$p\" is not a facade parameter" >>"$errors"
 done
 # a whole-function drift entry subsumes its parameter entries
-grep -E '^[a-z_0-9]+\.\* ' "$drift" | cut -d' ' -f1 | sed 's/\.\*$//' | while read -r fn; do
+{ grep -E '^[a-z_0-9]+\.\* ' "$drift" || true; } | cut -d' ' -f1 | sed 's/\.\*$//' | while read -r fn; do
   grep -v "^$fn\.[a-z_]" "$drift" >"$drift.tmp" || true; mv "$drift.tmp" "$drift"
 done
 sort -u -o "$drift" "$drift"

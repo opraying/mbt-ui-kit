@@ -735,9 +735,8 @@ pub fn[Msg, R] text_area(
 ///|
 pub(all) struct ToggleGroupProps {
   items : Array[@behaviors.ToggleItem]
-  active : String
-  selected_ids : Array[String]
   selected : @Ui.Bind[Array[String]]?
+  initial : Array[String]
   multiple : Bool
   disabled : Bool
   fill : Bool
@@ -754,8 +753,7 @@ pub let toggle_group_props_key : @Ui.SlotKey[ToggleGroupProps] = @Ui.SlotKey::ne
 ///|
 fn toggle_group_props_eq(a : ToggleGroupProps, b : ToggleGroupProps) -> Bool {
   a.items == b.items &&
-  a.active == b.active &&
-  same_str_array(a.selected_ids, b.selected_ids) &&
+  same_str_array(a.initial, b.initial) &&
   same_bind(a.selected, b.selected) &&
   a.multiple == b.multiple &&
   a.disabled == b.disabled &&
@@ -787,16 +785,9 @@ fn toggle_item_next(
 }
 
 ///|
-/// Initial selection of an unbound `ToggleGroup` (`selected_ids`, else
-/// `active`).
+/// Initial selection of an unbound `ToggleGroup`.
 fn toggle_group_initial(p : ToggleGroupProps) -> Array[String] {
-  if !p.selected_ids.is_empty() {
-    p.selected_ids.copy()
-  } else if !p.active.is_empty() {
-    [p.active]
-  } else {
-    []
-  }
+  p.initial.copy()
 }
 
 ///|
@@ -842,7 +833,6 @@ fn toggle_group_agent_hooks(
       let p = props_of()
       let cur_ids = bound(p.selected, internal).peek()
       Map([
-        ("active", Json::string(p.active)),
         ("selected_ids", Json::array(cur_ids.map(Json::string))),
         ("disabled", Json::boolean(p.disabled)),
       ])
@@ -978,12 +968,11 @@ pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
 /// Render a styled `ToggleGroup` from `items` (`@spec.Item`; `disabled`
 /// items are inert). `selected` binds the selected ids (`@Ui.Bind::signal` /
 /// `@Ui.Bind::of`); unbound, the group keeps its own selection, seeded from
-/// `selected_ids` (else `active`).
+/// `initial`.
 pub fn[Msg, R] toggle_group(
   items~ : Array[@spec.Item] = [],
-  active~ : String = "",
-  selected_ids~ : Array[String] = [],
   selected? : @Ui.Bind[Array[String]],
+  initial~ : Array[String] = [],
   multiple~ : Bool = false,
   disabled~ : Bool = false,
   fill~ : Bool = false,
@@ -1001,9 +990,8 @@ pub fn[Msg, R] toggle_group(
     })
   let props : ToggleGroupProps = {
     items: resolved_items,
-    active,
-    selected_ids,
     selected,
+    initial,
     multiple,
     disabled,
     fill,

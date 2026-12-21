@@ -148,7 +148,8 @@ pub fn[Msg, R] tabs(
 ///|
 /// `Input` (catalog entry; see `@spec.find_component_spec("Input")`).
 pub fn[Msg, R] input(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "",
   kind~ : String = "text",
   disabled~ : Bool = false,
@@ -159,7 +160,7 @@ pub fn[Msg, R] input(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("value", Str(value)),
+    ("value", Str(seed(value, initial))),
     ("placeholder", Str(placeholder)),
     ("kind", Str(kind)),
     ("disabled", Bool(disabled)),
@@ -168,19 +169,20 @@ pub fn[Msg, R] input(
   @UiKitAuthoring.mount_bag_named(
     "Input",
     fallback_entry("Input"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("input", [Str(v), ..]) =>
-          match on_input {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      binds=bind_one("value", value.map(@UiKitAuthoring.BagBind::str)),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("input", [Str(v), ..]) =>
+            match on_input {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+    ),
     key?,
   )
 }
@@ -480,7 +482,8 @@ pub fn[Msg, R] sheet(
 /// `Menu` (catalog entry; see `@spec.find_component_spec("Menu")`).
 pub fn[Msg, R] menu(
   items~ : Array[@spec.Item] = [],
-  open~ : Bool = true,
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = true,
   highlighted~ : String = "",
   on_select? : (String) -> Unit,
   testid~ : String = "",
@@ -489,25 +492,26 @@ pub fn[Msg, R] menu(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("items", @spec.items_value(items)),
-    ("open", Bool(open)),
+    ("open", Bool(seed(open, initial))),
     ("highlighted", Str(highlighted)),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Menu",
     fallback_entry("Menu"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("select", [Str(v), ..]) =>
-          match on_select {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      binds=bind_one("open", open.map(@UiKitAuthoring.BagBind::bool)),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("select", [Str(v), ..]) =>
+            match on_select {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+    ),
     key?,
   )
 }
@@ -771,7 +775,8 @@ pub fn[Msg, R] nav_tabs(
 /// `Chip` (catalog entry; see `@spec.find_component_spec("Chip")`).
 pub fn[Msg, R] chip(
   label : String,
-  selected~ : Bool = false,
+  selected? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   on_press? : () -> Unit,
   on_change? : (Bool) -> Unit,
   testid~ : String = "",
@@ -780,29 +785,30 @@ pub fn[Msg, R] chip(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("label", Str(label)),
-    ("selected", Bool(selected)),
+    ("selected", Bool(seed(selected, initial))),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Chip",
     fallback_entry("Chip"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      args,
-    ) {
-      match (ev, args) {
-        ("press", _) =>
-          match on_press {
-            Some(f) => f()
-            None => ()
-          }
-        ("change", [Bool(v), ..]) =>
-          match on_change {
-            Some(f) => f(v)
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      binds=bind_one("selected", selected.map(@UiKitAuthoring.BagBind::bool)),
+      emit=fn(ev, args) {
+        match (ev, args) {
+          ("press", _) =>
+            match on_press {
+              Some(f) => f()
+              None => ()
+            }
+          ("change", [Bool(v), ..]) =>
+            match on_change {
+              Some(f) => f(v)
+              None => ()
+            }
+          _ => ()
+        }
+      },
+    ),
     key?,
   )
 }
@@ -989,7 +995,8 @@ pub fn[Msg, R] glass_card(
 /// Each entry shows `label` (what it does) beside `shortcut` (the keys).
 pub fn[Msg, R] shortcut_sheet(
   entries~ : Array[@spec.Item] = [],
-  open~ : Bool = false,
+  open? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
   title~ : String = "Keyboard Shortcuts",
   on_dismiss? : () -> Unit,
   testid~ : String = "",
@@ -998,25 +1005,26 @@ pub fn[Msg, R] shortcut_sheet(
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("entries", @spec.items_value(entries)),
-    ("open", Bool(open)),
+    ("open", Bool(seed(open, initial))),
     ("title", Str(title)),
   ])
   @UiKitAuthoring.mount_bag_named(
     "ShortcutSheet",
     fallback_entry("ShortcutSheet"),
-    @UiKitAuthoring.BagProps::new(common_props(bag, testid, class), emit=fn(
-      ev,
-      _args,
-    ) {
-      match ev {
-        "dismiss" =>
-          match on_dismiss {
-            Some(f) => f()
-            None => ()
-          }
-        _ => ()
-      }
-    }),
+    @UiKitAuthoring.BagProps::new(
+      common_props(bag, testid, class),
+      binds=bind_one("open", open.map(@UiKitAuthoring.BagBind::bool)),
+      emit=fn(ev, _args) {
+        match ev {
+          "dismiss" =>
+            match on_dismiss {
+              Some(f) => f()
+              None => ()
+            }
+          _ => ()
+        }
+      },
+    ),
     key?,
   )
 }
@@ -1144,89 +1152,6 @@ pub fn[Msg, R] nav_split(
     }
     b.children(panes)
   })
-}
-
-///|
-/// Generic `TreeView` wrapper over `@UiKitAuthoring.tree_view`, flattening
-/// `@UiKitBehaviors.TreeItem[T]` hierarchies with filter-keep-ancestors.
-pub fn[T, Msg, R] tree_view_items(
-  roots : () -> Array[@behaviors.TreeItem[T]],
-  selected_id : @Reactive.Signal[String?],
-  expanded_ids? : @Reactive.Signal[Array[String]],
-  query~ : () -> String = fn() { "" },
-  on_select? : (@behaviors.TreeFlatRow[T]) -> Unit,
-  id~ : String = "",
-  testid~ : String = "",
-  key? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  let exp_map : Map[String, Bool] = Map([])
-  match expanded_ids {
-    Some(sig) =>
-      for eid in sig.get() {
-        exp_map.set(eid, true)
-      }
-    None => ()
-  }
-  let q = query().trim().to_owned().to_lower()
-  let pred : ((@behaviors.TreeItem[T]) -> Bool)? = if q.is_empty() {
-    None
-  } else {
-    Some(fn(it) { it.label.to_lower().contains(q) })
-  }
-  let flat_rows = @behaviors.TreeFlat::flatten(
-      roots(),
-      exp_map,
-      filter_pred=pred,
-    ).rows
-  let rows : Array[@behaviors.TreeViewRow] = []
-  for row in flat_rows {
-    rows.push({
-      id: row.id,
-      label: row.label,
-      depth: row.depth,
-      has_children: row.expandable,
-      expanded: row.expanded,
-      disabled: row.disabled,
-    })
-  }
-  let toggle_expand = fn(nid : String) {
-    match expanded_ids {
-      Some(sig) => {
-        let next = sig.peek().copy()
-        if next.contains(nid) {
-          next.retain(fn(x) { x != nid })
-        } else {
-          next.push(nid)
-        }
-        ignore(sig.set(next))
-      }
-      None => ()
-    }
-  }
-  let eff = if !testid.is_empty() { testid } else { id }
-  @UiKitAuthoring.tree_view(
-    rows~,
-    selected=@Ui.Bind::signal(selected_id),
-    row_testid_prefix=if eff.is_empty() { "" } else { "\{eff}-node-" },
-    on_toggle=toggle_expand,
-    on_select=fn(rid) {
-      for r in flat_rows {
-        if r.id == rid {
-          if r.expandable {
-            toggle_expand(rid)
-          }
-          match on_select {
-            Some(cb) => cb(r)
-            None => ()
-          }
-          break
-        }
-      }
-    },
-    id~,
-    testid~,
-    key?,
-  )
 }
 
 ///|

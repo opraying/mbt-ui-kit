@@ -25,15 +25,11 @@ struct PureModel {
 }
 
 ///|
-let pure_content_key : @Ui.SlotKey[PureMsg] = @Ui.SlotKey::new()
-
-///|
 fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
   @Ui.ViewBuilder::make("ui:vstack").children([
     @UiKitAuthoring.button(
       "PureClick",
-      on_press_msg=PureMsg::Clicked,
-      msg_key=pure_content_key,
+      on_press=fn(_) { model.log.val.push("pure-click") },
       class="extra-cls",
       testid="pure-btn",
     ),
@@ -55,8 +51,7 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       [
         @UiKitAuthoring.button(
           "SlideOneAction",
-          on_press_msg=PureMsg::SlideAction,
-          msg_key=pure_content_key,
+          on_press=fn(_) { model.log.val.push("slide-click") },
           testid="slide-btn",
         ),
         @Ui.ViewNode::text("Slide 2"),
@@ -162,6 +157,7 @@ async test "pure-Msg facade reads shared KitEnv skin, updates reactively, and fo
     parts=Map([("button.root.primary.md", "custom-btn-v2")]),
     palette=@skin.family_palette(@tw.SemanticFamily::Apple),
   )
+  let _ : Array[PureMsg] = [PureMsg::Clicked, PureMsg::SlideAction]
   let env = @UiKitAuthoring.builtin_env(skin1)
   let model = make_pure_model(env)
   let root = @UiTesting.mount_test_root(make_pure_comp(model), ())
@@ -172,8 +168,8 @@ async test "pure-Msg facade reads shared KitEnv skin, updates reactively, and fo
   root.fire(@UiTesting.Locator::test_id("pure-btn"), "click")
   root.fire(@UiTesting.Locator::test_id("slide-btn"), "click")
   root.settle()
-  assert_eq(root.model().clicks, 1)
-  assert_eq(root.model().slide_clicks, 1)
+  assert_true(model.log.val.contains("pure-click"))
+  assert_true(model.log.val.contains("slide-click"))
 
   // Live skin update reaches ctx-free facade nodes without remounting.
   ignore(env.skin.set(skin2))
@@ -266,17 +262,18 @@ async test "object_inspector settles without looping when passed freshly allocat
   let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let env_ref = @UiKitAuthoring.KitEnvRef::new(env)
   let renders = Ref(0)
+  let count = @Reactive.Signal::new(0)
   let comp : @Ui.UiComp[Unit, Int32, Int32, @Ui.NoEnv] = @Ui.UiComp::make(
     "fresh-obj-insp",
     shares=[@UiKitAuthoring.kit_env_share(fn(_) { Some(env_ref) })],
     init=fn(ctx) { ctx.set(0) },
     update=fn(ctx, n) { ctx.set(ctx.model() + n) },
-    view=fn(_, m) {
+    view=fn(_, _m) {
       renders.val += 1
       @Ui.ViewBuilder::make("ui:vstack").children([
         @UiKitAuthoring.button(
-          "Bump:\{m}",
-          on_press_msg=1,
+          "Bump:\{count.get()}",
+          on_press=fn(_) { ignore(count.set(count.peek() + 1)) },
           testid="fresh-insp-bump",
         ),
         @UiKitAuthoring.object_inspector(

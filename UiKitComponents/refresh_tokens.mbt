@@ -3,16 +3,7 @@
 
 ///|
 fn render_pull_to_refresh(c : BagCtx) -> KitNode {
-  // Shown state lives in a cell (handlers may outlive this render); a new
-  // `refreshing` prop from the owner re-seeds it.
-  let prop = c.bool("refreshing")
-  let seen = c.flag_cell("ptr.seen", init=prop)
-  let live = c.flag_cell("ptr.live", init=prop)
-  if seen.val != prop {
-    seen.val = prop
-    live.val = prop
-  }
-  let refreshing = live.val
+  let refreshing = c.state_bool("refreshing")
   let disabled = c.bool("disabled")
   let title = c.str("title")
   let indicator = c.str("indicator", default="auto")
@@ -35,12 +26,8 @@ fn render_pull_to_refresh(c : BagCtx) -> KitNode {
       None => ()
     }
     rc = rc.on_ex("refresh", fn(_) {
-      if !live.val {
-        live.val = true
-        c.sync("refreshing", Bool(true))
-        c.emit("refresh", [])
-        c.invalidate()
-        c.refresh()
+      if !c.state_bool("refreshing") {
+        c.commit("refreshing", Bool(true), "refresh", [])
       }
       None
     })

@@ -17,7 +17,7 @@ fn ptr_app(log : Ref[Array[String]]) -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] 
         ),
         @UiKitComponents.pull_to_refresh(
           indicator="native",
-          refreshing=true,
+          refreshing=@Ui.Bind::of(true, fn(_) { () }),
           children=[@Ui.ViewBuilder::make("ui:label").text_child("Native")],
           testid="ptr-native",
         ),
