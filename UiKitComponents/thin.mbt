@@ -261,6 +261,8 @@ pub fn[Msg, R] progress(
   indeterminate~ : Bool = false,
   label~ : String = "",
   tone~ : String = "",
+  variant~ : String = "bar",
+  size~ : Int32 = 40,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
@@ -270,6 +272,8 @@ pub fn[Msg, R] progress(
     ("indeterminate", Bool(indeterminate)),
     ("label", Str(label)),
     ("tone", Str(tone)),
+    ("variant", Str(variant)),
+    ("size", Num(size.to_double())),
   ])
   @UiKitAuthoring.mount_bag_named(
     "Progress",
@@ -430,18 +434,24 @@ pub fn[Msg, R] sheet(
   open? : @Ui.Bind[Bool],
   initial~ : Bool = false,
   side~ : String = "right",
+  title~ : String = "",
+  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
   close_on_backdrop~ : Bool = true,
   on_dismiss? : () -> Unit,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
+  content_key? : @Ui.SlotKey[Msg],
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
     ("open", Bool(seed(open, initial))),
     ("side", Str(side)),
+    ("title", Str(title)),
     ("close_on_backdrop", Bool(close_on_backdrop)),
   ])
-  @UiKitAuthoring.mount_bag_named(
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  push_slot(slots, "default", children, column=true)
+  @UiKitAuthoring.mount_bag_named_slots(
     "Sheet",
     fallback_entry("Sheet"),
     @UiKitAuthoring.BagProps::new(
@@ -458,7 +468,9 @@ pub fn[Msg, R] sheet(
       },
       binds=bind_one("open", open.map(@UiKitAuthoring.BagBind::bool)),
     ),
+    slots,
     key?,
+    content_key?,
   )
 }
 

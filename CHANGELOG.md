@@ -39,10 +39,15 @@ Breaking changes accumulate here until the batched 0.8.0 release (spec §8 relea
 ### Added (UiKitComponents)
 
 - `slider(step=)` (default 1), `progress(tone=)` and `toast(tone=)` (`success` / `warning` / `danger` / `info`).
+- `sheet(title=, children=, content_key=)`: a titled sheet gets a header row (title + `Close`, testid `<testid>-close`); `children` is the sheet content. The sheet is pinned to its `side` edge (`left` / `right` / `bottom`) and Escape on the panel dismisses it. `testid` now names the panel; the backdrop is `<testid>-backdrop`.
+- `progress(variant="ring", size=)`: a determinate ring drawn on a canvas with the skin palette; `tone` colours the fill.
+- `menu(items=)` accepts separator entries (`{ "separator": true }` or `"-"`).
+- `UiKitAuthoring.dialog(title=)`: a titled dialog gets a header row (title + `Close`); Escape on the panel closes it through `on_close`, as backdrop clicks do. `DialogProps` gains a `title` field.
 
 ### Removed (UiKitReactive — spec v11 P4b)
 
 - The duplicate components `switch_control`, `slider_bar`, `tabs_bar`, `toast_banner`, `breadcrumb_bar`, `progress_bar`, `token_field`, `select_dropdown` and `comp_input`. Use the facade: `switch`, `slider`, `tabs`, `toast`, `breadcrumb`, `progress`, `token_input`, `select` (with `Bind::signal(sig)` where the old function took a signal). `progress` takes a 0..1 fraction; `switch` and `slider` have no visible label (compose one).
+- The duplicate overlays `modal_dialog`, `sheet_panel` (with `SheetSide`), `accordion_item`, `menu_popup`, `context_menu` and `progress_ring`, plus the helpers only they used (`compute_submenu_flip` / `SubmenuFlipResult`, `ButtonVariant` / `ButtonSize`). Use `dialog(content, open=sig, title=, on_close=)`, `sheet(open=Bind::signal(sig), side="left" | "right" | "bottom", title=, children=)`, `collapsible(title, open=sig, content=)`, `popover(open_sig=, trigger=, content=menu(items=, on_select=))` and `progress(value=, variant="ring")`. The facade menu has no submenus, and `OverlayStackController` bookkeeping now belongs to the caller (push when opening, remove in `on_close`).
 
 ### Removed (UiKitBase — spec v11 P4a)
 

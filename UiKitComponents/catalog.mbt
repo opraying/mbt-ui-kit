@@ -57,6 +57,9 @@ fn json_menu_items(
   guard b.json(key) is Some(Array(arr)) else { return (out, subtitles) }
   for item in arr {
     match item {
+      Object(obj) if obj.get("separator") is Some(True) =>
+        out.push(BagMenuItem::new("", "", separator=true))
+      String("-") => out.push(BagMenuItem::new("", "", separator=true))
       Object(obj) => {
         let id = match obj.get("id") {
           Some(String(s)) => s
@@ -250,6 +253,9 @@ fn render_slider_system(c : BagCtx) -> KitNode {
 ///|
 /// `Progress` Styled realization: self-drawn track + indicator.
 fn render_progress(c : BagCtx) -> KitNode {
+  if c.str("variant") == "ring" {
+    return render_progress_ring(c)
+  }
   prim_progress_styled(
     value=c.num("value"),
     indeterminate=c.bool("indeterminate"),
@@ -265,6 +271,9 @@ fn render_progress(c : BagCtx) -> KitNode {
 /// `Progress` System realization: the native progress widget in system
 /// chrome, tinted with the skin primary.
 fn render_progress_system(c : BagCtx) -> KitNode {
+  if c.str("variant") == "ring" {
+    return render_progress_ring(c)
+  }
   prim_progress(
     value=c.num("value"),
     indeterminate=c.bool("indeterminate"),
@@ -437,15 +446,34 @@ fn render_accordion(c : BagCtx) -> KitNode {
 
 ///|
 fn render_sheet(c : BagCtx) -> KitNode {
+  let side = c.str("side", default="right")
+  let dismiss = fn() { c.commit("open", Bool(false), "dismiss", []) }
+  let body : Array[KitNode] = []
+  let title = c.str("title")
+  if !title.is_empty() {
+    body.push(prim_overlay_header(c.design, title, c.testid(), dismiss))
+  }
+  match c.slot("default") {
+    Some(node) => body.push(node)
+    None => ()
+  }
+  let extra = c.extra_class()
   prim_sheet(
-    [],
+    body[:],
     open=c.state_bool("open"),
-    side=c.str("side", default="right"),
+    side~,
     design=c.design,
     close_on_backdrop=c.bool("close_on_backdrop", default=true),
-    on_dismiss_cb=fn() { c.commit("open", Bool(false), "dismiss", []) },
-    extra_class=c.extra_class(),
-    testid?=c.testid(),
+    on_dismiss_cb=dismiss,
+    on_escape_cb=dismiss,
+    extra_class=if extra.is_empty() {
+      prim_sheet_panel_layout(side)
+    } else {
+      prim_sheet_panel_layout(side) + " " + extra
+    },
+    backdrop_extra_class=prim_sheet_backdrop_layout(side),
+    panel_testid?=c.testid(),
+    testid?=c.testid().map(fn(t) { t + "-backdrop" }),
   )
 }
 

@@ -65,7 +65,7 @@ pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiK
 
 pub fn[Msg, R] date_picker(@Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Reactive.Signal[Bool], title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] emoji_picker(items? : Array[@UiKitBehaviors.EmojiItem], initial_recent? : Array[String], selected? : @Reactive.Signal[String], placeholder? : String, on_select? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -117,7 +117,7 @@ pub fn[Msg, R] pagination(page? : Int32, page_sig? : @Reactive.Signal[Int32], to
 
 pub fn[Msg, R] popover(open? : Bool, open_sig? : @Reactive.Signal[Bool], trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, id? : String, testid? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] progress(value? : Double, indeterminate? : Bool, label? : String, tone? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] progress(value? : Double, indeterminate? : Bool, label? : String, tone? : String, variant? : String, size? : Int32, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] pull_to_refresh(refreshing? : Bool, title? : String, indicator? : String, disabled? : Bool, on_refresh? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
@@ -133,7 +133,7 @@ pub fn[Msg, R] select(options? : Array[(String, String)], value? : @Ui.Bind[Stri
 
 pub fn[Msg, R] separator(vertical? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] sheet(open? : @Ui.Bind[Bool], initial? : Bool, side? : String, close_on_backdrop? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] sheet(open? : @Ui.Bind[Bool], initial? : Bool, side? : String, title? : String, children? : Array[@Ui.ViewNode[Msg, R]], close_on_backdrop? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String, content_key? : @Ui.SlotKey[Msg]) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] shortcut_sheet(entries? : @json.Json, open? : Bool, title? : String, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

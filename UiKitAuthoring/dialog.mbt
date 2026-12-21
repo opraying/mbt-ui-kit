@@ -12,6 +12,8 @@
 /// messages reach the application through `HostMsg::Forward` and the
 /// thin function's `content_on_emit` clawback (latest closure wins across
 /// parent re-renders, per the 0.5.5 `on_emit` coordination update).
+/// A non-empty `title` adds a header row (title + `Close` button); Escape
+/// on the panel dismisses through the same channel as backdrop clicks.
 
 ///|
 /// Props of the `Dialog` pilot. `open` is the controlled signal; when
@@ -25,6 +27,7 @@ pub(all) struct DialogProps {
   on_close : ((@spec.ActionSource) -> Unit)?
   testid : String
   animated : Bool
+  title : String
 }
 
 ///|
@@ -43,7 +46,10 @@ fn dialog_props_eq(a : DialogProps, b : DialogProps) -> Bool {
     (None, None) => true
     _ => false
   }
-  open_eq && a.testid == b.testid && a.animated == b.animated
+  open_eq &&
+  a.testid == b.testid &&
+  a.animated == b.animated &&
+  a.title == b.title
 }
 
 ///|
@@ -181,7 +187,22 @@ fn dialog_setup(
             None
           })
       }
-      let panel = panel_b.children([content_slot(p.content)])
+      panel_b = panel_b.on_ex("keydown", fn(ev) {
+        if ev.key() == "Escape" {
+          ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
+        }
+        None
+      })
+      let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+      if !p.title.is_empty() {
+        body.push(
+          dialog_header(design, p.title, tid, fn() {
+            ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
+          }),
+        )
+      }
+      body.push(content_slot(p.content))
+      let panel = panel_b.children(body)
       slot_el("ui:vstack", "dialog-backdrop", backdrop_cls, state~)
       .on_ex("click", fn(_) {
         ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
@@ -190,6 +211,42 @@ fn dialog_setup(
       .children([panel])
     }
   }
+}
+
+///|
+/// Title row of a titled `Dialog`: the title plus a ghost `Close` button
+/// (testid `<testid>-close`) that funnels into the dismissal channel.
+fn dialog_header(
+  design : @tw.DesignSystemSpec,
+  title : String,
+  testid : String?,
+  close : () -> Unit,
+) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+  let close_tid = testid.map(fn(t) { t + "-close" })
+  let close_btn = slot_el(
+      "ui:row_button",
+      "dialog-close",
+      @skin.part_class(design, "button.root.ghost.sm"),
+      role="button",
+      testid?=close_tid,
+    )
+    .on_ex("click", fn(_) {
+      close()
+      None
+    })
+    .children([
+      slot_el(
+        "ui:label",
+        "dialog-close-label",
+        @skin.part_class(design, "button.label.ghost.sm"),
+      )
+      .prop_str("text", "Close")
+      .text_child("Close"),
+    ])
+  plain_row(class="w-full items-center justify-between gap-4", children=[
+    text_el(title, class=@skin.part_class(design, "card.title")),
+    close_btn,
+  ])
 }
 
 ///|
@@ -241,6 +298,7 @@ pub fn dialog_def() -> ComponentDef[DialogProps] {
 pub fn[Msg, R] dialog(
   content : @Ui.ViewNode[Msg, R],
   open? : @Reactive.Signal[Bool],
+  title~ : String = "",
   on_close? : (@spec.ActionSource) -> Unit,
   testid~ : String = "",
   animated~ : Bool = false,
@@ -257,6 +315,7 @@ pub fn[Msg, R] dialog(
     on_close,
     testid,
     animated,
+    title,
   }
   mount_registered(
     "Dialog",

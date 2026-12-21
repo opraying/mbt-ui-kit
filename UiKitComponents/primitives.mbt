@@ -1017,6 +1017,7 @@ fn[Msg, R] prim_sheet(
   close_on_backdrop~ : Bool = true,
   on_dismiss? : Msg,
   on_dismiss_cb? : () -> Unit,
+  on_escape_cb? : () -> Unit,
   extra_class~ : String = "",
   backdrop_extra_class~ : String = "",
   panel_testid? : String,
@@ -1054,22 +1055,81 @@ fn[Msg, R] prim_sheet(
   if close_on_backdrop {
     backdrop = prim_with_click(backdrop, false, on_dismiss, on_dismiss_cb)
   }
-  let panel = prim_apply_presence_attrs(
-      prim_styled_el(
-        prim_tag_vstack,
-        "sheet-panel",
-        panel_cls,
-        role="dialog",
-        state~,
-        testid?=panel_testid,
-      )
-      .attr("aria-modal", "true")
-      .attr("data-side", side),
-      eff_phase,
+  let mut panel = prim_apply_presence_attrs(
+    prim_styled_el(
+      prim_tag_vstack,
+      "sheet-panel",
+      panel_cls,
+      role="dialog",
+      state~,
+      testid?=panel_testid,
     )
-    .on_ex("click", fn(_) { None })
-    .children(children)
-  backdrop.children([panel])
+    .attr("aria-modal", "true")
+    .attr("data-side", side),
+    eff_phase,
+  ).on_ex("click", fn(_) { None })
+  match on_escape_cb {
+    Some(cb) =>
+      panel = panel.on_ex("keydown", fn(ev) {
+        if ev.key() == "Escape" {
+          cb()
+        }
+        None
+      })
+    None => ()
+  }
+  backdrop.children([panel.children(children)])
+}
+
+///|
+/// Edge layout of a `Sheet` backdrop for `side` (`left` / `right` /
+/// `bottom`): a fixed full-window layer that pins the panel to that edge.
+fn prim_sheet_backdrop_layout(side : String) -> String {
+  match side {
+    "left" =>
+      "fixed inset-0 z-50 w-full h-full flex-row items-stretch justify-start"
+    "bottom" =>
+      "fixed inset-0 z-50 w-full h-full flex-col items-stretch justify-end"
+    _ => "fixed inset-0 z-50 w-full h-full flex-row items-stretch justify-end"
+  }
+}
+
+///|
+/// Edge geometry of a `Sheet` panel for `side` (paint comes from the
+/// `sheet.panel` skin part).
+fn prim_sheet_panel_layout(side : String) -> String {
+  match side {
+    "bottom" => "w-full min-h-[220px] max-h-[420px] rounded-t-[14px]"
+    _ => "w-[320px] max-w-full h-full"
+  }
+}
+
+///|
+/// Title row shared by titled overlays (`Sheet`): the title plus a ghost
+/// `Close` button (testid `<testid>-close`).
+fn[Msg, R] prim_overlay_header(
+  design : @tw.DesignSystemSpec,
+  title : String,
+  testid : String?,
+  on_close : () -> Unit,
+) -> @Ui.ViewNode[Msg, R] {
+  prim_styled_el(
+    prim_tag_hstack, "overlay-header", "w-full flex-row items-center justify-between gap-4",
+  ).children([
+    prim_styled_text(
+      "overlay-title",
+      @skin.part_class(design, "card.title"),
+      title,
+    ),
+    prim_button(
+      "Close",
+      design~,
+      variant="ghost",
+      size="sm",
+      on_press_cb=on_close,
+      testid?=testid.map(fn(t) { t + "-close" }),
+    ),
+  ])
 }
 
 ///|
@@ -1078,6 +1138,7 @@ priv struct BagMenuItem {
   label : String
   disabled : Bool
   shortcut : String
+  separator : Bool
 }
 
 ///|
@@ -1086,8 +1147,9 @@ fn BagMenuItem::new(
   label : String,
   disabled~ : Bool = false,
   shortcut~ : String = "",
+  separator~ : Bool = false,
 ) -> BagMenuItem {
-  { id, label, disabled, shortcut, }
+  { id, label, disabled, shortcut, separator, }
 }
 
 ///|
@@ -1113,6 +1175,10 @@ fn[Msg, R] prim_menu(
   let lbl_cls = @skin.part_class(design, "menu.itemLabel")
   let rows : Array[@Ui.ViewNode[Msg, R]] = []
   for item in items {
+    if item.separator {
+      rows.push(prim_separator(design~, extra_class="my-1"))
+      continue
+    }
     let is_hi = !highlighted.is_empty() && item.id == highlighted
     let state = if item.disabled {
       "disabled"

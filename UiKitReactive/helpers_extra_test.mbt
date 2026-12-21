@@ -1,8 +1,7 @@
 ///|
 /// Pure unit tests for `UiKitReactive` helpers & controllers ported from Holt:
 /// `ReorderController`, `LazyGridState`, `number_roller`, `emoji_picker`,
-/// `terminal_view`, `numeric/carousel/AspectRatio`, `OverlayStackController`,
-/// and `compute_submenu_flip`.
+/// `terminal_view`, `numeric/carousel/AspectRatio`, and `OverlayStackController`.
 
 ///|
 test "ReorderController: drag start, threshold, live cross-item swap, cancel/revert, and commit" {
@@ -306,29 +305,4 @@ test "OverlayStackController: top-of-stack Escape and ModalOutsidePressGuard coo
   assert_true(stack.on_pointer_up_outside(false, window_x=10.0, window_y=20.0))
   assert_eq(closed, ["submenu-b", "modal-a"])
   assert_eq(stack.depth(), 0)
-}
-
-///|
-test "compute_submenu_flip: multi-level submenu edge flipping and growth_origin_x reversal" {
-  let right_room = @UiKitReactive.compute_submenu_flip(
-    @UiKitBehaviors.OverlayRect::new(120.0, 40.0, 160.0, 30.0),
-    submenu_w=180.0,
-    submenu_h=120.0,
-    viewport_w=800.0,
-    viewport_h=600.0,
-  )
-  assert_eq(right_room.placement, @UiKitBehaviors.OverlaySide::Right)
-  assert_false(right_room.flipped)
-  assert_eq(right_room.growth_origin_x, 0.0)
-
-  let near_right = @UiKitReactive.compute_submenu_flip(
-    @UiKitBehaviors.OverlayRect::new(610.0, 40.0, 160.0, 30.0),
-    submenu_w=180.0,
-    submenu_h=120.0,
-    viewport_w=800.0,
-    viewport_h=600.0,
-  )
-  assert_eq(near_right.placement, @UiKitBehaviors.OverlaySide::Left)
-  assert_true(near_right.flipped)
-  assert_eq(near_right.growth_origin_x, 1.0)
 }

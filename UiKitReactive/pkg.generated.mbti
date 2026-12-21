@@ -12,8 +12,6 @@ import {
 }
 
 // Values
-pub fn[Msg, R] accordion_item(String, @Reactive.Signal[Bool], () -> @Ui.ViewNode[Msg, R], id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn all_emoji_categories() -> Array[@UiKitBehaviors.EmojiCategory]
 
 pub fn append_terminal_line(Array[@UiKitBehaviors.TerminalLine], @UiKitBehaviors.TerminalLine, max_lines? : Int32) -> Array[@UiKitBehaviors.TerminalLine]
@@ -50,10 +48,6 @@ pub fn[Msg, R] comp_with_click(@Ui.ViewBuilder[Msg, R], Bool, (() -> Unit)?, Msg
 
 pub fn[Msg, R] comp_with_identity(@Ui.ViewBuilder[Msg, R], String, String?, String?) -> @Ui.ViewBuilder[Msg, R]
 
-pub fn compute_submenu_flip(@UiKitBehaviors.OverlayRect, submenu_w~ : Double, submenu_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, preferred? : @UiKitBehaviors.OverlaySide, offset? : Double, margin? : Double) -> SubmenuFlipResult
-
-pub fn[Msg, R] context_menu(@Reactive.Signal[Bool], anchor_rect~ : () -> @UiKitBehaviors.OverlayRect?, items~ : Array[@UiKitBehaviors.MenuEntry], target~ : @Ui.ViewNode[Msg, R], palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn default_emoji_catalog() -> Array[@UiKitBehaviors.EmojiItem]
 
 pub fn[Msg, R] divider(id? : String) -> @Ui.ViewNode[Msg, R]
@@ -72,15 +66,11 @@ pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode
 
 pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> @UiKitBehaviors.MenuEntry
 
-pub fn[Msg, R] menu_popup(@Reactive.Signal[Bool], trigger~ : @Ui.ViewNode[Msg, R], items~ : Array[@UiKitBehaviors.MenuEntry], placement? : @UiKitBehaviors.OverlaySide, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn menu_separator() -> @UiKitBehaviors.MenuEntry
 
 pub fn menu_submenu(String, String, Array[@UiKitBehaviors.MenuEntry]) -> @UiKitBehaviors.MenuEntry
 
 pub fn merge_cls(String, String) -> String
-
-pub fn[Msg, R] modal_dialog(@Reactive.Signal[Bool], title~ : String, body~ : () -> @Ui.ViewNode[Msg, R], on_close? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn normalize_role(String) -> String
 
@@ -106,8 +96,6 @@ pub fn part_class(String, extra? : String, design? : @TailwindTokens.DesignSyste
 
 pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
 
-pub fn[Msg, R] progress_ring(() -> Double, max? : Double, size? : Int32, palette? : @UiKitSkinCore.SemanticPalette?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
 
 pub fn[Msg, R] reactive_dyn(() -> @Ui.ViewNode[Msg, R], key? : String) -> @Ui.ViewNode[Msg, R]
@@ -122,8 +110,6 @@ pub fn[T, Msg, R] reorderable_list(() -> Array[T], render~ : (T, Int32, Bool) ->
 
 pub fn resolve_palette(@UiKitSkinCore.SemanticPalette?) -> @UiKitSkinCore.SemanticPalette
 
-pub fn[Msg, R] sheet_panel(@Reactive.Signal[Bool], title? : String, side? : SheetSide, body~ : () -> @Ui.ViewNode[Msg, R], close_on_backdrop? : Bool, on_close? : (() -> Unit)?, stack? : OverlayStackController?, id? : String) -> @Ui.ViewNode[Msg, R]
-
 pub fn text_color_class(UInt32?) -> String
 
 pub fn tone_part_key(@UiKitBehaviors.Tone) -> String
@@ -135,22 +121,6 @@ pub fn value_kind_tone(@UiKitBehaviors.ValueKind) -> @UiKitBehaviors.CodeTone
 // Errors
 
 // Types and methods
-#derive(Eq)
-pub(all) enum ButtonSize {
-  Sm
-  Md
-  Lg
-}
-
-#derive(Eq)
-pub(all) enum ButtonVariant {
-  Primary
-  Secondary
-  Outline
-  Ghost
-  Destructive
-}
-
 pub(all) struct LazyGridConfig {
   columns : Int32
   min_cell_width : Double
@@ -256,22 +226,6 @@ pub(all) enum ReorderPhase {
   Idle
   Armed(index~ : Int32, start_x~ : Double, start_y~ : Double)
   Dragging(from_index~ : Int32, current_index~ : Int32, dx~ : Double, dy~ : Double)
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) enum SheetSide {
-  Left
-  Right
-  Bottom
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct SubmenuFlipResult {
-  placement : @UiKitBehaviors.OverlaySide
-  x : Double
-  y : Double
-  flipped : Bool
-  growth_origin_x : Double
 }
 
 // Type aliases

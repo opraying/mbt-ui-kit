@@ -74,7 +74,6 @@ fn collect_rendered_attrs_rec(
 ///|
 test "UiKitReactive converged controls delegate to @UiKit with data-slot and lift/press tokens" {
   let clicked = Ref(0)
-  let acc = @UiKitReactive.owned_signal(false)
 
   let btn : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKit.button(
     "Click",
@@ -102,12 +101,6 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
         @UiKit.callout([], title="Heads up", testid="conv-callout"),
         @UiKitReactive.divider(id="conv-div"),
         @UiKit.checkbox(checked=true, label="Chk", testid="conv-chk"),
-        @UiKitReactive.accordion_item(
-          "Acc",
-          acc,
-          fn() { @UiKitReactive.comp_text("Body") },
-          id="conv-acc",
-        ),
         @UiKit.radio_group(
           [("a", "A"), ("b", "B")],
           value="a",
@@ -130,7 +123,6 @@ test "UiKitReactive converged controls delegate to @UiKit with data-slot and lif
   assert_true(slots.contains("callout-root"))
   assert_true(slots.contains("separator-root"))
   assert_true(slots.contains("checkbox-root"))
-  assert_true(slots.contains("accordion-root"))
   assert_true(slots.contains("radio-root"))
   assert_true(slots.contains("toggle-row"))
   assert_true(slots.contains("pagination-row"))

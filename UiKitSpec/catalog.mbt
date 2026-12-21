@@ -136,6 +136,9 @@ pub fn progress_spec() -> ComponentSpec {
       PropSpec::value("value", ty=Float),
       PropSpec::value("indeterminate", ty=Bool),
       PropSpec::value("label", ty=Text),
+      PropSpec::value("tone", ty=Text),
+      PropSpec::value("variant", ty=Text),
+      PropSpec::value("size", ty=Int),
     ],
     events: [],
     actions: [],
@@ -352,6 +355,7 @@ pub fn sheet_spec() -> ComponentSpec {
     props: [
       PropSpec::value("open", ty=Bool),
       PropSpec::value("side", ty=Text),
+      PropSpec::value("title", ty=Text),
       PropSpec::slot("children"),
     ],
     events: [EventSpec::new("dismiss")],
