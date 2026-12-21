@@ -42,7 +42,7 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       id="ad",
     ),
     @UiKitAuthoring.terminal_view(
-      model.term_lines,
+      lines=@Ui.Bind::signal(model.term_lines),
       on_command=fn(cmd, _) { model.log.val.push("term:" + cmd) },
       on_clear=fn(_) { model.log.val.push("term-clear") },
       id="term",
@@ -62,7 +62,7 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
     ),
     @UiKitAuthoring.collapsing_header(
       "Inbox",
-      model.scroll_y,
+      scroll_offset=@Ui.Bind::signal(model.scroll_y),
       subtitle="All caught up",
       id="chdr",
     ),
@@ -97,7 +97,10 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       on_change=fn(v, _) { model.log.val.push("coll:\{v}") },
       id="coll",
     ),
-    @UiKitAuthoring.number_roller(model.roller_val, id="roll"),
+    @UiKitAuthoring.number_roller(
+      value=@Ui.Bind::signal(model.roller_val),
+      id="roll",
+    ),
   ])
 }
 

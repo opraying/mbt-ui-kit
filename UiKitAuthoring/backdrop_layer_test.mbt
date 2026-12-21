@@ -18,9 +18,7 @@ async test "Dialog and CommandPalette backdrops are fixed full-window dims" {
         ),
         @UiKitAuthoring.command_palette(initial=true, commands=[], testid="cmd"),
         @UiKitAuthoring.command_palette(
-          state=@UiKitBehaviors.CommandPaletteState::new([
-            @UiKitBehaviors.CommandItem::new("a", "Alpha"),
-          ]),
+          commands=[@UiKitBehaviors.CommandItem::new("a", "Alpha")],
           initial=true,
           testid="scmd",
         ),
@@ -59,9 +57,7 @@ async test "stateful CommandPalette: panel click stays open; Escape dismisses" {
     update=fn(ctx, _) { ctx.set(()) },
     view=fn(_, _) {
       @UiKitAuthoring.command_palette(
-        state=@UiKitBehaviors.CommandPaletteState::new([
-          @UiKitBehaviors.CommandItem::new("a", "Alpha"),
-        ]),
+        commands=[@UiKitBehaviors.CommandItem::new("a", "Alpha")],
         initial=true,
         on_dismiss=fn() { dismissed.push("dismiss") },
         testid="scmd",

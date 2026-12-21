@@ -221,7 +221,8 @@ pub fn[Msg, R] collapsible(
 
 ///|
 pub(all) struct NumberRollerProps {
-  value : @Reactive.Signal[Int32]
+  value : @Ui.Bind[Int32]?
+  initial : Int32
   prefix : String
   suffix : String
   grouping : Bool
@@ -237,7 +238,8 @@ pub let number_roller_props_key : @Ui.SlotKey[NumberRollerProps] = @Ui.SlotKey::
 
 ///|
 fn number_roller_props_eq(a : NumberRollerProps, b : NumberRollerProps) -> Bool {
-  physical_equal(a.value, b.value) &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   a.prefix == b.prefix &&
   a.suffix == b.suffix &&
   a.grouping == b.grouping &&
@@ -326,17 +328,19 @@ fn number_roller_setup(
   Silent,
   @Ui.NoEnv,
 ] {
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
+        let cur = bound(p.value, internal).peek()
         Map([
-          ("value", Json::number(p.value.peek().to_double())),
+          ("value", Json::number(cur.to_double())),
           (
             "formatted",
             Json::string(
               @behaviors.number_roller_format(
-                p.value.peek(),
+                cur,
                 prefix=p.prefix,
                 suffix=p.suffix,
                 grouping=p.grouping,
@@ -351,7 +355,7 @@ fn number_roller_setup(
             match payload {
               Number(n, ..) => {
                 let v = n.to_int()
-                ignore(props_of().value.set(v))
+                bound(props_of().value, internal).set(v)
                 Ok(Json::number(v.to_double()))
               }
               _ =>
@@ -372,7 +376,7 @@ fn number_roller_setup(
     let fs_i = p.font_size.round().to_int().max(10)
     let sw = (p.font_size * 0.66).max(10.0)
     let formatted = @behaviors.number_roller_format(
-      p.value.get(),
+      bound(p.value, internal).get(),
       prefix=p.prefix,
       suffix=p.suffix,
       grouping=p.grouping,
@@ -437,7 +441,8 @@ pub fn number_roller_def() -> ComponentDef[NumberRollerProps] {
 
 ///|
 pub fn[Msg, R] number_roller(
-  value : @Reactive.Signal[Int32],
+  value? : @Ui.Bind[Int32],
+  initial~ : Int32 = 0,
   prefix~ : String = "",
   suffix~ : String = "",
   grouping~ : Bool = true,
@@ -450,6 +455,7 @@ pub fn[Msg, R] number_roller(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : NumberRollerProps = {
     value,
+    initial,
     prefix,
     suffix,
     grouping,

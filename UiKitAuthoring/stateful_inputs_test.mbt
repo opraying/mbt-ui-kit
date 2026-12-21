@@ -12,7 +12,7 @@ pub struct BatchModel {
   num_sig : @Reactive.Signal[Double]
   sec_sig : @Reactive.Signal[String]
   rev_sig : @Reactive.Signal[Bool]
-  otp_state : @UiKitBehaviors.OtpState
+  otp_sig : @Reactive.Signal[String]
   log : Ref[Array[String]]
 }
 
@@ -25,7 +25,7 @@ fn make_batch_model(env : @UiKitAuthoring.KitEnv) -> BatchModel {
     num_sig: @Reactive.Signal::new(0.0),
     sec_sig: @Reactive.Signal::new(""),
     rev_sig: @Reactive.Signal::new(false),
-    otp_state: @UiKitBehaviors.OtpState::new(length=4),
+    otp_sig: @Reactive.Signal::new(""),
     log: Ref([]),
   }
 }
@@ -50,12 +50,12 @@ fn make_batch_comp(
             @spec.Item::new("a", label="Alpha"),
             @spec.Item::new("b", label="Beta"),
           ],
-          selected=model.seg_sig,
+          selected=@Ui.Bind::signal(model.seg_sig),
           on_change=fn(v) { model.log.val.push("seg:\{v}") },
           id="seg",
         ),
         @UiKitAuthoring.stepper_control(
-          model.step_sig,
+          value=@Ui.Bind::signal(model.step_sig),
           min=0,
           max=2,
           step=1,
@@ -63,20 +63,21 @@ fn make_batch_comp(
           id="step",
         ),
         @UiKitAuthoring.number_input(
-          model.num_sig,
+          value=@Ui.Bind::signal(model.num_sig),
           min=Some(0.0),
           max=Some(10.0),
           on_change=fn(_) { model.log.val.push("num") },
           id="num",
         ),
         @UiKitAuthoring.secure_field(
-          model.sec_sig,
+          value=@Ui.Bind::signal(model.sec_sig),
           revealed=@Ui.Bind::signal(model.rev_sig),
           on_change=fn(v) { model.log.val.push("sec:\{v}") },
           id="sec",
         ),
         @UiKitAuthoring.otp_input(
-          model.otp_state,
+          value=@Ui.Bind::signal(model.otp_sig),
+          length=4,
           on_complete=fn(v) { model.log.val.push("otp:\{v}") },
           id="otp",
         ),
@@ -138,7 +139,7 @@ async test "batch1: user events drive each entry's signal and on_change" {
     )
     root.settle()
   }
-  assert_eq(model.otp_state.value(), "1234")
+  assert_eq(model.otp_sig.peek(), "1234")
   assert_true(model.log.val.contains("otp:1234"))
   root.dispose()
 }

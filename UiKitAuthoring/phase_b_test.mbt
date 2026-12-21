@@ -122,14 +122,6 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
   let pg_sig = @Reactive.Signal::new(1)
   let cp_open = @Reactive.Signal::new(true)
   let tv_sel : @Reactive.Signal[String?] = @Reactive.Signal::new(Some("n1"))
-  let combo_state = @UiKitBehaviors.ComboboxState::new([
-    @UiKitBehaviors.SelectOption::new("alpha", "Alpha"),
-    @UiKitBehaviors.SelectOption::new("beta", "Beta"),
-  ])
-  combo_state.set_open(true)
-  let cp_state = @UiKitBehaviors.CommandPaletteState::new([
-    @UiKitBehaviors.CommandItem::new("run", "Run Build", group="Build"),
-  ])
   let dt_cols = @UiKitBehaviors.TableColumns::new([
     @UiKitBehaviors.ColumnSpec::new("name", "Name"),
     @UiKitBehaviors.ColumnSpec::new("role", "Role"),
@@ -171,9 +163,18 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
           total_pages=5,
           testid="pb-pg",
         ),
-        @UiKitAuthoring.combobox(state=combo_state, id="pb-combo"),
+        @UiKitAuthoring.combobox(
+          options=[
+            @spec.Item::new("alpha", label="Alpha"),
+            @spec.Item::new("beta", label="Beta"),
+          ],
+          initial_open=true,
+          id="pb-combo",
+        ),
         @UiKitAuthoring.command_palette(
-          state=cp_state,
+          commands=[
+            @UiKitBehaviors.CommandItem::new("run", "Run Build", group="Build"),
+          ],
           open=@Ui.Bind::signal(cp_open),
           id="pb-cp",
         ),

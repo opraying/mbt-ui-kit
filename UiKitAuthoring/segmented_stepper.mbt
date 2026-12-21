@@ -78,7 +78,8 @@ fn[Msg, R] dyn_text_el(
 /// `on_change` is the single change channel.
 pub(all) struct SegmentedControlProps {
   segments : Array[(String, String)]
-  selected : @Reactive.Signal[String]
+  selected : @Ui.Bind[String]?
+  initial : String
   on_change : ((String, @spec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -93,29 +94,29 @@ fn segmented_control_props_eq(
   b : SegmentedControlProps,
 ) -> Bool {
   a.segments == b.segments &&
-  physical_equal(a.selected, b.selected) &&
+  same_bind(a.selected, b.selected) &&
+  a.initial == b.initial &&
   a.id == b.id &&
   a.testid == b.testid
 }
 
 ///|
-/// The single change funnel: set the caller signal, then fire the
-/// latest `on_change`. User clicks always fire (parity with the
-/// `UiKitReactive` original); the agent path passes `false` for
-/// `fire_same` so re-selecting the current segment is an idempotent
-/// no-op that reports the current value.
+/// The single change funnel: set the bound state, then fire the
+/// latest `on_change`.
 fn segmented_apply(
   props_of : () -> SegmentedControlProps,
+  internal : @Reactive.Signal[String],
   key : String,
   source : @spec.ActionSource,
   fire_same~ : Bool,
 ) -> String {
   let p = props_of()
-  let cur = p.selected.peek()
+  let state = bound(p.selected, internal)
+  let cur = state.peek()
   if cur == key && !fire_same {
     return cur
   }
-  ignore(p.selected.set(key))
+  state.set(key)
   match p.on_change {
     Some(cb) => cb(key, source)
     None => ()
@@ -124,12 +125,15 @@ fn segmented_apply(
 }
 
 ///|
-fn segmented_agent_hooks(props_of : () -> SegmentedControlProps) -> AgentHooks {
+fn segmented_agent_hooks(
+  props_of : () -> SegmentedControlProps,
+  internal : @Reactive.Signal[String],
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
       Map([
-        ("selected", Json::string(p.selected.peek())),
+        ("selected", Json::string(bound(p.selected, internal).peek())),
         (
           "segments",
           Json::array(
@@ -155,6 +159,7 @@ fn segmented_agent_hooks(props_of : () -> SegmentedControlProps) -> AgentHooks {
               } else {
                 let now = segmented_apply(
                   props_of,
+                  internal,
                   key,
                   source,
                   fire_same=false,
@@ -183,11 +188,12 @@ fn segmented_control_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(segmented_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(segmented_agent_hooks(props_of, internal))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let cur = p.selected.get()
+    let cur = bound(p.selected, internal).get()
     let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for seg in p.segments {
       let (key, label) = seg
@@ -227,6 +233,7 @@ fn segmented_control_setup(
           ignore(
             segmented_apply(
               props_of,
+              internal,
               key,
               @spec.ActionSource::User,
               fire_same=true,
@@ -263,7 +270,8 @@ pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps] {
 /// Thin mount function for `SegmentedControl` (the codegen shape, §4).
 pub fn[Msg, R] segmented_control(
   segments~ : Array[@spec.Item] = [],
-  selected~ : @Reactive.Signal[String],
+  selected? : @Ui.Bind[String],
+  initial~ : String = "",
   on_change? : (String) -> Unit,
   id~ : String = "kit-segmented",
   testid~ : String = "",
@@ -274,6 +282,7 @@ pub fn[Msg, R] segmented_control(
     .filter(fn(it) { !it.separator })
     .map(fn(it) { (it.id, it.label) }),
     selected,
+    initial,
     on_change: match on_change {
       Some(cb) => Some(fn(v, _src) { cb(v) })
       None => None
@@ -288,7 +297,8 @@ pub fn[Msg, R] segmented_control(
 /// `StepperControl` props: caller-owned `value` signal plus static
 /// `[min, max]`/`step` configuration and an optional leading label.
 pub(all) struct StepperControlProps {
-  value : @Reactive.Signal[Int32]
+  value : @Ui.Bind[Int32]?
+  initial : Int32
   min : Int32
   max : Int32
   step : Int32
@@ -306,7 +316,8 @@ fn stepper_control_props_eq(
   a : StepperControlProps,
   b : StepperControlProps,
 ) -> Bool {
-  physical_equal(a.value, b.value) &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   a.min == b.min &&
   a.max == b.max &&
   a.step == b.step &&
@@ -317,22 +328,21 @@ fn stepper_control_props_eq(
 
 ///|
 /// Clamp and apply through the single change funnel; returns the
-/// clamped value now held. User clicks always fire (parity with the
-/// `UiKitReactive` original, including at the bounds); the agent path
-/// passes `false` for `fire_same` so an idempotent `set_value` reports
-/// the current value without firing.
+/// clamped value now held.
 fn stepper_apply(
   props_of : () -> StepperControlProps,
+  internal : @Reactive.Signal[Int32],
   raw : Int32,
   source : @spec.ActionSource,
   fire_same~ : Bool,
 ) -> Int32 {
   let p = props_of()
+  let state = bound(p.value, internal)
   let clamped = raw.max(p.min).min(p.max)
-  if clamped == p.value.peek() && !fire_same {
+  if clamped == state.peek() && !fire_same {
     return clamped
   }
-  ignore(p.value.set(clamped))
+  state.set(clamped)
   match p.on_change {
     Some(cb) => cb(clamped, source)
     None => ()
@@ -341,12 +351,15 @@ fn stepper_apply(
 }
 
 ///|
-fn stepper_agent_hooks(props_of : () -> StepperControlProps) -> AgentHooks {
+fn stepper_agent_hooks(
+  props_of : () -> StepperControlProps,
+  internal : @Reactive.Signal[Int32],
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
       Map([
-        ("value", Json::number(p.value.peek().to_double())),
+        ("value", Json::number(bound(p.value, internal).peek().to_double())),
         ("min", Json::number(p.min.to_double())),
         ("max", Json::number(p.max.to_double())),
         ("step", Json::number(p.step.to_double())),
@@ -358,7 +371,8 @@ fn stepper_agent_hooks(props_of : () -> StepperControlProps) -> AgentHooks {
           let p = props_of()
           let now = stepper_apply(
             props_of,
-            p.value.peek() + p.step,
+            internal,
+            bound(p.value, internal).peek() + p.step,
             source,
             fire_same=true,
           )
@@ -368,7 +382,8 @@ fn stepper_agent_hooks(props_of : () -> StepperControlProps) -> AgentHooks {
           let p = props_of()
           let now = stepper_apply(
             props_of,
-            p.value.peek() - p.step,
+            internal,
+            bound(p.value, internal).peek() - p.step,
             source,
             fire_same=true,
           )
@@ -381,7 +396,13 @@ fn stepper_agent_hooks(props_of : () -> StepperControlProps) -> AgentHooks {
           }
           match target {
             Some(v) => {
-              let now = stepper_apply(props_of, v, source, fire_same=false)
+              let now = stepper_apply(
+                props_of,
+                internal,
+                v,
+                source,
+                fire_same=false,
+              )
               Ok(Json::number(now.to_double()))
             }
             None =>
@@ -405,7 +426,8 @@ fn stepper_control_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(stepper_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(stepper_agent_hooks(props_of, internal))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -422,7 +444,8 @@ fn stepper_control_setup(
         ignore(
           stepper_apply(
             props_of,
-            cur.value.peek() - cur.step,
+            internal,
+            bound(cur.value, internal).peek() - cur.step,
             @spec.ActionSource::User,
             fire_same=true,
           ),
@@ -442,7 +465,8 @@ fn stepper_control_setup(
         ignore(
           stepper_apply(
             props_of,
-            cur.value.peek() + cur.step,
+            internal,
+            bound(cur.value, internal).peek() + cur.step,
             @spec.ActionSource::User,
             fire_same=true,
           ),
@@ -476,8 +500,10 @@ fn stepper_control_setup(
           "stepper-value-text",
           @skin.part_class(design, "stepper.valueText"),
         )
-        .dyn_attr("ui_prop:text", fn() { "\{props_of().value.get()}" })
-        .dyn_text_child(fn() { "\{props_of().value.get()}" }),
+        .dyn_attr("ui_prop:text", fn() {
+          "\{bound(props_of().value, internal).get()}"
+        })
+        .dyn_text_child(fn() { "\{bound(props_of().value, internal).get()}" }),
       ]),
       comp_col(class="w-[1px] h-[28px] bg-border"),
       inc,
@@ -521,7 +547,8 @@ pub fn stepper_control_def() -> ComponentDef[StepperControlProps] {
 ///|
 /// Thin mount function for `StepperControl` (the codegen shape, §4).
 pub fn[Msg, R] stepper_control(
-  value : @Reactive.Signal[Int32],
+  value? : @Ui.Bind[Int32],
+  initial~ : Int32 = 0,
   min~ : Int32 = 0,
   max~ : Int32 = 100,
   step~ : Int32 = 1,
@@ -533,6 +560,7 @@ pub fn[Msg, R] stepper_control(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : StepperControlProps = {
     value,
+    initial,
     min,
     max,
     step,

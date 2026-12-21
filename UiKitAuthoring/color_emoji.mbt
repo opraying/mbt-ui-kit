@@ -11,7 +11,8 @@
 ///|
 /// `ColorPicker` props.
 pub(all) struct ColorPickerProps {
-  color : @Reactive.Signal[UInt32]
+  value : @Ui.Bind[UInt32]?
+  initial : UInt32
   swatches : Array[UInt32]
   on_change : ((UInt32, @spec.ActionSource) -> Unit)?
   id : String
@@ -23,7 +24,8 @@ pub let color_picker_props_key : @Ui.SlotKey[ColorPickerProps] = @Ui.SlotKey::ne
 
 ///|
 fn color_picker_props_eq(a : ColorPickerProps, b : ColorPickerProps) -> Bool {
-  physical_equal(a.color, b.color) &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   a.swatches == b.swatches &&
   a.id == b.id &&
   a.testid == b.testid
@@ -32,6 +34,7 @@ fn color_picker_props_eq(a : ColorPickerProps, b : ColorPickerProps) -> Bool {
 ///|
 fn color_sync_from_hsv(
   props_of : () -> ColorPickerProps,
+  internal : @Reactive.Signal[UInt32],
   model_ref : Ref[@behaviors.ColorModel],
   hue : @Reactive.Signal[Double],
   sat : @Reactive.Signal[Double],
@@ -47,7 +50,7 @@ fn color_sync_from_hsv(
   model_ref.val = next
   let u = next.rgb.to_u32()
   let p = props_of()
-  ignore(p.color.set(u))
+  bound(p.value, internal).set(u)
   match p.on_change {
     Some(cb) => cb(u, source)
     None => ()
@@ -58,6 +61,7 @@ fn color_sync_from_hsv(
 ///|
 fn color_apply_rgb(
   props_of : () -> ColorPickerProps,
+  internal : @Reactive.Signal[UInt32],
   model_ref : Ref[@behaviors.ColorModel],
   hue : @Reactive.Signal[Double],
   sat : @Reactive.Signal[Double],
@@ -72,7 +76,7 @@ fn color_apply_rgb(
   ignore(val.set(next.hsv.v))
   let u = next.rgb.to_u32()
   let p = props_of()
-  ignore(p.color.set(u))
+  bound(p.value, internal).set(u)
   match p.on_change {
     Some(cb) => cb(u, source)
     None => ()
@@ -83,6 +87,7 @@ fn color_apply_rgb(
 ///|
 fn color_agent_hooks(
   props_of : () -> ColorPickerProps,
+  internal : @Reactive.Signal[UInt32],
   model_ref : Ref[@behaviors.ColorModel],
   hue : @Reactive.Signal[Double],
   sat : @Reactive.Signal[Double],
@@ -91,7 +96,7 @@ fn color_agent_hooks(
   AgentHooks::new(
     state=fn() {
       let p = props_of()
-      let cur = p.color.peek()
+      let cur = bound(p.value, internal).peek()
       Map([
         ("value", Json::number(cur.to_double())),
         ("hex", Json::string(hex6(cur))),
@@ -108,6 +113,7 @@ fn color_agent_hooks(
             Some(u) => {
               let now = color_apply_rgb(
                 props_of,
+                internal,
                 model_ref,
                 hue,
                 sat,
@@ -139,19 +145,21 @@ fn color_picker_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
+  let p0 = props_of()
+  let internal = graph.signal(p0.initial)
   let model_ref : Ref[@behaviors.ColorModel] = {
-    val: @behaviors.ColorModel::from_u32(props_of().color.peek()),
+    val: @behaviors.ColorModel::from_u32(bound(p0.value, internal).peek()),
   }
   let hue_sig = graph.signal(model_ref.val.hsv.h)
   let sat_sig = graph.signal(model_ref.val.hsv.s)
   let val_sig = graph.signal(model_ref.val.hsv.v)
   registrar.register(
-    color_agent_hooks(props_of, model_ref, hue_sig, sat_sig, val_sig),
+    color_agent_hooks(props_of, internal, model_ref, hue_sig, sat_sig, val_sig),
   )
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let cur_color = p.color.get()
+    let cur_color = bound(p.value, internal).get()
     let swatch_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for i in 0..<p.swatches.length() {
       let sw = p.swatches[i]
@@ -167,6 +175,7 @@ fn color_picker_setup(
           ignore(
             color_apply_rgb(
               props_of,
+              internal,
               model_ref,
               hue_sig,
               sat_sig,
@@ -200,6 +209,7 @@ fn color_picker_setup(
               ignore(
                 color_sync_from_hsv(
                   props_of,
+                  internal,
                   model_ref,
                   hue_sig,
                   sat_sig,
@@ -217,6 +227,7 @@ fn color_picker_setup(
               ignore(
                 color_sync_from_hsv(
                   props_of,
+                  internal,
                   model_ref,
                   hue_sig,
                   sat_sig,
@@ -245,13 +256,15 @@ fn color_picker_setup(
             testid="\{p.id}-preview",
           ).to_node(),
           dyn_text_el(
-            fn() { @behaviors.Rgb::from_u32(props_of().color.get()).to_hex() },
+            fn() {
+              @behaviors.Rgb::from_u32(bound(props_of().value, internal).get()).to_hex()
+            },
             class="text-[13px] font-mono font-semibold text-foreground",
           ),
         ]),
         dyn_text_el(
           fn() {
-            let _ = props_of().color.get()
+            let _ = bound(props_of().value, internal).get()
             let ok = model_ref.val.oklch
             let c3 = (ok.c * 1000.0).round() / 1000.0
             "oklch(\{ok.l.round().to_int()}% \{c3})"
@@ -294,7 +307,8 @@ pub fn color_picker_def() -> ComponentDef[ColorPickerProps] {
 ///|
 /// Thin mount function for `ColorPicker` (the codegen shape, §4).
 pub fn[Msg, R] color_picker(
-  color : @Reactive.Signal[UInt32],
+  value? : @Ui.Bind[UInt32],
+  initial~ : UInt32 = 0x3b82f6U,
   swatches~ : Array[UInt32] = [
     0xef4444U, 0xf59e0bU, 0x10b981U, 0x3b82f6U, 0x6366f1U, 0xec4899U, 0xf8fafcU,
     0x0f172aU,
@@ -305,7 +319,8 @@ pub fn[Msg, R] color_picker(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : ColorPickerProps = {
-    color,
+    value,
+    initial,
     swatches,
     on_change: match on_change {
       Some(cb) => Some(fn(v, _src) { cb(v) })

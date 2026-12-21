@@ -17,7 +17,8 @@ pub fn[T, Msg, R] lazy_grid(
   config~ : @behaviors.LazyGridConfig = @behaviors.LazyGridConfig::new(),
   viewport_width~ : () -> Double = fn() { 600.0 },
   viewport_height~ : () -> Double = fn() { 320.0 },
-  scroll_offset~ : @Reactive.Signal[Double]? = None,
+  scroll_offset? : @Ui.Bind[Double],
+  initial_scroll_offset~ : Double = 0.0,
   state~ : @behaviors.LazyGridState? = None,
   class~ : String = "",
   id~ : String = "kit-lazy-grid",
@@ -28,13 +29,14 @@ pub fn[T, Msg, R] lazy_grid(
       @behaviors.LazyGridState::new(config~, container_width=viewport_width())
   }
   let build_grid = fn(
-    scroll_sig : @Reactive.Signal[Double],
+    get_sy : () -> Double,
+    set_sy : (Double) -> Unit,
   ) -> @Ui.ViewNode[Msg, R] {
     let inner = @Ui.reactive_dyn(key="lazy-grid-" + id, fn() {
       let data = items()
       let vw = viewport_width()
       let vh = viewport_height()
-      let sy = scroll_sig.get()
+      let sy = get_sy()
       grid_state.set_count(data.length())
       ignore(grid_state.set_container_width(vw))
       let children : Array[@Ui.ViewNode[Msg, R]] = []
@@ -135,15 +137,16 @@ pub fn[T, Msg, R] lazy_grid(
       id~,
       class=root_cls,
       height=Some(viewport_height()),
-      on_scroll=Some(fn(_x, y) { ignore(scroll_sig.set(y)) }),
+      on_scroll=Some(fn(_x, y) { set_sy(y) }),
       children=[inner],
     )
   }
   match scroll_offset {
-    Some(s) => build_grid(s)
+    Some(b) => build_grid(fn() { b.get() }, fn(y) { b.set(y) })
     None =>
       @Ui.reactive_scoped(key="lazy_grid:" + id, fn() {
-        build_grid(@Ui.owned_signal(0.0))
+        let s = @Ui.owned_signal(initial_scroll_offset)
+        build_grid(fn() { s.get() }, fn(y) { ignore(s.set(y)) })
       })
   }
 }

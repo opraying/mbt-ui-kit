@@ -181,12 +181,14 @@ fn render_command_menu(
 
 ///|
 pub(all) struct ComboboxProps {
-  state : @behaviors.ComboboxState?
   options : Array[(String, String)]
-  query : String
+  query : @Ui.Bind[String]?
+  initial_query : String
   placeholder : String
-  open : Bool
-  selected : String
+  open : @Ui.Bind[Bool]?
+  initial_open : Bool
+  selected : @Ui.Bind[String]?
+  initial : String
   on_query : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
   extra_class : String
@@ -199,17 +201,14 @@ pub let combobox_props_key : @Ui.SlotKey[ComboboxProps] = @Ui.SlotKey::new()
 
 ///|
 fn combobox_props_eq(a : ComboboxProps, b : ComboboxProps) -> Bool {
-  let st_eq = match (a.state, b.state) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
-  st_eq &&
   a.options == b.options &&
-  a.query == b.query &&
+  same_bind(a.query, b.query) &&
+  a.initial_query == b.initial_query &&
   a.placeholder == b.placeholder &&
-  a.open == b.open &&
-  a.selected == b.selected &&
+  same_bind(a.open, b.open) &&
+  a.initial_open == b.initial_open &&
+  same_bind(a.selected, b.selected) &&
+  a.initial == b.initial &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
   a.testid == b.testid
@@ -225,32 +224,21 @@ fn combobox_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
-  let rev = graph.signal(0)
   let init = props_of()
-  let open_sig = graph.signal(
-    match init.state {
-      Some(st) => st.open
-      None => init.open
-    },
-  )
+  let query_int = graph.signal(init.initial_query)
+  let open_int = graph.signal(init.initial_open)
+  let sel_int = graph.signal(init.initial)
+  let cur_query = fn() -> String { bound(props_of().query, query_int).peek() }
+  let cur_open = fn() -> Bool { bound(props_of().open, open_int).peek() }
+  let cur_sel = fn() -> String { bound(props_of().selected, sel_int).peek() }
   registrar.register(
     AgentHooks::new(
       state=fn() {
-        let p = props_of()
-        match p.state {
-          Some(st) =>
-            Map([
-              ("query", Json::string(st.query)),
-              ("open", Json::boolean(open_sig.peek())),
-              ("selected", Json::array(st.selected.map(Json::string))),
-            ])
-          None =>
-            Map([
-              ("query", Json::string(p.query)),
-              ("open", Json::boolean(p.open)),
-              ("selected", Json::string(p.selected)),
-            ])
-        }
+        Map([
+          ("query", Json::string(cur_query())),
+          ("open", Json::boolean(cur_open())),
+          ("selected", Json::string(cur_sel())),
+        ])
       },
       invoke=fn(action, payload, _source) {
         let p = props_of()
@@ -258,14 +246,8 @@ fn combobox_setup(
           "set_value" =>
             match payload {
               String(q) => {
-                match p.state {
-                  Some(st) => {
-                    st.set_query(q)
-                    ignore(open_sig.set(true))
-                    ignore(rev.set(rev.peek() + 1))
-                  }
-                  None => ()
-                }
+                bound(p.query, query_int).set(q)
+                bound(p.open, open_int).set(true)
                 match p.on_query {
                   Some(cb) => cb(q)
                   None => ()
@@ -275,13 +257,7 @@ fn combobox_setup(
               _ => InvalidAction("set_value expects string query")
             }
           "clear" => {
-            match p.state {
-              Some(st) => {
-                st.set_query("")
-                ignore(rev.set(rev.peek() + 1))
-              }
-              None => ()
-            }
+            bound(p.query, query_int).set("")
             match p.on_query {
               Some(cb) => cb("")
               None => ()
@@ -291,14 +267,8 @@ fn combobox_setup(
           "select" =>
             match payload {
               String(val) => {
-                match p.state {
-                  Some(st) => {
-                    ignore(st.toggle_value(val))
-                    ignore(open_sig.set(st.open))
-                    ignore(rev.set(rev.peek() + 1))
-                  }
-                  None => ()
-                }
+                bound(p.selected, sel_int).set(val)
+                bound(p.open, open_int).set(false)
                 match p.on_select {
                   Some(cb) => cb(val)
                   None => ()
@@ -308,19 +278,11 @@ fn combobox_setup(
               _ => InvalidAction("select expects string option value")
             }
           "open" => {
-            match p.state {
-              Some(st) => st.set_open(true)
-              None => ()
-            }
-            ignore(open_sig.set(true))
+            bound(p.open, open_int).set(true)
             Ok(Json::null())
           }
           "close" => {
-            match p.state {
-              Some(st) => st.set_open(false)
-              None => ()
-            }
-            ignore(open_sig.set(false))
+            bound(p.open, open_int).set(false)
             Ok(Json::null())
           }
           _ => InvalidAction("unsupported Combobox action: " + action)
@@ -332,221 +294,111 @@ fn combobox_setup(
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
-    match p.state {
-      Some(st) => {
-        let _ = rev.get()
-        let is_open = open_sig.get()
-        let combo_id = if eff_id.is_empty() { "kit-combobox" } else { eff_id }
-        let inp = slot_el(
-            "ui:text_field",
-            "input-root",
-            @skin.part_class(
-              design,
-              "input.root",
-              extra="flex-1 min-w-0 h-[24px] px-0 border-0 bg-transparent shadow-none text-[12px] text-foreground",
-            ),
-            role="textbox",
-            testid="\{combo_id}-input",
-          )
-          .attr("type", "search")
-          .prop_str("value", st.query)
-          .prop_str("placeholder", p.placeholder)
-          .attr("placeholder", p.placeholder)
-          .dyn_attr("ui_prop:value", fn() {
-            let _ = rev.get()
-            match props_of().state {
-              Some(s) => s.query
-              None => ""
-            }
-          })
-          .on_ex("input", fn(ev) {
-            let cur_p = props_of()
-            let v = ev.value()
-            match cur_p.state {
-              Some(s) => s.set_query(v)
-              None => ()
-            }
-            ignore(open_sig.set(true))
-            ignore(rev.set(rev.peek() + 1))
-            match cur_p.on_query {
-              Some(cb) => cb(v)
-              None => ()
-            }
-            None
-          })
-          .on_ex("submit", fn(_) {
-            let cur_p = props_of()
-            match cur_p.state {
-              Some(s) =>
-                match s.commit_highlighted() {
-                  Some(v) => {
-                    ignore(open_sig.set(s.open))
-                    ignore(rev.set(rev.peek() + 1))
-                    match cur_p.on_select {
-                      Some(cb) => cb(v)
-                      None => ()
-                    }
-                  }
-                  None => ()
-                }
-              None => ()
-            }
-            None
-          })
-          .to_node()
-        let toggle_btn = with_identity(
-            @Ui.ViewBuilder::make("ui:pressable"),
-            "\{combo_id}-toggle",
-          )
-          .attr("role", "button")
-          .prop_str("class", "px-1.5 py-0.5 rounded-[4px] hover:bg-hover")
-          .on_ex("click", fn(_) {
-            let next = !open_sig.peek()
-            match props_of().state {
-              Some(s) => s.set_open(next)
-              None => ()
-            }
-            ignore(open_sig.set(next))
-            None
-          })
-          .children([
-            text_el(
-              "⌄",
-              class="text-[13px] leading-none text-muted-foreground",
-            ),
-          ])
-        let trigger_row = comp_row(
-          id="\{combo_id}-box",
-          class=@skin.part_class(
-            design,
-            "combobox.field",
-            extra="h-[32px] min-w-[200px] px-2.5 gap-2 self-start",
-          ),
-          children=[inp, toggle_btn],
-        )
-        let children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [trigger_row]
-        if is_open {
-          let filtered = st.filtered_options()
-          let popup_node = if filtered.is_empty() {
-            comp_col(
-              id="\{combo_id}-popup",
-              class=@skin.part_class(design, "combobox.panel", extra="max-h-56"),
-              children=[
-                text_el(
-                  "No matches.",
-                  class="text-[12px] p-2 text-muted-foreground",
-                ),
-              ],
-            )
-          } else {
-            let pairs : Array[(String, String)] = []
-            let disabled_values : Array[String] = []
-            for pair in filtered {
-              let opt = pair.0
-              pairs.push((opt.value, opt.label))
-              if opt.disabled {
-                disabled_values.push(opt.value)
-              }
-            }
-            render_select_listbox(
-              design,
-              pairs,
-              selected_values=st.selected,
-              disabled_values~,
-              show_check=true,
-              panel_part_key="combobox.panel",
-              on_select=fn(val) {
-                let cur_p = props_of()
-                match cur_p.state {
-                  Some(s) => {
-                    ignore(s.toggle_value(val))
-                    ignore(open_sig.set(s.open))
-                    ignore(rev.set(rev.peek() + 1))
-                  }
-                  None => ()
-                }
-                match cur_p.on_select {
-                  Some(cb) => cb(val)
-                  None => ()
-                }
-              },
-              extra_class="max-h-56",
-              option_extra_class="justify-between px-2.5",
-              option_testid_prefix="\{combo_id}-opt-",
-              testid="\{combo_id}-popup",
-            )
-          }
-          children.push(
-            overlay_popover(popup_node, "\{combo_id}-overlay", fn() {
-              match props_of().state {
-                Some(s) => s.set_open(false)
-                None => ()
-              }
-              ignore(open_sig.set(false))
-            }),
-          )
-        }
-        comp_col(children~)
-      }
-      None => {
-        let q = p.query.trim().to_owned().to_lower()
-        let filtered : Array[(String, String)] = []
-        for opt in p.options {
-          if q.is_empty() || opt.1.to_lower().contains(q) {
-            filtered.push(opt)
-          }
-        }
-        let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-        let inp_cls = @skin.part_class(
-          design,
-          "input.root",
-          extra=p.extra_class,
-        )
-        let mut inp = slot_el(
-            "ui:text_field",
-            "input-root",
-            inp_cls,
-            role="textbox",
-            testid?=tid,
-          )
-          .attr("type", "search")
-          .attr("value", p.query)
-          .prop_str("value", p.query)
-        if !p.placeholder.is_empty() {
-          inp = inp
-            .attr("placeholder", p.placeholder)
-            .prop_str("placeholder", p.placeholder)
-        }
-        inp = inp.on_ex("input", fn(ev) {
-          match props_of().on_query {
-            Some(cb) => cb(ev.value())
-            None => ()
-          }
-          None
-        })
-        let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [inp.to_node()]
-        if p.open {
-          rows.push(
-            render_select_listbox(
-              design,
-              filtered,
-              value=p.selected,
-              panel_part_key="combobox.panel",
-              on_select=fn(val) {
-                match props_of().on_select {
-                  Some(cb) => cb(val)
-                  None => ()
-                }
-              },
-            ),
-          )
-        }
-        @Ui.ViewBuilder::make("ui:vstack")
-        .attr("class", "flex-col gap-1")
-        .prop_str("class", "flex-col gap-1")
-        .children(rows)
+    let combo_id = if eff_id.is_empty() { "kit-combobox" } else { eff_id }
+    let q_val = bound(p.query, query_int).get()
+    let is_open = bound(p.open, open_int).get()
+    let sel_val = bound(p.selected, sel_int).get()
+    let q = q_val.trim().to_owned().to_lower()
+    let filtered : Array[(String, String)] = []
+    for opt in p.options {
+      if q.is_empty() || opt.1.to_lower().contains(q) {
+        filtered.push(opt)
       }
     }
+    let inp = slot_el(
+        "ui:text_field",
+        "input-root",
+        @skin.part_class(
+          design,
+          "input.root",
+          extra="flex-1 min-w-0 h-[24px] px-0 border-0 bg-transparent shadow-none text-[12px] text-foreground",
+        ),
+        role="textbox",
+        testid="\{combo_id}-input",
+      )
+      .attr("type", "search")
+      .attr("value", q_val)
+      .prop_str("value", q_val)
+      .prop_str("placeholder", p.placeholder)
+      .attr("placeholder", p.placeholder)
+      .on_ex("input", fn(ev) {
+        let cur_p = props_of()
+        let v = ev.value()
+        bound(cur_p.query, query_int).set(v)
+        bound(cur_p.open, open_int).set(true)
+        match cur_p.on_query {
+          Some(cb) => cb(v)
+          None => ()
+        }
+        None
+      })
+      .to_node()
+    let toggle_btn = with_identity(
+        @Ui.ViewBuilder::make("ui:pressable"),
+        "\{combo_id}-toggle",
+      )
+      .attr("role", "button")
+      .prop_str("class", "px-1.5 py-0.5 rounded-[4px] hover:bg-hover")
+      .on_ex("click", fn(_) {
+        let cur_p = props_of()
+        let next = !bound(cur_p.open, open_int).peek()
+        bound(cur_p.open, open_int).set(next)
+        None
+      })
+      .children([
+        text_el("⌄", class="text-[13px] leading-none text-muted-foreground"),
+      ])
+    let trigger_row = comp_row(
+      id="\{combo_id}-box",
+      class=@skin.part_class(
+        design,
+        "combobox.field",
+        extra="h-[32px] min-w-[200px] px-2.5 gap-2 self-start",
+      ),
+      children=[inp, toggle_btn],
+    )
+    let children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [trigger_row]
+    if is_open {
+      let popup_node = if filtered.is_empty() {
+        comp_col(
+          id="\{combo_id}-popup",
+          class=@skin.part_class(design, "combobox.panel", extra="max-h-56"),
+          children=[
+            text_el(
+              "No matches.",
+              class="text-[12px] p-2 text-muted-foreground",
+            ),
+          ],
+        )
+      } else {
+        render_select_listbox(
+          design,
+          filtered,
+          value=sel_val,
+          show_check=true,
+          panel_part_key="combobox.panel",
+          on_select=fn(val) {
+            let cur_p = props_of()
+            bound(cur_p.selected, sel_int).set(val)
+            bound(cur_p.open, open_int).set(false)
+            match cur_p.on_select {
+              Some(cb) => cb(val)
+              None => ()
+            }
+          },
+          extra_class="max-h-56",
+          option_extra_class="justify-between px-2.5",
+          option_testid_prefix="\{combo_id}-opt-",
+          testid="\{combo_id}-popup",
+        )
+      }
+      children.push(
+        overlay_popover(popup_node, "\{combo_id}-overlay", fn() {
+          bound(props_of().open, open_int).set(false)
+        }),
+      )
+    }
+    comp_col(children~)
   }
 }
 
@@ -562,14 +414,16 @@ pub fn combobox_def() -> ComponentDef[ComboboxProps] {
 }
 
 ///|
-/// Render a filterable `Combobox` from either a `ComboboxState` or stateless `options`+`query`.
+/// Render a filterable `Combobox` with internal state and optional `Bind[T]` props.
 pub fn[Msg, R] combobox(
-  state? : @behaviors.ComboboxState,
   options~ : Array[@spec.Item] = [],
-  query~ : String = "",
+  query? : @Ui.Bind[String],
+  initial_query~ : String = "",
   placeholder~ : String = "Search…",
-  open~ : Bool = false,
-  selected~ : String = "",
+  open? : @Ui.Bind[Bool],
+  initial_open~ : Bool = false,
+  selected? : @Ui.Bind[String],
+  initial~ : String = "",
   on_query? : (String) -> Unit,
   on_select? : (String) -> Unit,
   class~ : String = "",
@@ -578,14 +432,16 @@ pub fn[Msg, R] combobox(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : ComboboxProps = {
-    state,
     options: options
     .filter(fn(it) { !it.separator })
     .map(fn(it) { (it.id, it.label) }),
     query,
+    initial_query,
     placeholder,
     open,
+    initial_open,
     selected,
+    initial,
     on_query,
     on_select,
     extra_class: class,
@@ -601,11 +457,11 @@ pub fn[Msg, R] combobox(
 
 ///|
 pub(all) struct CommandPaletteProps {
-  state : @behaviors.CommandPaletteState?
   open : @Ui.Bind[Bool]?
   initial : Bool
   commands : Array[@behaviors.CommandItem]
-  query : String
+  query : @Ui.Bind[String]?
+  initial_query : String
   placeholder : String
   highlighted : String
   on_query : ((String) -> Unit)?
@@ -625,11 +481,6 @@ fn command_palette_props_eq(
   a : CommandPaletteProps,
   b : CommandPaletteProps,
 ) -> Bool {
-  let st_eq = match (a.state, b.state) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   let same_cmds = if a.commands.length() != b.commands.length() {
     false
   } else {
@@ -644,11 +495,11 @@ fn command_palette_props_eq(
     }
     ok
   }
-  st_eq &&
   same_bind(a.open, b.open) &&
   a.initial == b.initial &&
   same_cmds &&
-  a.query == b.query &&
+  same_bind(a.query, b.query) &&
+  a.initial_query == b.initial_query &&
   a.placeholder == b.placeholder &&
   a.highlighted == b.highlighted &&
   a.extra_class == b.extra_class &&
@@ -667,20 +518,11 @@ fn command_palette_setup(
 ] {
   let graph = @Reactive.Graph::default_graph()
   let init = props_of()
-  let query_sig = graph.signal(
-    match init.state {
-      Some(st) => st.query
-      None => init.query
-    },
-  )
+  let query_int = graph.signal(init.initial_query)
   let internal = graph.signal(init.initial)
   let current_open = fn() -> Bool { bound(props_of().open, internal).peek() }
   let current_query = fn() -> String {
-    let p = props_of()
-    match p.state {
-      Some(_) => query_sig.peek()
-      None => p.query
-    }
+    bound(props_of().query, query_int).peek()
   }
   registrar.register(
     AgentHooks::new(
@@ -708,11 +550,7 @@ fn command_palette_setup(
           "set_value" =>
             match payload {
               String(q) => {
-                ignore(query_sig.set(q))
-                match p.state {
-                  Some(st) => st.set_query(q)
-                  None => ()
-                }
+                bound(p.query, query_int).set(q)
                 match p.on_query {
                   Some(cb) => cb(q)
                   None => ()
@@ -734,261 +572,114 @@ fn command_palette_setup(
     if !is_open {
       return @Ui.ViewNode::empty()
     }
-    match p.state {
-      Some(st) => {
-        let q = query_sig.get()
-        st.set_query(q)
-        let filtered = st.filter_commands()
-        let cmd_id = if eff_id.is_empty() {
-          "kit-command-palette"
-        } else {
-          eff_id
-        }
-        let list_node : @Ui.ViewNode[Silent, @Ui.NoEnv] = if filtered.is_empty() {
-          text_el(
-            "No matching commands.",
-            class="text-[12px] p-2 text-muted-foreground",
-          )
-        } else {
-          let menu_items : Array[@behaviors.CommandItem] = []
-          let mut hi_id = ""
-          for i in 0..<filtered.length() {
-            let it = filtered[i].item
-            menu_items.push(it)
-            if i == st.highlighted {
-              hi_id = it.id
-            }
-          }
-          @Ui.ViewBuilder::make("ui:scroll")
-          .prop_str(
-            "class",
-            @skin.part_class(
-              design,
-              "command.list",
-              extra="w-full max-h-72 gap-1",
-            ),
-          )
-          .children([
-            render_command_menu(
-              design,
-              menu_items,
-              hi_id,
-              fn(it) {
-                let cur_p = props_of()
-                match cur_p.state {
-                  Some(s) => s.record_recent(it.id)
-                  None => ()
-                }
-                bound(cur_p.open, internal).set(false)
-                match cur_p.on_execute {
-                  Some(cb) => cb(it)
-                  None => ()
-                }
-                match cur_p.on_select {
-                  Some(cb) => cb(it.id)
-                  None => ()
-                }
-              },
-              extra_class="w-full border-0 shadow-none p-0 bg-transparent",
-              item_extra_class="w-full justify-between px-3 py-2",
-              item_testid_prefix="\{cmd_id}-item-",
-            ),
-          ])
-        }
-        let sep_cls = @skin.part_class(
-          design,
-          "separator.root",
-          extra="shrink-0",
-        )
-        let inp = slot_el(
-            "ui:text_field",
-            "input-root",
-            @skin.part_class(design, "input.root", extra="h-9 text-sm"),
-            role="textbox",
-            testid="\{cmd_id}-input",
-          )
-          .prop_str("value", q)
-          .prop_str("placeholder", p.placeholder)
-          .attr("placeholder", p.placeholder)
-          .on_ex("input", fn(ev) {
-            let v = ev.value()
-            ignore(query_sig.set(v))
-            match props_of().on_query {
-              Some(cb) => cb(v)
-              None => ()
-            }
-            None
-          })
-          .on_ex("submit", fn(_) {
-            let cur_p = props_of()
-            match cur_p.state {
-              Some(s) =>
-                match s.execute_highlighted() {
-                  Some(it) => {
-                    bound(cur_p.open, internal).set(false)
-                    match cur_p.on_execute {
-                      Some(cb) => cb(it)
-                      None => ()
-                    }
-                    match cur_p.on_select {
-                      Some(cb) => cb(it.id)
-                      None => ()
-                    }
-                  }
-                  None => ()
-                }
-              None => ()
-            }
-            None
-          })
-          .to_node()
-        let dismiss_state = fn() {
-          let cur_p = props_of()
-          bound(cur_p.open, internal).set(false)
-          match cur_p.on_dismiss {
-            Some(cb) => cb()
-            None => ()
-          }
-        }
-        let state_panel = with_identity(
-            @Ui.ViewBuilder::make("ui:vstack"),
-            cmd_id,
-          )
-          .attr("role", "dialog")
-          .attr("aria-modal", "true")
-          .prop_str(
-            "class",
-            @skin.part_class(design, "command.panel", extra="w-96"),
-          )
-          // A click inside the panel must not reach the backdrop's dismiss.
-          .on_ex("click", fn(ev) {
-            ev.stop_propagation()
-            None
-          })
-          .on_ex("keydown", fn(ev) {
-            if ev.key() == "Escape" {
-              dismiss_state()
-            }
-            None
-          })
-          .children([
-            inp,
-            slot_el("ui:vstack", "separator-root", sep_cls, role="separator").to_node(),
-            list_node,
-          ])
-        // Same window-level layer as the stateless palette and `Dialog`.
-        slot_el(
-          "ui:row_button",
-          "dialog-backdrop",
-          @skin.part_class(
-            design,
-            "dialog.backdrop",
-            extra=dialog_backdrop_layout,
-          ),
-          state="open",
-        )
-        .attr("data-open", "true")
-        .on_ex("click", fn(_) {
-          dismiss_state()
-          None
-        })
-        .children([state_panel])
-      }
-      None => {
-        let q = p.query.trim().to_owned().to_lower()
-        let filtered : Array[@behaviors.CommandItem] = []
-        for cmd in p.commands {
-          if q.is_empty() || cmd.title.to_lower().contains(q) {
-            filtered.push(cmd)
-          }
-        }
-        let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-        let panel_cls = @skin.part_class(
-          design,
-          "command.panel",
-          extra=p.extra_class,
-        )
-        let list_cls = @skin.part_class(design, "command.list")
-        let inp = slot_el(
-            "ui:text_field",
-            "input-root",
-            @skin.part_class(design, "input.root"),
-            role="textbox",
-          )
-          .attr("type", "search")
-          .prop_str("value", p.query)
-          .prop_str("placeholder", p.placeholder)
-          .attr("placeholder", p.placeholder)
-          .on_ex("input", fn(ev) {
-            match props_of().on_query {
-              Some(cb) => cb(ev.value())
-              None => ()
-            }
-            None
-          })
-          .to_node()
-        let panel = slot_el("ui:vstack", "command-panel", panel_cls).children([
-          inp,
-          slot_el("ui:vstack", "command-list", list_cls).children([
-            render_command_menu(design, filtered, p.highlighted, fn(it) {
-              let cur_p = props_of()
-              bound(cur_p.open, internal).set(false)
-              match cur_p.on_select {
-                Some(cb) => cb(it.id)
-                None => ()
-              }
-            }),
-          ]),
-        ])
-        let backdrop_cls = @skin.part_class(
-          design,
-          "dialog.backdrop",
-          extra=dialog_backdrop_layout,
-        )
-        let dialog_cls = @skin.part_class(design, "dialog.panel")
-        let dismiss_fn = fn() {
-          let cur_p = props_of()
-          bound(cur_p.open, internal).set(false)
-          match cur_p.on_dismiss {
-            Some(cb) => cb()
-            None => ()
-          }
-        }
-        let backdrop = slot_el(
-            "ui:row_button",
-            "dialog-backdrop",
-            backdrop_cls,
-            state="open",
-            testid?=tid,
-          )
-          .attr("data-open", "true")
-          .on_ex("click", fn(_) {
-            dismiss_fn()
-            None
-          })
-        let dialog_panel = slot_el(
-            "ui:vstack",
-            "dialog-panel",
-            dialog_cls,
-            role="dialog",
-            state="open",
-          )
-          .attr("aria-modal", "true")
-          .attr("data-open", "true")
-          .on_ex("click", fn(ev) {
-            ev.stop_propagation()
-            None
-          })
-          .on_ex("keydown", fn(ev) {
-            if ev.key() == "Escape" {
-              dismiss_fn()
-            }
-            None
-          })
-          .children([panel])
-        backdrop.children([dialog_panel])
+    let q_raw = bound(p.query, query_int).get()
+    let q = q_raw.trim().to_owned().to_lower()
+    let filtered : Array[@behaviors.CommandItem] = []
+    for cmd in p.commands {
+      if q.is_empty() || cmd.title.to_lower().contains(q) {
+        filtered.push(cmd)
       }
     }
+    let cmd_id = if eff_id.is_empty() { "kit-command-palette" } else { eff_id }
+    let list_node : @Ui.ViewNode[Silent, @Ui.NoEnv] = if filtered.is_empty() {
+      text_el(
+        "No matching commands.",
+        class="text-[12px] p-2 text-muted-foreground",
+      )
+    } else {
+      @Ui.ViewBuilder::make("ui:scroll")
+      .prop_str(
+        "class",
+        @skin.part_class(design, "command.list", extra="w-full max-h-72 gap-1"),
+      )
+      .children([
+        render_command_menu(
+          design,
+          filtered,
+          p.highlighted,
+          fn(it) {
+            let cur_p = props_of()
+            bound(cur_p.open, internal).set(false)
+            match cur_p.on_execute {
+              Some(cb) => cb(it)
+              None => ()
+            }
+            match cur_p.on_select {
+              Some(cb) => cb(it.id)
+              None => ()
+            }
+          },
+          extra_class="w-full border-0 shadow-none p-0 bg-transparent",
+          item_extra_class="w-full justify-between px-3 py-2",
+          item_testid_prefix="\{cmd_id}-item-",
+        ),
+      ])
+    }
+    let sep_cls = @skin.part_class(design, "separator.root", extra="shrink-0")
+    let inp = slot_el(
+        "ui:text_field",
+        "input-root",
+        @skin.part_class(design, "input.root", extra="h-9 text-sm"),
+        role="textbox",
+        testid="\{cmd_id}-input",
+      )
+      .attr("type", "search")
+      .prop_str("value", q_raw)
+      .prop_str("placeholder", p.placeholder)
+      .attr("placeholder", p.placeholder)
+      .on_ex("input", fn(ev) {
+        let cur_p = props_of()
+        let v = ev.value()
+        bound(cur_p.query, query_int).set(v)
+        match cur_p.on_query {
+          Some(cb) => cb(v)
+          None => ()
+        }
+        None
+      })
+      .to_node()
+    let dismiss_fn = fn() {
+      let cur_p = props_of()
+      bound(cur_p.open, internal).set(false)
+      match cur_p.on_dismiss {
+        Some(cb) => cb()
+        None => ()
+      }
+    }
+    let state_panel = with_identity(@Ui.ViewBuilder::make("ui:vstack"), cmd_id)
+      .attr("role", "dialog")
+      .attr("aria-modal", "true")
+      .prop_str(
+        "class",
+        @skin.part_class(design, "command.panel", extra="w-96"),
+      )
+      .on_ex("click", fn(ev) {
+        ev.stop_propagation()
+        None
+      })
+      .on_ex("keydown", fn(ev) {
+        if ev.key() == "Escape" {
+          dismiss_fn()
+        }
+        None
+      })
+      .children([
+        inp,
+        slot_el("ui:vstack", "separator-root", sep_cls, role="separator").to_node(),
+        list_node,
+      ])
+    slot_el(
+      "ui:row_button",
+      "dialog-backdrop",
+      @skin.part_class(design, "dialog.backdrop", extra=dialog_backdrop_layout),
+      state="open",
+    )
+    .attr("data-open", "true")
+    .on_ex("click", fn(_) {
+      dismiss_fn()
+      None
+    })
+    .children([state_panel])
   }
 }
 
@@ -1004,16 +695,13 @@ pub fn command_palette_def() -> ComponentDef[CommandPaletteProps] {
 }
 
 ///|
-/// Render a `CommandPalette` overlay driven by `CommandPaletteState` or
-/// static commands. `open` binds visibility (`@Ui.Bind::signal` /
-/// `@Ui.Bind::of`; executing or dismissing writes `false` through it);
-/// unbound, the palette keeps its own state from `initial`.
+/// Render a `CommandPalette` overlay with internal state and `Bind[T]` props.
 pub fn[Msg, R] command_palette(
-  state? : @behaviors.CommandPaletteState,
   open? : @Ui.Bind[Bool],
   initial~ : Bool = false,
   commands~ : Array[@behaviors.CommandItem] = [],
-  query~ : String = "",
+  query? : @Ui.Bind[String],
+  initial_query~ : String = "",
   placeholder~ : String = "Type a command…",
   highlighted~ : String = "",
   on_query? : (String) -> Unit,
@@ -1026,11 +714,11 @@ pub fn[Msg, R] command_palette(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : CommandPaletteProps = {
-    state,
     open,
     initial,
     commands,
     query,
+    initial_query,
     placeholder,
     highlighted,
     on_query,
@@ -1054,10 +742,12 @@ pub(all) struct DataTableProps {
   rows : Array[@behaviors.DataTableRow]
   table_columns : @behaviors.TableColumns?
   rows_fn : (() -> Array[@behaviors.DataTableRow])?
-  selection : @behaviors.TableSelectionState?
-  selected_id : String
-  sort_column : String
-  sort_dir : String
+  selected_id : @Ui.Bind[String]?
+  initial_selected_id : String
+  sort_column : @Ui.Bind[String]?
+  initial_sort_column : String
+  sort_dir : @Ui.Bind[String]?
+  initial_sort_dir : String
   row_height : Double?
   viewport_height : Double?
   on_sort : ((String) -> Unit)?
@@ -1083,18 +773,15 @@ fn data_table_props_eq(a : DataTableProps, b : DataTableProps) -> Bool {
     (None, None) => true
     _ => false
   }
-  let sel_eq = match (a.selection, b.selection) {
-    (Some(x), Some(y)) => physical_equal(x, y)
-    (None, None) => true
-    _ => false
-  }
   tc_eq &&
-  sel_eq &&
   a.columns == b.columns &&
   a.rows == b.rows &&
-  a.selected_id == b.selected_id &&
-  a.sort_column == b.sort_column &&
-  a.sort_dir == b.sort_dir &&
+  same_bind(a.selected_id, b.selected_id) &&
+  a.initial_selected_id == b.initial_selected_id &&
+  same_bind(a.sort_column, b.sort_column) &&
+  a.initial_sort_column == b.initial_sort_column &&
+  same_bind(a.sort_dir, b.sort_dir) &&
+  a.initial_sort_dir == b.initial_sort_dir &&
   a.row_height == b.row_height &&
   a.viewport_height == b.viewport_height &&
   a.extra_class == b.extra_class &&
@@ -1114,18 +801,18 @@ fn data_table_setup(
   let graph = @Reactive.Graph::default_graph()
   let rev = graph.signal(0)
   let init = props_of()
-  let fallback_sel = match init.selection {
-    Some(s) => s
-    None => @behaviors.TableSelectionState::new(mode=@behaviors.Row)
-  }
+  let sel_int = graph.signal(init.initial_selected_id)
+  let scol_int = graph.signal(init.initial_sort_column)
+  let sdir_int = graph.signal(init.initial_sort_dir)
+  let sel_state = @behaviors.TableSelectionState::new(mode=@behaviors.Row)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
         Map([
-          ("selected_id", Json::string(p.selected_id)),
-          ("sort_column", Json::string(p.sort_column)),
-          ("sort_dir", Json::string(p.sort_dir)),
+          ("selected_id", Json::string(bound(p.selected_id, sel_int).peek())),
+          ("sort_column", Json::string(bound(p.sort_column, scol_int).peek())),
+          ("sort_dir", Json::string(bound(p.sort_dir, sdir_int).peek())),
         ])
       },
       invoke=fn(action, payload, _source) {
@@ -1134,6 +821,7 @@ fn data_table_setup(
           "select" =>
             match payload {
               String(row_id) => {
+                bound(p.selected_id, sel_int).set(row_id)
                 match p.on_select {
                   Some(cb) => cb(row_id)
                   None => ()
@@ -1161,7 +849,6 @@ fn data_table_setup(
       String,
     ) = match p.table_columns {
       Some(columns) => {
-        let sel_state = p.selection.unwrap_or(fallback_sel)
         let order = columns.display_order()
         let raw_rows = match p.rows_fn {
           Some(f) => f().copy()
@@ -1237,7 +924,13 @@ fn data_table_setup(
           Some(f) => f()
           None => p.rows
         }
-        (p.columns, base_rows, [], p.sort_column, p.sort_dir)
+        (
+          p.columns,
+          base_rows,
+          [],
+          bound(p.sort_column, scol_int).get(),
+          bound(p.sort_dir, sdir_int).get(),
+        )
       }
     }
     let root_cls = @skin.part_class(design, "table.root", extra=p.extra_class)
@@ -1333,7 +1026,8 @@ fn data_table_setup(
     let row_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for r_idx in 0..<eff_rows.length() {
       let row = eff_rows[r_idx]
-      let is_sel = (!p.selected_id.is_empty() && row.id == p.selected_id) ||
+      let cur_sel_id = bound(p.selected_id, sel_int).get()
+      let is_sel = (!cur_sel_id.is_empty() && row.id == cur_sel_id) ||
         eff_sel_ids.contains(row.id)
       let row_tid = if row_prefix.is_empty() {
         None
@@ -1360,12 +1054,12 @@ fn data_table_setup(
         let cur_p = props_of()
         match cur_p.table_columns {
           Some(_) => {
-            let sel_state = cur_p.selection.unwrap_or(fallback_sel)
             ignore(sel_state.select_row(r_i))
             ignore(rev.set(rev.peek() + 1))
           }
           None => ()
         }
+        bound(cur_p.selected_id, sel_int).set(rid)
         match cur_p.on_row_click {
           Some(cb) => cb(r_i, r_snapshot)
           None => ()
@@ -1423,10 +1117,12 @@ pub fn[Msg, R] data_table(
   rows~ : Array[@behaviors.DataTableRow] = [],
   table_columns? : @behaviors.TableColumns,
   rows_fn? : () -> Array[@behaviors.DataTableRow],
-  selection? : @behaviors.TableSelectionState,
-  selected_id~ : String = "",
-  sort_column~ : String = "",
-  sort_dir~ : String = "",
+  selected_id? : @Ui.Bind[String],
+  initial_selected_id~ : String = "",
+  sort_column? : @Ui.Bind[String],
+  initial_sort_column~ : String = "",
+  sort_dir? : @Ui.Bind[String],
+  initial_sort_dir~ : String = "",
   row_height? : Double,
   viewport_height? : Double,
   on_sort? : (String) -> Unit,
@@ -1443,10 +1139,12 @@ pub fn[Msg, R] data_table(
     rows,
     table_columns,
     rows_fn,
-    selection,
     selected_id,
+    initial_selected_id,
     sort_column,
+    initial_sort_column,
     sort_dir,
+    initial_sort_dir,
     row_height,
     viewport_height,
     on_sort,

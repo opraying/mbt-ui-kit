@@ -91,7 +91,8 @@ fn format_value_text(v : Double) -> String {
 /// `NumberInput` props: caller-owned `value` signal, optional clamp
 /// bounds, step, and disabled state.
 pub(all) struct NumberInputProps {
-  value : @Reactive.Signal[Double]
+  value : @Ui.Bind[Double]?
+  initial : Double
   min : Double?
   max : Double?
   step : Double
@@ -107,7 +108,8 @@ pub let number_input_props_key : @Ui.SlotKey[NumberInputProps] = @Ui.SlotKey::ne
 
 ///|
 fn number_input_props_eq(a : NumberInputProps, b : NumberInputProps) -> Bool {
-  physical_equal(a.value, b.value) &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   a.min == b.min &&
   a.max == b.max &&
   a.step == b.step &&
@@ -118,21 +120,23 @@ fn number_input_props_eq(a : NumberInputProps, b : NumberInputProps) -> Bool {
 }
 
 ///|
-/// The single change funnel: clamp, set the caller signal, fire the
+/// The single change funnel: clamp, set the bound state, fire the
 /// latest `on_change`; returns the clamped value now held. Mirrors
 /// `stepper_apply`'s firing rule (see `segmented_stepper.mbt`).
 fn number_apply(
   props_of : () -> NumberInputProps,
+  internal : @Reactive.Signal[Double],
   raw : Double,
   source : @spec.ActionSource,
   fire_same~ : Bool,
 ) -> Double {
   let p = props_of()
+  let state = bound(p.value, internal)
   let clamped = clamp_value(raw, min=p.min, max=p.max)
-  if clamped == p.value.peek() && !fire_same {
+  if clamped == state.peek() && !fire_same {
     return clamped
   }
-  ignore(p.value.set(clamped))
+  state.set(clamped)
   match p.on_change {
     Some(cb) => cb(clamped, source)
     None => ()
@@ -141,12 +145,15 @@ fn number_apply(
 }
 
 ///|
-fn number_agent_hooks(props_of : () -> NumberInputProps) -> AgentHooks {
+fn number_agent_hooks(
+  props_of : () -> NumberInputProps,
+  internal : @Reactive.Signal[Double],
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
       Map([
-        ("value", Json::number(p.value.peek())),
+        ("value", Json::number(bound(p.value, internal).peek())),
         ("disabled", Json::boolean(p.disabled)),
       ])
     },
@@ -160,7 +167,8 @@ fn number_agent_hooks(props_of : () -> NumberInputProps) -> AgentHooks {
             let eff = if p.step > 0.0 { p.step } else { 1.0 }
             let now = number_apply(
               props_of,
-              p.value.peek() + eff,
+              internal,
+              bound(p.value, internal).peek() + eff,
               source,
               fire_same=true,
             )
@@ -175,7 +183,8 @@ fn number_agent_hooks(props_of : () -> NumberInputProps) -> AgentHooks {
             let eff = if p.step > 0.0 { p.step } else { 1.0 }
             let now = number_apply(
               props_of,
-              p.value.peek() - eff,
+              internal,
+              bound(p.value, internal).peek() - eff,
               source,
               fire_same=true,
             )
@@ -192,7 +201,13 @@ fn number_agent_hooks(props_of : () -> NumberInputProps) -> AgentHooks {
               if props_of().disabled {
                 Denied("NumberInput is disabled")
               } else {
-                let now = number_apply(props_of, v, source, fire_same=false)
+                let now = number_apply(
+                  props_of,
+                  internal,
+                  v,
+                  source,
+                  fire_same=false,
+                )
                 Ok(Json::number(now))
               }
             None =>
@@ -216,7 +231,8 @@ fn number_input_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(number_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(number_agent_hooks(props_of, internal))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -253,7 +269,8 @@ fn number_input_setup(
         ignore(
           number_apply(
             props_of,
-            cur.value.peek() - eff,
+            internal,
+            bound(cur.value, internal).peek() - eff,
             @spec.ActionSource::User,
             fire_same=true,
           ),
@@ -276,7 +293,8 @@ fn number_input_setup(
         ignore(
           number_apply(
             props_of,
-            cur.value.peek() + eff,
+            internal,
+            bound(cur.value, internal).peek() + eff,
             @spec.ActionSource::User,
             fire_same=true,
           ),
@@ -289,7 +307,7 @@ fn number_input_setup(
         "\{p.id}-input",
       )
       .attr("role", "textbox")
-      .prop_str("value", format_value_text(p.value.peek()))
+      .prop_str("value", format_value_text(bound(p.value, internal).peek()))
       .attr("placeholder", "0")
       .prop_str("placeholder", "0")
       .prop_str(
@@ -304,6 +322,7 @@ fn number_input_setup(
             ignore(
               number_apply(
                 props_of,
+                internal,
                 n,
                 @spec.ActionSource::User,
                 fire_same=true,
@@ -315,7 +334,7 @@ fn number_input_setup(
       })
     }
     inp = inp.dyn_attr("ui_prop:value", fn() {
-      format_value_text(props_of().value.get())
+      format_value_text(bound(props_of().value, internal).get())
     })
     let control = slot_el(
       "ui:hstack",
@@ -366,7 +385,8 @@ pub fn number_input_def() -> ComponentDef[NumberInputProps] {
 ///|
 /// Thin mount function for `NumberInput` (the codegen shape, §4).
 pub fn[Msg, R] number_input(
-  value : @Reactive.Signal[Double],
+  value? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   min~ : Double? = None,
   max~ : Double? = None,
   step~ : Double = 1.0,
@@ -379,6 +399,7 @@ pub fn[Msg, R] number_input(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : NumberInputProps = {
     value,
+    initial,
     min,
     max,
     step,
@@ -399,7 +420,8 @@ pub fn[Msg, R] number_input(
 /// optional caller-owned visibility signal (an internal one is created
 /// in setup when absent, as in the `UiKitReactive` original).
 pub(all) struct SecureFieldProps {
-  value : @Reactive.Signal[String]
+  value : @Ui.Bind[String]?
+  initial : String
   label : String
   placeholder : String
   disabled : Bool
@@ -415,7 +437,8 @@ pub let secure_field_props_key : @Ui.SlotKey[SecureFieldProps] = @Ui.SlotKey::ne
 
 ///|
 fn secure_field_props_eq(a : SecureFieldProps, b : SecureFieldProps) -> Bool {
-  physical_equal(a.value, b.value) &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   same_bind(a.revealed, b.revealed) &&
   a.initial_revealed == b.initial_revealed &&
   a.label == b.label &&
@@ -428,11 +451,12 @@ fn secure_field_props_eq(a : SecureFieldProps, b : SecureFieldProps) -> Bool {
 ///|
 fn secure_apply(
   props_of : () -> SecureFieldProps,
+  internal_val : @Reactive.Signal[String],
   next : String,
   source : @spec.ActionSource,
 ) -> String {
   let p = props_of()
-  ignore(p.value.set(next))
+  bound(p.value, internal_val).set(next)
   match p.on_change {
     Some(cb) => cb(next, source)
     None => ()
@@ -443,6 +467,7 @@ fn secure_apply(
 ///|
 fn secure_agent_hooks(
   props_of : () -> SecureFieldProps,
+  internal_val : @Reactive.Signal[String],
   internal : @Reactive.Signal[Bool],
 ) -> AgentHooks {
   let eff_rev = fn() -> Bound[Bool] { bound(props_of().revealed, internal) }
@@ -450,7 +475,7 @@ fn secure_agent_hooks(
     state=fn() {
       let p = props_of()
       Map([
-        ("value", Json::string(p.value.peek())),
+        ("value", Json::string(bound(p.value, internal_val).peek())),
         ("revealed", Json::boolean(eff_rev().peek())),
         ("disabled", Json::boolean(p.disabled)),
       ])
@@ -473,7 +498,9 @@ fn secure_agent_hooks(
               if props_of().disabled {
                 Denied("SecureField is disabled")
               } else {
-                Ok(Json::string(secure_apply(props_of, v, source)))
+                Ok(
+                  Json::string(secure_apply(props_of, internal_val, v, source)),
+                )
               }
             None =>
               InvalidAction(
@@ -495,10 +522,11 @@ fn secure_field_setup_for(
   Silent,
   @Ui.NoEnv,
 ] {
+  let internal_val = @Reactive.Graph::default_graph().signal(props_of().initial)
   let internal_rev = @Reactive.Graph::default_graph().signal(
     props_of().initial_revealed,
   )
-  registrar.register(secure_agent_hooks(props_of, internal_rev))
+  registrar.register(secure_agent_hooks(props_of, internal_val, internal_rev))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -512,16 +540,25 @@ fn secure_field_setup_for(
         disabled=p.disabled,
         testid="\{p.id}-input",
       )
-      .prop_str("value", p.value.peek())
+      .prop_str("value", bound(p.value, internal_val).peek())
       .attr("placeholder", p.placeholder)
       .prop_str("placeholder", p.placeholder)
       .attr("data-revealed", if revealed_now { "true" } else { "false" })
       .attr("type", if revealed_now { "text" } else { "password" })
       .prop_bool("__secure", !revealed_now)
-      .dyn_attr("ui_prop:value", fn() { props_of().value.get() })
+      .dyn_attr("ui_prop:value", fn() {
+        bound(props_of().value, internal_val).get()
+      })
     if !p.disabled {
       inp = inp.on_ex("input", fn(ev) {
-        ignore(secure_apply(props_of, ev.value(), @spec.ActionSource::User))
+        ignore(
+          secure_apply(
+            props_of,
+            internal_val,
+            ev.value(),
+            @spec.ActionSource::User,
+          ),
+        )
         None
       })
     }
@@ -612,7 +649,8 @@ pub fn secure_field_def() -> ComponentDef[SecureFieldProps] {
 ///|
 /// Thin mount function for `SecureField` (the codegen shape, §4).
 pub fn[Msg, R] secure_field(
-  value : @Reactive.Signal[String],
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   label~ : String = "",
   placeholder~ : String = "Enter password...",
   disabled~ : Bool = false,
@@ -625,6 +663,7 @@ pub fn[Msg, R] secure_field(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : SecureFieldProps = {
     value,
+    initial,
     label,
     placeholder,
     disabled,
@@ -641,11 +680,13 @@ pub fn[Msg, R] secure_field(
 }
 
 ///|
-/// `OtpInput` props: the caller-owned `OtpState` behavior object (the
-/// store, mutated in place as in the `UiKitReactive` original) plus the
-/// completion callback.
+/// `OtpInput` props (internalizes `@behaviors.OtpState`, exposes `Bind[String]`).
 pub(all) struct OtpInputProps {
-  state : @behaviors.OtpState
+  value : @Ui.Bind[String]?
+  initial : String
+  length : Int32
+  alphanumeric : Bool
+  on_change : ((String) -> Unit)?
   on_complete : ((String, @spec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -656,7 +697,12 @@ pub let otp_input_props_key : @Ui.SlotKey[OtpInputProps] = @Ui.SlotKey::new()
 
 ///|
 fn otp_input_props_eq(a : OtpInputProps, b : OtpInputProps) -> Bool {
-  physical_equal(a.state, b.state) && a.id == b.id && a.testid == b.testid
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
+  a.length == b.length &&
+  a.alphanumeric == b.alphanumeric &&
+  a.id == b.id &&
+  a.testid == b.testid
 }
 
 ///|
@@ -668,19 +714,28 @@ fn otp_input_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  // Internal revision signal: digit edits mutate the caller's `OtpState`
-  // in place, so the render bumps `rev` to re-read its digits (the
-  // `UiKitReactive` original's `owned_signal` scoped to the instance).
+  let p0 = props_of()
+  let internal = @Reactive.Graph::default_graph().signal(p0.initial)
+  let st = @behaviors.OtpState::new(
+    length=p0.length,
+    alphanumeric=p0.alphanumeric,
+  )
   let rev = @Reactive.Graph::default_graph().signal(0)
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
     ignore(rev.get())
-    let state = p.state
+    let cur_val = bound(p.value, internal).get()
+    if st.value() != cur_val {
+      st.clear()
+      if !cur_val.is_empty() {
+        ignore(st.input_at(0, cur_val))
+      }
+    }
     let slots : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-    for i in 0..<state.length {
+    for i in 0..<st.length {
       let idx = i
-      let focused = state.focused_idx == idx
+      let focused = st.focused_idx == idx
       let cls = if focused {
         @skin.part_class(design, "otp.slot", extra="border-primary bg-card")
       } else {
@@ -698,22 +753,27 @@ fn otp_input_setup(
           role="textbox",
           testid="\{p.id}-slot-\{idx}",
         )
-        .prop_str("value", state.digits[idx])
+        .prop_str("value", st.digits[idx])
         .attr("placeholder", "•")
         .prop_str("placeholder", "•")
         .on_ex("input", fn(ev) {
           let cur = props_of()
-          let st = cur.state
           let v = ev.value()
           if v == "" {
             ignore(st.backspace_at(idx))
           } else {
             ignore(st.input_at(idx, v))
           }
+          let next_val = st.value()
+          bound(cur.value, internal).set(next_val)
+          match cur.on_change {
+            Some(cb) => cb(next_val)
+            None => ()
+          }
           ignore(rev.set(rev.peek() + 1))
           if st.is_complete() {
             match cur.on_complete {
-              Some(cb) => cb(st.value(), @spec.ActionSource::User)
+              Some(cb) => cb(next_val, @spec.ActionSource::User)
               None => ()
             }
           }
@@ -744,14 +804,22 @@ pub fn otp_input_def() -> ComponentDef[OtpInputProps] {
 ///|
 /// Thin mount function for `OtpInput` (the codegen shape, §4).
 pub fn[Msg, R] otp_input(
-  state : @behaviors.OtpState,
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
+  length~ : Int32 = 6,
+  alphanumeric~ : Bool = false,
+  on_change? : (String) -> Unit,
   on_complete? : (String) -> Unit,
   id~ : String = "kit-otp",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : OtpInputProps = {
-    state,
+    value,
+    initial,
+    length,
+    alphanumeric,
+    on_change,
     on_complete: match on_complete {
       Some(cb) => Some(fn(v, _src) { cb(v) })
       None => None

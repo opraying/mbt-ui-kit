@@ -43,22 +43,22 @@ fn make_batch2_comp(
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.calendar_grid(
-          model.date_sig,
+          selected=@Ui.Bind::signal(model.date_sig),
           on_change=fn(d) { model.log.val.push("cal:\{d.format_iso()}") },
           id="cal",
         ),
         @UiKitAuthoring.date_picker(
-          model.pick_sig,
+          selected=@Ui.Bind::signal(model.pick_sig),
           on_change=fn(d) { model.log.val.push("pick:\{d.format_iso()}") },
           id="pick",
         ),
         @UiKitAuthoring.time_field(
-          model.time_sig,
+          value=@Ui.Bind::signal(model.time_sig),
           on_change=fn(t) { model.log.val.push("time:\{t.format_24h()}") },
           id="time",
         ),
         @UiKitAuthoring.color_picker(
-          model.color_sig,
+          value=@Ui.Bind::signal(model.color_sig),
           on_change=fn(_v) { model.log.val.push("color") },
           id="color",
         ),

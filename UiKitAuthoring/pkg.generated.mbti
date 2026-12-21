@@ -52,7 +52,7 @@ pub fn button_def() -> ComponentDef[ButtonProps]
 
 pub let button_props_key : @Ui.SlotKey[ButtonProps]
 
-pub fn[Msg, R] calendar_grid(@Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] calendar_grid(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps]
 
@@ -84,25 +84,25 @@ pub fn collapsible_def() -> ComponentDef[CollapsibleProps]
 
 pub let collapsible_props_key : @Ui.SlotKey[CollapsibleProps]
 
-pub fn[Msg, R] collapsing_header(String, @Reactive.Signal[Double], subtitle? : String, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double, trailing? : Array[@Ui.ViewNode[Msg, R]], id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] collapsing_header(String, scroll_offset? : @Ui.Bind[Double], initial? : Double, subtitle? : String, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double, trailing? : Array[@Ui.ViewNode[Msg, R]], id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn collapsing_header_def() -> ComponentDef[CollapsingHeaderProps]
 
 pub let collapsing_header_props_key : @Ui.SlotKey[CollapsingHeaderProps]
 
-pub fn[Msg, R] color_picker(@Reactive.Signal[UInt32], swatches? : Array[UInt32], on_change? : (UInt32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] color_picker(value? : @Ui.Bind[UInt32], initial? : UInt32, swatches? : Array[UInt32], on_change? : (UInt32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn color_picker_def() -> ComponentDef[ColorPickerProps]
 
 pub let color_picker_props_key : @Ui.SlotKey[ColorPickerProps]
 
-pub fn[Msg, R] combobox(state? : @UiKitBehaviors.ComboboxState, options? : Array[@UiKitSpec.Item], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] combobox(options? : Array[@UiKitSpec.Item], query? : @Ui.Bind[String], initial_query? : String, placeholder? : String, open? : @Ui.Bind[Bool], initial_open? : Bool, selected? : @Ui.Bind[String], initial? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn combobox_def() -> ComponentDef[ComboboxProps]
 
 pub let combobox_props_key : @Ui.SlotKey[ComboboxProps]
 
-pub fn[Msg, R] command_palette(state? : @UiKitBehaviors.CommandPaletteState, open? : @Ui.Bind[Bool], initial? : Bool, commands? : Array[@UiKitBehaviors.CommandItem], query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_execute? : (@UiKitBehaviors.CommandItem) -> Unit, on_dismiss? : () -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] command_palette(open? : @Ui.Bind[Bool], initial? : Bool, commands? : Array[@UiKitBehaviors.CommandItem], query? : @Ui.Bind[String], initial_query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_execute? : (@UiKitBehaviors.CommandItem) -> Unit, on_dismiss? : () -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn command_palette_def() -> ComponentDef[CommandPaletteProps]
 
@@ -134,13 +134,13 @@ pub fn[Msg] content_on_emit(key? : @Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
-pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selection? : @UiKitBehaviors.TableSelectionState, selected_id? : String, sort_column? : String, sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn data_table_def() -> ComponentDef[DataTableProps]
 
 pub let data_table_props_key : @Ui.SlotKey[DataTableProps]
 
-pub fn[Msg, R] date_picker(@Reactive.Signal[@UiKitBehaviors.CalDate], on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn date_picker_def() -> ComponentDef[DatePickerProps]
 
@@ -200,13 +200,13 @@ pub fn[Props, Msg, R] mount_component(RegistryEntry, @Ui.SlotKey[Props], Props, 
 
 pub fn normalize_role(String) -> String
 
-pub fn[Msg, R] number_input(@Reactive.Signal[Double], min? : Double?, max? : Double?, step? : Double, label? : String, disabled? : Bool, on_change? : (Double) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] number_input(value? : @Ui.Bind[Double], initial? : Double, min? : Double?, max? : Double?, step? : Double, label? : String, disabled? : Bool, on_change? : (Double) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn number_input_def() -> ComponentDef[NumberInputProps]
 
 pub let number_input_props_key : @Ui.SlotKey[NumberInputProps]
 
-pub fn[Msg, R] number_roller(@Reactive.Signal[Int32], prefix? : String, suffix? : String, grouping? : Bool, slot_height? : Double, font_size? : Double, ease_cls? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] number_roller(value? : @Ui.Bind[Int32], initial? : Int32, prefix? : String, suffix? : String, grouping? : Bool, slot_height? : Double, font_size? : Double, ease_cls? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn number_roller_def() -> ComponentDef[NumberRollerProps]
 
@@ -218,7 +218,7 @@ pub fn object_inspector_def() -> ComponentDef[ObjectInspectorProps]
 
 pub let object_inspector_props_key : @Ui.SlotKey[ObjectInspectorProps]
 
-pub fn[Msg, R] otp_input(@UiKitBehaviors.OtpState, on_complete? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] otp_input(value? : @Ui.Bind[String], initial? : String, length? : Int32, alphanumeric? : Bool, on_change? : (String) -> Unit, on_complete? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn otp_input_def() -> ComponentDef[OtpInputProps]
 
@@ -248,13 +248,13 @@ pub let radio_group_props_key : @Ui.SlotKey[RadioGroupProps]
 
 pub fn resolve_palette(@UiKitSkinCore.SemanticPalette?) -> @UiKitSkinCore.SemanticPalette
 
-pub fn[Msg, R] secure_field(@Reactive.Signal[String], label? : String, placeholder? : String, disabled? : Bool, revealed? : @Ui.Bind[Bool], initial_revealed? : Bool, on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] secure_field(value? : @Ui.Bind[String], initial? : String, label? : String, placeholder? : String, disabled? : Bool, revealed? : @Ui.Bind[Bool], initial_revealed? : Bool, on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn secure_field_def() -> ComponentDef[SecureFieldProps]
 
 pub let secure_field_props_key : @Ui.SlotKey[SecureFieldProps]
 
-pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected~ : @Reactive.Signal[String], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps]
 
@@ -262,7 +262,7 @@ pub let segmented_control_props_key : @Ui.SlotKey[SegmentedControlProps]
 
 pub fn[Msg, R] slot_el(String, String, String, role? : String, state? : String, disabled? : Bool, checked? : Bool, testid? : String, key? : String) -> @Ui.ViewBuilder[Msg, R]
 
-pub fn[Msg, R] stepper_control(@Reactive.Signal[Int32], min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] stepper_control(value? : @Ui.Bind[Int32], initial? : Int32, min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn stepper_control_def() -> ComponentDef[StepperControlProps]
 
@@ -274,7 +274,7 @@ pub fn switch_def() -> ComponentDef[SwitchProps]
 
 pub let switch_props_key : @Ui.SlotKey[SwitchProps]
 
-pub fn[Msg, R] terminal_view(@Reactive.Signal[Array[@UiKitBehaviors.TerminalLine]], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : (String, @UiKitSpec.ActionSource) -> Unit, on_clear? : (@UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] terminal_view(lines? : @Ui.Bind[Array[@UiKitBehaviors.TerminalLine]], initial? : Array[@UiKitBehaviors.TerminalLine], title? : String, prompt? : String, placeholder? : String, max_lines? : Int32, on_command? : (String, @UiKitSpec.ActionSource) -> Unit, on_clear? : (@UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn terminal_view_def() -> ComponentDef[TerminalViewProps]
 
@@ -288,7 +288,7 @@ pub let text_area_props_key : @Ui.SlotKey[TextAreaProps]
 
 pub fn text_color_class(UInt32?) -> String
 
-pub fn[Msg, R] time_field(@Reactive.Signal[@UiKitBehaviors.TimeOfDay], use_24h? : Bool, on_change? : (@UiKitBehaviors.TimeOfDay) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] time_field(value? : @Ui.Bind[@UiKitBehaviors.TimeOfDay], initial? : @UiKitBehaviors.TimeOfDay, use_24h? : Bool, on_change? : (@UiKitBehaviors.TimeOfDay) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn time_field_def() -> ComponentDef[TimeFieldProps]
 
@@ -444,7 +444,8 @@ pub(all) struct ButtonProps {
 }
 
 pub(all) struct CalendarGridProps {
-  selected : @Reactive.Signal[@UiKitBehaviors.CalDate]
+  selected : @Ui.Bind[@UiKitBehaviors.CalDate]?
+  initial : @UiKitBehaviors.CalDate
   on_change : ((@UiKitBehaviors.CalDate, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -496,7 +497,8 @@ pub(all) struct CollapsibleProps {
 
 pub(all) struct CollapsingHeaderProps {
   title : String
-  scroll_y : @Reactive.Signal[Double]
+  scroll_offset : @Ui.Bind[Double]?
+  initial : Double
   subtitle : String
   expanded_height : Double
   collapsed_height : Double
@@ -507,7 +509,8 @@ pub(all) struct CollapsingHeaderProps {
 }
 
 pub(all) struct ColorPickerProps {
-  color : @Reactive.Signal[UInt32]
+  value : @Ui.Bind[UInt32]?
+  initial : UInt32
   swatches : Array[UInt32]
   on_change : ((UInt32, @UiKitSpec.ActionSource) -> Unit)?
   id : String
@@ -515,12 +518,14 @@ pub(all) struct ColorPickerProps {
 }
 
 pub(all) struct ComboboxProps {
-  state : @UiKitBehaviors.ComboboxState?
   options : Array[(String, String)]
-  query : String
+  query : @Ui.Bind[String]?
+  initial_query : String
   placeholder : String
-  open : Bool
-  selected : String
+  open : @Ui.Bind[Bool]?
+  initial_open : Bool
+  selected : @Ui.Bind[String]?
+  initial : String
   on_query : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
   extra_class : String
@@ -529,11 +534,11 @@ pub(all) struct ComboboxProps {
 }
 
 pub(all) struct CommandPaletteProps {
-  state : @UiKitBehaviors.CommandPaletteState?
   open : @Ui.Bind[Bool]?
   initial : Bool
   commands : Array[@UiKitBehaviors.CommandItem]
-  query : String
+  query : @Ui.Bind[String]?
+  initial_query : String
   placeholder : String
   highlighted : String
   on_query : ((String) -> Unit)?
@@ -568,10 +573,12 @@ pub(all) struct DataTableProps {
   rows : Array[@UiKitBehaviors.DataTableRow]
   table_columns : @UiKitBehaviors.TableColumns?
   rows_fn : (() -> Array[@UiKitBehaviors.DataTableRow])?
-  selection : @UiKitBehaviors.TableSelectionState?
-  selected_id : String
-  sort_column : String
-  sort_dir : String
+  selected_id : @Ui.Bind[String]?
+  initial_selected_id : String
+  sort_column : @Ui.Bind[String]?
+  initial_sort_column : String
+  sort_dir : @Ui.Bind[String]?
+  initial_sort_dir : String
   row_height : Double?
   viewport_height : Double?
   on_sort : ((String) -> Unit)?
@@ -584,7 +591,8 @@ pub(all) struct DataTableProps {
 }
 
 pub(all) struct DatePickerProps {
-  selected : @Reactive.Signal[@UiKitBehaviors.CalDate]
+  selected : @Ui.Bind[@UiKitBehaviors.CalDate]?
+  initial : @UiKitBehaviors.CalDate
   on_change : ((@UiKitBehaviors.CalDate, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -676,7 +684,8 @@ pub(all) struct MenuBarProps {
 }
 
 pub(all) struct NumberInputProps {
-  value : @Reactive.Signal[Double]
+  value : @Ui.Bind[Double]?
+  initial : Double
   min : Double?
   max : Double?
   step : Double
@@ -688,7 +697,8 @@ pub(all) struct NumberInputProps {
 }
 
 pub(all) struct NumberRollerProps {
-  value : @Reactive.Signal[Int32]
+  value : @Ui.Bind[Int32]?
+  initial : Int32
   prefix : String
   suffix : String
   grouping : Bool
@@ -713,7 +723,11 @@ pub(all) struct ObjectInspectorProps {
 }
 
 pub(all) struct OtpInputProps {
-  state : @UiKitBehaviors.OtpState
+  value : @Ui.Bind[String]?
+  initial : String
+  length : Int32
+  alphanumeric : Bool
+  on_change : ((String) -> Unit)?
   on_complete : ((String, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -774,7 +788,8 @@ pub(all) struct RegistryEntry {
 }
 
 pub(all) struct SecureFieldProps {
-  value : @Reactive.Signal[String]
+  value : @Ui.Bind[String]?
+  initial : String
   label : String
   placeholder : String
   disabled : Bool
@@ -787,7 +802,8 @@ pub(all) struct SecureFieldProps {
 
 pub(all) struct SegmentedControlProps {
   segments : Array[(String, String)]
-  selected : @Reactive.Signal[String]
+  selected : @Ui.Bind[String]?
+  initial : String
   on_change : ((String, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -798,7 +814,8 @@ pub struct Silent {
 }
 
 pub(all) struct StepperControlProps {
-  value : @Reactive.Signal[Int32]
+  value : @Ui.Bind[Int32]?
+  initial : Int32
   min : Int32
   max : Int32
   step : Int32
@@ -817,7 +834,8 @@ pub(all) struct SwitchProps {
 }
 
 pub(all) struct TerminalViewProps {
-  lines : @Reactive.Signal[Array[@UiKitBehaviors.TerminalLine]]
+  lines : @Ui.Bind[Array[@UiKitBehaviors.TerminalLine]]?
+  initial : Array[@UiKitBehaviors.TerminalLine]
   title : String
   prompt : String
   placeholder : String
@@ -844,7 +862,8 @@ pub(all) struct TextAreaProps {
 }
 
 pub(all) struct TimeFieldProps {
-  time : @Reactive.Signal[@UiKitBehaviors.TimeOfDay]
+  value : @Ui.Bind[@UiKitBehaviors.TimeOfDay]?
+  initial : @UiKitBehaviors.TimeOfDay
   use_24h : Bool
   on_change : ((@UiKitBehaviors.TimeOfDay, @UiKitSpec.ActionSource) -> Unit)?
   id : String

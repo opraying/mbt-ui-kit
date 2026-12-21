@@ -25,7 +25,8 @@ fn terminal_tone_prefix(tone : @behaviors.TerminalTone) -> String {
 
 ///|
 pub(all) struct TerminalViewProps {
-  lines : @Reactive.Signal[Array[@behaviors.TerminalLine]]
+  lines : @Ui.Bind[Array[@behaviors.TerminalLine]]?
+  initial : Array[@behaviors.TerminalLine]
   title : String
   prompt : String
   placeholder : String
@@ -41,7 +42,8 @@ pub let terminal_view_props_key : @Ui.SlotKey[TerminalViewProps] = @Ui.SlotKey::
 
 ///|
 fn terminal_view_props_eq(a : TerminalViewProps, b : TerminalViewProps) -> Bool {
-  physical_equal(a.lines, b.lines) &&
+  same_bind(a.lines, b.lines) &&
+  a.initial.length() == b.initial.length() &&
   a.title == b.title &&
   a.prompt == b.prompt &&
   a.placeholder == b.placeholder &&
@@ -53,10 +55,11 @@ fn terminal_view_props_eq(a : TerminalViewProps, b : TerminalViewProps) -> Bool 
 ///|
 fn terminal_clear(
   props_of : () -> TerminalViewProps,
+  internal : @Reactive.Signal[Array[@behaviors.TerminalLine]],
   source : @spec.ActionSource,
 ) -> Bool {
   let p = props_of()
-  ignore(p.lines.set([]))
+  bound(p.lines, internal).set([])
   match p.on_clear {
     Some(cb) => cb(source)
     None => ()
@@ -67,6 +70,7 @@ fn terminal_clear(
 ///|
 fn terminal_submit(
   props_of : () -> TerminalViewProps,
+  internal : @Reactive.Signal[Array[@behaviors.TerminalLine]],
   draft : @Reactive.Signal[String],
   raw_cmd : String,
   source : @spec.ActionSource,
@@ -77,28 +81,25 @@ fn terminal_submit(
   }
   ignore(draft.set(""))
   if cmd == "clear" {
-    return terminal_clear(props_of, source)
+    return terminal_clear(props_of, internal, source)
   }
   let p = props_of()
-  ignore(
-    p.lines.set(
-      @behaviors.append_terminal_line(
-        p.lines.peek(),
-        @behaviors.TerminalLine::new("\{p.prompt} \{cmd}", tone=Info),
-        max_lines=p.max_lines,
-      ),
+  let state = bound(p.lines, internal)
+  state.set(
+    @behaviors.append_terminal_line(
+      state.peek(),
+      @behaviors.TerminalLine::new("\{p.prompt} \{cmd}", tone=Info),
+      max_lines=p.max_lines,
     ),
   )
   match p.on_command {
     Some(cb) => cb(cmd, source)
     None =>
-      ignore(
-        p.lines.set(
-          @behaviors.append_terminal_line(
-            p.lines.peek(),
-            @behaviors.TerminalLine::new("echo: \{cmd}", tone=Dim),
-            max_lines=p.max_lines,
-          ),
+      state.set(
+        @behaviors.append_terminal_line(
+          state.peek(),
+          @behaviors.TerminalLine::new("echo: \{cmd}", tone=Dim),
+          max_lines=p.max_lines,
         ),
       )
   }
@@ -115,12 +116,13 @@ fn terminal_view_setup(
   @Ui.NoEnv,
 ] {
   let graph = @Reactive.Graph::default_graph()
+  let internal = graph.signal(props_of().initial)
   let draft = graph.signal("")
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
-        let buf = p.lines.peek()
+        let buf = bound(p.lines, internal).peek()
         Map([
           ("title", Json::string(p.title)),
           ("line_count", Json::number(buf.length().to_double())),
@@ -132,13 +134,18 @@ fn terminal_view_setup(
           "submit_command" =>
             match payload {
               String(cmd) =>
-                Ok(Json::boolean(terminal_submit(props_of, draft, cmd, source)))
+                Ok(
+                  Json::boolean(
+                    terminal_submit(props_of, internal, draft, cmd, source),
+                  ),
+                )
               _ =>
                 InvalidAction(
                   "submit_command expects a string payload for TerminalView",
                 )
             }
-          "clear" => Ok(Json::boolean(terminal_clear(props_of, source)))
+          "clear" =>
+            Ok(Json::boolean(terminal_clear(props_of, internal, source)))
           _ => InvalidAction("unsupported TerminalView action: " + action)
         }
       },
@@ -148,7 +155,7 @@ fn terminal_view_setup(
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
-    let buf = p.lines.get()
+    let buf = bound(p.lines, internal).get()
     let header = comp_row(
       class="w-full items-center justify-between gap-2 pb-1.5 border-b border-border",
       children=[
@@ -163,7 +170,7 @@ fn terminal_view_setup(
           ),
         ]),
         ghost_button(design, "Clear", "\{eff_id}-clear", fn() {
-          ignore(terminal_clear(props_of, @spec.ActionSource::User))
+          ignore(terminal_clear(props_of, internal, @spec.ActionSource::User))
         }),
       ],
     )
@@ -224,7 +231,13 @@ fn terminal_view_setup(
       })
       .on_ex("submit", fn(ev) {
         ignore(
-          terminal_submit(props_of, draft, ev.value(), @spec.ActionSource::User),
+          terminal_submit(
+            props_of,
+            internal,
+            draft,
+            ev.value(),
+            @spec.ActionSource::User,
+          ),
         )
         None
       })
@@ -240,6 +253,7 @@ fn terminal_view_setup(
         ignore(
           terminal_submit(
             props_of,
+            internal,
             draft,
             draft.peek(),
             @spec.ActionSource::User,
@@ -287,7 +301,8 @@ pub fn terminal_view_def() -> ComponentDef[TerminalViewProps] {
 
 ///|
 pub fn[Msg, R] terminal_view(
-  lines : @Reactive.Signal[Array[@behaviors.TerminalLine]],
+  lines? : @Ui.Bind[Array[@behaviors.TerminalLine]],
+  initial~ : Array[@behaviors.TerminalLine] = [],
   title~ : String = "Terminal",
   prompt~ : String = "$",
   placeholder~ : String = "Enter command...",
@@ -300,6 +315,7 @@ pub fn[Msg, R] terminal_view(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : TerminalViewProps = {
     lines,
+    initial,
     title,
     prompt,
     placeholder,
@@ -614,7 +630,8 @@ pub fn[Msg, R] carousel(
 ///|
 pub(all) struct CollapsingHeaderProps {
   title : String
-  scroll_y : @Reactive.Signal[Double]
+  scroll_offset : @Ui.Bind[Double]?
+  initial : Double
   subtitle : String
   expanded_height : Double
   collapsed_height : Double
@@ -633,7 +650,8 @@ fn collapsing_header_props_eq(
   b : CollapsingHeaderProps,
 ) -> Bool {
   a.title == b.title &&
-  physical_equal(a.scroll_y, b.scroll_y) &&
+  same_bind(a.scroll_offset, b.scroll_offset) &&
+  a.initial == b.initial &&
   a.subtitle == b.subtitle &&
   a.expanded_height == b.expanded_height &&
   a.collapsed_height == b.collapsed_height &&
@@ -652,11 +670,12 @@ fn collapsing_header_setup(
   Silent,
   @Ui.NoEnv,
 ] {
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
-        let sy = p.scroll_y.peek()
+        let sy = bound(p.scroll_offset, internal).peek()
         Map([
           ("title", Json::string(p.title)),
           ("scroll_offset", Json::number(sy)),
@@ -690,7 +709,7 @@ fn collapsing_header_setup(
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let sy = p.scroll_y.get()
+    let sy = bound(p.scroll_offset, internal).get()
     let progress = @behaviors.collapsing_header_progress(
       sy,
       collapse_range=p.collapse_range,
@@ -749,7 +768,8 @@ pub fn collapsing_header_def() -> ComponentDef[CollapsingHeaderProps] {
 ///|
 pub fn[Msg, R] collapsing_header(
   title : String,
-  scroll_y : @Reactive.Signal[Double],
+  scroll_offset? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   subtitle~ : String = "",
   expanded_height~ : Double = 96.0,
   collapsed_height~ : Double = 48.0,
@@ -761,7 +781,8 @@ pub fn[Msg, R] collapsing_header(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : CollapsingHeaderProps = {
     title,
-    scroll_y,
+    scroll_offset,
+    initial,
     subtitle,
     expanded_height,
     collapsed_height,

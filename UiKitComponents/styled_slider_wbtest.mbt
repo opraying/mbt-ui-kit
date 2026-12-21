@@ -1,8 +1,7 @@
 ///|
 test "styled_slider renders a self-drawn ui:slider root and maps pointer x to a fraction" {
-  let v = @Reactive.Signal::new(42.0)
   let node : @Ui.ViewNode[Unit, Unit] = styled_slider(
-    fn() { v.get() },
+    fn() { 42.0 },
     id="rx-ssl",
   )
   match node.to_vnode() {

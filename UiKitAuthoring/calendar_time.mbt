@@ -98,7 +98,7 @@ fn render_calendar(
   design : @tw.DesignSystemSpec,
   id : String,
   view_month : @Reactive.Signal[@behaviors.CalDate],
-  selected : @Reactive.Signal[@behaviors.CalDate],
+  selected : Bound[@behaviors.CalDate],
   on_day : (@behaviors.CalDate) -> Unit,
 ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
   let vm = view_month.get()
@@ -198,7 +198,8 @@ fn render_calendar(
 ///|
 /// `CalendarGrid` props.
 pub(all) struct CalendarGridProps {
-  selected : @Reactive.Signal[@behaviors.CalDate]
+  selected : @Ui.Bind[@behaviors.CalDate]?
+  initial : @behaviors.CalDate
   on_change : ((@behaviors.CalDate, @spec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -209,21 +210,26 @@ pub let calendar_grid_props_key : @Ui.SlotKey[CalendarGridProps] = @Ui.SlotKey::
 
 ///|
 fn calendar_grid_props_eq(a : CalendarGridProps, b : CalendarGridProps) -> Bool {
-  physical_equal(a.selected, b.selected) && a.id == b.id && a.testid == b.testid
+  same_bind(a.selected, b.selected) &&
+  a.initial == b.initial &&
+  a.id == b.id &&
+  a.testid == b.testid
 }
 
 ///|
 fn calendar_apply(
   props_of : () -> CalendarGridProps,
+  internal : @Reactive.Signal[@behaviors.CalDate],
   day : @behaviors.CalDate,
   source : @spec.ActionSource,
   fire_same~ : Bool,
 ) -> @behaviors.CalDate {
   let p = props_of()
-  if p.selected.peek() == day && !fire_same {
+  let state = bound(p.selected, internal)
+  if state.peek() == day && !fire_same {
     return day
   }
-  ignore(p.selected.set(day))
+  state.set(day)
   match p.on_change {
     Some(cb) => cb(day, source)
     None => ()
@@ -234,13 +240,17 @@ fn calendar_apply(
 ///|
 fn calendar_agent_hooks(
   props_of : () -> CalendarGridProps,
+  internal : @Reactive.Signal[@behaviors.CalDate],
   view_month : @Reactive.Signal[@behaviors.CalDate],
 ) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
       Map([
-        ("selected", Json::string(p.selected.peek().format_iso())),
+        (
+          "selected",
+          Json::string(bound(p.selected, internal).peek().format_iso()),
+        ),
         ("view_month", Json::string(view_month.peek().format_iso())),
       ])
     },
@@ -262,7 +272,13 @@ fn calendar_agent_hooks(
           match target {
             Some(day) => {
               ignore(view_month.set(day.first_of_month()))
-              let now = calendar_apply(props_of, day, source, fire_same=false)
+              let now = calendar_apply(
+                props_of,
+                internal,
+                day,
+                source,
+                fire_same=false,
+              )
               Ok(Json::string(now.format_iso()))
             }
             None =>
@@ -286,18 +302,32 @@ fn calendar_grid_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  let initial = props_of().selected.peek()
+  let p0 = props_of()
+  let internal = @Reactive.Graph::default_graph().signal(p0.initial)
+  let seed = bound(p0.selected, internal).peek()
   let view_month = @Reactive.Graph::default_graph().signal(
-    @behaviors.CalDate::new(initial.year, initial.month, 1),
+    @behaviors.CalDate::new(seed.year, seed.month, 1),
   )
-  registrar.register(calendar_agent_hooks(props_of, view_month))
+  registrar.register(calendar_agent_hooks(props_of, internal, view_month))
   fn(_h, env, _props) {
     let p = props_of()
-    render_calendar(env.design(), p.id, view_month, p.selected, fn(day) {
-      ignore(
-        calendar_apply(props_of, day, @spec.ActionSource::User, fire_same=true),
-      )
-    })
+    render_calendar(
+      env.design(),
+      p.id,
+      view_month,
+      bound(p.selected, internal),
+      fn(day) {
+        ignore(
+          calendar_apply(
+            props_of,
+            internal,
+            day,
+            @spec.ActionSource::User,
+            fire_same=true,
+          ),
+        )
+      },
+    )
   }
 }
 
@@ -315,7 +345,8 @@ pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps] {
 ///|
 /// Thin mount function for `CalendarGrid` (the codegen shape, §4).
 pub fn[Msg, R] calendar_grid(
-  selected : @Reactive.Signal[@behaviors.CalDate],
+  selected? : @Ui.Bind[@behaviors.CalDate],
+  initial~ : @behaviors.CalDate = @behaviors.CalDate::new(2026, 1, 1),
   on_change? : (@behaviors.CalDate) -> Unit,
   id~ : String = "kit-calendar",
   testid~ : String = "",
@@ -323,6 +354,7 @@ pub fn[Msg, R] calendar_grid(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : CalendarGridProps = {
     selected,
+    initial,
     on_change: match on_change {
       Some(cb) => Some(fn(v, _src) { cb(v) })
       None => None
@@ -336,7 +368,8 @@ pub fn[Msg, R] calendar_grid(
 ///|
 /// `DatePicker` props.
 pub(all) struct DatePickerProps {
-  selected : @Reactive.Signal[@behaviors.CalDate]
+  selected : @Ui.Bind[@behaviors.CalDate]?
+  initial : @behaviors.CalDate
   on_change : ((@behaviors.CalDate, @spec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -347,18 +380,22 @@ pub let date_picker_props_key : @Ui.SlotKey[DatePickerProps] = @Ui.SlotKey::new(
 
 ///|
 fn date_picker_props_eq(a : DatePickerProps, b : DatePickerProps) -> Bool {
-  physical_equal(a.selected, b.selected) && a.id == b.id && a.testid == b.testid
+  same_bind(a.selected, b.selected) &&
+  a.initial == b.initial &&
+  a.id == b.id &&
+  a.testid == b.testid
 }
 
 ///|
 fn date_apply(
   props_of : () -> DatePickerProps,
+  internal : @Reactive.Signal[@behaviors.CalDate],
   open_sig : @Reactive.Signal[Bool],
   day : @behaviors.CalDate,
   source : @spec.ActionSource,
 ) -> @behaviors.CalDate {
   let p = props_of()
-  ignore(p.selected.set(day))
+  bound(p.selected, internal).set(day)
   ignore(open_sig.set(false))
   match p.on_change {
     Some(cb) => cb(day, source)
@@ -370,11 +407,12 @@ fn date_apply(
 ///|
 fn date_agent_hooks(
   props_of : () -> DatePickerProps,
+  internal : @Reactive.Signal[@behaviors.CalDate],
   open_sig : @Reactive.Signal[Bool],
   view_month : @Reactive.Signal[@behaviors.CalDate],
 ) -> AgentHooks {
   let open_now = fn() -> Bool {
-    let sel = props_of().selected.peek()
+    let sel = bound(props_of().selected, internal).peek()
     ignore(view_month.set(sel.first_of_month()))
     ignore(open_sig.set(true))
     true
@@ -383,7 +421,10 @@ fn date_agent_hooks(
     state=fn() {
       let p = props_of()
       Map([
-        ("selected", Json::string(p.selected.peek().format_iso())),
+        (
+          "selected",
+          Json::string(bound(p.selected, internal).peek().format_iso()),
+        ),
         ("open", Json::boolean(open_sig.peek())),
       ])
     },
@@ -401,7 +442,7 @@ fn date_agent_hooks(
           }
           match target {
             Some(day) => {
-              let now = date_apply(props_of, open_sig, day, source)
+              let now = date_apply(props_of, internal, open_sig, day, source)
               Ok(Json::string(now.format_iso()))
             }
             None =>
@@ -426,11 +467,13 @@ fn date_picker_setup(
   @Ui.NoEnv,
 ] {
   let open_sig = @Reactive.Graph::default_graph().signal(false)
-  let initial = props_of().selected.peek()
+  let p0 = props_of()
+  let internal = @Reactive.Graph::default_graph().signal(p0.initial)
+  let seed = bound(p0.selected, internal).peek()
   let view_month = @Reactive.Graph::default_graph().signal(
-    @behaviors.CalDate::new(initial.year, initial.month, 1),
+    @behaviors.CalDate::new(seed.year, seed.month, 1),
   )
-  registrar.register(date_agent_hooks(props_of, open_sig, view_month))
+  registrar.register(date_agent_hooks(props_of, internal, open_sig, view_month))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -449,7 +492,7 @@ fn date_picker_setup(
         let cur = props_of()
         let opening = !open_sig.peek()
         if opening {
-          let sel = cur.selected.peek()
+          let sel = bound(cur.selected, internal).peek()
           ignore(view_month.set(sel.first_of_month()))
         }
         ignore(open_sig.set(opening))
@@ -457,16 +500,30 @@ fn date_picker_setup(
       })
       .children([
         dyn_text_el(
-          fn() { props_of().selected.get().format_iso() },
+          fn() { bound(props_of().selected, internal).get().format_iso() },
           class="text-[12px] font-mono font-semibold text-foreground",
         ),
         text_el("📅", class="text-[12px]"),
       ])
     let panel : @Ui.ViewNode[Silent, @Ui.NoEnv] = if open_sig.get() {
       overlay_popover(
-        render_calendar(design, "\{p.id}-cal", view_month, p.selected, fn(day) {
-          ignore(date_apply(props_of, open_sig, day, @spec.ActionSource::User))
-        }),
+        render_calendar(
+          design,
+          "\{p.id}-cal",
+          view_month,
+          bound(p.selected, internal),
+          fn(day) {
+            ignore(
+              date_apply(
+                props_of,
+                internal,
+                open_sig,
+                day,
+                @spec.ActionSource::User,
+              ),
+            )
+          },
+        ),
         "\{p.id}-overlay",
         fn() { ignore(open_sig.set(false)) },
       )
@@ -492,7 +549,8 @@ pub fn date_picker_def() -> ComponentDef[DatePickerProps] {
 ///|
 /// Thin mount function for `DatePicker` (the codegen shape, §4).
 pub fn[Msg, R] date_picker(
-  selected : @Reactive.Signal[@behaviors.CalDate],
+  selected? : @Ui.Bind[@behaviors.CalDate],
+  initial~ : @behaviors.CalDate = @behaviors.CalDate::new(2026, 1, 1),
   on_change? : (@behaviors.CalDate) -> Unit,
   id~ : String = "kit-date-picker",
   testid~ : String = "",
@@ -500,6 +558,7 @@ pub fn[Msg, R] date_picker(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : DatePickerProps = {
     selected,
+    initial,
     on_change: match on_change {
       Some(cb) => Some(fn(v, _src) { cb(v) })
       None => None
@@ -513,7 +572,8 @@ pub fn[Msg, R] date_picker(
 ///|
 /// `TimeField` props.
 pub(all) struct TimeFieldProps {
-  time : @Reactive.Signal[@behaviors.TimeOfDay]
+  value : @Ui.Bind[@behaviors.TimeOfDay]?
+  initial : @behaviors.TimeOfDay
   use_24h : Bool
   on_change : ((@behaviors.TimeOfDay, @spec.ActionSource) -> Unit)?
   id : String
@@ -525,7 +585,8 @@ pub let time_field_props_key : @Ui.SlotKey[TimeFieldProps] = @Ui.SlotKey::new()
 
 ///|
 fn time_field_props_eq(a : TimeFieldProps, b : TimeFieldProps) -> Bool {
-  physical_equal(a.time, b.time) &&
+  same_bind(a.value, b.value) &&
+  a.initial == b.initial &&
   a.use_24h == b.use_24h &&
   a.id == b.id &&
   a.testid == b.testid
@@ -534,11 +595,12 @@ fn time_field_props_eq(a : TimeFieldProps, b : TimeFieldProps) -> Bool {
 ///|
 fn time_apply(
   props_of : () -> TimeFieldProps,
+  internal : @Reactive.Signal[@behaviors.TimeOfDay],
   next : @behaviors.TimeOfDay,
   source : @spec.ActionSource,
 ) -> @behaviors.TimeOfDay {
   let p = props_of()
-  ignore(p.time.set(next))
+  bound(p.value, internal).set(next)
   match p.on_change {
     Some(cb) => cb(next, source)
     None => ()
@@ -547,12 +609,15 @@ fn time_apply(
 }
 
 ///|
-fn time_agent_hooks(props_of : () -> TimeFieldProps) -> AgentHooks {
+fn time_agent_hooks(
+  props_of : () -> TimeFieldProps,
+  internal : @Reactive.Signal[@behaviors.TimeOfDay],
+) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
       let p = props_of()
       Map([
-        ("value", Json::string(p.time.peek().format_24h())),
+        ("value", Json::string(bound(p.value, internal).peek().format_24h())),
         ("use_24h", Json::boolean(p.use_24h)),
       ])
     },
@@ -565,13 +630,13 @@ fn time_agent_hooks(props_of : () -> TimeFieldProps) -> AgentHooks {
           }
           match delta {
             Some(d) => {
-              let cur = props_of().time.peek()
+              let cur = bound(props_of().value, internal).peek()
               let next = if action == "step_hour" {
                 cur.step_hour(d)
               } else {
                 cur.step_minute(d)
               }
-              let now = time_apply(props_of, next, source)
+              let now = time_apply(props_of, internal, next, source)
               Ok(Json::string(now.format_24h()))
             }
             None =>
@@ -587,7 +652,7 @@ fn time_agent_hooks(props_of : () -> TimeFieldProps) -> AgentHooks {
           }
           match target {
             Some(t) => {
-              let now = time_apply(props_of, t, source)
+              let now = time_apply(props_of, internal, t, source)
               Ok(Json::string(now.format_24h()))
             }
             None =>
@@ -609,11 +674,12 @@ fn time_field_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  registrar.register(time_agent_hooks(props_of))
+  let internal = @Reactive.Graph::default_graph().signal(props_of().initial)
+  registrar.register(time_agent_hooks(props_of, internal))
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let t = p.time.get()
+    let t = bound(p.value, internal).get()
     let value_cls = @skin.part_class(design, "timefield.value")
     let seg_row = fn(
       dec_id : String,
@@ -643,15 +709,25 @@ fn time_field_setup(
         "\{p.id}-h-inc",
         hour_text,
         fn() {
-          let cur = props_of().time.peek()
+          let cur = bound(props_of().value, internal).peek()
           ignore(
-            time_apply(props_of, cur.step_hour(-1), @spec.ActionSource::User),
+            time_apply(
+              props_of,
+              internal,
+              cur.step_hour(-1),
+              @spec.ActionSource::User,
+            ),
           )
         },
         fn() {
-          let cur = props_of().time.peek()
+          let cur = bound(props_of().value, internal).peek()
           ignore(
-            time_apply(props_of, cur.step_hour(1), @spec.ActionSource::User),
+            time_apply(
+              props_of,
+              internal,
+              cur.step_hour(1),
+              @spec.ActionSource::User,
+            ),
           )
         },
       ),
@@ -661,15 +737,25 @@ fn time_field_setup(
         "\{p.id}-m-inc",
         minute_text,
         fn() {
-          let cur = props_of().time.peek()
+          let cur = bound(props_of().value, internal).peek()
           ignore(
-            time_apply(props_of, cur.step_minute(-5), @spec.ActionSource::User),
+            time_apply(
+              props_of,
+              internal,
+              cur.step_minute(-5),
+              @spec.ActionSource::User,
+            ),
           )
         },
         fn() {
-          let cur = props_of().time.peek()
+          let cur = bound(props_of().value, internal).peek()
           ignore(
-            time_apply(props_of, cur.step_minute(5), @spec.ActionSource::User),
+            time_apply(
+              props_of,
+              internal,
+              cur.step_minute(5),
+              @spec.ActionSource::User,
+            ),
           )
         },
       ),
@@ -710,7 +796,8 @@ pub fn time_field_def() -> ComponentDef[TimeFieldProps] {
 ///|
 /// Thin mount function for `TimeField` (the codegen shape, §4).
 pub fn[Msg, R] time_field(
-  time : @Reactive.Signal[@behaviors.TimeOfDay],
+  value? : @Ui.Bind[@behaviors.TimeOfDay],
+  initial~ : @behaviors.TimeOfDay = @behaviors.TimeOfDay::new(9, 0),
   use_24h~ : Bool = true,
   on_change? : (@behaviors.TimeOfDay) -> Unit,
   id~ : String = "kit-time-field",
@@ -718,7 +805,8 @@ pub fn[Msg, R] time_field(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : TimeFieldProps = {
-    time,
+    value,
+    initial,
     use_24h,
     on_change: match on_change {
       Some(cb) => Some(fn(v, _src) { cb(v) })
