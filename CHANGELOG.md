@@ -29,6 +29,13 @@ Breaking changes accumulate here until the batched 0.8.0 release (spec §8 relea
 ### Fixed (window-level overlays)
 
 - `Dialog` backdrops (facade `dialog` and authoring `Dialog`) are `fixed inset-0 z-50` like `Sheet` and `AlertDialog`. With the native host top layer (ui-runtime `HostOps::set_top_layer`, implemented by HostAppKit) every `fixed` backdrop now covers the whole window instead of being clipped inside its card.
+- The `CommandPalette` backdrop uses the same fixed window layer as `Dialog`, so the palette dims the whole window and is no longer laid out inside the page.
+- The SkinCore base part table defines `dialog.backdrop` (`bg-[#00000066]`, the same dim as `sheet.backdrop`). The tailwind default design already carried it; designs that are not composed from that default now dim too. The `fixed inset-0` layout stays component-owned: `part_class` prefers the design's own value, so a layout kept in the part would be lost on designs that define `dialog.backdrop` themselves.
+
+### Changed (UiKitAuthoring internals)
+
+- UiKitAuthoring imports UiKitReactive and builds plain rows and columns with `comp_row` / `comp_col` (spec §0.7). Its private `plain_row` / `plain_col` duplicates are deleted. No public API change.
+- New tests pin the shared content-carrier invariant: containers whose content has different `Msg` types decode side by side across re-renders, and a position that switches its content `Msg` type by `key` remounts and decodes each type.
 
 ### Breaking (facade without `ViewCtx` — spec v11 P4)
 

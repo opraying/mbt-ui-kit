@@ -209,8 +209,13 @@ fn dialog_setup(
 }
 
 ///|
-/// Window-level layer of a `Dialog` backdrop: `fixed` hoists it into the
-/// host's top layer so it covers the window, not just the enclosing card.
+/// Window-level layer of a `Dialog` / `CommandPalette` backdrop: `fixed`
+/// hoists it into the host's top layer so it covers the window, not just the
+/// enclosing card. Structural, so it stays here rather than in the
+/// `dialog.backdrop` part (the part carries only the dim): the tailwind
+/// default design already defines `dialog.backdrop` and `part_class`
+/// prefers the design's value, so a layout kept in the SkinCore table would
+/// be lost on designs that are not composed through a `Skin`.
 let dialog_backdrop_layout : String = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6"
 
 ///|
@@ -243,7 +248,7 @@ fn dialog_header(
       .prop_str("text", "Close")
       .text_child("Close"),
     ])
-  plain_row(class="w-full items-center justify-between gap-4", children=[
+  @UiKitReactive.comp_row(class="w-full items-center justify-between gap-4", children=[
     text_el(title, class=@skin.part_class(design, "card.title")),
     close_btn,
   ])

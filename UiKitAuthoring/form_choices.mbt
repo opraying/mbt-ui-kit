@@ -778,7 +778,10 @@ fn text_area_setup_for(
     }
     if !hdr.is_empty() {
       rows_ui.push(
-        plain_row(class="w-full items-center justify-between", children=hdr),
+        @UiKitReactive.comp_row(
+          class="w-full items-center justify-between",
+          children=hdr,
+        ),
       )
     }
     rows_ui.push(field_node)
@@ -790,7 +793,7 @@ fn text_area_setup_for(
         ),
       )
     }
-    plain_col(id=eff_id, class="w-full gap-1.5", children=rows_ui)
+    @UiKitReactive.comp_col(id=eff_id, class="w-full gap-1.5", children=rows_ui)
   }
 }
 

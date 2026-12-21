@@ -144,7 +144,10 @@ fn collapsible_setup(
       })
     }
     let trigger_node = trigger.children([
-      plain_col(class="gap-0.5 flex-1 min-w-0", children=title_nodes),
+      @UiKitReactive.comp_col(
+        class="gap-0.5 flex-1 min-w-0",
+        children=title_nodes,
+      ),
       text_el(
         if is_open {
           "⌄"
@@ -286,7 +289,7 @@ fn render_digit_reel(
   let digits : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
   for idx in 0..<10 {
     digits.push(
-      plain_col(
+      @UiKitReactive.comp_col(
         class="w-[\{sw_i}] h-[\{sh_i}] items-center justify-center shrink-0",
         children=[
           text_el(
@@ -308,7 +311,7 @@ fn render_digit_reel(
     testid=slot_id,
     key~,
   ).children([
-    plain_col(
+    @UiKitReactive.comp_col(
       class="w-[\{sw_i}] h-[\{sh_i * 10}] shrink-0 transition-transform " +
         ease_cls +
         " " +

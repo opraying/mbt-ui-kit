@@ -54,6 +54,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["badge.dot.neutral"] = "w-1.5 h-1.5 shrink-0 rounded-full bg-muted-foreground"
   // Surfaces (frosted glass backdrop when DesignSystemSpec enables --surface-backdrop)
   parts["card.root"] = "p-6 rounded-(--radius-card) bg-card [backdrop-filter:var(--surface-backdrop)] text-card-foreground border border-border shadow-(--shadow-card) flex flex-col gap-5 min-w-0"
+  parts["dialog.backdrop"] = "bg-[#00000066]"
   parts["dialog.panel"] = "w-full max-w-md p-6 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex flex-col gap-4 transition-all duration-200"
   // Tone surfaces & titles
   parts["tone.surface.neutral"] = "bg-card border-(length:--border-w-control) border-border"

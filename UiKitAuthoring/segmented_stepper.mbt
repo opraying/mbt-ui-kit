@@ -47,32 +47,6 @@ fn[Msg, R] with_identity(
 }
 
 ///|
-fn[Msg, R] plain_row(
-  class~ : String = "",
-  id~ : String = "",
-  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
-) -> @Ui.ViewNode[Msg, R] {
-  let mut b = with_identity(@Ui.ViewBuilder::make("ui:hstack"), id)
-  if !class.is_empty() {
-    b = b.prop_str("class", class)
-  }
-  b.children(children)
-}
-
-///|
-fn[Msg, R] plain_col(
-  class~ : String = "",
-  id~ : String = "",
-  children~ : Array[@Ui.ViewNode[Msg, R]] = [],
-) -> @Ui.ViewNode[Msg, R] {
-  let mut b = with_identity(@Ui.ViewBuilder::make("ui:vstack"), id)
-  if !class.is_empty() {
-    b = b.prop_str("class", class)
-  }
-  b.children(children)
-}
-
-///|
 fn[Msg, R] text_el(
   content : String,
   class~ : String = "",
@@ -532,7 +506,7 @@ fn stepper_control_setup(
       role="spinbutton",
     ).children([
       dec,
-      plain_col(class="w-[1px] h-[28px] bg-border"),
+      @UiKitReactive.comp_col(class="w-[1px] h-[28px] bg-border"),
       slot_el(
         "ui:vstack",
         "stepper-value-box",
@@ -550,7 +524,7 @@ fn stepper_control_setup(
         .dyn_attr("ui_prop:text", fn() { "\{props_of().value.get()}" })
         .dyn_text_child(fn() { "\{props_of().value.get()}" }),
       ]),
-      plain_col(class="w-[1px] h-[28px] bg-border"),
+      @UiKitReactive.comp_col(class="w-[1px] h-[28px] bg-border"),
       inc,
     ])
     if p.label == "" {

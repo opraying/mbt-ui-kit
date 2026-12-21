@@ -340,7 +340,10 @@ priv struct ContentMsgBox[M] {
 
 ///|
 /// Re-type a `ContentMsgBox` (unchecked). Only `content_on_emit` calls
-/// this, under the invariant documented on `pack_content`.
+/// this, under the invariant documented on `pack_content`. A checked
+/// per-`Msg` key is not available: MoonBit has no runtime type identity, so
+/// it would need a trait bound on every application `Msg` type. The
+/// invariant is pinned by `content_carrier_test.mbt` instead.
 fn[A, B] content_box_retype(box : ContentMsgBox[A]) -> ContentMsgBox[B] = "%identity"
 
 ///|

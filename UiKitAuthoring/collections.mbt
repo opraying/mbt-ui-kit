@@ -157,7 +157,7 @@ fn render_command_menu(
       )
     }
     let row_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
-      plain_col(children=title_col_kids),
+      @UiKitReactive.comp_col(children=title_col_kids),
     ]
     if !it.shortcut.is_empty() {
       row_kids.push(
@@ -415,7 +415,7 @@ fn combobox_setup(
               class="text-[13px] leading-none text-muted-foreground",
             ),
           ])
-        let trigger_row = plain_row(
+        let trigger_row = @UiKitReactive.comp_row(
           id="\{combo_id}-box",
           class=@skin.part_class(
             design,
@@ -428,7 +428,7 @@ fn combobox_setup(
         if is_open {
           let filtered = st.filtered_options()
           let popup_node = if filtered.is_empty() {
-            plain_col(
+            @UiKitReactive.comp_col(
               id="\{combo_id}-popup",
               class=@skin.part_class(design, "combobox.panel", extra="max-h-56"),
               children=[
@@ -486,7 +486,7 @@ fn combobox_setup(
             }),
           )
         }
-        plain_col(children~)
+        @UiKitReactive.comp_col(children~)
       }
       None => {
         let q = p.query.trim().to_owned().to_lower()
@@ -899,7 +899,11 @@ fn command_palette_setup(
             }),
           ]),
         ])
-        let backdrop_cls = @skin.part_class(design, "dialog.backdrop")
+        let backdrop_cls = @skin.part_class(
+          design,
+          "dialog.backdrop",
+          extra=dialog_backdrop_layout,
+        )
         let dialog_cls = @skin.part_class(design, "dialog.panel")
         let dismiss_fn = fn() {
           let cur_p = props_of()

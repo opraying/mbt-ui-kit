@@ -76,3 +76,16 @@ test "Shadcn and 8bit skins resolve geometry and font tokens" {
   assert_eq(eb_card.border_width, 2.0)
   assert_eq(eb_card.font_family, Some("mono"))
 }
+
+///|
+test "overlay backdrops dim the window on every builtin skin and the raw default design" {
+  let designs = @UiKitSkinBuiltin.builtin_skins().map(fn(e) {
+    e.skin().design()
+  })
+  designs.push(@tw.default_design_system())
+  for ds in designs {
+    for part in ["dialog.backdrop", "sheet.backdrop", "alertdialog.backdrop"] {
+      assert_true(@skin.part_class(ds, part).contains("bg-[#00000066]"))
+    }
+  }
+}

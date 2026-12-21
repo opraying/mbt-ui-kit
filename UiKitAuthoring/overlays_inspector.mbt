@@ -120,7 +120,7 @@ fn hover_card_setup(
         }),
       )
     }
-    plain_col(children=kids)
+    @UiKitReactive.comp_col(children=kids)
   }
 }
 
@@ -251,7 +251,8 @@ fn render_menubar_entries(
   let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
   for entry in entries {
     match entry {
-      Separator => rows.push(plain_col(class="w-full h-px bg-border my-0.5"))
+      Separator =>
+        rows.push(@UiKitReactive.comp_col(class="w-full h-px bg-border my-0.5"))
       Action(id~, label~, shortcut~, checked~, disabled~, ..) => {
         let mut btn = with_identity(
             @Ui.ViewBuilder::make("ui:row_button"),
@@ -271,7 +272,7 @@ fn render_menubar_entries(
             None
           })
         }
-        let left = plain_row(class="items-center gap-2", children=[
+        let left = @UiKitReactive.comp_row(class="items-center gap-2", children=[
           text_el(
             if checked {
               "✓ " + label
@@ -431,7 +432,7 @@ fn menu_bar_setup(
           }),
         )
       }
-      nodes.push(plain_col(children=col_kids))
+      nodes.push(@UiKitReactive.comp_col(children=col_kids))
     }
     slot_el(
       "ui:hstack",
@@ -787,7 +788,9 @@ fn object_inspector_setup(
       @skin.part_class(design, "inspector.root", extra=root_extra),
       role="tree",
       testid=eff_id,
-    ).children([plain_col(class="w-full gap-0.5", children=row_nodes)])
+    ).children([
+      @UiKitReactive.comp_col(class="w-full gap-0.5", children=row_nodes),
+    ])
   }
 }
 

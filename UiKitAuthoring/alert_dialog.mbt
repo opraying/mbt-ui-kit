@@ -202,9 +202,10 @@ fn alert_dialog_setup(
         .text_child(p.confirm_label),
       ])
     body.push(
-      plain_row(class="w-full items-center justify-end gap-2 pt-2", children=[
-        cancel_btn, confirm_btn,
-      ]),
+      @UiKitReactive.comp_row(
+        class="w-full items-center justify-end gap-2 pt-2",
+        children=[cancel_btn, confirm_btn],
+      ),
     )
     let panel = slot_el(
       "ui:vstack",
