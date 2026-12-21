@@ -61,11 +61,7 @@ fn card_setup(
     match p.subtitle {
       Some(sub) if !sub.is_empty() =>
         items.push(
-          slot_el(
-            "ui:label",
-            "card-subtitle",
-            "text-xs text-muted-foreground",
-          )
+          slot_el("ui:label", "card-subtitle", "text-xs text-muted-foreground")
           .prop_str("text", sub)
           .text_child(sub),
         )

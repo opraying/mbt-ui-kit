@@ -35,4 +35,3 @@ pub fn[Msg, R] responsive_container(
     children,
   )
 }
-
