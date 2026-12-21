@@ -1,0 +1,37 @@
+# Facade-only parameters (see scripts/check-facade-props.sh). Keep a reason on each line.
+aspect_ratio_box.aspect # typed AspectRatio preset; resolves to spec `ratio`
+button.msg_key # typed Msg dispatch (Elm path); never reaches the prop bag
+button.on_press_msg # typed Msg dispatch (Elm path); the wire event is `press`
+collapsible.content # ViewNode content slot of the typed pilot
+collapsing_header.trailing # ViewNode content slot of the typed pilot
+combobox.state # typed ComboboxState controller (behaviour object)
+command_palette.on_execute # typed CommandItem callback; the wire event is `select`
+command_palette.state # typed CommandPaletteState controller (behaviour object)
+data_table.on_row_click # typed row callback (index, DataTableRow); the wire event is `select`
+data_table.on_sort_dir # typed sort callback; the wire event is `sort`
+data_table.row_height # virtualisation geometry of the typed table
+data_table.rows_fn # lazy row source of the typed table
+data_table.selection # typed TableSelectionState controller
+data_table.table_columns # typed TableColumns model; spec `columns` is its wire form
+data_table.viewport_height # virtualisation geometry of the typed table
+dialog.animated # motion option of the typed pilot
+dialog.on_close # typed close callback; the wire event is `dismiss`
+emoji_picker.items # typed EmojiItem catalogue (not a list-item prop)
+input.input_type # spec name is `kind`; rename pending (breaking for callers)
+list_row.leading # ViewNode content slot
+list_row.trailing # ViewNode content slot
+nav_split.sidebar # ViewNode content slot
+nav_split.trailing # ViewNode content slot
+number_roller.ease_cls # styling hook (easing class)
+object_inspector.expanded # Bind of spec `expanded_ids`
+popover.content # ViewNode content slot
+popover.trigger # ViewNode content slot
+toggle_group.active # legacy single-select seed of spec `value`
+toggle_group.selected # Bind of spec `value`
+toggle_group.selected_ids # legacy multi-select seed of spec `value`
+toolbar.leading # ViewNode content slot
+toolbar.trailing # ViewNode content slot
+tooltip.trigger # ViewNode content slot
+tree_view.row_testid_prefix # test hook for row test ids
+tree_view.selected # Bind of spec `selected_id`
+tree_view_items.* # typed TreeViewRow convenience over the TreeView spec

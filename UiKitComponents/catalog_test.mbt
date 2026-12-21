@@ -164,9 +164,12 @@ fn thin_app(
           testid="thin-cb",
         ),
         @UiKitComponents.tabs(
-          items=[("a", "Alpha"), ("b", "Beta")],
+          items=[
+            @UiKitComponents.Item::new("a", label="Alpha"),
+            @UiKitComponents.Item::new("b", label="Beta"),
+          ],
           initial="a",
-          on_select=fn(id) { log.val.push("select:" + id) },
+          on_change=fn(id) { log.val.push("select:" + id) },
           testid="thin-tabs",
         ),
         @UiKitComponents.button(
@@ -459,7 +462,7 @@ async test "P2 Select + GlassCard System: native menu button and platform materi
   assert_true(b.text().contains("Alpha"))
   b.fire_value(@UiTesting.Locator::test_id("sel"), "select", "b")
   b.settle()
-  assert_true(model.log.val.contains("emit:select[Str(\"b\")]"))
+  assert_true(model.log.val.contains("emit:change[Str(\"b\")]"))
   let before = model.log.val.length()
   // Unknown values reported by a host are ignored.
   b.fire_value(@UiTesting.Locator::test_id("sel"), "select", "zzz")

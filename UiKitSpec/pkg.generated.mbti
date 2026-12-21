@@ -101,6 +101,12 @@ pub fn icon_spec() -> ComponentSpec
 
 pub fn input_spec() -> ComponentSpec
 
+pub fn items_from_json(@json.Json) -> Array[Item]
+
+pub fn items_to_json(Array[Item]) -> @json.Json
+
+pub fn items_value(Array[Item]) -> PropValue
+
 pub fn kbd_spec() -> ComponentSpec
 
 pub fn key_value_table_spec() -> ComponentSpec
@@ -328,6 +334,25 @@ pub(all) struct EventSpec {
 pub fn EventSpec::new(String, payload? : ValueType) -> Self
 
 #derive(Eq, @debug.Debug)
+pub struct Item {
+  id : String
+  label : String
+  detail : String
+  shortcut : String
+  icon : String
+  href : String
+  disabled : Bool
+  checked : Bool
+  separator : Bool
+  children : Array[Item]
+}
+pub fn Item::from_json(@json.Json) -> Self?
+pub fn Item::new(String, label? : String, detail? : String, shortcut? : String, icon? : String, href? : String, disabled? : Bool, checked? : Bool, children? : Array[Self]) -> Self
+pub fn Item::separator() -> Self
+pub fn Item::to_json(Self) -> @json.Json
+pub impl @json.ToJson for Item
+
+#derive(Eq, @debug.Debug)
 pub(all) struct NativeControlSpec {
   js_name : String
   native_kind : String
@@ -380,6 +405,7 @@ pub fn PropBag::bool(Self, String, default? : Bool) -> Bool
 pub fn PropBag::from_map(Map[String, PropValue]) -> Self
 pub fn PropBag::get(Self, String) -> PropValue?
 pub fn PropBag::has(Self, String) -> Bool
+pub fn PropBag::items(Self, String) -> Array[Item]
 pub fn PropBag::json(Self, String) -> @json.Json?
 pub fn PropBag::keys(Self) -> Array[String]
 pub fn PropBag::new() -> Self

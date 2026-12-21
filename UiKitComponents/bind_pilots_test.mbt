@@ -182,8 +182,11 @@ async test "no bind: Tabs keeps the selection itself; Bind::signal writes the ca
     update=fn(ctx, _) { ctx.set(()) },
     view=fn(_, _) {
       @UiKitComponents.tabs(
-        items=[("a", "A"), ("b", "B")],
-        on_select=fn(id) { selects.push(id) },
+        items=[
+          @UiKitComponents.Item::new("a", label="A"),
+          @UiKitComponents.Item::new("b", label="B"),
+        ],
+        on_change=fn(id) { selects.push(id) },
         testid="own",
       )
     },
@@ -203,7 +206,10 @@ async test "no bind: Tabs keeps the selection itself; Bind::signal writes the ca
     update=fn(ctx, _) { ctx.set(()) },
     view=fn(_, _) {
       @UiKitComponents.tabs(
-        items=[("a", "A"), ("b", "B")],
+        items=[
+          @UiKitComponents.Item::new("a", label="A"),
+          @UiKitComponents.Item::new("b", label="B"),
+        ],
         active=@Ui.Bind::signal(tab),
         testid="sig",
       )

@@ -19,6 +19,9 @@ echo "==> 2c. Kernel single-definition gate (scripts/check-single-definition.sh)
 echo "==> 3. Interfaces (moon info)"
 moon info
 
+echo "==> 3b. Facade props gate (scripts/check-facade-props.sh)"
+./scripts/check-facade-props.sh
+
 echo "==> 4. Native tests (moon test --target native)"
 moon test --target native
 

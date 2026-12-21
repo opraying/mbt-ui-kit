@@ -144,7 +144,10 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.radio_group(
-          options=[("a", "One"), ("b", "Two")],
+          items=[
+            @spec.Item::new("a", label="One"),
+            @spec.Item::new("b", label="Two"),
+          ],
           value=@Ui.Bind::signal(rg_sig),
           testid="pb-rg",
         ),
@@ -156,8 +159,8 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
         ),
         @UiKitAuthoring.toggle_group(
           items=[
-            @UiKitBehaviors.ToggleItem::new("bold", "B"),
-            @UiKitBehaviors.ToggleItem::new("italic", "I"),
+            @spec.Item::new("bold", label="B"),
+            @spec.Item::new("italic", label="I"),
           ],
           selected=@Ui.Bind::signal(tg_sig),
           multiple=true,
@@ -333,10 +336,10 @@ async test "P2 RadioGroup System: one native radio per option, same snapshot, cl
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.radio_group(
-            options=[
-              ("fast", "Fast"),
-              ("balanced", "Balanced"),
-              ("accurate", "Accurate"),
+            items=[
+              @spec.Item::new("fast", label="Fast"),
+              @spec.Item::new("balanced", label="Balanced"),
+              @spec.Item::new("accurate", label="Accurate"),
             ],
             value=@Ui.Bind::signal(sig),
             on_change=fn(v) { log.val.push(v) },
@@ -403,8 +406,12 @@ async test "P2 SegmentedControl System: native ui:segmented, same snapshot, chan
         .el("ui:vstack")
         .children([
           @UiKitAuthoring.segmented_control(
-            [("day", "Day"), ("week", "Week"), ("month", "Month")],
-            sig,
+            segments=[
+              @spec.Item::new("day", label="Day"),
+              @spec.Item::new("week", label="Week"),
+              @spec.Item::new("month", label="Month"),
+            ],
+            selected=sig,
             on_change=fn(v) { log.val.push(v) },
             id="p2-seg",
           ),
@@ -475,13 +482,19 @@ async test "P2 ToggleGroup System: single-select is native ui:segmented; multipl
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.toggle_group(
-          options=[("notes", "Notes"), ("proofs", "Proofs")],
+          items=[
+            @spec.Item::new("notes", label="Notes"),
+            @spec.Item::new("proofs", label="Proofs"),
+          ],
           selected=@Ui.Bind::signal(single),
           on_change=fn(v) { log.val.push(v.join(",")) },
           id="p2-tg",
         ),
         @UiKitAuthoring.toggle_group(
-          options=[("a", "A"), ("b", "B")],
+          items=[
+            @spec.Item::new("a", label="A"),
+            @spec.Item::new("b", label="B"),
+          ],
           selected=@Ui.Bind::signal(multi),
           multiple=true,
           id="p2-tgm",

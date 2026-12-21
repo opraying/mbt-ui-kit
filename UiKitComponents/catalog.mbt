@@ -54,44 +54,38 @@ fn json_menu_items(
 ) -> (Array[BagMenuItem], Map[String, String]) {
   let out : Array[BagMenuItem] = []
   let subtitles : Map[String, String] = Map([])
-  guard b.json(key) is Some(Array(arr)) else { return (out, subtitles) }
-  for item in arr {
-    match item {
-      Object(obj) if obj.get("separator") is Some(True) =>
-        out.push(BagMenuItem::new("", "", separator=true))
-      String("-") => out.push(BagMenuItem::new("", "", separator=true))
-      Object(obj) => {
-        let id = match obj.get("id") {
-          Some(String(s)) => s
-          _ => ""
-        }
-        let label = match obj.get("label") {
-          Some(String(s)) => s
-          _ =>
-            match obj.get("title") {
-              Some(String(s)) => s
-              _ => id
-            }
-        }
-        let disabled = match obj.get("disabled") {
-          Some(True) => true
-          _ => false
-        }
-        let shortcut = match obj.get("shortcut") {
-          Some(String(s)) => s
-          _ => ""
-        }
-        match obj.get("subtitle") {
-          Some(String(sub)) if !sub.is_empty() => subtitles.set(id, sub)
-          _ => ()
-        }
-        out.push(BagMenuItem::new(id, label, disabled~, shortcut~))
-      }
-      String(s) => out.push(BagMenuItem::new(s, s))
-      _ => ()
+  for it in b.items(key) {
+    if it.separator {
+      out.push(BagMenuItem::new("", "", separator=true))
+      continue
     }
+    if it.detail != "" {
+      subtitles.set(it.id, it.detail)
+    }
+    out.push(
+      BagMenuItem::new(
+        it.id,
+        if it.checked {
+          "✓ " + it.label
+        } else {
+          it.label
+        },
+        disabled=it.disabled,
+        shortcut=it.shortcut,
+      ),
+    )
   }
   (out, subtitles)
+}
+
+///|
+/// `(id, label)` pairs of the item list under `key` (separators dropped),
+/// for primitives that only render a label.
+fn item_pairs(b : @spec.PropBag, key : String) -> Array[(String, String)] {
+  b
+  .items(key)
+  .filter(fn(it) { !it.separator })
+  .map(fn(it) { (it.id, it.label) })
 }
 
 ///|
@@ -399,7 +393,7 @@ fn render_skeleton(c : BagCtx) -> KitNode {
 
 ///|
 fn render_tabs(c : BagCtx) -> KitNode {
-  let items = @UiKitAuthoring.bag_pairs(c.props, "items")
+  let items = item_pairs(c.props, "items")
   // No selection yet (or an empty initial): the first tab.
   let active = match c.state_str("active") {
     "" if !items.is_empty() => items[0].0
@@ -410,7 +404,7 @@ fn render_tabs(c : BagCtx) -> KitNode {
     active~,
     design=c.design,
     on_select_cb=fn(tab_id) {
-      c.commit("active", Str(tab_id), "select", [Str(tab_id)])
+      c.commit("active", Str(tab_id), "change", [Str(tab_id)])
     },
     extra_class=c.extra_class(),
     testid?=c.testid(),
@@ -419,7 +413,7 @@ fn render_tabs(c : BagCtx) -> KitNode {
 
 ///|
 fn render_accordion(c : BagCtx) -> KitNode {
-  let raw_items = @UiKitAuthoring.bag_pairs(c.props, "items")
+  let raw_items = item_pairs(c.props, "items")
   let active = c.state_str("active")
   let open_ids = @UiKitAuthoring.bag_str_array(c.props, "open_ids")
   let items : Array[BagAccordionItem[@UiKitAuthoring.Silent, @Ui.NoEnv]] = []
@@ -493,8 +487,14 @@ fn render_menu(c : BagCtx) -> KitNode {
 }
 
 ///|
+/// Select options: `items` (the spec name), or the pre-item `options` key.
+fn select_items(b : @spec.PropBag) -> Array[(String, String)] {
+  item_pairs(b, if b.has("items") { "items" } else { "options" })
+}
+
+///|
 fn render_select(c : BagCtx) -> KitNode {
-  let opts = @UiKitAuthoring.bag_pairs(c.props, "options")
+  let opts = select_items(c.props)
   prim_select(
     opts[:],
     value=c.state_str("value"),
@@ -509,7 +509,7 @@ fn render_select(c : BagCtx) -> KitNode {
     },
     on_select_cb=fn(val) {
       c.set_state("open", Bool(false), render=false)
-      c.commit("value", Str(val), "select", [Str(val)])
+      c.commit("value", Str(val), "change", [Str(val)])
     },
     extra_class=c.extra_class(),
     testid?=c.testid(),
@@ -530,7 +530,7 @@ fn native_items_json(items : Array[(String, String)]) -> String {
 /// with the selected label; the native menu owns open/close and reports the
 /// chosen value on `select`, synced like the Styled list.
 fn render_select_system(c : BagCtx) -> KitNode {
-  let opts = @UiKitAuthoring.bag_pairs(c.props, "options")
+  let opts = select_items(c.props)
   let value = c.str("value")
   let mut title = c.str("placeholder", default="Select…")
   for o in opts {
@@ -559,7 +559,7 @@ fn render_select_system(c : BagCtx) -> KitNode {
       }
       c.sync("value", Str(v))
       c.sync("open", Bool(false))
-      c.emit("select", [Str(v)])
+      c.emit("change", [Str(v)])
       c.refresh()
       Some(c.inert())
     })
@@ -590,24 +590,15 @@ fn render_toast(c : BagCtx) -> KitNode {
 
 ///|
 fn render_breadcrumb(c : BagCtx) -> KitNode {
-  let items = @UiKitAuthoring.bag_pairs(c.props, "items")
+  let crumbs = c.props.items("items").filter(fn(it) { !it.separator })
   let hrefs : Map[String, String] = Map([])
-  match c.props.json("items") {
-    Some(Array(arr)) =>
-      for item in arr {
-        match item {
-          Object(obj) =>
-            match (obj.get("id"), obj.get("href")) {
-              (Some(String(id)), Some(String(href))) => hrefs[id] = href
-              _ => ()
-            }
-          _ => ()
-        }
-      }
-    _ => ()
+  for it in crumbs {
+    if it.href != "" {
+      hrefs[it.id] = it.href
+    }
   }
   prim_breadcrumb(
-    items[:],
+    crumbs.map(fn(it) { (it.id, it.label) })[:],
     hrefs~,
     design=c.design,
     on_navigate_cb=fn(item_id) { c.emit("navigate", [Str(item_id)]) },
@@ -665,7 +656,7 @@ fn render_nav_stack(c : BagCtx) -> KitNode {
 
 ///|
 fn render_nav_tabs(c : BagCtx) -> KitNode {
-  let pairs = @UiKitAuthoring.bag_pairs(c.props, "items")
+  let pairs = item_pairs(c.props, "items")
   let testid = c.testid()
   prim_nav_tabs_bar(
     pairs[:],
@@ -941,7 +932,11 @@ fn render_link_view(c : BagCtx) -> KitNode {
 
 ///|
 fn render_avatar_group(c : BagCtx) -> KitNode {
-  let pairs = @UiKitAuthoring.bag_pairs(c.props, "items")
+  // `(initials, colour)`: an item's `icon` carries its `#rrggbb` colour.
+  let pairs = c.props
+    .items("items")
+    .filter(fn(it) { !it.separator })
+    .map(fn(it) { (it.label, if it.icon == "" { it.label } else { it.icon }) })
   let max_visible = c.num("max_visible", default=3.0).to_int().max(1)
   let sz = c.num("size", default=32.0).to_int().max(20)
   let limit = if pairs.length() > max_visible {
@@ -1092,40 +1087,24 @@ fn render_shortcut_sheet(c : BagCtx) -> KitNode {
   }
   let title = c.str("title", default="Keyboard Shortcuts")
   let rows : Array[KitNode] = []
-  match c.props.json("entries") {
-    Some(Array(arr)) =>
-      for item in arr {
-        match item {
-          Object(obj) => {
-            let keys = match obj.get("keys") {
-              Some(String(s)) => s
-              _ => ""
-            }
-            let desc = match obj.get("description") {
-              Some(String(s)) => s
-              _ => ""
-            }
-            rows.push(
-              @Ui.ViewBuilder::make("ui:hstack")
-              .attr("data-slot", "shortcutsheet-row")
-              .class_name(@skin.part_class(c.design, "shortcutsheet.row"))
-              .prop_str(
-                "class",
-                @skin.part_class(c.design, "shortcutsheet.row"),
-              )
-              .children([
-                @Ui.ViewBuilder::make("ui:label")
-                .prop_str("class", "text-[12px] text-foreground")
-                .prop_str("text", desc)
-                .text_child(desc),
-                prim_badge(keys, design=c.design, tone="info"),
-              ]),
-            )
-          }
-          _ => ()
-        }
-      }
-    _ => ()
+  for it in c.props.items("entries") {
+    if it.separator {
+      continue
+    }
+    let desc = it.label
+    rows.push(
+      @Ui.ViewBuilder::make("ui:hstack")
+      .attr("data-slot", "shortcutsheet-row")
+      .class_name(@skin.part_class(c.design, "shortcutsheet.row"))
+      .prop_str("class", @skin.part_class(c.design, "shortcutsheet.row"))
+      .children([
+        @Ui.ViewBuilder::make("ui:label")
+        .prop_str("class", "text-[12px] text-foreground")
+        .prop_str("text", desc)
+        .text_child(desc),
+        prim_badge(it.shortcut, design=c.design, tone="info"),
+      ]),
+    )
   }
   let panel = @Ui.ViewBuilder::make("ui:vstack")
     .attr("data-slot", "shortcutsheet-panel")

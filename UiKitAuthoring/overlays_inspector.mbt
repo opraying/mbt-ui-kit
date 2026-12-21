@@ -191,6 +191,33 @@ fn menu_bar_props_eq(a : MenuBarProps, b : MenuBarProps) -> Bool {
 }
 
 ///|
+/// Menubar entries for `items`. Selection is reported by id through
+/// `menu_bar(on_select=...)`, so entries carry no per-item callback.
+fn menu_entries_of_items(
+  items : Array[@spec.Item],
+) -> Array[@behaviors.MenuEntry] {
+  items.map(fn(it) {
+    if it.separator {
+      @behaviors.MenuEntry::Separator
+    } else if !it.children.is_empty() {
+      @behaviors.MenuEntry::Submenu(
+        id=it.id,
+        label=it.label,
+        items=menu_entries_of_items(it.children),
+      )
+    } else {
+      @behaviors.menu_item(
+        it.id,
+        it.label,
+        shortcut=it.shortcut,
+        checked=it.checked,
+        disabled=it.disabled,
+      )
+    }
+  })
+}
+
+///|
 fn find_menubar_action(
   entries : Array[@behaviors.MenuEntry],
   target_id : String,
@@ -458,7 +485,7 @@ pub fn menu_bar_def() -> ComponentDef[MenuBarProps] {
 
 ///|
 pub fn[Msg, R] menu_bar(
-  menus : Array[@behaviors.MenubarMenu],
+  menus~ : Array[@spec.Item] = [],
   active_menu? : @Ui.Bind[String],
   initial~ : String = "",
   on_select? : (String, @spec.ActionSource) -> Unit,
@@ -467,7 +494,13 @@ pub fn[Msg, R] menu_bar(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : MenuBarProps = {
-    menus,
+    menus: menus.map(fn(m) {
+      @behaviors.MenubarMenu::new(
+        m.id,
+        m.label,
+        menu_entries_of_items(m.children),
+      )
+    }),
     active_menu,
     initial,
     on_select,

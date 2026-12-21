@@ -389,7 +389,12 @@ pub fn badge_spec() -> ComponentSpec {
       SlotSpec::new("badge-root", part_key="badge.root.neutral"),
       SlotSpec::new("badge-label", part_key="badge.label.neutral"),
     ],
-    props: [PropSpec::value("tone", ty=Text), PropSpec::slot("children")],
+    props: [
+      PropSpec::value("tone", ty=Text),
+      PropSpec::slot("children"),
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("dot", ty=Bool),
+    ],
     events: [],
     actions: [],
   }
@@ -411,6 +416,7 @@ pub fn card_spec() -> ComponentSpec {
       PropSpec::value("title", ty=Text),
       PropSpec::value("detail", ty=Text),
       PropSpec::slot("children"),
+      PropSpec::value("subtitle", ty=Text),
     ],
     events: [],
     actions: [],

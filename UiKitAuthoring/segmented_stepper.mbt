@@ -309,15 +309,17 @@ pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps] {
 ///|
 /// Thin mount function for `SegmentedControl` (the codegen shape, §4).
 pub fn[Msg, R] segmented_control(
-  segments : Array[(String, String)],
-  selected : @Reactive.Signal[String],
+  segments~ : Array[@spec.Item] = [],
+  selected~ : @Reactive.Signal[String],
   on_change? : (String) -> Unit,
   id~ : String = "kit-segmented",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : SegmentedControlProps = {
-    segments,
+    segments: segments
+    .filter(fn(it) { !it.separator })
+    .map(fn(it) { (it.id, it.label) }),
     selected,
     on_change: match on_change {
       Some(cb) => Some(fn(v, _src) { cb(v) })

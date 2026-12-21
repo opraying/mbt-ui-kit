@@ -79,12 +79,15 @@ fn build_demo_page() -> @ui.ViewNode[String, @ui.NoEnv] {
   @ui.ViewBuilder::make("ui:vstack")
   .class_name("flex flex-col gap-4 max-w-3xl")
   .children([
-    @kit.breadcrumb(items=[("home", "UiKit"), ("gallery", "Basic Example")]),
+    @kit.breadcrumb(items=[
+      @kit.Item::new("home", label="UiKit"),
+      @kit.Item::new("gallery", label="Basic Example"),
+    ]),
     @kit.tabs(
       items=[
-        ("controls", "Controls"),
-        ("overlays", "Overlays"),
-        ("data", "Workbench"),
+        @kit.Item::new("controls", label="Controls"),
+        @kit.Item::new("overlays", label="Overlays"),
+        @kit.Item::new("data", label="Workbench"),
       ],
       initial="controls",
     ),

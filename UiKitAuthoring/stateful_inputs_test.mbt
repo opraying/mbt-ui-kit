@@ -46,8 +46,11 @@ fn make_batch_comp(
       .el("ui:vstack")
       .children([
         @UiKitAuthoring.segmented_control(
-          [("a", "Alpha"), ("b", "Beta")],
-          model.seg_sig,
+          segments=[
+            @spec.Item::new("a", label="Alpha"),
+            @spec.Item::new("b", label="Beta"),
+          ],
+          selected=model.seg_sig,
           on_change=fn(v) { model.log.val.push("seg:\{v}") },
           id="seg",
         ),

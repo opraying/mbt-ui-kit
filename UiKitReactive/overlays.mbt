@@ -145,11 +145,3 @@ pub fn OverlayStackController::on_pointer_up_outside(
     false
   }
 }
-
-///|
-pub using @UiKitBehaviors {
-  type MenuEntry,
-  menu_item,
-  menu_separator,
-  menu_submenu,
-}

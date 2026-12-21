@@ -112,16 +112,16 @@ pub fn[Msg, R] badge(
 ///|
 /// `Tabs` (catalog entry; see `@spec.find_component_spec("Tabs")`).
 pub fn[Msg, R] tabs(
-  items~ : Array[(String, String)] = [],
+  items~ : Array[@spec.Item] = [],
   active? : @Ui.Bind[String],
   initial~ : String = "",
-  on_select? : (String) -> Unit,
+  on_change? : (String) -> Unit,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("items", pairs_value(items)),
+    ("items", @spec.items_value(items)),
     ("active", Str(seed(active, initial))),
   ])
   @UiKitAuthoring.mount_bag_named(
@@ -131,8 +131,8 @@ pub fn[Msg, R] tabs(
       common_props(bag, testid, class),
       emit=fn(ev, args) {
         match (ev, args) {
-          ("select", [Str(v), ..]) =>
-            match on_select {
+          ("change", [Str(v), ..]) =>
+            match on_change {
               Some(f) => f(v)
               None => ()
             }
@@ -393,7 +393,7 @@ pub fn[Msg, R] kbd(
 ///|
 /// `Accordion` (catalog entry; see `@spec.find_component_spec("Accordion")`).
 pub fn[Msg, R] accordion(
-  items~ : Array[(String, String)] = [],
+  items~ : Array[@spec.Item] = [],
   active? : @Ui.Bind[String],
   initial~ : String = "",
   open_ids~ : Array[String] = [],
@@ -403,7 +403,7 @@ pub fn[Msg, R] accordion(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("items", pairs_value(items)),
+    ("items", @spec.items_value(items)),
     ("active", Str(seed(active, initial))),
     ("open_ids", @UiKitAuthoring.encode_str_array(open_ids)),
   ])
@@ -475,7 +475,7 @@ pub fn[Msg, R] sheet(
 ///|
 /// `Menu` (catalog entry; see `@spec.find_component_spec("Menu")`).
 pub fn[Msg, R] menu(
-  items~ : Json = Json::array([]),
+  items~ : Array[@spec.Item] = [],
   open~ : Bool = true,
   highlighted~ : String = "",
   on_select? : (String) -> Unit,
@@ -484,7 +484,7 @@ pub fn[Msg, R] menu(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("items", Json(items)),
+    ("items", @spec.items_value(items)),
     ("open", Bool(open)),
     ("highlighted", Str(highlighted)),
   ])
@@ -511,7 +511,7 @@ pub fn[Msg, R] menu(
 ///|
 /// `Select` (catalog entry; see `@spec.find_component_spec("Select")`).
 pub fn[Msg, R] select(
-  options~ : Array[(String, String)] = [],
+  items~ : Array[@spec.Item] = [],
   value? : @Ui.Bind[String],
   initial_value~ : String = "",
   placeholder~ : String = "Select…",
@@ -520,13 +520,13 @@ pub fn[Msg, R] select(
   highlighted~ : String = "",
   disabled~ : Bool = false,
   on_open_change? : (Bool) -> Unit,
-  on_select? : (String) -> Unit,
+  on_change? : (String) -> Unit,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("options", pairs_value(options)),
+    ("items", @spec.items_value(items)),
     ("value", Str(seed(value, initial_value))),
     ("placeholder", Str(placeholder)),
     ("open", Bool(seed(open, initial_open))),
@@ -545,8 +545,8 @@ pub fn[Msg, R] select(
               Some(f) => f(v)
               None => ()
             }
-          ("select", [Str(v), ..]) =>
-            match on_select {
+          ("change", [Str(v), ..]) =>
+            match on_change {
               Some(f) => f(v)
               None => ()
             }
@@ -605,33 +605,15 @@ pub fn[Msg, R] toast(
 ///|
 /// `Breadcrumb` (catalog entry; see `@spec.find_component_spec("Breadcrumb")`).
 pub fn[Msg, R] breadcrumb(
-  items~ : Array[(String, String)] = [],
-  hrefs~ : Array[String] = [],
+  items~ : Array[@spec.Item] = [],
   separator~ : String = "/",
   on_navigate? : (String) -> Unit,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  // `hrefs[i]` (when non-empty) makes item `i` a semantic link.
-  let items_value : @spec.PropValue = if hrefs.is_empty() {
-    pairs_value(items)
-  } else {
-    Json(
-      Json::array(
-        items.mapi(fn(i, p) {
-          let obj : Map[String, Json] = {
-            "id": Json::string(p.0),
-            "label": Json::string(p.1),
-          }
-          if i < hrefs.length() && hrefs[i] != "" {
-            obj["href"] = Json::string(hrefs[i])
-          }
-          Json::object(obj)
-        }),
-      ),
-    )
-  }
+  // An item with `href` renders as a semantic link.
+  let items_value = @spec.items_value(items)
   let bag = @spec.PropBag::of([
     ("items", items_value),
     ("separator", Str(separator)),
@@ -719,7 +701,7 @@ pub fn[Msg, R] nav_stack(
 ///|
 /// `NavTabs` (catalog entry; see `@spec.find_component_spec("NavTabs")`).
 pub fn[Msg, R] nav_tabs(
-  items~ : Array[(String, String)] = [],
+  items~ : Array[@spec.Item] = [],
   active? : @Ui.Bind[String],
   initial~ : String = "",
   placement~ : String = "top",
@@ -729,7 +711,7 @@ pub fn[Msg, R] nav_tabs(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("items", pairs_value(items)),
+    ("items", @spec.items_value(items)),
     ("active", Str(seed(active, initial))),
     ("placement", Str(placement)),
   ])
@@ -897,8 +879,9 @@ pub fn[Msg, R] link_view(
 
 ///|
 /// `AvatarGroup` (catalog entry; see `@spec.find_component_spec("AvatarGroup")`).
+/// Each item shows `label` (initials); an `icon` of `#rrggbb` sets its background.
 pub fn[Msg, R] avatar_group(
-  items~ : Array[(String, String)] = [],
+  items~ : Array[@spec.Item] = [],
   max_visible~ : Int32 = 3,
   size~ : Double = 32.0,
   testid~ : String = "",
@@ -906,7 +889,7 @@ pub fn[Msg, R] avatar_group(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("items", pairs_value(items)),
+    ("items", @spec.items_value(items)),
     ("max_visible", Num(max_visible.to_double())),
     ("size", Num(size)),
   ])
@@ -941,8 +924,9 @@ pub fn[Msg, R] glass_card(
 
 ///|
 /// `ShortcutSheet` (catalog entry; see `@spec.find_component_spec("ShortcutSheet")`).
+/// Each entry shows `label` (what it does) beside `shortcut` (the keys).
 pub fn[Msg, R] shortcut_sheet(
-  entries~ : Json = Json::array([]),
+  entries~ : Array[@spec.Item] = [],
   open~ : Bool = false,
   title~ : String = "Keyboard Shortcuts",
   on_dismiss? : () -> Unit,
@@ -951,7 +935,7 @@ pub fn[Msg, R] shortcut_sheet(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
-    ("entries", Json(entries)),
+    ("entries", @spec.items_value(entries)),
     ("open", Bool(open)),
     ("title", Str(title)),
   ])
@@ -1184,9 +1168,11 @@ pub fn[T, Msg, R] tree_view_items(
 }
 
 ///|
+pub using @spec {type Item}
+
+///|
 pub using @behaviors {
   type Tone,
-  type ToggleItem,
   type DataTableRow,
   type TreeViewRow,
   tone_part_key,

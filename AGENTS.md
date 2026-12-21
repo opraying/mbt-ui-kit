@@ -17,7 +17,7 @@
 | `UiKitCodegen/` | Recipe helpers |
 | `examples/` | Smoke examples (`basic`) and the third-party kit example `custom_kit/acme` (`acme:Rating` on the public authoring API) |
 | `examples/playground/` | Separate dev-only module `opraying/ui-kit-playground` (never published, workspace member via `--extra-member`): `App` (`native+js`) + `cmd/Macos` window on `ui-native` |
-| `scripts/` | `ci.sh`, `check-fmt.sh`, `check-version.sh` |
+| `scripts/` | `ci.sh`, `check-fmt.sh`, `check-version.sh`, `check-core-imports.sh`, `check-single-definition.sh`, `check-facade-props.sh` |
 | `README.md`, `CHANGELOG.md` | Introduction and release notes. Design notes are in `mbt-platforms/mbt-ui-kit/DESIGN.md` |
 
 ## Invariants
@@ -29,6 +29,7 @@
 - **No machine-local paths or credentials**: Resolve tools via `PATH` and `MOON_HOME`.
 
 - **One definition per component (P3 gate)**: a component is defined once, with `define_component` / `define_bag_component`, and exposed once, as a prefix-free thin function in `UiKitComponents`. `./scripts/check-single-definition.sh` fails on a new same-named public function in another kernel package, on any new `kit_`-prefixed component function. Pre-existing duplicates live on `scripts/single-definition/legacy-duplicates.txt` (a ratchet: it only shrinks; the gate fails on stale entries).
+- **Facade props match the specs (P4 gate)**: every labelled parameter of a `UiKitComponents` facade function is a `PropSpec` / `EventSpec` (`on_x` → event `x`) of its `UiKitSpec` component, and list-shaped props are `Array[@UiKitSpec.Item]` (`Item::new` / `Item::separator`; selection reported by id, no per-item closures). `./scripts/check-facade-props.sh` enforces it; deliberate facade-only parameters (typed controllers, `ViewNode` slots) go on `scripts/facade-props/allow.txt` with a reason (a ratchet: stale entries fail).
 
 ## Forced Recipes
 

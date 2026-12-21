@@ -63,12 +63,6 @@ pub fn hex6(UInt32) -> String
 
 pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Reactive.Signal[Double]?, state? : LazyGridState?, class? : String, id? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> @UiKitBehaviors.MenuEntry
-
-pub fn menu_separator() -> @UiKitBehaviors.MenuEntry
-
-pub fn menu_submenu(String, String, Array[@UiKitBehaviors.MenuEntry]) -> @UiKitBehaviors.MenuEntry
-
 pub fn merge_cls(String, String) -> String
 
 pub fn normalize_role(String) -> String
@@ -255,10 +249,6 @@ pub using @UiKitBehaviors {type EmojiItem}
 
 pub using @UiKitBehaviors {type LinkKind}
 
-pub using @UiKitBehaviors {type MenuEntry}
-
-pub using @UiKitBehaviors {type MenubarMenu}
-
 pub using @UiKitBehaviors {type OverlayAlign}
 
 pub using @UiKitBehaviors {type OverlayPlacement}
@@ -274,8 +264,6 @@ pub using @UiKitBehaviors {type ShortcutEntry}
 pub using @UiKitBehaviors {type TerminalLine}
 
 pub using @UiKitBehaviors {type TerminalTone}
-
-pub using @UiKitBehaviors {type ToggleItem}
 
 pub using @UiKitBehaviors {type Tone}
 

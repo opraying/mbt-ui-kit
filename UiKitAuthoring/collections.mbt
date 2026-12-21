@@ -566,7 +566,7 @@ pub fn combobox_def() -> ComponentDef[ComboboxProps] {
 /// Render a filterable `Combobox` from either a `ComboboxState` or stateless `options`+`query`.
 pub fn[Msg, R] combobox(
   state? : @behaviors.ComboboxState,
-  options~ : Array[(String, String)] = [],
+  options~ : Array[@spec.Item] = [],
   query~ : String = "",
   placeholder~ : String = "Search…",
   open~ : Bool = false,
@@ -580,7 +580,9 @@ pub fn[Msg, R] combobox(
 ) -> @Ui.ViewNode[Msg, R] {
   let props : ComboboxProps = {
     state,
-    options,
+    options: options
+    .filter(fn(it) { !it.separator })
+    .map(fn(it) { (it.id, it.label) }),
     query,
     placeholder,
     open,

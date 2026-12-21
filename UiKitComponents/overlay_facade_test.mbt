@@ -93,9 +93,9 @@ async test "Menu: separator entries render as separators between items" {
     silent_root("MenuFacade", fn() {
       @UiKitComponents.menu(
         items=[
-          { "id": "a", "label": "Alpha" },
-          { "separator": true },
-          { "id": "b", "label": "Beta" },
+          @UiKitComponents.Item::new("a", label="Alpha"),
+          @UiKitComponents.Item::separator(),
+          @UiKitComponents.Item::new("b", label="Beta"),
         ],
         on_select=fn(id) { picked.push(id) },
         testid="m",

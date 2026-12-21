@@ -92,7 +92,7 @@ pub fn color_picker_def() -> ComponentDef[ColorPickerProps]
 
 pub let color_picker_props_key : @Ui.SlotKey[ColorPickerProps]
 
-pub fn[Msg, R] combobox(state? : @UiKitBehaviors.ComboboxState, options? : Array[(String, String)], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] combobox(state? : @UiKitBehaviors.ComboboxState, options? : Array[@UiKitSpec.Item], query? : String, placeholder? : String, open? : Bool, selected? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn combobox_def() -> ComponentDef[ComboboxProps]
 
@@ -154,7 +154,7 @@ pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Mod
 
 pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
 
-pub fn[Msg, R] menu_bar(Array[@UiKitBehaviors.MenubarMenu], active_menu? : @Ui.Bind[String], initial? : String, on_select? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] menu_bar(menus? : Array[@UiKitSpec.Item], active_menu? : @Ui.Bind[String], initial? : String, on_select? : (String, @UiKitSpec.ActionSource) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn menu_bar_def() -> ComponentDef[MenuBarProps]
 
@@ -208,7 +208,7 @@ pub fn popover_def() -> ComponentDef[PopoverProps]
 
 pub let popover_props_key : @Ui.SlotKey[PopoverProps]
 
-pub fn[Msg, R] radio_group(options? : Array[(String, String)], value? : @Ui.Bind[String], initial? : String, direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] radio_group(items? : Array[@UiKitSpec.Item], value? : @Ui.Bind[String], initial? : String, direction? : String, disabled? : Bool, on_change? : (String) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn radio_group_def() -> ComponentDef[RadioGroupProps]
 
@@ -220,7 +220,7 @@ pub fn secure_field_def() -> ComponentDef[SecureFieldProps]
 
 pub let secure_field_props_key : @Ui.SlotKey[SecureFieldProps]
 
-pub fn[Msg, R] segmented_control(Array[(String, String)], @Reactive.Signal[String], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected~ : @Reactive.Signal[String], on_change? : (String) -> Unit, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps]
 
@@ -260,7 +260,7 @@ pub fn time_field_def() -> ComponentDef[TimeFieldProps]
 
 pub let time_field_props_key : @Ui.SlotKey[TimeFieldProps]
 
-pub fn[Msg, R] toggle_group(options? : Array[(String, String)], items? : Array[@UiKitBehaviors.ToggleItem], active? : String, selected_ids? : Array[String], selected? : @Ui.Bind[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], active? : String, selected_ids? : Array[String], selected? : @Ui.Bind[Array[String]], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, id? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps]
 

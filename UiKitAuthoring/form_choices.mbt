@@ -580,7 +580,7 @@ pub fn radio_group_def() -> ComponentDef[RadioGroupProps] {
 /// (`@Ui.Bind::signal` / `@Ui.Bind::of`); unbound, the group keeps its own
 /// selection from `initial`.
 pub fn[Msg, R] radio_group(
-  options~ : Array[(String, String)] = [],
+  items~ : Array[@spec.Item] = [],
   value? : @Ui.Bind[String],
   initial~ : String = "",
   direction~ : String = "vertical",
@@ -592,7 +592,9 @@ pub fn[Msg, R] radio_group(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let props : RadioGroupProps = {
-    options,
+    options: items
+    .filter(fn(it) { !it.separator })
+    .map(fn(it) { (it.id, it.label) }),
     value,
     initial,
     direction,
@@ -1181,13 +1183,12 @@ pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
 }
 
 ///|
-/// Render a styled `ToggleGroup` from either `(id, label)` `options` or rich
-/// `ToggleItem`s. `selected` binds the selected ids (`@Ui.Bind::signal` /
+/// Render a styled `ToggleGroup` from `items` (`@spec.Item`; `disabled`
+/// items are inert). `selected` binds the selected ids (`@Ui.Bind::signal` /
 /// `@Ui.Bind::of`); unbound, the group keeps its own selection, seeded from
 /// `selected_ids` (else `active`).
 pub fn[Msg, R] toggle_group(
-  options~ : Array[(String, String)] = [],
-  items~ : Array[@behaviors.ToggleItem] = [],
+  items~ : Array[@spec.Item] = [],
   active~ : String = "",
   selected_ids~ : Array[String] = [],
   selected? : @Ui.Bind[Array[String]],
@@ -1201,11 +1202,11 @@ pub fn[Msg, R] toggle_group(
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let resolved_items = if !items.is_empty() {
-    items
-  } else {
-    options.map(fn(p) { @behaviors.ToggleItem::new(p.0, p.1) })
-  }
+  let resolved_items = items
+    .filter(fn(it) { !it.separator })
+    .map(fn(it) {
+      @behaviors.ToggleItem::new(it.id, it.label, disabled=it.disabled)
+    })
   let props : ToggleGroupProps = {
     items: resolved_items,
     active,

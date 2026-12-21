@@ -20,6 +20,7 @@ pub fn input_spec() -> ComponentSpec {
       PropSpec::value("placeholder", ty=Text),
       PropSpec::value("disabled", ty=Bool),
       PropSpec::value("kind", ty=Text),
+      PropSpec::value("invalid", ty=Bool),
     ],
     events: [EventSpec::new("input", payload=Text)],
     actions: [
@@ -48,6 +49,10 @@ pub fn textarea_spec() -> ComponentSpec {
       PropSpec::value("value", ty=Text),
       PropSpec::value("placeholder", ty=Text),
       PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("rows", ty=Int),
+      PropSpec::value("max_length", ty=Int),
+      PropSpec::value("error_text", ty=Text),
     ],
     events: [EventSpec::new("input", payload=Text)],
     actions: [ActionSpec::new("set_value", arg=Text, ret=Text)],
@@ -102,6 +107,7 @@ pub fn slider_spec() -> ComponentSpec {
       PropSpec::value("max", ty=Float),
       PropSpec::value("step", ty=Float),
       PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("label", ty=Text),
     ],
     events: [EventSpec::new("change", payload=Float)],
     actions: [
@@ -180,6 +186,7 @@ pub fn callout_spec() -> ComponentSpec {
       PropSpec::value("tone", ty=Text),
       PropSpec::value("title", ty=Text),
       PropSpec::slot("children"),
+      PropSpec::value("body", ty=Text),
     ],
     events: [],
     actions: [],
@@ -215,6 +222,8 @@ pub fn avatar_spec() -> ComponentSpec {
       PropSpec::value("initials", ty=Text),
       PropSpec::value("size", ty=Text),
       PropSpec::value("tone", ty=Text),
+      PropSpec::value("size_px", ty=Float),
+      PropSpec::value("bg", ty=Int),
     ],
     events: [],
     actions: [],
@@ -255,7 +264,12 @@ pub fn radio_group_spec() -> ComponentSpec {
       SlotSpec::new("radio-option", part_key="radio.option"),
       SlotSpec::new("radio-control", part_key="radio.control", role="radio"),
     ],
-    props: [PropSpec::value("value", ty=Text), PropSpec::slot("items")],
+    props: [
+      PropSpec::value("value", ty=Text),
+      PropSpec::slot("items"),
+      PropSpec::value("direction", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
+    ],
     events: [EventSpec::new("change", payload=Text)],
     actions: [ActionSpec::new("select", arg=Text, ret=Text)],
   }
@@ -276,8 +290,17 @@ pub fn toggle_group_spec() -> ComponentSpec {
       SlotSpec::new("toggle-row", part_key="toggle.row", role="group"),
       SlotSpec::new("toggle-item", part_key="button.root.secondary.sm"),
     ],
-    props: [PropSpec::value("value", ty=Text), PropSpec::slot("items")],
-    events: [EventSpec::new("change", payload=Text)],
+    props: [
+      PropSpec::value("value", ty=Text),
+      PropSpec::slot("items"),
+      PropSpec::value("multiple", ty=Bool),
+      PropSpec::value("disabled", ty=Bool),
+      PropSpec::value("fill", ty=Bool),
+    ],
+    events: [
+      EventSpec::new("change", payload=Text),
+      EventSpec::new("toggle", payload=Text),
+    ],
     actions: [ActionSpec::new("toggle", arg=Text, ret=Bool)],
   }
 }
@@ -305,7 +328,11 @@ pub fn accordion_spec() -> ComponentSpec {
       SlotSpec::new("accordion-content", part_key="accordion.content"),
       SlotSpec::new("accordion-body", part_key="accordion.body"),
     ],
-    props: [PropSpec::value("openIds", ty=Json), PropSpec::slot("items")],
+    props: [
+      PropSpec::value("openIds", ty=Json),
+      PropSpec::slot("items"),
+      PropSpec::value("active", ty=Text),
+    ],
     events: [EventSpec::new("toggle", payload=Text)],
     actions: [ActionSpec::new("toggle", arg=Text, ret=Bool)],
   }
@@ -357,6 +384,7 @@ pub fn sheet_spec() -> ComponentSpec {
       PropSpec::value("side", ty=Text),
       PropSpec::value("title", ty=Text),
       PropSpec::slot("children"),
+      PropSpec::value("close_on_backdrop", ty=Bool),
     ],
     events: [EventSpec::new("dismiss")],
     actions: [ActionSpec::new("open"), ActionSpec::new("close")],
@@ -377,8 +405,17 @@ pub fn popover_spec() -> ComponentSpec {
     slots: [
       SlotSpec::new("popover-panel", part_key="popover.panel", role="dialog"),
     ],
-    props: [PropSpec::value("open", ty=Bool), PropSpec::slot("children")],
-    events: [EventSpec::new("dismiss")],
+    props: [
+      PropSpec::value("open", ty=Bool),
+      PropSpec::slot("children"),
+      PropSpec::value("placement", ty=Text),
+      PropSpec::value("align", ty=Text),
+      PropSpec::value("offset", ty=Float),
+    ],
+    events: [
+      EventSpec::new("dismiss"),
+      EventSpec::new("open_change", payload=Bool),
+    ],
     actions: [ActionSpec::new("open"), ActionSpec::new("close")],
   }
 }
@@ -394,7 +431,11 @@ pub fn tooltip_spec() -> ComponentSpec {
       SlotSpec::new("tooltip-panel", part_key="tooltip.panel", role="tooltip"),
       SlotSpec::new("tooltip-label", part_key="tooltip.label"),
     ],
-    props: [PropSpec::value("text", ty=Text), PropSpec::value("open", ty=Bool)],
+    props: [
+      PropSpec::value("text", ty=Text),
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("placement", ty=Text),
+    ],
     events: [],
     actions: [],
   }
@@ -455,8 +496,13 @@ pub fn select_spec() -> ComponentSpec {
       PropSpec::value("placeholder", ty=Text),
       PropSpec::value("open", ty=Bool),
       PropSpec::slot("items"),
+      PropSpec::value("highlighted", ty=Text),
+      PropSpec::value("disabled", ty=Bool),
     ],
-    events: [EventSpec::new("change", payload=Text)],
+    events: [
+      EventSpec::new("change", payload=Text),
+      EventSpec::new("open_change", payload=Bool),
+    ],
     actions: [
       ActionSpec::new("open"),
       ActionSpec::new("close"),
@@ -482,6 +528,8 @@ pub fn toast_spec() -> ComponentSpec {
       PropSpec::value("title", ty=Text),
       PropSpec::value("body", ty=Text),
       PropSpec::value("placement", ty=Text),
+      PropSpec::value("open", ty=Bool),
+      PropSpec::value("tone", ty=Text),
     ],
     events: [EventSpec::new("dismiss")],
     actions: [ActionSpec::new("dismiss")],
@@ -538,6 +586,7 @@ pub fn pagination_spec() -> ComponentSpec {
       PropSpec::value("disabled", ty=Bool),
       PropSpec::value("prev_label", ty=Text),
       PropSpec::value("next_label", ty=Text),
+      PropSpec::value("visible_pages", ty=Int),
     ],
     events: [EventSpec::new("change", payload=Int)],
     actions: [],

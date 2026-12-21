@@ -125,8 +125,11 @@ fn links_app() -> @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv] {
           testid="lk-off",
         ),
         @UiKitComponents.breadcrumb(
-          items=[("home", "Home"), ("docs", "Docs"), ("page", "Page")],
-          hrefs=["/", "", "/docs/page"],
+          items=[
+            @UiKitComponents.Item::new("home", label="Home", href="/"),
+            @UiKitComponents.Item::new("docs", label="Docs"),
+            @UiKitComponents.Item::new("page", label="Page", href="/docs/page"),
+          ],
           testid="crumbs",
         ),
       ])

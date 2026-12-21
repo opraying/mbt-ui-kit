@@ -79,9 +79,9 @@ fn pure_app_view(model : PureModel) -> @Ui.ViewNode[PureMsg, @Ui.NoEnv] {
       id="hc",
     ),
     @UiKitAuthoring.menu_bar(
-      [
-        @UiKitBehaviors.MenubarMenu::new("file", "File", [
-          @UiKitBehaviors.menu_item("save", "Save", shortcut="Cmd+S"),
+      menus=[
+        @spec.Item::new("file", label="File", children=[
+          @spec.Item::new("save", label="Save", shortcut="Cmd+S"),
         ]),
       ],
       active_menu=@Ui.Bind::signal(model.menu_active),
