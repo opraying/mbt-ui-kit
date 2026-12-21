@@ -15,13 +15,26 @@ fn node_props(node : @Ui.ViewNode[Unit, @Ui.NoEnv]) -> Map[String, String] {
 }
 
 ///|
+fn node_dyn_attr_keys(node : @Ui.ViewNode[Unit, @Ui.NoEnv]) -> Array[String] {
+  let out : Array[String] = []
+  match node.to_vnode() {
+    Element(dyn_attrs~, ..) =>
+      for p in dyn_attrs {
+        out.push(p.0)
+      }
+    _ => ()
+  }
+  out
+}
+
+///|
 fn platform_form(
   info : @UiPlatform.PlatformInfo,
 ) -> (Map[String, String], Map[String, String], Map[String, String]) {
   @UiPlatform.with_info(info, () => {
     let save : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.button(
       "Save",
-      on_press=(),
+      on_press=fn() { () },
       macos=@UiKitSystem.MacosButtonProps::new(
         key_equivalent="s",
         key_modifiers="command",
@@ -152,4 +165,44 @@ test "MoonBit platform props match the UiKitSpec table" {
     )
     assert_true(pw.contains(p.wire), msg=p.wire)
   }
+}
+
+///|
+test "UiKitSystem Bind::signal attaches dyn_attr and writes through Bind::of/uncontrolled" {
+  let flag = @Reactive.Signal::new(true)
+  let num = @Reactive.Signal::new(0.4)
+  let text = @Reactive.Signal::new("hi")
+  let sw_sig : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.switch(
+    checked=@Ui.Bind::signal(flag),
+    testid="sw-sig",
+  )
+  assert_true(node_dyn_attr_keys(sw_sig).contains("ui_prop:checked"))
+  assert_eq(node_props(sw_sig).get("checked"), Some("Bool(true)"))
+
+  let sld_sig : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.slider(
+    value=@Ui.Bind::signal(num),
+    testid="sld-sig",
+  )
+  assert_true(node_dyn_attr_keys(sld_sig).contains("ui_num:num_value"))
+
+  let tf_sig : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.text_field(
+    value=@Ui.Bind::signal(text),
+    testid="tf-sig",
+  )
+  assert_true(node_dyn_attr_keys(tf_sig).contains("ui_prop:value"))
+  assert_eq(node_props(tf_sig).get("value"), Some("hi"))
+
+  let sw_of : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.switch(
+    checked=@Ui.Bind::of(true, fn(_) { () }),
+    testid="sw-of",
+  )
+  assert_eq(node_dyn_attr_keys(sw_of), [])
+  assert_eq(node_props(sw_of).get("checked"), Some("Bool(true)"))
+
+  let sw_free : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiKitSystem.switch(
+    initial=true,
+    testid="sw-free",
+  )
+  assert_eq(node_dyn_attr_keys(sw_free), [])
+  assert_eq(node_props(sw_free).get("checked"), Some("Bool(true)"))
 }

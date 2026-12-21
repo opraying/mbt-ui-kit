@@ -16,7 +16,11 @@ test "is_available follows UiPlatform; native controls render nothing off-platfo
   let pad = @UiPlatform.PlatformInfo::new(Ios, idiom=Pad)
   assert_true(@UiPlatform.with_info(pad, fn() { is_available() }))
   let blur : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiPlatform.with_info(other, fn() {
-    ui_blur_view(children=[@UiKitSystem.label("x")])
+    ui_blur_view(
+      children=[
+        @Ui.ViewBuilder::make("ui:label").prop_str("text", "x").text_child("x"),
+      ],
+    )
   })
   assert_false(blur.to_vnode() is Empty)
 }

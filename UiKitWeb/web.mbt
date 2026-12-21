@@ -10,28 +10,25 @@ pub fn is_available() -> Bool {
 }
 
 ///|
-fn effective_testid(testid : String?, id : String) -> String? {
-  match testid {
-    Some(t) if !t.is_empty() => Some(t)
-    _ => if !id.is_empty() { Some(id) } else { None }
-  }
-}
-
-///|
 /// Centered max-width responsive container.
 pub fn[Msg, R] responsive_container(
   max_w~ : Double = 960.0,
   children~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.vstack(
-    max_width=max_w,
-    spacing=12.0,
-    class="w-full mx-auto px-4 gap-3",
-    key?,
-    testid?=effective_testid(testid, id),
-    children,
-  )
+  let mut b = @Ui.ViewBuilder::make("ui:vstack")
+    .prop_num("max_width", max_w)
+    .prop_num("spacing", 12.0)
+    .prop_str("class", "w-full mx-auto px-4 gap-3")
+  match key {
+    Some(k) if !k.is_empty() => b = b.key(k)
+    _ => ()
+  }
+  match testid {
+    Some(t) if !t.is_empty() =>
+      b = b.attr("data-testid", t).prop_str("testid", t)
+    _ => ()
+  }
+  b.children(children)
 }

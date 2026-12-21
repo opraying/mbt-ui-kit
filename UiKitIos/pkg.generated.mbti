@@ -10,35 +10,35 @@ import {
 // Values
 pub fn is_available() -> Bool
 
-pub fn[Msg, R] ui_activity_indicator(animating? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_activity_indicator(animating? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_blur_view(children? : ArrayView[@Ui.ViewNode[Msg, R]], corner_radius? : Double, padding? : Double, gap? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_blur_view(children? : ArrayView[@Ui.ViewNode[Msg, R]], corner_radius? : Double, padding? : Double, gap? : Double, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_button(String, on_press? : Msg, on_click? : () -> Unit, bezel? : @UiKitSystem.SystemBezel, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_button(String, on_press? : () -> Unit, bezel? : @UiKitSystem.SystemBezel, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_color_well(hex? : String, on_change? : (String) -> Msg, on_color? : (String) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_color_well(hex? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_date_picker(epoch_ms? : Double, mode? : @UiKitSystem.NativeDateMode, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_date_picker(epoch_ms? : @Ui.Bind[Double], initial? : Double, mode? : @UiKitSystem.NativeDateMode, on_change? : (Double) -> Unit, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_filled_button(String, on_press? : Msg, on_click? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_filled_button(String, on_press? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_progress_view(value? : Double, min? : Double, max? : Double, tint? : @UiHostCore.ColorToken, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_progress_view(value? : Double, min? : Double, max? : Double, tint? : @UiHostCore.ColorToken, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_search_bar(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_search_bar(value? : @Ui.Bind[String], initial? : String, placeholder? : String, on_change? : (String) -> Unit, on_submit? : (String) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_secure_field(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_secure_field(value? : @Ui.Bind[String], initial? : String, placeholder? : String, on_change? : (String) -> Unit, on_submit? : (String) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_segmented_control(ArrayView[(String, String)], selected? : String, on_change? : (String) -> Msg, on_select? : (String) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_segmented_control(ArrayView[(String, String)], selected? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_slider(value? : Double, min? : Double, max? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_slider(value? : @Ui.Bind[Double], initial? : Double, min? : Double, max? : Double, on_change? : (Double) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_stepper(value? : Double, min? : Double, max? : Double, step? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_stepper(value? : @Ui.Bind[Double], initial? : Double, min? : Double, max? : Double, step? : Double, on_change? : (Double) -> Unit, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_switch(checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_switch(checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_text_field(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_text_field(value? : @Ui.Bind[String], initial? : String, placeholder? : String, on_change? : (String) -> Unit, on_submit? : (String) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] ui_tinted_button(String, on_press? : Msg, on_click? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] ui_tinted_button(String, on_press? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 

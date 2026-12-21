@@ -8,7 +8,7 @@ import {
 // Values
 pub fn is_available() -> Bool
 
-pub fn[Msg, R] responsive_container(max_w? : Double, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] responsive_container(max_w? : Double, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 

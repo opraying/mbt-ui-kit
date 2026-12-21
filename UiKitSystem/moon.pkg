@@ -7,6 +7,7 @@ import {
 }
 
 import {
+  "opraying/reactive/Reactive",
   "opraying/ui-kit/UiKitSystem",
   "opraying/ui-kit/UiKitSpec",
   "opraying/ui-core/UiPlatform",

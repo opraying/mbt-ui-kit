@@ -4,15 +4,13 @@
 ///|
 pub fn[Msg, R] android_button(
   label : String,
-  on_press? : Msg,
-  on_click? : () -> Unit,
+  on_press? : () -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
@@ -20,7 +18,6 @@ pub fn[Msg, R] android_button(
   @UiKitSystem.button(
     label,
     on_press?,
-    on_click?,
     bezel=Filled,
     tint?,
     disabled~,
@@ -28,123 +25,114 @@ pub fn[Msg, R] android_button(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] android_switch(
-  checked~ : Bool = false,
-  on_change? : (Bool) -> Msg,
-  on_toggle? : (Bool) -> Unit,
+  checked? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
+  on_change? : (Bool) -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
-  @UiKitSystem.switch_toggle(
-    checked~,
+  @UiKitSystem.switch(
+    checked?,
+    initial~,
     on_change?,
-    on_toggle?,
     tint?,
     disabled~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] android_checkbox(
   label : String,
-  checked~ : Bool = false,
-  on_change? : (Bool) -> Msg,
-  on_toggle? : (Bool) -> Unit,
+  checked? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
+  on_change? : (Bool) -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.checkbox(
     label,
-    checked~,
+    checked?,
+    initial~,
     on_change?,
-    on_toggle?,
     tint?,
     disabled~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] android_radio_button(
   label : String,
-  selected~ : Bool = false,
-  on_select? : Msg,
-  on_click? : () -> Unit,
+  selected? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
+  on_select? : () -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.radio(
     label,
-    selected~,
+    selected?,
+    initial~,
     on_select?,
-    on_click?,
     tint?,
     disabled~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] android_seek_bar(
-  value~ : Double = 0.0,
+  value? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
-  on_change? : (Double) -> Msg,
-  on_value? : (Double) -> Unit,
+  on_change? : (Double) -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.slider(
-    value~,
+    value?,
+    initial~,
     min~,
     max~,
     on_change?,
-    on_value?,
     tint?,
     disabled~,
     width?,
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
@@ -152,53 +140,55 @@ pub fn[Msg, R] android_seek_bar(
 pub fn[Msg, R] android_spinner(
   items : ArrayView[(String, String)],
   title~ : String = "",
-  on_select? : (String) -> Msg,
-  on_pick? : (String) -> Unit,
+  on_select? : (String) -> Unit,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
-  @UiKitSystem.popup_select(
+  let eff_title = if !title.is_empty() {
+    title
+  } else if items.length() > 0 {
+    items[0].1
+  } else {
+    ""
+  }
+  @UiKitSystem.menu_button(
+    eff_title,
     items,
-    title~,
     on_select?,
-    on_pick?,
     disabled~,
     width?,
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] android_edit_text(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "",
-  on_edit? : (String) -> Msg,
   on_change? : (String) -> Unit,
-  on_submit? : (String) -> Msg,
+  on_submit? : (String) -> Unit,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.text_field(
-    value~,
+    value?,
+    initial~,
     placeholder~,
-    on_edit?,
     on_change?,
     on_submit?,
     disabled~,
@@ -206,31 +196,29 @@ pub fn[Msg, R] android_edit_text(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] android_search_view(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "Search",
-  on_edit? : (String) -> Msg,
   on_change? : (String) -> Unit,
-  on_submit? : (String) -> Msg,
+  on_submit? : (String) -> Unit,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.search_field(
-    value~,
+    value?,
+    initial~,
     placeholder~,
-    on_edit?,
     on_change?,
     on_submit?,
     disabled~,
@@ -238,7 +226,6 @@ pub fn[Msg, R] android_search_view(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
@@ -253,7 +240,6 @@ pub fn[Msg, R] android_progress_bar(
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
@@ -268,6 +254,5 @@ pub fn[Msg, R] android_progress_bar(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }

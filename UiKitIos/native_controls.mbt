@@ -5,8 +5,7 @@
 ///|
 pub fn[Msg, R] ui_button(
   label : String,
-  on_press? : Msg,
-  on_click? : () -> Unit,
+  on_press? : () -> Unit,
   bezel~ : @UiKitSystem.NativeBezel = Plain,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
@@ -14,7 +13,6 @@ pub fn[Msg, R] ui_button(
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
@@ -22,7 +20,6 @@ pub fn[Msg, R] ui_button(
   @UiKitSystem.button(
     label,
     on_press?,
-    on_click?,
     bezel~,
     tint?,
     disabled~,
@@ -30,22 +27,19 @@ pub fn[Msg, R] ui_button(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_filled_button(
   label : String,
-  on_press? : Msg,
-  on_click? : () -> Unit,
+  on_press? : () -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
@@ -53,7 +47,6 @@ pub fn[Msg, R] ui_filled_button(
   @UiKitSystem.button(
     label,
     on_press?,
-    on_click?,
     bezel=Filled,
     tint?,
     disabled~,
@@ -61,22 +54,19 @@ pub fn[Msg, R] ui_filled_button(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_tinted_button(
   label : String,
-  on_press? : Msg,
-  on_click? : () -> Unit,
+  on_press? : () -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
@@ -84,7 +74,6 @@ pub fn[Msg, R] ui_tinted_button(
   @UiKitSystem.button(
     label,
     on_press?,
-    on_click?,
     bezel=Tinted,
     tint?,
     disabled~,
@@ -92,153 +81,143 @@ pub fn[Msg, R] ui_tinted_button(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_switch(
-  checked~ : Bool = false,
-  on_change? : (Bool) -> Msg,
-  on_toggle? : (Bool) -> Unit,
+  checked? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
+  on_change? : (Bool) -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
-  @UiKitSystem.switch_toggle(
-    checked~,
+  @UiKitSystem.switch(
+    checked?,
+    initial~,
     on_change?,
-    on_toggle?,
     tint?,
     disabled~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_slider(
-  value~ : Double = 0.0,
+  value? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
-  on_change? : (Double) -> Msg,
-  on_value? : (Double) -> Unit,
+  on_change? : (Double) -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.slider(
-    value~,
+    value?,
+    initial~,
     min~,
     max~,
     on_change?,
-    on_value?,
     tint?,
     disabled~,
     width?,
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_segmented_control(
   items : ArrayView[(String, String)],
-  selected~ : String = "",
-  on_change? : (String) -> Msg,
-  on_select? : (String) -> Unit,
+  selected? : @Ui.Bind[String],
+  initial~ : String = "",
+  on_change? : (String) -> Unit,
   tint? : @UiKitSystem.ColorToken,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.segmented(
     items,
-    selected~,
+    selected?,
+    initial~,
     on_change?,
-    on_select?,
     tint?,
     disabled~,
     width?,
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_stepper(
-  value~ : Double = 0.0,
+  value? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
   step~ : Double = 1.0,
-  on_change? : (Double) -> Msg,
-  on_value? : (Double) -> Unit,
+  on_change? : (Double) -> Unit,
   disabled~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.stepper(
-    value~,
+    value?,
+    initial~,
     min~,
     max~,
     step~,
     on_change?,
-    on_value?,
     disabled~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_search_bar(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "Search",
-  on_edit? : (String) -> Msg,
   on_change? : (String) -> Unit,
-  on_submit? : (String) -> Msg,
+  on_submit? : (String) -> Unit,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.search_field(
-    value~,
+    value?,
+    initial~,
     placeholder~,
-    on_edit?,
     on_change?,
     on_submit?,
     disabled~,
@@ -246,31 +225,29 @@ pub fn[Msg, R] ui_search_bar(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_text_field(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "",
-  on_edit? : (String) -> Msg,
   on_change? : (String) -> Unit,
-  on_submit? : (String) -> Msg,
+  on_submit? : (String) -> Unit,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.text_field(
-    value~,
+    value?,
+    initial~,
     placeholder~,
-    on_edit?,
     on_change?,
     on_submit?,
     disabled~,
@@ -278,31 +255,29 @@ pub fn[Msg, R] ui_text_field(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_secure_field(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "Password",
-  on_edit? : (String) -> Msg,
   on_change? : (String) -> Unit,
-  on_submit? : (String) -> Msg,
+  on_submit? : (String) -> Unit,
   disabled~ : Bool = false,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.secure_field(
-    value~,
+    value?,
+    initial~,
     placeholder~,
-    on_edit?,
     on_change?,
     on_submit?,
     disabled~,
@@ -310,7 +285,6 @@ pub fn[Msg, R] ui_secure_field(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
@@ -324,7 +298,6 @@ pub fn[Msg, R] ui_progress_view(
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
@@ -338,7 +311,6 @@ pub fn[Msg, R] ui_progress_view(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
@@ -347,61 +319,56 @@ pub fn[Msg, R] ui_activity_indicator(
   animating~ : Bool = true,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
-  @UiKitSystem.activity_indicator(animating~, key?, testid?, id~)
+  @UiKitSystem.activity_indicator(animating~, key?, testid?)
 }
 
 ///|
 pub fn[Msg, R] ui_date_picker(
-  epoch_ms~ : Double = 0.0,
+  epoch_ms? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   mode~ : @UiKitSystem.NativeDateMode = Date,
-  on_change? : (Double) -> Msg,
-  on_value? : (Double) -> Unit,
+  on_change? : (Double) -> Unit,
   disabled~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.date_picker(
-    epoch_ms~,
+    epoch_ms?,
+    initial~,
     mode~,
     on_change?,
-    on_value?,
     disabled~,
     key?,
     testid?,
-    id~,
   )
 }
 
 ///|
 pub fn[Msg, R] ui_color_well(
-  hex~ : String = "#0a84ff",
-  on_change? : (String) -> Msg,
-  on_color? : (String) -> Unit,
+  hex? : @Ui.Bind[String],
+  initial~ : String = "#0a84ff",
+  on_change? : (String) -> Unit,
   disabled~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
   @UiKitSystem.color_well(
-    hex~,
+    hex?,
+    initial~,
     on_change?,
-    on_color?,
     disabled~,
     key?,
     testid?,
-    id~,
   )
 }
 
@@ -413,7 +380,6 @@ pub fn[Msg, R] ui_blur_view(
   gap~ : Double = 12.0,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   @UiKitSystem.glass_view(
     children~,
@@ -422,6 +388,5 @@ pub fn[Msg, R] ui_blur_view(
     gap~,
     key?,
     testid?,
-    id~,
   )
 }

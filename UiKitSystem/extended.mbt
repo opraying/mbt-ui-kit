@@ -36,10 +36,9 @@ fn[Msg, R] custom_system_builder(
 /// Standalone OS-native radio button.
 pub fn[Msg, R] radio(
   label : String,
-  selected~ : Bool = false,
-  on_select? : Msg,
-  on_click? : () -> Unit,
-  control_size? : SystemControlSize,
+  selected? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
+  on_select? : () -> Unit,
   size? : SystemControlSize,
   tint? : ColorToken,
   disabled? : Bool,
@@ -47,10 +46,12 @@ pub fn[Msg, R] radio(
   height? : Double,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let eff_sz = effective_size(control_size, size).unwrap_or(Regular)
-  let eff_tid = effective_testid(testid, id)
+  let eff_sz = size.unwrap_or(Regular)
+  let cur = match selected {
+    Some(bn) => bn.peek()
+    None => initial
+  }
   let mut b = custom_system_builder(
       "radio",
       "system:radio",
@@ -61,42 +62,56 @@ pub fn[Msg, R] radio(
       height,
       None,
       key,
-      eff_tid,
+      testid,
     )
     .prop_str("title", label)
-    .prop_bool("checked", selected)
-  b = apply_unit_events(
-    b,
-    "click",
-    on_select,
-    on_click,
-    disabled,
-    msg_when_disabled=false,
-  )
+    .prop_bool("checked", cur)
+  match selected {
+    Some(bn) if bn.signal_id() is Some(_) =>
+      b = b.dyn_attr("ui_prop:checked", fn() {
+        if bn.get() {
+          "true"
+        } else {
+          "false"
+        }
+      })
+    _ => ()
+  }
+  let is_dis = disabled.unwrap_or(false)
+  if !is_dis {
+    b = b.on_ex("click", fn(_) {
+      match selected {
+        Some(bn) => bn.set(true)
+        None => ()
+      }
+      match on_select {
+        Some(cb) => cb()
+        None => ()
+      }
+      None
+    })
+  }
   b.to_node()
 }
 
 ///|
 /// Standalone OS-native numeric stepper.
 pub fn[Msg, R] stepper(
-  value~ : Double = 0.0,
+  value? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
   step~ : Double = 1.0,
-  on_change? : (Double) -> Msg,
-  on_value? : (Double) -> Unit,
-  control_size? : SystemControlSize,
+  on_change? : (Double) -> Unit,
   size? : SystemControlSize,
   disabled? : Bool,
   width? : Double,
   height? : Double,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let eff_sz = effective_size(control_size, size).unwrap_or(Regular)
-  let eff_tid = effective_testid(testid, id)
-  let mut b = custom_system_builder(
+  let eff_sz = size.unwrap_or(Regular)
+  let b0 = custom_system_builder(
       "stepper",
       "system:stepper",
       eff_sz,
@@ -106,33 +121,22 @@ pub fn[Msg, R] stepper(
       height,
       None,
       key,
-      eff_tid,
+      testid,
     )
-    .prop_num("num_value", value)
     .prop_num("min", min)
     .prop_num("max", max)
     .prop_num("step", step)
-  b = apply_payload_events(
-    b,
-    "change",
-    fn(p) { @UiHostCore.parse_double_wire(p.value()) },
-    on_change,
-    on_value,
-    disabled,
-    msg_when_disabled=false,
-  )
-  b.to_node()
+  apply_bind_num(b0, "num_value", "change", value, initial, on_change, disabled).to_node()
 }
 
 ///|
 /// Standalone OS-native secure password field.
 pub fn[Msg, R] secure_field(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "Password",
-  on_edit? : (String) -> Msg,
   on_change? : (String) -> Unit,
-  on_submit? : (String) -> Msg,
-  control_size? : SystemControlSize,
+  on_submit? : (String) -> Unit,
   size? : SystemControlSize,
   disabled? : Bool,
   width? : Double,
@@ -143,29 +147,19 @@ pub fn[Msg, R] secure_field(
   tooltip? : String,
   ios? : IosTextFieldProps,
   android? : AndroidTextFieldProps,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let eff_sz = effective_size(control_size, size)
-  let eff_tid = effective_testid(testid, id)
-  let mut b = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::TextField.tag())
+  let b0 = @Ui.ViewBuilder::make(@UiHostCore.NativeKind::TextField.tag())
     .attr("role", "textbox")
-    .prop_str("value", value)
-    .prop_str("chrome", system_chrome_wire(SearchField, eff_sz))
+    .prop_str("chrome", system_chrome_wire(SearchField, size))
     .prop_bool("__secure", true)
-  b = apply_payload_events(
-    b,
-    "input",
-    fn(p) { Some(p.value()) },
-    on_edit,
-    on_change,
-    disabled,
+  let mut b = apply_bind_str(
+    b0, "value", "input", value, initial, on_change, disabled,
   )
-  b = apply_payload_events(
+  b = apply_payload_event(
     b,
     "submit",
     fn(p) { Some(p.value()) },
     on_submit,
-    None,
     disabled,
   )
   if !placeholder.is_empty() {
@@ -176,7 +170,7 @@ pub fn[Msg, R] secure_field(
   b = apply_system_identity(
     apply_system_layout(b, width?, height?, grow?),
     key,
-    eff_tid,
+    testid,
     None,
     tooltip,
     disabled,
@@ -187,11 +181,10 @@ pub fn[Msg, R] secure_field(
 ///|
 /// Standalone OS-native multi-line text area.
 pub fn[Msg, R] text_area(
-  value~ : String = "",
+  value? : @Ui.Bind[String],
+  initial~ : String = "",
   placeholder~ : String = "",
-  on_edit? : (String) -> Msg,
   on_change? : (String) -> Unit,
-  control_size? : SystemControlSize,
   size? : SystemControlSize,
   disabled? : Bool,
   width? : Double,
@@ -199,58 +192,42 @@ pub fn[Msg, R] text_area(
   grow? : Bool,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let eff_sz = effective_size(control_size, size).unwrap_or(Regular)
-  let eff_tid = effective_testid(testid, id)
-  let mut b = custom_system_builder(
-      "text_area",
-      "system:textarea",
-      eff_sz,
-      None,
-      disabled,
-      width,
-      height,
-      grow,
-      key,
-      eff_tid,
-    )
-    .prop_str("value", value)
-    .prop_bool("multiline", true)
-  if !placeholder.is_empty() {
-    b = b.prop_str("placeholder", placeholder)
-  }
-  b = apply_payload_events(
-    b,
-    "input",
-    fn(p) { Some(p.value()) },
-    on_edit,
-    on_change,
+  let eff_sz = size.unwrap_or(Regular)
+  let mut b0 = custom_system_builder(
+    "text_area",
+    "system:textarea",
+    eff_sz,
+    None,
     disabled,
-    msg_when_disabled=false,
-  )
-  b.to_node()
+    width,
+    height,
+    grow,
+    key,
+    testid,
+  ).prop_bool("multiline", true)
+  if !placeholder.is_empty() {
+    b0 = b0.prop_str("placeholder", placeholder)
+  }
+  apply_bind_str(b0, "value", "input", value, initial, on_change, disabled).to_node()
 }
 
 ///|
 /// Standalone OS-native date/time picker.
 pub fn[Msg, R] date_picker(
-  epoch_ms~ : Double = 0.0,
+  epoch_ms? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   mode~ : NativeDateMode = Date,
-  on_change? : (Double) -> Msg,
-  on_value? : (Double) -> Unit,
-  control_size? : SystemControlSize,
+  on_change? : (Double) -> Unit,
   size? : SystemControlSize,
   disabled? : Bool,
   width? : Double,
   height? : Double,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let eff_sz = effective_size(control_size, size).unwrap_or(Regular)
-  let eff_tid = effective_testid(testid, id)
-  let mut b = custom_system_builder(
+  let eff_sz = size.unwrap_or(Regular)
+  let b0 = custom_system_builder(
       "date_picker",
       "system:datepicker",
       eff_sz,
@@ -260,41 +237,30 @@ pub fn[Msg, R] date_picker(
       height,
       None,
       key,
-      eff_tid,
+      testid,
     )
-    .prop_num("num_value", epoch_ms)
     .prop_str("dateMode", mode.to_wire())
     .prop_num("dateModeCode", mode.to_code())
-  b = apply_payload_events(
-    b,
-    "change",
-    fn(p) { @UiHostCore.parse_double_wire(p.value()) },
-    on_change,
-    on_value,
-    disabled,
-    msg_when_disabled=false,
-  )
-  b.to_node()
+  apply_bind_num(
+    b0, "num_value", "change", epoch_ms, initial, on_change, disabled,
+  ).to_node()
 }
 
 ///|
 /// Standalone OS-native color well.
 pub fn[Msg, R] color_well(
-  hex~ : String = "#0a84ff",
-  on_change? : (String) -> Msg,
-  on_color? : (String) -> Unit,
-  control_size? : SystemControlSize,
+  hex? : @Ui.Bind[String],
+  initial~ : String = "#0a84ff",
+  on_change? : (String) -> Unit,
   size? : SystemControlSize,
   disabled? : Bool,
   width? : Double,
   height? : Double,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let eff_sz = effective_size(control_size, size).unwrap_or(Regular)
-  let eff_tid = effective_testid(testid, id)
-  let mut b = custom_system_builder(
+  let eff_sz = size.unwrap_or(Regular)
+  let b0 = custom_system_builder(
     "color_well",
     "system:colorwell",
     eff_sz,
@@ -304,18 +270,9 @@ pub fn[Msg, R] color_well(
     height,
     None,
     key,
-    eff_tid,
-  ).prop_str("value", hex)
-  b = apply_payload_events(
-    b,
-    "change",
-    fn(p) { Some(p.value()) },
-    on_change,
-    on_color,
-    disabled,
-    msg_when_disabled=false,
+    testid,
   )
-  b.to_node()
+  apply_bind_str(b0, "value", "change", hex, initial, on_change, disabled).to_node()
 }
 
 ///|
@@ -331,9 +288,8 @@ pub fn[Msg, R] glass_view(
   grow? : Bool,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  custom_view(
+  custom_view_node(
     "glass_view",
     props=[("chrome", Str("system:glass")), ("material", Str(material))],
     spacing=gap,
@@ -343,7 +299,7 @@ pub fn[Msg, R] glass_view(
     height?,
     grow?,
     key?,
-    testid?=effective_testid(testid, id),
+    testid?,
     children~,
   )
 }

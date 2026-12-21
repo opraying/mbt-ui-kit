@@ -10,32 +10,29 @@ pub fn is_available() -> Bool {
 }
 
 ///|
-fn effective_testid(testid : String?, id : String) -> String? {
-  match testid {
-    Some(t) if !t.is_empty() => Some(t)
-    _ => if !id.is_empty() { Some(id) } else { None }
-  }
-}
-
-///|
 /// Spacer matching macOS traffic-light button width (`76px` default).
 /// Renders nothing off macOS, where there are no traffic lights.
 pub fn[Msg, R] traffic_light_spacer(
   width~ : Double = 76.0,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
-  @UiKitSystem.vstack(
-    width~,
-    class="h-full shrink-0",
-    key?,
-    testid?=effective_testid(testid, id),
-    [],
-  )
+  let mut b = @Ui.ViewBuilder::make("ui:vstack")
+    .prop_num("width", width)
+    .prop_str("class", "h-full shrink-0")
+  match key {
+    Some(k) if !k.is_empty() => b = b.key(k)
+    _ => ()
+  }
+  match testid {
+    Some(t) if !t.is_empty() =>
+      b = b.attr("data-testid", t).prop_str("testid", t)
+    _ => ()
+  }
+  b.children([])
 }
 
 ///|
@@ -47,7 +44,6 @@ pub fn[Msg, R] glass_panel(
   gap~ : Double = 12.0,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   @UiKitSystem.glass_view(
     children~,
@@ -56,7 +52,6 @@ pub fn[Msg, R] glass_panel(
     gap~,
     key?,
     testid?,
-    id~,
   )
 }
 
@@ -64,75 +59,53 @@ pub fn[Msg, R] glass_panel(
 /// Native AppKit bezel push button (`NSBezelStyle::glass` on macOS 26+).
 pub fn[Msg, R] native_button(
   label : String,
-  on_press? : Msg,
-  on_click? : () -> Unit,
+  on_press? : () -> Unit,
   bezel~ : @UiKitSystem.NativeBezel = Glass,
   size~ : @UiKitSystem.NativeControlSize = Regular,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.button(
-    label,
-    on_press?,
-    on_click?,
-    bezel~,
-    size~,
-    key?,
-    testid?,
-    id~,
-  )
+  @UiKitSystem.button(label, on_press?, bezel~, size~, key?, testid?)
 }
 
 ///|
 /// Native AppKit `NSSwitch`.
 pub fn[Msg, R] native_switch(
-  checked~ : Bool = false,
-  on_change? : (Bool) -> Msg,
-  on_toggle? : (Bool) -> Unit,
+  checked? : @Ui.Bind[Bool],
+  initial~ : Bool = false,
+  on_change? : (Bool) -> Unit,
   size~ : @UiKitSystem.NativeControlSize = Regular,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.switch_toggle(
-    checked~,
-    on_change?,
-    on_toggle?,
-    size~,
-    key?,
-    testid?,
-    id~,
-  )
+  @UiKitSystem.switch(checked?, initial~, on_change?, size~, key?, testid?)
 }
 
 ///|
 /// Native AppKit continuous `NSSlider`.
 pub fn[Msg, R] native_slider(
-  value~ : Double = 0.0,
+  value? : @Ui.Bind[Double],
+  initial~ : Double = 0.0,
   min~ : Double = 0.0,
   max~ : Double = 100.0,
-  on_change? : (Double) -> Msg,
-  on_value? : (Double) -> Unit,
+  on_change? : (Double) -> Unit,
   size~ : @UiKitSystem.NativeControlSize = Regular,
   width? : Double,
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   @UiKitSystem.slider(
-    value~,
+    value?,
+    initial~,
     min~,
     max~,
     on_change?,
-    on_value?,
     size~,
     width?,
     grow~,
     key?,
     testid?,
-    id~,
   )
 }
 
@@ -148,7 +121,6 @@ pub fn[Msg, R] native_progress(
   grow~ : Bool = false,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   @UiKitSystem.progress(
     value?,
@@ -160,6 +132,5 @@ pub fn[Msg, R] native_progress(
     grow~,
     key?,
     testid?,
-    id~,
   )
 }

@@ -7,23 +7,23 @@ import {
 }
 
 // Values
-pub fn[Msg, R] android_button(String, on_press? : Msg, on_click? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_button(String, on_press? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_checkbox(String, checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_checkbox(String, checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_edit_text(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_edit_text(value? : @Ui.Bind[String], initial? : String, placeholder? : String, on_change? : (String) -> Unit, on_submit? : (String) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_progress_bar(value? : Double, min? : Double, max? : Double, indeterminate? : Bool, tint? : @UiHostCore.ColorToken, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_progress_bar(value? : Double, min? : Double, max? : Double, indeterminate? : Bool, tint? : @UiHostCore.ColorToken, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_radio_button(String, selected? : Bool, on_select? : Msg, on_click? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_radio_button(String, selected? : @Ui.Bind[Bool], initial? : Bool, on_select? : () -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_search_view(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_search_view(value? : @Ui.Bind[String], initial? : String, placeholder? : String, on_change? : (String) -> Unit, on_submit? : (String) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_seek_bar(value? : Double, min? : Double, max? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_seek_bar(value? : @Ui.Bind[Double], initial? : Double, min? : Double, max? : Double, on_change? : (Double) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_spinner(ArrayView[(String, String)], title? : String, on_select? : (String) -> Msg, on_pick? : (String) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_spinner(ArrayView[(String, String)], title? : String, on_select? : (String) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] android_switch(checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] android_switch(checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool) -> Unit, tint? : @UiHostCore.ColorToken, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn is_available() -> Bool
 

@@ -18,11 +18,35 @@ pub fn is_watch_form_factor(
 }
 
 ///|
-fn effective_testid(testid : String?, id : String) -> String? {
-  match testid {
-    Some(t) if !t.is_empty() => Some(t)
-    _ => if !id.is_empty() { Some(id) } else { None }
+fn[Msg, R] watch_vstack(
+  spacing : Double,
+  class : String,
+  key : String?,
+  testid : String?,
+  children : ArrayView[@Ui.ViewNode[Msg, R]],
+) -> @Ui.ViewNode[Msg, R] {
+  let mut b = @Ui.ViewBuilder::make("ui:vstack")
+    .prop_num("spacing", spacing)
+    .prop_str("align", "center")
+    .prop_str("class", class)
+  match key {
+    Some(k) if !k.is_empty() => b = b.key(k)
+    _ => ()
   }
+  match testid {
+    Some(t) if !t.is_empty() =>
+      b = b.attr("data-testid", t).prop_str("testid", t)
+    _ => ()
+  }
+  b.children(children)
+}
+
+///|
+fn[Msg, R] watch_label(text : String, class : String) -> @Ui.ViewNode[Msg, R] {
+  @Ui.ViewBuilder::make("ui:label")
+    .prop_str("text", text)
+    .prop_str("class", class)
+    .text_child(text)
 }
 
 ///|
@@ -32,20 +56,18 @@ pub fn[Msg, R] watch_face_stack(
   children~ : ArrayView[@Ui.ViewNode[Msg, R]] = [],
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
   let body : Array[@Ui.ViewNode[Msg, R]] = [
-    @UiKitSystem.label(title, class="text-xs font-bold text-accent"),
+    watch_label(title, "text-xs font-bold text-accent"),
   ]
   for c in children {
     body.push(c)
   }
-  @UiKitSystem.vstack(
-    spacing=6.0,
-    align=Center,
-    class="w-full p-2.5 rounded-[16px] bg-surface border border-line gap-1.5 items-center",
-    key?,
-    testid?=effective_testid(testid, id),
+  watch_vstack(
+    6.0,
+    "w-full p-2.5 rounded-[16px] bg-surface border border-line gap-1.5 items-center",
+    key,
+    testid,
     body,
   )
 }
@@ -57,20 +79,15 @@ pub fn[Msg, R] rotary_crown_picker(
   value_text : String,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @UiKitSystem.vstack(
-    spacing=2.0,
-    align=Center,
-    class="w-full px-3 py-2 rounded-[14px] bg-elevated border border-accent items-center gap-0.5",
-    key?,
-    testid?=effective_testid(testid, id),
+  watch_vstack(
+    2.0,
+    "w-full px-3 py-2 rounded-[14px] bg-elevated border border-accent items-center gap-0.5",
+    key,
+    testid,
     [
-      @UiKitSystem.label(label, class="text-xs text-muted"),
-      @UiKitSystem.label(
-        value_text,
-        class="text-base font-mono font-bold text-accent",
-      ),
+      watch_label(label, "text-xs text-muted"),
+      watch_label(value_text, "text-base font-mono font-bold text-accent"),
     ],
   )
 }
@@ -82,7 +99,6 @@ pub fn[Msg, R] digital_crown_picker(
   value_text : String,
   key? : String,
   testid? : String,
-  id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  rotary_crown_picker(label, value_text, key?, testid?, id~)
+  rotary_crown_picker(label, value_text, key?, testid?)
 }

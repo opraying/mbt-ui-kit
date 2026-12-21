@@ -6,15 +6,15 @@ import {
 }
 
 // Values
-pub fn[Msg, R] digital_crown_picker(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] digital_crown_picker(String, String, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn is_available() -> Bool
 
 pub fn is_watch_form_factor(String, String) -> Bool
 
-pub fn[Msg, R] rotary_crown_picker(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] rotary_crown_picker(String, String, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] watch_face_stack(String, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] watch_face_stack(String, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 

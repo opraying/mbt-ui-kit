@@ -15,7 +15,11 @@ test "is_available follows UiPlatform; native controls render nothing off-platfo
   // Containers keep their children everywhere (the host falls back to a
   // plain surface where the native material is missing).
   let glass : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiPlatform.with_info(other, fn() {
-    ns_glass_effect_view(children=[@UiKitSystem.label("x")])
+    ns_glass_effect_view(
+      children=[
+        @Ui.ViewBuilder::make("ui:label").prop_str("text", "x").text_child("x"),
+      ],
+    )
   })
   assert_false(glass.to_vnode() is Empty)
   let spacer : @Ui.ViewNode[Unit, @Ui.NoEnv] = @UiPlatform.with_info(other, fn() {
