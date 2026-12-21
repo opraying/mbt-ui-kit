@@ -11,6 +11,7 @@ data_table.table_columns # typed TableColumns model; spec `columns` is its wire 
 data_table.viewport_height # virtualisation geometry of the typed table
 dialog.animated # motion option of the typed pilot
 dialog.on_close # typed close callback; the wire event is `dismiss`
+dock_area.render_panel # typed leaf panel render closure
 emoji_picker.items # typed EmojiItem catalogue (not a list-item prop)
 lazy_grid.config # typed LazyGridConfig geometry struct
 lazy_grid.render # typed item render closure
@@ -27,6 +28,10 @@ popover.content # ViewNode content slot
 popover.trigger # ViewNode content slot
 reorderable_list.controller # typed ReorderController state machine
 reorderable_list.render # typed row render closure
+sidebar_shell.mode # typed SidebarMode layout enum
+split_view.axis # typed SplitAxis layout enum
+title_bar.leading # ViewNode content slot
+title_bar.trailing # ViewNode content slot
 toggle_group.selected # Bind of spec `value`
 toolbar.leading # ViewNode content slot
 toolbar.trailing # ViewNode content slot

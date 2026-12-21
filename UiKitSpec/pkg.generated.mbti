@@ -83,6 +83,8 @@ pub fn date_picker_spec() -> ComponentSpec
 
 pub fn dialog_spec() -> ComponentSpec
 
+pub fn dock_area_spec() -> ComponentSpec
+
 pub fn emoji_picker_spec() -> ComponentSpec
 
 pub fn empty_state_spec() -> ComponentSpec
@@ -181,11 +183,15 @@ pub fn sheet_spec() -> ComponentSpec
 
 pub fn shortcut_sheet_spec() -> ComponentSpec
 
+pub fn sidebar_shell_spec() -> ComponentSpec
+
 pub fn skeleton_spec() -> ComponentSpec
 
 pub fn slider_spec() -> ComponentSpec
 
 pub fn spinner_spec() -> ComponentSpec
+
+pub fn split_view_spec() -> ComponentSpec
 
 pub fn stat_card_spec() -> ComponentSpec
 
@@ -204,6 +210,8 @@ pub fn terminal_view_spec() -> ComponentSpec
 pub fn textarea_spec() -> ComponentSpec
 
 pub fn time_field_spec() -> ComponentSpec
+
+pub fn title_bar_spec() -> ComponentSpec
 
 pub fn to_camel_case(String) -> String
 

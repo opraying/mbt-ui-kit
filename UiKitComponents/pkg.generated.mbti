@@ -65,6 +65,8 @@ pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initia
 
 pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] dock_area(@Ui.Bind[@UiKitBehaviors.DockAreaState], render_panel~ : (String) -> @Ui.ViewNode[Msg, R], rtl? : Bool, testid? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] emoji_picker(items? : Array[@UiKitBehaviors.EmojiItem], initial_recent? : Array[String], selected? : @Ui.Bind[String], initial_selected? : String, placeholder? : String, on_select? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] empty_state(title? : String, detail? : String, icon? : @Ui.ViewNode[Msg, R], action_label? : String, on_action? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -141,11 +143,15 @@ pub fn[Msg, R] sheet(open? : @Ui.Bind[Bool], initial? : Bool, side? : String, ti
 
 pub fn[Msg, R] shortcut_sheet(entries? : Array[@UiKitSpec.Item], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] sidebar_shell(@UiKitBehaviors.SidebarShellState, () -> @Ui.ViewNode[Msg, R], mode? : @UiKitBehaviors.SidebarMode, drawer_open? : @Ui.Bind[Bool], initial_drawer_open? : Bool, safe_area_left? : Bool, rtl? : Bool, viewport_width? : Double, item_id_prefix? : String, on_select? : (String) -> Unit, testid? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] skeleton(variant? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] slider(value? : @Ui.Bind[Double], initial? : Double, min? : Double, max? : Double, step? : Double, disabled? : Bool, label? : String, on_change? : (Double) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] spinner(label? : String, size? : Int32, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] split_view(() -> @Ui.ViewNode[Msg, R], () -> @Ui.ViewNode[Msg, R], size_px? : @Ui.Bind[Double], initial_size_px? : Double, axis? : @UiKitBehaviors.SplitAxis, min_size? : Double, max_size? : Double, total_extent? : Double, rtl? : Bool, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] stat_card(String, String, detail? : String, tone? : String, selected? : Bool, accent? : UInt32, on_press? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -160,6 +166,8 @@ pub fn[Msg, R] terminal_view(lines? : @Ui.Bind[Array[@UiKitBehaviors.TerminalLin
 pub fn[Msg, R] text_area(value? : @Ui.Bind[String], initial? : String, label? : String, placeholder? : String, rows? : Int32, max_length? : Int32, error_text? : String, disabled? : Bool, on_input? : (String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] time_field(value? : @Ui.Bind[@UiKitBehaviors.TimeOfDay], initial? : @UiKitBehaviors.TimeOfDay, use_24h? : Bool, on_change? : (@UiKitBehaviors.TimeOfDay) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] title_bar(String, subtitle? : String, leading? : Array[@Ui.ViewNode[Msg, R]], trailing? : Array[@Ui.ViewNode[Msg, R]], height? : Double, draggable? : Bool, window_active? : Bool, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] toast(title? : String, body? : String, tone? : String, open? : @Ui.Bind[Bool], initial? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

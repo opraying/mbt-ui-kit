@@ -1689,6 +1689,10 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     nav_split_spec(),
     lazy_grid_spec(),
     reorderable_list_spec(),
+    title_bar_spec(),
+    split_view_spec(),
+    dock_area_spec(),
+    sidebar_shell_spec(),
   ]
   for w in widget_component_specs() {
     specs.push(w)
@@ -1728,6 +1732,83 @@ pub fn reorderable_list_spec() -> ComponentSpec {
       PropSpec::value("disabled_indices", ty=Structured("number[]")),
     ],
     events: [EventSpec::new("reorder")],
+    actions: [],
+  }
+}
+
+///|
+pub fn title_bar_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::TitleBar",
+    js_name: "TitleBar",
+    meta: ComponentMeta::new(role="banner", states=[], focusable=false),
+    layer: Core,
+    slots: [],
+    props: [
+      PropSpec::value("title", ty=Text),
+      PropSpec::value("subtitle", ty=Text),
+      PropSpec::value("height", ty=Float),
+      PropSpec::value("draggable", ty=Bool),
+      PropSpec::value("window_active", ty=Bool),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn split_view_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::SplitView",
+    js_name: "SplitView",
+    meta: ComponentMeta::new(role="group", states=[], focusable=false),
+    layer: Core,
+    slots: [],
+    props: [
+      PropSpec::value("size_px", ty=Float),
+      PropSpec::value("min_size", ty=Float),
+      PropSpec::value("max_size", ty=Float),
+      PropSpec::value("total_extent", ty=Float),
+      PropSpec::value("rtl", ty=Bool),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn dock_area_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::DockArea",
+    js_name: "DockArea",
+    meta: ComponentMeta::new(role="region", states=[], focusable=false),
+    layer: Core,
+    slots: [],
+    props: [
+      PropSpec::value("state", ty=Structured("DockAreaState")),
+      PropSpec::value("rtl", ty=Bool),
+    ],
+    events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn sidebar_shell_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::SidebarShell",
+    js_name: "SidebarShell",
+    meta: ComponentMeta::new(role="navigation", states=[], focusable=false),
+    layer: Core,
+    slots: [],
+    props: [
+      PropSpec::value("drawer_open", ty=Bool),
+      PropSpec::value("safe_area_left", ty=Bool),
+      PropSpec::value("rtl", ty=Bool),
+      PropSpec::value("viewport_width", ty=Float),
+      PropSpec::value("item_id_prefix", ty=Text),
+    ],
+    events: [EventSpec::new("select")],
     actions: [],
   }
 }

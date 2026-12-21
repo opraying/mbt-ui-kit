@@ -1280,6 +1280,10 @@ pub fn catalog_bag_defs() -> Array[
     bag("NavSplit", render_nothing),
     bag("LazyGrid", render_nothing),
     bag("ReorderableList", render_nothing),
+    bag("TitleBar", render_nothing),
+    bag("SplitView", render_nothing),
+    bag("DockArea", render_nothing),
+    bag("SidebarShell", render_nothing),
   ]
 }
 
