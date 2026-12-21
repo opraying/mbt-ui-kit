@@ -13,7 +13,7 @@
 | `UiKitSkinTesting/` | `check_skin` admission checks |
 | `UiKitAuthoring/` | `define_component` / `define_bag_component`, `KitEnv`, registry, static hosts, `bag_command` |
 | `UiKitComponents/` | **The component facade (P3/P4b):** prefix-free thin functions for every catalog component + the catalog registry (`catalog_registry()`, `catalog_env(skin)`) |
-| `UiKitBase/` | **Frozen** (maintenance only): headless primitives (`ui:*` tags, migrated from retired `holt/ui/base`) |
+| `UiKitBase/` | **Frozen** (maintenance only): headless parts (state masks, component specs, overlay placement, `SliderGeometry`) and the `slider` / `styled_slider` / `toggle` primitives the kit renders through |
 | `UiKit/` | **Frozen** stateless `@Ui.ViewNode` renderers — the internal implementation behind the catalog entries; not a component API for new code |
 | `UiKitReactive/` | `@Reactive.Signal` composites (pickers, inspectors, terminal, …); its legacy duplicates of catalog components are on the single-definition ratchet |
 | `UiKitCodegen/` | Recipe helpers |

@@ -1,7 +1,7 @@
 ///|
 /// Controlled pagination bar (`holt/ui/components`):
 /// Prev / numbered pages / ellipsis gaps / Next with disabled boundary states,
-/// composed over `@headless.button` and `DesignSystemSpec` `pagination.*` recipes.
+/// drawn from the `DesignSystemSpec` `pagination.*` recipes.
 
 ///|
 #derive(Eq, Debug)

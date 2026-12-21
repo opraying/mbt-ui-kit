@@ -20,6 +20,10 @@ _Milestone m0: pin-update, unpublished._
 
 Breaking changes accumulate here until the batched 0.8.0 release (spec §8 release discipline); 0.7.x builds are local-registry only.
 
+### Removed (UiKitBase — spec v11 P4a)
+
+- 84 unused `UiKitBase` view functions (`button`, `checkbox`, `dialog`, `table_*`, …): every catalog component renders through the `UiKitComponents` facade. `UiKitBase` keeps the headless parts (state masks, component specs, overlay placement, `SelectItemSpec`, `SliderGeometry`) plus `slider` / `styled_slider` / `toggle`, which `UiKitComponents` and `UiKitReactive` still render through.
+
 ### Changed (UiKitChart)
 
 - `emit_line_ops` strokes each defined run as one round-joined HDB1 `StrokePath`; area and pie fills are one `FillPath` each instead of scanline rects.
