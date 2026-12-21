@@ -19,10 +19,8 @@ UiKit.pagination
 UiKit.popover
 UiKit.progress
 UiKit.radio_group
-UiKit.select
 UiKit.separator
 UiKit.sheet
-UiKit.skeleton
 UiKit.slider
 UiKit.tabs
 UiKit.toast

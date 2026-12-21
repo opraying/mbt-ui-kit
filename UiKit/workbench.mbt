@@ -596,25 +596,6 @@ pub fn[Msg, R] tree_view(
 }
 
 ///|
-/// Two-pane SplitView with draggable divider handle.
-pub fn[Msg, R] split_view(
-  leading : @ui.ViewNode[Msg, R],
-  trailing : @ui.ViewNode[Msg, R],
-  design~ : @tw.DesignSystemSpec = @skin.default_design(),
-  extra_class~ : String = "",
-  key? : String,
-) -> @ui.ViewNode[Msg, R] {
-  let root_cls = part_class(design, "split.root", extra=extra_class)
-  let pane_cls = part_class(design, "split.pane")
-  let div_cls = part_class(design, "split.divider")
-  styled_el(tag_hstack, "split-root", root_cls, key?).children([
-    styled_el(tag_vstack, "split-pane-leading", pane_cls).children([leading]),
-    styled_el(tag_divider, "split-divider", div_cls, role="separator").to_node(),
-    styled_el(tag_vstack, "split-pane-trailing", pane_cls).children([trailing]),
-  ])
-}
-
-///|
 /// Sidebar section descriptor (`title`, `items`: `(id, label)` pairs).
 pub(all) struct SidebarNavSection {
   title : String

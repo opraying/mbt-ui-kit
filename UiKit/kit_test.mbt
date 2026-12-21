@@ -209,19 +209,6 @@ test "UiKit Tier 1 & Tier 2 components render across skins with ARIA & Presence 
     _ => fail("expected dialog backdrop")
   }
 
-  let sel : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.select(
-    [("light", "Light"), ("dark", "Dark")],
-    value="dark",
-    open=true,
-    highlighted="light",
-    design=@skins.tokyo90s().design(),
-    on_select=fn(v) { v },
-  )
-  match sel.to_vnode() {
-    Element(children~, ..) => assert_eq(children.length(), 2)
-    _ => fail("expected select root with trigger + listbox")
-  }
-
   let acc : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.accordion(
     [
       {
@@ -320,27 +307,6 @@ test "UiKit 0.4.2 toggle_group fill and select chevron" {
     }
     _ => fail("expected toggle_group root")
   }
-  let sel : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.select(
-    [("us", "US East")],
-    value="us",
-    open=false,
-    design=ds,
-  )
-  match sel.to_vnode() {
-    Element(children~, ..) =>
-      match children[0] {
-        Element(children=trig_children, ..) => {
-          assert_eq(trig_children.length(), 2)
-          match trig_children[1] {
-            Element(attrs~, ..) =>
-              assert_true(attrs.contains(("data-slot", "select-chevron")))
-            _ => fail("expected chevron element")
-          }
-        }
-        _ => fail("expected select trigger element")
-      }
-    _ => fail("expected select wrapper")
-  }
 }
 
 ///|
@@ -434,42 +400,5 @@ test "UiKit 0.4.11 signature button/badge/glass recipes and testid/trailing forw
       assert_true(cls.contains("[backdrop-filter:var(--surface-backdrop)]"))
     }
     _ => fail("expected card element")
-  }
-
-  let hdr : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.nav_header_bar(
-    title="Inspector",
-    subtitle="Detail",
-    can_back=true,
-    back_testid="nav-back-btn",
-    on_back="pop",
-    testid="nav-hdr",
-  )
-  match hdr.to_vnode() {
-    Element(attrs~, children~, ..) => {
-      assert_true(attrs.contains(("data-testid", "nav-hdr")))
-      assert_eq(children.length(), 2)
-    }
-    _ => fail("expected nav header element")
-  }
-
-  let tbar : @ui.ViewNode[String, @ui.NoEnv] = @UiKit.nav_tabs_bar(
-    [("home", "Home"), ("settings", "Settings")],
-    active="home",
-    placement="bottom",
-    on_change=fn(v) { "tab:" + v },
-    testid="nav-tabs",
-  )
-  match tbar.to_vnode() {
-    Element(attrs~, children~, ..) => {
-      assert_true(attrs.contains(("data-testid", "nav-tabs")))
-      let cls = attrs
-        .iter()
-        .filter_map(fn(p) { if p.0 == "class" { Some(p.1) } else { None } })
-        .next()
-        .unwrap_or("")
-      assert_true(cls.contains("border-t"))
-      assert_eq(children.length(), 1)
-    }
-    _ => fail("expected nav tabs bar element")
   }
 }

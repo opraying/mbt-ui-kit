@@ -43,28 +43,6 @@ pub fn[Msg, R] callout(
 }
 
 ///|
-/// Loading Skeleton placeholder (`variant`: `"text"|"block"|"circle"`).
-pub fn[Msg, R] skeleton(
-  variant~ : String = "block",
-  design~ : @tw.DesignSystemSpec = @skin.default_design(),
-  extra_class~ : String = "",
-  testid? : String,
-  key? : String,
-) -> @ui.ViewNode[Msg, R] {
-  let cls = part_class(design, "skeleton.\{variant}", extra=extra_class)
-  styled_el(
-    tag_vstack,
-    "skeleton-root",
-    cls,
-    role="presentation",
-    testid?,
-    key?,
-  )
-  .attr("aria-hidden", "true")
-  .to_node()
-}
-
-///|
 /// Avatar badge (`size`: `"sm"|"md"|"lg"`, `tone`: `"accent"|"neutral"|"success"|"warning"|"danger"`).
 pub fn[Msg, R] avatar(
   initials : String,

@@ -58,41 +58,6 @@ pub fn[Msg, R] input(
 }
 
 ///|
-/// Multi-line text area (`field.multi`).
-pub fn[Msg, R] textarea(
-  value~ : String = "",
-  placeholder~ : String = "",
-  design~ : @tw.DesignSystemSpec = @skin.default_design(),
-  disabled~ : Bool = false,
-  on_input? : (String) -> Msg,
-  extra_class~ : String = "",
-  testid? : String,
-  key? : String,
-) -> @ui.ViewNode[Msg, R] {
-  let cls = part_class(design, "field.multi", extra=extra_class)
-  let mut b = styled_el(
-    tag_text_field,
-    "textarea-root",
-    cls,
-    role="textbox",
-    state=if disabled { "disabled" } else { "idle" },
-    disabled~,
-    testid?,
-    key?,
-  ).prop_str("value", value)
-  if !placeholder.is_empty() {
-    b = b.attr("placeholder", placeholder).prop_str("placeholder", placeholder)
-  }
-  if !disabled {
-    match on_input {
-      Some(f) => b = b.on_input(f)
-      None => ()
-    }
-  }
-  b.text_child(value)
-}
-
-///|
 /// Form field wrapper combining label, control slot, and optional hint/error text.
 pub fn[Msg, R] field(
   control : @ui.ViewNode[Msg, R],

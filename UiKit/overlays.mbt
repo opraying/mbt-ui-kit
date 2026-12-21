@@ -550,60 +550,6 @@ pub fn[Msg, R] select_panel(
 }
 
 ///|
-/// Portable Select trigger + optional dropdown listbox (`options`: `(value, label)` pairs).
-pub fn[Msg, R] select(
-  options : ArrayView[(String, String)],
-  value~ : String = "",
-  placeholder~ : String = "Select…",
-  open~ : Bool = false,
-  highlighted~ : String = "",
-  design~ : @tw.DesignSystemSpec = @skin.default_design(),
-  disabled~ : Bool = false,
-  on_toggle? : Msg,
-  on_toggle_cb? : () -> Unit,
-  on_select? : (String) -> Msg,
-  on_select_cb? : (String) -> Unit,
-  extra_class~ : String = "",
-  testid? : String,
-  key? : String,
-) -> @ui.ViewNode[Msg, R] {
-  let mut selected_label = ""
-  for opt in options {
-    if opt.0 == value {
-      selected_label = opt.1
-      break
-    }
-  }
-  let has_val = !selected_label.is_empty()
-  let trig_node : @ui.ViewNode[Msg, R] = select_trigger(
-    label=if has_val { selected_label } else { placeholder },
-    has_value=has_val,
-    open~,
-    design~,
-    disabled~,
-    on_toggle?,
-    on_toggle_cb?,
-    extra_class~,
-  )
-  let wrapper_children : Array[@ui.ViewNode[Msg, R]] = [trig_node]
-  if open {
-    wrapper_children.push(
-      select_panel(
-        options,
-        value~,
-        highlighted~,
-        design~,
-        on_select?,
-        on_select_cb?,
-      ),
-    )
-  }
-  styled_el(tag_vstack, "select-root", "relative", testid?, key?).children(
-    wrapper_children,
-  )
-}
-
-///|
 /// Single Toast notification card.
 pub fn[Msg, R] toast(
   title~ : String,
@@ -651,20 +597,4 @@ pub fn[Msg, R] toast(
       root.children(parts)
     }
   }
-}
-
-///|
-/// Positioned Toast viewport container (`placement`: `"top"|"bottom"|"top-start"|"top-end"|"bottom-start"|"bottom-end"`).
-pub fn[Msg, R] toast_region(
-  toasts : ArrayView[@ui.ViewNode[Msg, R]],
-  placement~ : String = "bottom-end",
-  design~ : @tw.DesignSystemSpec = @skin.default_design(),
-  extra_class~ : String = "",
-  testid? : String,
-  key? : String,
-) -> @ui.ViewNode[Msg, R] {
-  let cls = part_class(design, "toast.region.\{placement}", extra=extra_class)
-  styled_el(tag_vstack, "toast-region", cls, role="region", testid?, key?)
-  .attr("aria-live", "polite")
-  .children(toasts)
 }
