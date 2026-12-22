@@ -1,0 +1,124 @@
+///|
+fn lit_rows(html : String) -> Int32 {
+  html.split("data-highlighted").count() - 1
+}
+
+///|
+async test "Menu: arrows skip separators and disabled rows, wrap, Return picks" {
+  let picked : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Keys0",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.menu(
+        items=[
+          @UiKitComponents.Item::new("new", label="New"),
+          @UiKitComponents.Item::separator(),
+          @UiKitComponents.Item::new("no", label="No", disabled=true),
+          @UiKitComponents.Item::new("dup", label="Duplicate"),
+        ],
+        on_select=fn(id) { picked.push(id) },
+        testid="m",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let menu = @UiTesting.Locator::test_id("m")
+  root.press_key(menu, "Enter")
+  root.settle()
+  assert_eq(picked, [])
+  assert_eq(lit_rows(root.html()), 0)
+  for key in ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp"] {
+    root.press_key(menu, key)
+    root.settle()
+    assert_eq(lit_rows(root.html()), 1)
+  }
+  root.press_key(menu, "Enter")
+  root.settle()
+  assert_eq(picked, ["dup"])
+  root.dispose()
+}
+
+///|
+async test "Select: an arrow opens it on the current value, Return changes it" {
+  let changes : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Keys1",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.select(
+        items=["a", "b", "c"].map(fn(id) {
+          @UiKitComponents.Item::new(id, label=id)
+        }),
+        initial_value="b",
+        on_change=fn(id) { changes.push(id) },
+        testid="s",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let trigger = @UiTesting.Locator::test_id("s-trigger")
+  let list = @UiTesting.Locator::test_id("s-list")
+  assert_false(root.html().contains("s-list"))
+  root.press_key(trigger, "ArrowDown")
+  root.settle()
+  assert_eq(lit_rows(root.html()), 1)
+  root.press_key(list, "ArrowDown")
+  root.settle()
+  root.press_key(list, "Enter")
+  root.settle()
+  assert_eq(changes, ["c"])
+  assert_false(root.html().contains("s-list"))
+  // The next opening starts from the new value, not from the old highlight.
+  root.press_key(trigger, "ArrowUp")
+  root.settle()
+  root.press_key(list, "Home")
+  root.settle()
+  root.press_key(list, "Enter")
+  root.settle()
+  assert_eq(changes, ["c", "a"])
+  root.dispose()
+}
+
+///|
+async test "MenuBar: Left and Right switch menus, Return picks" {
+  let picked : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Keys2",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.menu_bar(
+        menus=[
+          @UiKitComponents.Item::new("file", label="File", children=[
+            @UiKitComponents.Item::new("open", label="Open"),
+          ]),
+          @UiKitComponents.Item::new("edit", label="Edit", children=[
+            @UiKitComponents.Item::new("undo", label="Undo"),
+          ]),
+        ],
+        initial="file",
+        on_select=fn(id, _) { picked.push(id) },
+        testid="mb",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  root.press_key(@UiTesting.Locator::test_id("mb-file-list"), "ArrowRight")
+  root.settle()
+  assert_false(root.html().contains("mb-file-list"))
+  assert_true(root.html().contains("mb-edit-list"))
+  let edit = @UiTesting.Locator::test_id("mb-edit-list")
+  root.press_key(edit, "ArrowDown")
+  root.settle()
+  root.press_key(edit, "Enter")
+  root.settle()
+  assert_eq(picked, ["undo"])
+  assert_false(root.html().contains("mb-edit-list"))
+  root.dispose()
+}

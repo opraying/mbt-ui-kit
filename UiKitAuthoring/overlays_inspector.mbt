@@ -294,7 +294,17 @@ fn render_menubar_entries(
   close_menu : () -> Unit,
   on_item : (String) -> Unit,
   prefix : String,
+  row : @Reactive.Signal[Int32],
+  on_side : (Int32) -> Unit,
 ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+  let ids = entries.filter_map(fn(e) {
+    if e is Action(id~, disabled=false, ..) {
+      Some(id)
+    } else {
+      None
+    }
+  })
+  let lit = ids.get(row.get()).unwrap_or("")
   let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
   for entry in entries {
     match entry {
@@ -307,8 +317,15 @@ fn render_menubar_entries(
           .attr("role", "menuitem")
           .prop_str(
             "class",
-            @skin.part_class(design, "menu.item", extra="px-2.5"),
+            @skin.part_class(
+              design,
+              "menu.item",
+              extra="px-2.5" + menu_row_class(id == lit, lit != ""),
+            ),
           )
+        if id == lit {
+          btn = btn.attr("data-highlighted", "true")
+        }
         if disabled {
           btn = btn.bool_attr("disabled", true).prop_bool("disabled", true)
         } else {
@@ -317,6 +334,17 @@ fn render_menubar_entries(
             on_item(id)
             None
           })
+          let at = ids.search(id).unwrap_or(-1)
+          btn = btn
+            .prop_bool("hover_enabled", true)
+            .on_ex("hover", fn(ev) {
+              if ev.checked() {
+                ignore(row.set(at))
+              } else if row.peek() == at {
+                ignore(row.set(-1))
+              }
+              None
+            })
         }
         let left = comp_row(class="items-center gap-2", children=[
           text_el(
@@ -366,7 +394,44 @@ fn render_menubar_entries(
     "menu-panel",
     @skin.part_class(design, "menu.panel", extra="min-w-44"),
     role="menu",
-  ).children(rows)
+    testid=prefix + "-list",
+  )
+  .on_ex("keydown", fn(ev) {
+    let key = ev.key()
+    let used = match key {
+      "ArrowLeft" => {
+        on_side(-1)
+        true
+      }
+      "ArrowRight" => {
+        on_side(1)
+        true
+      }
+      "Enter" | " " =>
+        match ids.get(row.peek()) {
+          Some(id) => {
+            close_menu()
+            on_item(id)
+            true
+          }
+          None => false
+        }
+      _ =>
+        match menu_step(key, row.peek(), ids.length()) {
+          Some(next) => {
+            ignore(row.set(next))
+            true
+          }
+          None => false
+        }
+    }
+    if used {
+      ev.mark_default_prevented()
+      ev.stop_propagation()
+    }
+    None
+  })
+  .children(rows)
 }
 
 ///|
@@ -380,6 +445,10 @@ fn menu_bar_setup(
 ] {
   let graph = @Reactive.Graph::default_graph()
   let internal = graph.signal(props_of().initial)
+  let row : @Reactive.Signal[Int32] = graph.signal(-1)
+  // The title last under the pointer. A host reports `hover` again when a menu
+  // window opens or closes there; that must not undo Left / Right.
+  let under = Ref("")
   registrar.register(
     AgentHooks::new(
       state=fn() {
@@ -429,15 +498,26 @@ fn menu_bar_setup(
     let eff_id = eff_testid(p.id, p.testid)
     let sig = bound(p.active_menu, internal)
     let active = sig.get()
+    let show = fn(mid : String) {
+      ignore(row.set(-1))
+      ignore(sig.set(mid))
+    }
     let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for menu in p.menus {
       let mid = menu.id
       let is_open = active == mid
-      let item_cls = if is_open {
-        @skin.part_class(design, "menubar.item", extra="bg-selection")
-      } else {
-        @skin.part_class(design, "menubar.item")
-      }
+      // While a menu is open only its title is lit, wherever the pointer rests.
+      let item_cls = @skin.part_class(
+        design,
+        "menubar.item",
+        extra=if is_open {
+          "bg-selection hover:bg-selection"
+        } else if active != "" {
+          "hover:bg-transparent"
+        } else {
+          ""
+        },
+      )
       let trigger = slot_el(
           "ui:row_button",
           "menubar-item",
@@ -447,8 +527,18 @@ fn menu_bar_setup(
           testid="\{eff_id}-\{mid}",
         )
         .on_ex("click", fn(_) {
-          let cur = sig.peek()
-          ignore(sig.set(if cur == mid { "" } else { mid }))
+          show(if sig.peek() == mid { "" } else { mid })
+          None
+        })
+        // With one menu open, the pointer opens its neighbours on the way.
+        .prop_bool("hover_enabled", true)
+        .on_ex("hover", fn(ev) {
+          if ev.checked() && under.val != mid {
+            under.val = mid
+            if !(sig.peek() is "") && sig.peek() != mid {
+              show(mid)
+            }
+          }
           None
         })
         .children([
@@ -459,7 +549,7 @@ fn menu_bar_setup(
         let panel = render_menubar_entries(
           design,
           menu.items,
-          fn() { ignore(sig.set("")) },
+          fn() { show("") },
           fn(item_id) {
             ignore(
               menubar_select_item(
@@ -471,11 +561,14 @@ fn menu_bar_setup(
             )
           },
           "\{eff_id}-\{mid}",
+          row,
+          fn(step) {
+            let ids = p.menus.map(fn(m) { m.id })
+            show(move_row(ids, mid, step))
+          },
         )
         col_kids.push(
-          overlay_popover(panel, "\{eff_id}-\{mid}", fn() {
-            ignore(sig.set(""))
-          }),
+          overlay_popover(panel, "\{eff_id}-\{mid}", fn() { show("") }),
         )
       }
       nodes.push(comp_col(children=col_kids))

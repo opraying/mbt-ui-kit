@@ -366,20 +366,87 @@ fn render_sheet(c : BagCtx) -> KitNode {
 }
 
 ///|
+/// The lit row of an open list, moved by the pointer and the keyboard alike.
+/// `rows` are the ids that can be picked; `start` is lit until either moves it.
+fn menu_input(
+  c : BagCtx,
+  rows : Array[String],
+  start~ : String,
+  pick~ : (String) -> Unit,
+) -> (String, MenuInput) {
+  let cell = c.num_cell("menu.row", init=-1.0)
+  let current = fn() {
+    match rows.get(cell.val.to_int()) {
+      Some(id) => id
+      None => if rows.contains(start) { start } else { "" }
+    }
+  }
+  let light = fn(row : Int32) {
+    if cell.val.to_int() != row {
+      cell.val = row.to_double()
+      c.invalidate()
+    }
+  }
+  let input : MenuInput = {
+    hover: fn(id, inside) {
+      let row = rows.search(id).unwrap_or(-1)
+      if inside {
+        light(row)
+      } else if cell.val.to_int() == row {
+        light(-1)
+      }
+    },
+    key: fn(key) {
+      let id = current()
+      if key is ("Enter" | " ") {
+        if !id.is_empty() {
+          pick(id)
+        }
+        return !id.is_empty()
+      }
+      let at = rows.search(id).unwrap_or(-1)
+      match @UiKitAuthoring.menu_step(key, at, rows.length()) {
+        Some(row) => {
+          light(row)
+          true
+        }
+        None => false
+      }
+    },
+  }
+  (current(), input)
+}
+
+///|
 fn render_menu(c : BagCtx) -> KitNode {
   let (items, subtitles) = json_menu_items(c.props, "items")
+  let open = c.state_bool("open", default=true)
+  if !open {
+    c.num_cell("menu.row", init=-1.0).val = -1.0
+  }
+  let pick = fn(item_id : String) {
+    if c.state_bool("open", default=true) {
+      c.set_state("open", Bool(false), render=false)
+    }
+    c.emit("select", [Str(item_id)])
+  }
+  let rows = items
+    .filter(fn(it) { !it.separator && !it.disabled })
+    .map(fn(it) { it.id })
+  let (highlighted, input) = menu_input(
+    c,
+    rows,
+    start=c.str("highlighted"),
+    pick~,
+  )
   prim_menu(
     items[:],
-    open=c.state_bool("open", default=true),
-    highlighted=c.str("highlighted"),
+    open~,
+    highlighted~,
     subtitles~,
     design=c.design,
-    on_select_cb=fn(item_id) {
-      if c.state_bool("open", default=true) {
-        c.set_state("open", Bool(false), render=false)
-      }
-      c.emit("select", [Str(item_id)])
-    },
+    on_select_cb=pick,
+    input~,
     extra_class=c.extra_class(),
     testid?=c.testid(),
   )
@@ -394,28 +461,50 @@ fn select_items(b : @spec.PropBag) -> Array[(String, String)] {
 ///|
 fn render_select(c : BagCtx) -> KitNode {
   let opts = select_items(c.props)
+  let open = c.state_bool("open")
+  if !open {
+    c.num_cell("menu.row", init=-1.0).val = -1.0
+  }
+  let set_open = fn(next : Bool) {
+    c.commit("open", Bool(next), "open_change", [Bool(next)])
+  }
+  let pick = fn(val : String) {
+    c.set_state("open", Bool(false), render=false)
+    c.commit("value", Str(val), "change", [Str(val)])
+  }
+  let wanted = c.str("highlighted")
+  let (highlighted, list) = menu_input(
+    c,
+    opts.map(fn(o) { o.0 }),
+    start=if wanted.is_empty() { c.state_str("value") } else { wanted },
+    pick~,
+  )
+  let input : MenuInput = {
+    ..list,
+    key: fn(key) {
+      if c.state_bool("open") {
+        (list.key)(key)
+      } else if key is ("ArrowDown" | "ArrowUp") {
+        set_open(true)
+        true
+      } else {
+        false
+      }
+    },
+  }
   prim_select(
     opts[:],
     palette=c.palette(),
     value=c.state_str("value"),
     placeholder=c.str("placeholder", default="Select…"),
-    open=c.state_bool("open"),
-    highlighted=c.str("highlighted"),
+    open~,
+    highlighted~,
     design=c.design,
     disabled=c.bool("disabled"),
-    on_toggle_cb=fn() {
-      let next = !c.state_bool("open")
-      c.commit("open", Bool(next), "open_change", [Bool(next)])
-    },
-    on_select_cb=fn(val) {
-      c.set_state("open", Bool(false), render=false)
-      c.commit("value", Str(val), "change", [Str(val)])
-    },
-    on_close_cb=fn() {
-      if c.state_bool("open") {
-        c.commit("open", Bool(false), "open_change", [Bool(false)])
-      }
-    },
+    on_toggle_cb=fn() { set_open(!c.state_bool("open")) },
+    on_select_cb=pick,
+    on_close_cb=fn() { if c.state_bool("open") { set_open(false) } },
+    input~,
     extra_class=c.extra_class(),
     testid?=c.testid(),
   )

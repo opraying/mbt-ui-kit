@@ -1020,6 +1020,45 @@ fn BagMenuItem::new(
 }
 
 ///|
+/// Pointer and keyboard for the rows of an open menu or option list:
+/// `hover(id, inside)` and `key(name)`, which returns whether it used the key.
+priv struct MenuInput {
+  hover : (String, Bool) -> Unit
+  key : (String) -> Bool
+}
+
+///|
+fn[Msg, R] with_menu_hover(
+  row : @Ui.ViewBuilder[Msg, R],
+  input : MenuInput?,
+  id : String,
+  disabled : Bool,
+) -> @Ui.ViewBuilder[Msg, R] {
+  guard input is Some(input) && !disabled else { return row }
+  row
+  .prop_bool("hover_enabled", true)
+  .on_ex("hover", fn(ev) {
+    (input.hover)(id, ev.checked())
+    None
+  })
+}
+
+///|
+fn[Msg, R] with_menu_keys(
+  el : @Ui.ViewBuilder[Msg, R],
+  input : MenuInput?,
+) -> @Ui.ViewBuilder[Msg, R] {
+  guard input is Some(input) else { return el }
+  el.on_ex("keydown", fn(ev) {
+    if (input.key)(ev.key()) {
+      ev.mark_default_prevented()
+      ev.stop_propagation()
+    }
+    None
+  })
+}
+
+///|
 fn[Msg, R] prim_menu(
   items : ArrayView[BagMenuItem],
   open~ : Bool = true,
@@ -1028,6 +1067,7 @@ fn[Msg, R] prim_menu(
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
   on_select? : (String) -> Msg,
   on_select_cb? : (String) -> Unit,
+  input? : MenuInput,
   extra_class~ : String = "",
   item_extra_class~ : String = "",
   item_testid_prefix~ : String = "",
@@ -1038,7 +1078,6 @@ fn[Msg, R] prim_menu(
     return @Ui.ViewNode::empty()
   }
   let panel_cls = @skin.part_class(design, "menu.panel", extra=extra_class)
-  let item_cls = @skin.part_class(design, "menu.item", extra=item_extra_class)
   let lbl_cls = @skin.part_class(design, "menu.itemLabel")
   let rows : Array[@Ui.ViewNode[Msg, R]] = []
   for item in items {
@@ -1062,7 +1101,12 @@ fn[Msg, R] prim_menu(
     let mut row = prim_styled_el(
       prim_tag_row_button,
       "menu-item",
-      item_cls,
+      @skin.part_class(
+        design,
+        "menu.item",
+        extra=item_extra_class +
+          @UiKitAuthoring.menu_row_class(is_hi, !highlighted.is_empty()),
+      ),
       role="menuitem",
       state~,
       disabled=item.disabled,
@@ -1079,6 +1123,7 @@ fn[Msg, R] prim_menu(
       on_select,
       on_select_cb,
     )
+    row = with_menu_hover(row, input, item.id, item.disabled)
     let lead : @Ui.ViewNode[Msg, R] = match subtitles.get(item.id) {
       Some(sub) if !sub.is_empty() =>
         prim_styled_el(prim_tag_vstack, "menu-item-text", "gap-0.5").children([
@@ -1101,14 +1146,17 @@ fn[Msg, R] prim_menu(
     }
     rows.push(row.children(parts))
   }
-  prim_styled_el(
-    prim_tag_vstack,
-    "menu-panel",
-    panel_cls,
-    role="menu",
-    state="open",
-    testid?,
-    key?,
+  with_menu_keys(
+    prim_styled_el(
+      prim_tag_vstack,
+      "menu-panel",
+      panel_cls,
+      role="menu",
+      state="open",
+      testid?,
+      key?,
+    ),
+    input,
   ).children(rows)
 }
 
@@ -1122,6 +1170,7 @@ fn[Msg, R] prim_select_trigger(
   disabled~ : Bool = false,
   on_toggle? : Msg,
   on_toggle_cb? : () -> Unit,
+  input? : MenuInput,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -1146,6 +1195,9 @@ fn[Msg, R] prim_select_trigger(
     key?,
   ).attr("aria-expanded", if open { "true" } else { "false" })
   trig = prim_with_click(trig, disabled, on_toggle, on_toggle_cb)
+  if !disabled {
+    trig = with_menu_keys(trig, input)
+  }
   trig.children([
     prim_styled_text("select-trigger-text", text_cls, label),
     @UiKitAuthoring.glyph_view(
@@ -1172,6 +1224,7 @@ fn[Msg, R] prim_select_panel(
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
   on_select? : (String) -> Msg,
   on_select_cb? : (String) -> Unit,
+  input? : MenuInput,
   extra_class~ : String = "",
   option_extra_class~ : String = "",
   option_testid_prefix~ : String = "",
@@ -1179,11 +1232,6 @@ fn[Msg, R] prim_select_panel(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let panel_cls = @skin.part_class(design, panel_part_key, extra=extra_class)
-  let opt_cls = @skin.part_class(
-    design,
-    "select.option",
-    extra=option_extra_class,
-  )
   let opt_text_cls = @skin.part_class(design, "select.optionText")
   let opt_sel_cls = @skin.part_class(design, "select.optionTextSelected")
   let opt_nodes : Array[@Ui.ViewNode[Msg, R]] = []
@@ -1209,7 +1257,12 @@ fn[Msg, R] prim_select_panel(
     let mut row = prim_styled_el(
       prim_tag_row_button,
       "select-option",
-      opt_cls,
+      @skin.part_class(
+        design,
+        "select.option",
+        extra=option_extra_class +
+          @UiKitAuthoring.menu_row_class(is_hi, !highlighted.is_empty()),
+      ),
       role="option",
       state~,
       disabled=is_dis,
@@ -1220,6 +1273,7 @@ fn[Msg, R] prim_select_panel(
       row = row.attr("data-highlighted", "true")
     }
     row = prim_with_mapped_click(row, is_dis, id, on_select, on_select_cb)
+    row = with_menu_hover(row, input, id, is_dis)
     let row_children : Array[@Ui.ViewNode[Msg, R]] = [
       prim_styled_text(
         "select-option-text",
@@ -1238,14 +1292,17 @@ fn[Msg, R] prim_select_panel(
     }
     opt_nodes.push(row.children(row_children))
   }
-  prim_styled_el(
-    prim_tag_vstack,
-    "select-panel",
-    panel_cls,
-    role="listbox",
-    state="open",
-    testid?,
-    key?,
+  with_menu_keys(
+    prim_styled_el(
+      prim_tag_vstack,
+      "select-panel",
+      panel_cls,
+      role="listbox",
+      state="open",
+      testid?,
+      key?,
+    ),
+    input,
   ).children(opt_nodes)
 }
 
@@ -1264,6 +1321,7 @@ fn[Msg, R] prim_select(
   on_select? : (String) -> Msg,
   on_select_cb? : (String) -> Unit,
   on_close_cb~ : () -> Unit,
+  input? : MenuInput,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -1285,7 +1343,9 @@ fn[Msg, R] prim_select(
     disabled~,
     on_toggle?,
     on_toggle_cb?,
+    input?,
     extra_class~,
+    testid?=testid.map(fn(t) { t + "-trigger" }),
   )
   let wrapper_children : Array[@Ui.ViewNode[Msg, R]] = [trig_node]
   if open {
@@ -1300,6 +1360,8 @@ fn[Msg, R] prim_select(
       design~,
       on_select?,
       on_select_cb?,
+      input?,
+      testid?=testid.map(fn(t) { t + "-list" }),
     )
     wrapper_children.push(
       @Ui.ViewBuilder::make("ui:popover")

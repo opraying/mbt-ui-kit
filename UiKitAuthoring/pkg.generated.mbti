@@ -188,6 +188,10 @@ pub fn menu_bar_def() -> ComponentDef[MenuBarProps]
 
 pub let menu_bar_props_key : @Ui.SlotKey[MenuBarProps]
 
+pub fn menu_row_class(Bool, Bool) -> String
+
+pub fn menu_step(String, Int32, Int32) -> Int32?
+
 pub fn merge_cls(String, String) -> String
 
 pub fn[Msg, R] mount_bag(RegistryEntry, BagProps, key? : String) -> @Ui.ViewNode[Msg, R]

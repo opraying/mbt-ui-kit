@@ -149,6 +149,37 @@ fn step_list(key : String, at : Int32?, n : Int32) -> Int32? {
 }
 
 ///|
+/// Where `key` moves the highlight of an open menu or option list with `n`
+/// rows from row `at` (negative = none yet). Wraps at both ends. `None` when
+/// the key does not move it.
+pub fn menu_step(key : String, at : Int32, n : Int32) -> Int32? {
+  if n == 0 {
+    return None
+  }
+  match key {
+    "ArrowDown" => Some(if at < 0 { 0 } else { (at + 1) % n })
+    "ArrowUp" => Some(if at < 0 { n - 1 } else { (at + n - 1) % n })
+    "Home" => Some(0)
+    "End" => Some(n - 1)
+    _ => None
+  }
+}
+
+///|
+/// Extra classes for a row of an open menu or option list. One row is lit at a
+/// time: once there is a highlight, neither the pointer resting on another row
+/// nor the current value (its check mark stays) lights a second one.
+pub fn menu_row_class(highlighted : Bool, any : Bool) -> String {
+  if highlighted {
+    " bg-hover hover:bg-hover selected:bg-hover selected:hover:bg-hover"
+  } else if any {
+    " hover:bg-transparent selected:bg-transparent selected:hover:bg-transparent"
+  } else {
+    ""
+  }
+}
+
+///|
 /// What Left / Right do on a tree row (WAI-ARIA tree pattern).
 priv enum TreeMove {
   Toggle(String)
