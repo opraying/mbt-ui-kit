@@ -147,7 +147,15 @@ fn dialog_setup(
       ),
     )
     if !presence.is_mounted() {
-      slot_el("ui:fragment", "dialog-root", "", state="closed").to_node()
+      // A key of its own: patched in place, the backdrop would never be
+      // removed and so never animate out.
+      slot_el(
+        "ui:fragment",
+        "dialog-root",
+        "hidden",
+        state="closed",
+        key="closed",
+      ).to_node()
     } else {
       let state = presence.data_state()
       let tid = if p.testid.is_empty() { None } else { Some(p.testid) }
@@ -204,7 +212,7 @@ fn dialog_setup(
       }
       body.push(content_slot(p.content))
       let panel = panel_b.children(body)
-      slot_el("ui:vstack", "dialog-backdrop", backdrop_cls, state~)
+      slot_el("ui:vstack", "dialog-backdrop", backdrop_cls, state~, key="open")
       .on_ex("click", fn(_) {
         ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
         None
@@ -222,7 +230,7 @@ fn dialog_setup(
 /// default design already defines `dialog.backdrop` and `part_class`
 /// prefers the design's value, so a layout kept in the SkinCore table would
 /// be lost on designs that are not composed through a `Skin`.
-let dialog_backdrop_layout : String = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6"
+let dialog_backdrop_layout : String = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6 starting:opacity-0 transition-opacity duration-150"
 
 ///|
 /// Title row of a titled `Dialog`: the title plus a ghost `Close` button

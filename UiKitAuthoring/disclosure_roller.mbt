@@ -145,13 +145,13 @@ fn collapsible_setup(
     }
     let trigger_node = trigger.children([
       comp_col(class="gap-0.5 flex-1 min-w-0", children=title_nodes),
-      text_el(
+      glyph_view(
         if is_open {
-          "⌄"
+          ChevronDown
         } else {
-          "›"
+          ChevronRight
         },
-        class=@skin.part_class(design, "accordion.mark"),
+        color=env.palette().muted,
       ),
     ])
     let children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [trigger_node]

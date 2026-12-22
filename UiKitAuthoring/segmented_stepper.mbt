@@ -452,7 +452,7 @@ fn stepper_control_setup(
         )
         None
       })
-      .children([text_el("-", class="text-[12px] font-bold text-foreground")])
+      .children([glyph_view(Minus, color=env.palette().label, size=12)])
     let inc = slot_el(
         "ui:row_button",
         "stepper-button",
@@ -473,7 +473,7 @@ fn stepper_control_setup(
         )
         None
       })
-      .children([text_el("+", class="text-[12px] font-bold text-foreground")])
+      .children([glyph_view(Plus, color=env.palette().label, size=12)])
     let control = slot_el(
       "ui:hstack",
       "stepper-control",

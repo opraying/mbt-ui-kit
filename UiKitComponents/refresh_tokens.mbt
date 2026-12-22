@@ -128,7 +128,7 @@ fn render_token_input(c : BagCtx) -> KitNode {
       .children([
         part_label(c, "tokeninput-label", "tokeninput.token.label", t),
         x.children([
-          part_label(c, "tokeninput-x", "tokeninput.remove.label", "×"),
+          @UiKitAuthoring.glyph_view(Cross, color=c.palette().muted, size=12),
         ]),
       ]),
     )

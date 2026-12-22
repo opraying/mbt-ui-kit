@@ -54,8 +54,8 @@ fn base_component_parts() -> Map[String, String] {
   parts["badge.dot.neutral"] = "w-1.5 h-1.5 shrink-0 rounded-full bg-muted-foreground"
   // Surfaces (frosted glass backdrop when DesignSystemSpec enables --surface-backdrop)
   parts["card.root"] = "p-6 rounded-(--radius-card) bg-card [backdrop-filter:var(--surface-backdrop)] text-card-foreground border border-border shadow-(--shadow-card) flex flex-col gap-5 min-w-0"
-  parts["dialog.backdrop"] = "bg-[#00000066]"
-  parts["dialog.panel"] = "w-full max-w-md p-6 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex flex-col gap-4 transition-all duration-200"
+  parts["dialog.backdrop"] = "bg-[#00000066] starting:opacity-0 transition-opacity duration-150"
+  parts["dialog.panel"] = "w-full max-w-md p-6 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex flex-col gap-4 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   // Tone surfaces & titles
   parts["tone.surface.neutral"] = "bg-card border-(length:--border-w-control) border-border"
   parts["tone.surface.info"] = "bg-card border-(length:--border-w-control) border-info"
@@ -181,17 +181,30 @@ fn base_component_parts() -> Map[String, String] {
   // Field & CodeInput
   parts["field.column"] = "w-full flex-col gap-1.5"
   parts["field.single"] = "w-full h-9 px-3 justify-center rounded-(--radius-control) corner-continuous bg-field border-(length:--border-w-control) border-input text-sm text-foreground shadow-(--shadow-field) focus:border-primary focus:shadow-(--shadow-field-focus) disabled:opacity-50"
+  // Form controls share one default height (h-9) and text size (text-sm), so
+  // Input / Select / Combobox / TokenInput / NumberInput line up in a row.
+  parts["select.trigger"] = "h-9 px-3"
+  parts["select.triggerText"] = "text-sm"
+  parts["select.triggerTextPlaceholder"] = "text-sm"
+  parts["select.option"] = "h-8 px-2.5 justify-between gap-2"
+  parts["select.optionText"] = "text-sm"
+  parts["select.optionTextSelected"] = "text-sm font-medium"
+  parts["radio.option"] = "gap-2"
+  parts["radio.control"] = "border-(length:--border-w-control)"
+  parts["checkbox.root"] = "gap-2"
   parts["field.multi"] = "w-full h-[72px] px-3 py-2 rounded-(--radius-panel) corner-continuous bg-field border-(length:--border-w-control) border-input text-sm text-foreground shadow-(--shadow-field) focus:border-primary focus:shadow-(--shadow-field-focus) disabled:opacity-50"
   parts["code.root"] = "w-full px-3 py-1.5 rounded-[14px] corner-continuous bg-background border-(length:--border-w-control) border-border font-mono text-xs text-foreground focus:border-primary"
   // Menu & ContextMenu
   parts["menu.anchor"] = "relative"
   parts["menu.backdrop"] = "bg-transparent"
-  parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200"
-  parts["menu.item"] = "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between gap-4 rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-40 transition-colors duration-150"
+  parts["menu.panel"] = "min-w-[160px] flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
+  parts["menu.item"] = "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between gap-4 rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection disabled:opacity-40"
+  parts["menu.itemShortcut"] = "text-xs text-muted-foreground"
   parts["menu.itemLabel"] = "text-xs text-foreground"
   // Combobox
-  parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200"
-  parts["combobox.field"] = "h-(--control-h-sm) min-w-[200px] px-2.5 flex-row items-center gap-2 rounded-(--radius-control) corner-continuous bg-field border-(length:--border-w-control) border-input focus:border-primary focus-within:border-primary focus-within:ring-1 focus-within:ring-ring"
+  parts["select.panel"] = "starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
+  parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
+  parts["combobox.field"] = "h-9 min-w-[200px] px-3 flex-row items-center gap-2 rounded-(--radius-control) corner-continuous bg-field border-(length:--border-w-control) border-input focus:border-primary focus-within:border-primary focus-within:ring-1 focus-within:ring-ring"
   parts["combobox.list"] = "w-full flex-col"
   // Toast
   parts["toast.region.top"] = "absolute left-3 right-3 top-3 flex-col gap-2 items-center"
@@ -200,19 +213,19 @@ fn base_component_parts() -> Map[String, String] {
   parts["toast.region.top-end"] = "absolute right-3 top-3 flex-col gap-2 items-end"
   parts["toast.region.bottom-start"] = "absolute left-3 bottom-3 flex-col gap-2 items-start"
   parts["toast.region.bottom-end"] = "absolute right-3 bottom-3 flex-col gap-2 items-end"
-  parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200"
+  parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-200 ease-out"
   parts["toast.title"] = "text-sm font-bold text-foreground"
   parts["toast.body"] = "text-xs text-muted-foreground"
   // Popover, Tooltip, Sheet
-  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200"
-  parts["tooltip.panel"] = "px-2.5 py-1.5 flex-row items-center rounded-(--radius-control) corner-continuous bg-elevated border-(length:--border-w-control) border-border shadow-md"
+  parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
+  parts["tooltip.panel"] = "px-2.5 py-1.5 flex-row items-center rounded-(--radius-control) corner-continuous bg-elevated border-(length:--border-w-control) border-border shadow-md starting:opacity-0 transition-opacity duration-100"
   parts["tooltip.label"] = "text-xs font-medium text-foreground"
-  parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200"
-  parts["sheet.backdrop"] = "bg-[#00000066]"
+  parts["sheet.panel"] = "flex-col gap-3 p-(--card-pad) bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+  parts["sheet.backdrop"] = "bg-[#00000066] starting:opacity-0 transition-opacity duration-300 ease-out"
   // Switch & Tabs micro-interactions (no unitless [digits])
   parts["switch.track"] = "w-[40px] h-[24px] p-[2px] shrink-0 flex-row items-center rounded-full bg-raised checked:bg-primary hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring active:opacity-80 disabled:opacity-40 transition-all duration-150"
-  parts["switch.thumb"] = "w-[20px] h-[20px] rounded-full bg-card shadow-sm transition-all duration-150"
-  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:shadow-xs disabled:opacity-55 transition-colors duration-150"
+  parts["switch.thumb"] = "w-[20px] h-[20px] rounded-full bg-white shadow-sm transition-all duration-150"
+  parts["tab.root"] = "h-8 px-3.5 flex-row items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-card selected:bg-card selected:hover:bg-card selected:shadow-xs disabled:opacity-55 transition-colors duration-150"
   // Thread, Composer, ThreadList
   parts["thread.scroll"] = "flex-1"
   parts["thread.shell"] = "w-full h-full flex-col bg-background"
@@ -347,14 +360,14 @@ fn base_component_parts() -> Map[String, String] {
   parts["richtext.root"] = "flex-col gap-2 text-sm text-foreground"
   parts["markdown.root"] = "flex-col gap-3 text-sm text-foreground"
   // P6a batch 3 slots
-  parts["alertdialog.backdrop"] = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6 bg-[#00000066]"
-  parts["alertdialog.panel"] = "w-[400px] max-w-full p-5 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex-col gap-3 transition-all duration-200"
+  parts["alertdialog.backdrop"] = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6 bg-[#00000066] starting:opacity-0 transition-opacity duration-150"
+  parts["alertdialog.panel"] = "w-[400px] max-w-full p-5 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex-col gap-3 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["terminal.root"] = "w-full p-3 rounded-(--radius-card) bg-card text-card-foreground border border-border shadow-(--shadow-card) flex-col gap-2"
   parts["terminal.buffer"] = "w-full p-2.5 gap-1 rounded-(--radius-control) bg-background border border-border flex-col"
   parts["carousel.root"] = "w-full rounded-(--radius-control) border border-border bg-card p-3 gap-3 flex-col"
   parts["carousel.viewport"] = "w-full min-h-[96px] rounded-(--radius-control) bg-background border border-border p-3 justify-center flex-col"
   parts["collapsing_header.root"] = "w-full overflow-hidden border-b border-border bg-elevated justify-end gap-1 flex-col"
-  parts["hovercard.panel"] = "w-60 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) flex-col gap-1 transition-all duration-200"
+  parts["hovercard.panel"] = "w-60 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) flex-col gap-1 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["menubar.root"] = "h-[34px] px-2 gap-1 flex-row items-center rounded-(--radius-control) border border-border bg-card self-start"
   parts["menubar.item"] = "h-[26px] px-2.5 rounded-[5px] flex-row items-center justify-center hover:bg-hover shrink-0"
   parts["inspector.root"] = "w-full min-w-[420px] p-2 rounded-lg gap-0.5 flex-col bg-panel"
@@ -389,13 +402,13 @@ fn base_component_parts() -> Map[String, String] {
   parts["ptr.content"] = "w-full flex-col"
   parts["ptr.status"] = "w-full h-8 shrink-0 flex-row items-center justify-center gap-2"
   parts["ptr.status.label"] = "text-xs text-muted-foreground animate-pulse"
-  parts["tokeninput.root"] = "w-full min-h-[32px] px-1.5 py-1 flex-row flex-wrap items-center gap-1 rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-border bg-card"
+  parts["tokeninput.root"] = "w-full min-h-9 px-1.5 py-[5px] flex-row flex-wrap items-center gap-1 rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-input bg-field"
   parts["tokeninput.token"] = "h-6 pl-2 pr-0.5 flex-row items-center gap-0.5 rounded-sm corner-continuous bg-secondary border border-border"
   parts["tokeninput.token.label"] = "text-xs text-foreground whitespace-nowrap"
   parts["tokeninput.remove"] = "w-5 h-5 shrink-0 flex-row items-center justify-center rounded-sm bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
   parts["tokeninput.remove.label"] = "text-xs text-muted-foreground"
   parts["tokeninput.field"] = "flex-1 min-w-[80px] h-6 px-1 bg-transparent border-0 text-sm text-foreground"
-  parts["listrow.root"] = "w-full min-h-[40px] px-3 py-2 flex-row items-center gap-3 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
+  parts["listrow.root"] = "w-full min-h-[40px] px-3 py-2 flex-row items-center gap-3 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection selected:hover:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
   parts["listrow.root.compact"] = "w-full min-h-(--control-h-sm) px-2.5 py-1 flex-row items-center gap-2 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
   parts["listrow.text"] = "flex-1 min-w-0 flex-col gap-0.5"
   parts["listrow.title"] = "text-sm text-foreground truncate"
@@ -429,7 +442,7 @@ fn base_component_parts() -> Map[String, String] {
 fn workbench_parts() -> Map[String, String] {
   Map([
     (
-      "table.root", "w-full min-w-[420px] flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden",
+      "table.root", "w-full min-w-[420px] flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (
       "table.header", "w-full flex-row items-center bg-panel border-b border-border px-3 h-(--control-h-sm)",
@@ -438,12 +451,14 @@ fn workbench_parts() -> Map[String, String] {
       "table.headCell", "flex-1 text-xs font-semibold text-muted-foreground text-left",
     ),
     (
-      "table.row", "w-full flex-row items-center px-3 h-(--control-h-md) border-b border-border-soft bg-card hover:bg-hover selected:bg-selection transition-colors duration-150",
+      "table.row", "w-full flex-row items-center px-3 h-(--control-h-md) border-b border-border-soft bg-card hover:bg-hover selected:bg-selection selected:hover:bg-selection transition-colors duration-150",
     ),
     ("table.cell", "flex-1 text-xs text-foreground"),
-    ("tree.root", "w-full flex-col gap-0.5"),
     (
-      "tree.row", "w-full h-(--control-h-sm) px-2 flex-row items-center gap-1.5 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection transition-colors duration-150",
+      "tree.root", "w-full flex-col gap-0.5 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    (
+      "tree.row", "w-full h-(--control-h-sm) px-2 flex-row items-center gap-1.5 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection selected:hover:bg-selection transition-colors duration-150",
     ),
     ("tree.label", "text-xs text-foreground"),
     ("tree.chevron", "w-4 text-xs font-mono text-muted-foreground"),
@@ -457,7 +472,7 @@ fn workbench_parts() -> Map[String, String] {
       "sidebar.sectionTitle", "px-2 pt-1 text-xs font-semibold text-muted-foreground",
     ),
     (
-      "sidebar.item", "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between rounded-(--radius-control) bg-transparent text-xs text-foreground hover:bg-hover selected:bg-selection selected:font-semibold transition-colors duration-150",
+      "sidebar.item", "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between rounded-(--radius-control) bg-transparent text-xs text-foreground hover:bg-hover selected:bg-selection selected:hover:bg-selection selected:font-semibold transition-colors duration-150",
     ),
     ("sidebar.main", "flex-1 flex-col p-4 bg-background"),
     ("split.root", "w-full flex-row items-stretch"),
@@ -471,7 +486,7 @@ fn workbench_parts() -> Map[String, String] {
     ("empty.title", "text-sm font-semibold text-foreground"),
     ("empty.detail", "text-xs text-muted-foreground"),
     (
-      "command.panel", "w-full max-w-[480px] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) transition-all duration-200",
+      "command.panel", "w-full max-w-[480px] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out",
     ),
     ("command.list", "w-full flex-col gap-0.5 max-h-[280px] overflow-y-auto"),
   ])

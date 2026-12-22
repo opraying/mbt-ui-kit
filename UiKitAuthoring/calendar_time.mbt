@@ -67,15 +67,18 @@ fn overlay_popover(
   panel : @Ui.ViewNode[Silent, @Ui.NoEnv],
   id : String,
   on_close : () -> Unit,
+  placement~ : @behaviors.OverlaySide = Bottom,
+  hint~ : Bool = false,
 ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
   @Ui.ViewBuilder::make("ui:popover")
   .attr("id", id)
   .attr("data-testid", id)
   .prop_str("testid", id)
   .prop_bool("open", true)
-  .prop_str("placement", "bottom")
+  .prop_str("placement", side_wire(placement))
   .prop_str("align", "start")
   .prop_num("offset", 4.0)
+  .prop_bool("hint", hint)
   .on_ex("dismiss", fn(_) {
     on_close()
     None

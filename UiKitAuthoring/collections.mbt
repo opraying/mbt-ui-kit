@@ -9,6 +9,7 @@
 ///|
 fn render_select_listbox(
   design : @tw.DesignSystemSpec,
+  check_color : UInt32,
   options : Array[(String, String)],
   value~ : String = "",
   selected_values~ : Array[String] = [],
@@ -62,7 +63,16 @@ fn render_select_listbox(
       key=opt_id,
     ).attr("aria-selected", if is_sel { "true" } else { "false" })
     if is_hi {
-      row = row.attr("data-highlighted", "true")
+      row = row
+        .attr("data-highlighted", "true")
+        .prop_str(
+          "class",
+          @skin.part_class(
+            design,
+            "select.option",
+            extra=option_extra_class + " bg-hover",
+          ),
+        )
     }
     if !is_dis {
       let picked = opt_id
@@ -85,17 +95,94 @@ fn render_select_listbox(
       .text_child(opt_lbl),
     ]
     if show_check && is_sel {
-      kids.push(
-        slot_el("ui:label", "select-option-check", "text-[11px] text-primary")
-        .prop_str("text", "✓")
-        .text_child("✓"),
-      )
+      kids.push(glyph_view(Check, color=check_color, stroke=2.5))
     }
     nodes.push(row.children(kids))
   }
   slot_el("ui:vstack", "select-panel", panel_cls, role="listbox", testid?).children(
     nodes,
   )
+}
+
+///|
+/// The row the keyboard acts on: `wanted` while it is still listed, else the
+/// first one.
+fn active_row(ids : Array[String], wanted : String) -> String {
+  if ids.contains(wanted) {
+    wanted
+  } else {
+    ids.get(0).unwrap_or("")
+  }
+}
+
+///|
+/// The row `step` away from `current`, wrapping at both ends.
+fn move_row(ids : Array[String], current : String, step : Int32) -> String {
+  let n = ids.length()
+  if n == 0 {
+    return ""
+  }
+  let at = ids.search(current).unwrap_or(0)
+  ids[(at + step + n) % n]
+}
+
+///|
+/// Where `key` moves the selection of a list of `n` rows from row `at` (`None` =
+/// nothing selected). `None` when the key does nothing. Lists stop at their
+/// ends, unlike the menus above.
+fn step_list(key : String, at : Int32?, n : Int32) -> Int32? {
+  if n == 0 {
+    return None
+  }
+  let next = match (key, at) {
+    ("ArrowDown", None) | ("Home", _) => 0
+    ("ArrowUp", None) | ("End", _) => n - 1
+    ("ArrowDown", Some(i)) => (i + 1).min(n - 1)
+    ("ArrowUp", Some(i)) => (i - 1).max(0)
+    _ => return None
+  }
+  if at == Some(next) {
+    None
+  } else {
+    Some(next)
+  }
+}
+
+///|
+/// What Left / Right do on a tree row (WAI-ARIA tree pattern).
+priv enum TreeMove {
+  Toggle(String)
+  Go(String)
+  Stay
+}
+
+///|
+fn tree_side_key(
+  rows : Array[@behaviors.TreeViewRow],
+  at : Int32,
+  key : String,
+) -> TreeMove {
+  let row = rows[at]
+  if key == "ArrowRight" {
+    if row.has_children && !row.expanded {
+      return Toggle(row.id)
+    }
+    if row.has_children &&
+      rows.get(at + 1) is Some(child) &&
+      child.depth > row.depth {
+      return Go(child.id)
+    }
+    return Stay
+  }
+  if row.has_children && row.expanded {
+    return Toggle(row.id)
+  }
+  for i = at - 1; i >= 0; i = i - 1 {
+    if rows[i].depth < row.depth {
+      return Go(rows[i].id)
+    }
+  }
+  Stay
 }
 
 ///|
@@ -115,6 +202,15 @@ fn render_command_menu(
   let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
   for it in items {
     let is_hi = !highlighted_id.is_empty() && it.id == highlighted_id
+    let item_cls = if is_hi {
+      @skin.part_class(
+        design,
+        "menu.item",
+        extra=item_extra_class + " bg-hover",
+      )
+    } else {
+      item_cls
+    }
     let state = if it.disabled {
       "disabled"
     } else if is_hi {
@@ -162,10 +258,12 @@ fn render_command_menu(
     if !it.shortcut.is_empty() {
       row_kids.push(
         slot_el(
-          "ui:label", "menu-item-shortcut", "text-[11px] font-mono text-muted-foreground",
+          "ui:label",
+          "menu-item-shortcut",
+          @skin.part_class(design, "menu.itemShortcut"),
         )
-        .prop_str("text", it.shortcut)
-        .text_child(it.shortcut),
+        .prop_str("text", @behaviors.display_shortcut(it.shortcut))
+        .text_child(@behaviors.display_shortcut(it.shortcut)),
       )
     }
     nodes.push(row.children(row_kids))
@@ -228,6 +326,10 @@ fn combobox_setup(
   let query_int = graph.signal(init.initial_query)
   let open_int = graph.signal(init.initial_open)
   let sel_int = graph.signal(init.initial)
+  let active = graph.signal("")
+  // Opened with the chevron: the keyboard goes to the input, as when it is
+  // opened by typing.
+  let grab = graph.signal(false)
   let cur_query = fn() -> String { bound(props_of().query, query_int).peek() }
   let cur_open = fn() -> Bool { bound(props_of().open, open_int).peek() }
   let cur_sel = fn() -> String { bound(props_of().selected, sel_int).peek() }
@@ -305,30 +407,78 @@ fn combobox_setup(
         filtered.push(opt)
       }
     }
+    let ids = filtered.map(fn(o) { o.0 })
+    let wanted = active.get()
+    let current = active_row(
+      ids,
+      if wanted.is_empty() {
+        sel_val
+      } else {
+        wanted
+      },
+    )
+    let choose = fn(val : String) {
+      let cur_p = props_of()
+      bound(cur_p.selected, sel_int).set(val)
+      bound(cur_p.query, query_int).set("")
+      bound(cur_p.open, open_int).set(false)
+      match cur_p.on_select {
+        Some(cb) => cb(val)
+        None => ()
+      }
+    }
+    // Closed, the field reads as the picked option; opened, it is a filter.
+    let picked = match p.options.iter().find_first(fn(o) { o.0 == sel_val }) {
+      Some(o) if !sel_val.is_empty() => o.1
+      _ => ""
+    }
+    let shown = if q_val.is_empty() && !is_open { picked } else { q_val }
     let inp = slot_el(
         "ui:text_field",
         "input-root",
         @skin.part_class(
           design,
           "input.root",
-          extra="flex-1 min-w-0 h-[24px] px-0 border-0 bg-transparent shadow-none text-[12px] text-foreground",
+          extra="flex-1 min-w-0 h-[24px] px-0 border-0 bg-transparent shadow-none text-sm text-foreground",
         ),
         role="textbox",
         testid="\{combo_id}-input",
       )
       .attr("type", "search")
-      .attr("value", q_val)
-      .prop_str("value", q_val)
+      .prop_bool("autofocus", grab.get() && is_open)
+      .attr("value", shown)
+      .prop_str("value", shown)
       .prop_str("placeholder", p.placeholder)
       .attr("placeholder", p.placeholder)
       .on_ex("input", fn(ev) {
         let cur_p = props_of()
-        let v = ev.value()
+        let raw = ev.value()
+        // Typing after the picked option starts a new search.
+        let v = if !is_open &&
+          !picked.is_empty() &&
+          q_val.is_empty() &&
+          raw.has_prefix(picked) {
+          raw[picked.length():].to_owned()
+        } else {
+          raw
+        }
         bound(cur_p.query, query_int).set(v)
         bound(cur_p.open, open_int).set(true)
+        ignore(active.set(""))
         match cur_p.on_query {
           Some(cb) => cb(v)
           None => ()
+        }
+        None
+      })
+      .on_ex("keydown", fn(ev) {
+        match ev.key() {
+          "ArrowDown" | "ArrowUp" if !is_open =>
+            bound(props_of().open, open_int).set(true)
+          "ArrowDown" => ignore(active.set(move_row(ids, current, 1)))
+          "ArrowUp" => ignore(active.set(move_row(ids, current, -1)))
+          "Enter" if is_open && !current.is_empty() => choose(current)
+          _ => ()
         }
         None
       })
@@ -338,23 +488,18 @@ fn combobox_setup(
         "\{combo_id}-toggle",
       )
       .attr("role", "button")
-      .prop_str("class", "px-1.5 py-0.5 rounded-[4px] hover:bg-hover")
+      .prop_str("class", "p-0.5 -mr-0.5 rounded-[4px] hover:bg-hover")
       .on_ex("click", fn(_) {
         let cur_p = props_of()
         let next = !bound(cur_p.open, open_int).peek()
+        ignore(grab.set(next))
         bound(cur_p.open, open_int).set(next)
         None
       })
-      .children([
-        text_el("⌄", class="text-[13px] leading-none text-muted-foreground"),
-      ])
+      .children([glyph_view(ChevronDown, color=env.palette().muted)])
     let trigger_row = comp_row(
       id="\{combo_id}-box",
-      class=@skin.part_class(
-        design,
-        "combobox.field",
-        extra="h-[32px] min-w-[200px] px-2.5 gap-2 self-start",
-      ),
+      class=@skin.part_class(design, "combobox.field", extra="self-start"),
       children=[inp, toggle_btn],
     )
     let children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [trigger_row]
@@ -373,19 +518,13 @@ fn combobox_setup(
       } else {
         render_select_listbox(
           design,
+          env.palette().accent,
           filtered,
           value=sel_val,
+          highlighted=current,
           show_check=true,
           panel_part_key="combobox.panel",
-          on_select=fn(val) {
-            let cur_p = props_of()
-            bound(cur_p.selected, sel_int).set(val)
-            bound(cur_p.open, open_int).set(false)
-            match cur_p.on_select {
-              Some(cb) => cb(val)
-              None => ()
-            }
-          },
+          on_select=choose,
           extra_class="max-h-56",
           option_extra_class="justify-between px-2.5",
           option_testid_prefix="\{combo_id}-opt-",
@@ -508,6 +647,15 @@ fn command_palette_props_eq(
 }
 
 ///|
+/// Up to this many commands the list is as tall as its rows, above it scrolls.
+const COMMAND_ROWS_UNSCROLLED : Int32 = 8
+
+///|
+/// A palette hangs from the upper part of the window, so it does not move as
+/// the list under the input grows and shrinks.
+let command_backdrop_layout : String = "fixed inset-0 z-50 w-full h-full flex-row items-start justify-center px-6 pt-28 starting:opacity-0 transition-opacity duration-150"
+
+///|
 fn command_palette_setup(
   _env : KitEnv,
   props_of : () -> CommandPaletteProps,
@@ -520,6 +668,7 @@ fn command_palette_setup(
   let init = props_of()
   let query_int = graph.signal(init.initial_query)
   let internal = graph.signal(init.initial)
+  let active = graph.signal(init.highlighted)
   let current_open = fn() -> Bool { bound(props_of().open, internal).peek() }
   let current_query = fn() -> String {
     bound(props_of().query, query_int).peek()
@@ -581,49 +730,65 @@ fn command_palette_setup(
       }
     }
     let cmd_id = if eff_id.is_empty() { "kit-command-palette" } else { eff_id }
+    let ids = filtered.filter(fn(c) { !c.disabled }).map(fn(c) { c.id })
+    let current = active_row(ids, active.get())
+    let run = fn(it : @behaviors.CommandItem) {
+      let cur_p = props_of()
+      bound(cur_p.open, internal).set(false)
+      match cur_p.on_execute {
+        Some(cb) => cb(it)
+        None => ()
+      }
+      match cur_p.on_select {
+        Some(cb) => cb(it.id)
+        None => ()
+      }
+    }
     let list_node : @Ui.ViewNode[Silent, @Ui.NoEnv] = if filtered.is_empty() {
       text_el(
         "No matching commands.",
         class="text-[12px] p-2 text-muted-foreground",
       )
     } else {
-      @Ui.ViewBuilder::make("ui:scroll")
-      .prop_str(
-        "class",
-        @skin.part_class(design, "command.list", extra="w-full max-h-72 gap-1"),
+      let menu = render_command_menu(
+        design,
+        filtered,
+        current,
+        run,
+        extra_class="w-full border-0 shadow-none p-0 bg-transparent",
+        item_extra_class="w-full justify-between px-3 py-2",
+        item_testid_prefix="\{cmd_id}-item-",
       )
-      .children([
-        render_command_menu(
-          design,
-          filtered,
-          p.highlighted,
-          fn(it) {
-            let cur_p = props_of()
-            bound(cur_p.open, internal).set(false)
-            match cur_p.on_execute {
-              Some(cb) => cb(it)
-              None => ()
-            }
-            match cur_p.on_select {
-              Some(cb) => cb(it.id)
-              None => ()
-            }
-          },
-          extra_class="w-full border-0 shadow-none p-0 bg-transparent",
-          item_extra_class="w-full justify-between px-3 py-2",
-          item_testid_prefix="\{cmd_id}-item-",
-        ),
-      ])
+      if filtered.length() <= COMMAND_ROWS_UNSCROLLED {
+        // As tall as its rows; a scroll view always takes its full height.
+        menu
+      } else {
+        @Ui.ViewBuilder::make("ui:scroll")
+        .prop_str(
+          "class",
+          @skin.part_class(
+            design,
+            "command.list",
+            extra="w-full max-h-72 gap-1",
+          ),
+        )
+        .children([menu])
+      }
     }
     let sep_cls = @skin.part_class(design, "separator.root", extra="shrink-0")
     let inp = slot_el(
         "ui:text_field",
         "input-root",
-        @skin.part_class(design, "input.root", extra="h-9 text-sm"),
+        @skin.part_class(
+          design,
+          "input.root",
+          extra="w-full h-9 px-2 text-sm border-0 bg-transparent shadow-none focus:shadow-none focus:border-transparent",
+        ),
         role="textbox",
         testid="\{cmd_id}-input",
       )
       .attr("type", "search")
+      .prop_bool("autofocus", true)
       .prop_str("value", q_raw)
       .prop_str("placeholder", p.placeholder)
       .attr("placeholder", p.placeholder)
@@ -631,9 +796,22 @@ fn command_palette_setup(
         let cur_p = props_of()
         let v = ev.value()
         bound(cur_p.query, query_int).set(v)
+        ignore(active.set(""))
         match cur_p.on_query {
           Some(cb) => cb(v)
           None => ()
+        }
+        None
+      })
+      .on_ex("keydown", fn(ev) {
+        match ev.key() {
+          "ArrowDown" => ignore(active.set(move_row(ids, current, 1)))
+          "ArrowUp" => ignore(active.set(move_row(ids, current, -1)))
+          "Enter" =>
+            if filtered.search_by(fn(c) { c.id == current }) is Some(i) {
+              run(filtered[i])
+            }
+          _ => ()
         }
         None
       })
@@ -671,7 +849,7 @@ fn command_palette_setup(
     slot_el(
       "ui:row_button",
       "dialog-backdrop",
-      @skin.part_class(design, "dialog.backdrop", extra=dialog_backdrop_layout),
+      @skin.part_class(design, "dialog.backdrop", extra=command_backdrop_layout),
       state="open",
     )
     .attr("data-open", "true")
@@ -790,6 +968,28 @@ fn data_table_props_eq(a : DataTableProps, b : DataTableProps) -> Bool {
 }
 
 ///|
+/// Order of two cell texts: numbers by value, everything else alphabetically
+/// without regard to case (`String::compare` puts shorter strings first).
+fn compare_cells(a : String, b : String) -> Int32 {
+  let num = fn(s : String) -> Double? {
+    Some(@string.parse_double(s.trim())) catch {
+      _ => None
+    }
+  }
+  match (num(a), num(b)) {
+    (Some(x), Some(y)) => x.compare(y)
+    _ => {
+      let ci = a.to_lower().lexical_compare(b.to_lower())
+      if ci != 0 {
+        ci
+      } else {
+        a.lexical_compare(b)
+      }
+    }
+  }
+}
+
+///|
 fn data_table_setup(
   _env : KitEnv,
   props_of : () -> DataTableProps,
@@ -875,7 +1075,7 @@ fn data_table_setup(
                 } else {
                   ""
                 }
-                let cmp = sa.compare(sb)
+                let cmp = compare_cells(sa, sb)
                 match sd {
                   @behaviors.Asc => cmp
                   @behaviors.Desc => -cmp
@@ -938,9 +1138,10 @@ fn data_table_setup(
     let head_cell_cls = @skin.part_class(
       design,
       "table.headCell",
-      extra="flex-row items-center justify-between",
+      extra="flex-row items-center justify-start gap-1 hover:text-foreground",
     )
     let row_cls = @skin.part_class(design, "table.row")
+    let last_row_cls = @skin.part_class(design, "table.row", extra="border-b-0")
     let cell_cls = @skin.part_class(design, "table.cell")
     let col_prefix = if eff_id.is_empty() || p.table_columns is None {
       ""
@@ -996,24 +1197,21 @@ fn data_table_setup(
         .prop_str("text", col_lbl)
         .text_child(col_lbl),
       ]
-      if eff_sort_col == col_id {
-        if eff_sort_dir == "asc" {
-          hc_kids.push(
-            slot_el(
-              "ui:label", "table-sort-indicator", "text-[12px] text-muted-foreground",
-            )
-            .prop_str("text", "▲")
-            .text_child("▲"),
-          )
-        } else if eff_sort_dir == "desc" {
-          hc_kids.push(
-            slot_el(
-              "ui:label", "table-sort-indicator", "text-[12px] text-muted-foreground",
-            )
-            .prop_str("text", "▼")
-            .text_child("▼"),
-          )
-        }
+      if eff_sort_col == col_id && !eff_sort_dir.is_empty() {
+        let asc = eff_sort_dir == "asc"
+        hc = hc.attr("aria-sort", if asc { "ascending" } else { "descending" })
+        hc_kids.push(
+          glyph_view(
+            if asc {
+              ChevronUp
+            } else {
+              ChevronDown
+            },
+            color=env.palette().muted,
+            size=12,
+            stroke=2.5,
+          ),
+        )
       }
       head_cells.push(hc.children(hc_kids))
     }
@@ -1024,9 +1222,29 @@ fn data_table_setup(
       role="row",
     ).children(head_cells)
     let row_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+    let cur_sel_id = bound(p.selected_id, sel_int).get()
+    let pick = fn(i : Int32) {
+      let row = eff_rows[i]
+      let cur_p = props_of()
+      match cur_p.table_columns {
+        Some(_) => {
+          ignore(sel_state.select_row(i))
+          ignore(rev.set(rev.peek() + 1))
+        }
+        None => ()
+      }
+      bound(cur_p.selected_id, sel_int).set(row.id)
+      match cur_p.on_row_click {
+        Some(cb) => cb(i, row)
+        None => ()
+      }
+      match cur_p.on_select {
+        Some(cb) => cb(row.id)
+        None => ()
+      }
+    }
     for r_idx in 0..<eff_rows.length() {
       let row = eff_rows[r_idx]
-      let cur_sel_id = bound(p.selected_id, sel_int).get()
       let is_sel = (!cur_sel_id.is_empty() && row.id == cur_sel_id) ||
         eff_sel_ids.contains(row.id)
       let row_tid = if row_prefix.is_empty() {
@@ -1037,7 +1255,12 @@ fn data_table_setup(
       let mut r = slot_el(
         "ui:row_button",
         "table-row",
-        row_cls,
+        // The table's own border closes the last row.
+        if r_idx == eff_rows.length() - 1 && p.viewport_height is None {
+          last_row_cls
+        } else {
+          row_cls
+        },
         role="row",
         state=if is_sel { "selected" } else { "idle" },
         testid?=row_tid,
@@ -1047,27 +1270,9 @@ fn data_table_setup(
         Some(rh) => r = r.prop_num("height", rh)
         None => ()
       }
-      let rid = row.id
-      let r_snapshot = row
       let r_i = r_idx
       r = r.on_ex("click", fn(_) {
-        let cur_p = props_of()
-        match cur_p.table_columns {
-          Some(_) => {
-            ignore(sel_state.select_row(r_i))
-            ignore(rev.set(rev.peek() + 1))
-          }
-          None => ()
-        }
-        bound(cur_p.selected_id, sel_int).set(rid)
-        match cur_p.on_row_click {
-          Some(cb) => cb(r_i, r_snapshot)
-          None => ()
-        }
-        match cur_p.on_select {
-          Some(cb) => cb(rid)
-          None => ()
-        }
+        pick(r_i)
         None
       })
       let cells : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
@@ -1093,9 +1298,17 @@ fn data_table_setup(
           root_children.push(rn)
         }
     }
-    slot_el("ui:vstack", "table-root", root_cls, role="table", testid?=tid).children(
-      root_children,
-    )
+    slot_el("ui:vstack", "table-root", root_cls, role="table", testid?=tid)
+    .on_ex("keydown", fn(ev) {
+      let ids = eff_rows.map(fn(r) { r.id })
+      let at = ids.search(bound(props_of().selected_id, sel_int).peek())
+      if step_list(ev.key(), at, ids.length()) is Some(i) {
+        ev.mark_default_prevented()
+        pick(i)
+      }
+      None
+    })
+    .children(root_children)
   }
 }
 
@@ -1258,7 +1471,44 @@ fn tree_view_setup(
     let root_cls = @skin.part_class(design, "tree.root", extra=p.extra_class)
     let row_cls = @skin.part_class(design, "tree.row")
     let lbl_cls = @skin.part_class(design, "tree.label")
-    let chev_cls = @skin.part_class(design, "tree.chevron")
+    let chev_cls = @skin.part_class(
+      design,
+      "tree.chevron",
+      extra="h-4 shrink-0 flex-row items-center justify-center",
+    )
+    let pick = fn(id : String) {
+      let cur_p = props_of()
+      bound(cur_p.selected, internal).set(Some(id))
+      match cur_p.on_select {
+        Some(cb) => cb(id)
+        None => ()
+      }
+    }
+    let on_key = fn(ev : @Ui.DomEventPayload) {
+      let cur_p = props_of()
+      let rows = cur_p.rows.filter(fn(r) { !r.disabled })
+      let ids = rows.map(fn(r) { r.id })
+      let at = ids.search(bound(cur_p.selected, internal).peek().unwrap_or(""))
+      match (ev.key(), at) {
+        ("ArrowLeft" | "ArrowRight", Some(i)) => {
+          ev.mark_default_prevented()
+          match tree_side_key(rows, i, ev.key()) {
+            Toggle(id) =>
+              match cur_p.on_toggle {
+                Some(cb) => cb(id)
+                None => ()
+              }
+            Go(id) => pick(id)
+            Stay => ()
+          }
+        }
+        (key, _) =>
+          if step_list(key, at, ids.length()) is Some(i) {
+            ev.mark_default_prevented()
+            pick(ids[i])
+          }
+      }
+    }
     let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for row in p.rows {
       let is_dis = row.disabled
@@ -1290,21 +1540,9 @@ fn tree_view_setup(
       let rid = row.id
       if !is_dis {
         r = r.on_ex("click", fn(_) {
-          let cur_p = props_of()
-          bound(cur_p.selected, internal).set(Some(rid))
-          match cur_p.on_select {
-            Some(cb) => cb(rid)
-            None => ()
-          }
+          pick(rid)
           None
         })
-      }
-      let glyph = if !row.has_children {
-        " "
-      } else if row.expanded {
-        "⌄"
-      } else {
-        "›"
       }
       let mut chev = slot_el(
         "ui:row_button",
@@ -1312,6 +1550,23 @@ fn tree_view_setup(
         chev_cls,
         disabled=is_dis,
       )
+      // Leaves keep the column, so labels of one level line up.
+      let mark : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = if row.has_children {
+        [
+          glyph_view(
+            if row.expanded {
+              ChevronDown
+            } else {
+              ChevronRight
+            },
+            color=env.palette().muted,
+            size=12,
+            stroke=2.5,
+          ),
+        ]
+      } else {
+        []
+      }
       if row.has_children && !is_dis {
         chev = chev.on_ex("click", fn(_) {
           match props_of().on_toggle {
@@ -1323,20 +1578,19 @@ fn tree_view_setup(
       }
       nodes.push(
         r.children([
-          chev.children([
-            slot_el("ui:label", "tree-chevron-glyph", chev_cls)
-            .prop_str("text", glyph)
-            .text_child(glyph),
-          ]),
+          chev.children(mark),
           slot_el("ui:label", "tree-label", lbl_cls)
           .prop_str("text", row.label)
           .text_child(row.label),
         ]),
       )
     }
-    slot_el("ui:vstack", "tree-root", root_cls, role="tree", testid?=tid).children(
-      nodes,
-    )
+    slot_el("ui:vstack", "tree-root", root_cls, role="tree", testid?=tid)
+    .on_ex("keydown", fn(ev) {
+      on_key(ev)
+      None
+    })
+    .children(nodes)
   }
 }
 

@@ -131,7 +131,13 @@ fn alert_dialog_setup(
     let design = env.design()
     let is_open = bound(p.open, internal).get()
     if !is_open {
-      return slot_el("ui:fragment", "alertdialog-root", "", state="closed").to_node()
+      return slot_el(
+        "ui:fragment",
+        "alertdialog-root",
+        "hidden",
+        state="closed",
+        key="closed",
+      ).to_node()
     }
     let eff_id = eff_testid(p.id, p.testid)
     let panel_cls = @skin.part_class(
@@ -235,6 +241,7 @@ fn alert_dialog_setup(
       role="presentation",
       state="open",
       testid="\{eff_id}-backdrop",
+      key="open",
     )
     if p.close_on_backdrop {
       backdrop = backdrop.on_ex("click", fn(_) {

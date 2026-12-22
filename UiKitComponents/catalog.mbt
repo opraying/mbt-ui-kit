@@ -396,6 +396,7 @@ fn render_select(c : BagCtx) -> KitNode {
   let opts = select_items(c.props)
   prim_select(
     opts[:],
+    palette=c.palette(),
     value=c.state_str("value"),
     placeholder=c.str("placeholder", default="Select…"),
     open=c.state_bool("open"),
@@ -409,6 +410,11 @@ fn render_select(c : BagCtx) -> KitNode {
     on_select_cb=fn(val) {
       c.set_state("open", Bool(false), render=false)
       c.commit("value", Str(val), "change", [Str(val)])
+    },
+    on_close_cb=fn() {
+      if c.state_bool("open") {
+        c.commit("open", Bool(false), "open_change", [Bool(false)])
+      }
     },
     extra_class=c.extra_class(),
     testid?=c.testid(),

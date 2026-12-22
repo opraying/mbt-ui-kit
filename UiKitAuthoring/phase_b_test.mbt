@@ -207,15 +207,24 @@ async test "Phase B typed entries: RadioGroup, TextArea, ToggleGroup, Pagination
   )
   let root = @UiTesting.mount_test_root(comp, ())
   root.settle()
-  // DataTable omits empty sort-indicator labels when unsorted and toggles ▲/▼ on click.
-  assert_false(root.text().contains("▲"))
-  assert_false(root.text().contains("▼"))
+  // DataTable marks no column when unsorted and flips the sorted one on click.
+  assert_false(root.html().contains("aria-sort"))
   root.fire(@UiTesting.Locator::test_id("pb-dt-col-name"), "click")
   root.settle()
-  assert_true(root.text().contains("▲"))
+  assert_true(root.html().contains("aria-sort=\"ascending\""))
   root.fire(@UiTesting.Locator::test_id("pb-dt-col-name"), "click")
   root.settle()
-  assert_true(root.text().contains("▼"))
+  assert_true(root.html().contains("aria-sort=\"descending\""))
+  // The keyboard moves the selection and stops at the ends.
+  root.press_key(@UiTesting.Locator::test_id("pb-tv"), "Home")
+  root.settle()
+  assert_eq(tv_sel.peek(), Some("n1"))
+  root.press_key(@UiTesting.Locator::test_id("pb-tv"), "ArrowDown")
+  root.settle()
+  assert_eq(tv_sel.peek(), Some("n2"))
+  root.press_key(@UiTesting.Locator::test_id("pb-tv"), "ArrowLeft")
+  root.settle()
+  assert_eq(tv_sel.peek(), Some("n1"))
 
   // RadioGroup & Pagination interaction
   root.fire(@UiTesting.Locator::test_id("pb-rg-b"), "click")

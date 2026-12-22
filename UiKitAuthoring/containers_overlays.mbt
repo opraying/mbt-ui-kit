@@ -253,6 +253,8 @@ pub(all) struct PopoverProps {
   placement : @behaviors.OverlaySide
   align : @behaviors.OverlayAlign
   offset : Double
+  /// No panel of its own: the content (a `menu`) brings its look.
+  bare : Bool
   on_open_change : ((Bool, @spec.ActionSource) -> Unit)?
   extra_class : String
   id : String
@@ -264,6 +266,7 @@ pub let popover_props_key : @Ui.SlotKey[PopoverProps] = @Ui.SlotKey::new()
 
 ///|
 fn popover_props_eq(a : PopoverProps, b : PopoverProps) -> Bool {
+  a.bare == b.bare &&
   same_bind(a.open, b.open) &&
   a.initial == b.initial &&
   a.placement == b.placement &&
@@ -347,7 +350,11 @@ fn popover_setup(
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
     let is_open = bound(p.open, internal).get()
     let panel_node = if is_open {
-      let cls = @skin.part_class(design, "popover.panel", extra=p.extra_class)
+      let cls = if p.bare {
+        ("flex-col " + p.extra_class).trim().to_owned()
+      } else {
+        @skin.part_class(design, "popover.panel", extra=p.extra_class)
+      }
       let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = match p.content {
         Some(c) => [content_slot(c)]
         None => []
@@ -462,7 +469,8 @@ pub fn popover_def() -> ComponentDef[PopoverProps] {
 /// `@Ui.Bind::signal(sig)` / `@Ui.Bind::of(value, set)` binds visibility
 /// (dismissal writes `false` through it, then `on_open_change` fires);
 /// unbound, the popover keeps its own state from `initial` and the
-/// trigger toggles it.
+/// trigger toggles it. `bare` drops the panel look for content that has its
+/// own, such as `menu`.
 pub fn[Msg, R] popover(
   open? : @Ui.Bind[Bool],
   initial~ : Bool = false,
@@ -471,6 +479,7 @@ pub fn[Msg, R] popover(
   placement~ : @behaviors.OverlaySide = Bottom,
   align~ : @behaviors.OverlayAlign = Start,
   offset~ : Double = 6.0,
+  bare~ : Bool = false,
   on_open_change? : (Bool, @spec.ActionSource) -> Unit,
   class~ : String = "",
   testid~ : String = "",
@@ -487,6 +496,7 @@ pub fn[Msg, R] popover(
     placement,
     align,
     offset,
+    bare,
     on_open_change,
     extra_class: class,
     id,
@@ -528,6 +538,38 @@ fn tooltip_props_eq(a : TooltipProps, b : TooltipProps) -> Bool {
   a.extra_class == b.extra_class &&
   a.id == b.id &&
   a.testid == b.testid
+}
+
+///|
+/// Pointer rest time before a tooltip / hover card opens (ms). Moving straight
+/// to the next trigger skips it (host-side `hover_delay`).
+const HINT_DELAY_MS : Double = 400.0
+
+///|
+/// Wrap `trigger` so resting the pointer on it opens a hint and leaving closes
+/// it. Presses still go to the trigger itself.
+fn hover_trigger(
+  trigger : @Ui.ViewNode[Silent, @Ui.NoEnv],
+  id : String,
+  set_open : (Bool) -> Unit,
+) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+  with_identity(@Ui.ViewBuilder::make("ui:hstack"), id)
+  .prop_str("class", "self-start")
+  .prop_bool("hover_enabled", true)
+  .prop_num("hover_delay", HINT_DELAY_MS)
+  .on_ex("hover", fn(ev) {
+    set_open(ev.checked())
+    None
+  })
+  .on_ex("focusin", fn(_) {
+    set_open(true)
+    None
+  })
+  .on_ex("focusout", fn(_) {
+    set_open(false)
+    None
+  })
+  .children([trigger])
 }
 
 ///|
@@ -597,22 +639,14 @@ fn tooltip_setup(
     }
     match p.trigger {
       Some(trig) => {
-        let eff_trig = if p.open is None {
-          let wrap_id = if eff_id.is_empty() {
-            "kit-tooltip-trigger"
-          } else {
-            "\{eff_id}-trigger-wrap"
-          }
-          with_identity(@Ui.ViewBuilder::make("ui:pressable"), wrap_id)
-          .prop_str("class", "self-start")
-          .on_ex("click", fn(_) {
-            ignore(internal.set(!internal.peek()))
-            None
-          })
-          .children([content_slot(trig)])
+        let wrap_id = if eff_id.is_empty() {
+          "kit-tooltip-trigger"
         } else {
-          content_slot(trig)
+          "\{eff_id}-trigger-wrap"
         }
+        let eff_trig = hover_trigger(content_slot(trig), wrap_id, fn(next) {
+          bound(props_of().open, internal).set(next)
+        })
         let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [eff_trig]
         match panel {
           Some(pnl) => {
@@ -630,6 +664,7 @@ fn tooltip_setup(
               .prop_str("placement", side_wire(p.placement))
               .prop_str("align", "center")
               .prop_num("offset", 6.0)
+              .prop_bool("hint", true)
               .on_ex("dismiss", fn(_) {
                 bound(props_of().open, internal).set(false)
                 None

@@ -960,12 +960,14 @@ fn prim_sheet_backdrop_layout(side : String) -> String {
 }
 
 ///|
-/// Edge geometry of a `Sheet` panel for `side` (paint comes from the
-/// `sheet.panel` skin part).
+/// Edge geometry of a `Sheet` panel for `side`, and the edge it slides in from
+/// (paint and pace come from the `sheet.panel` skin part).
 fn prim_sheet_panel_layout(side : String) -> String {
   match side {
-    "bottom" => "w-full min-h-[220px] max-h-[420px] rounded-t-[14px]"
-    _ => "w-[320px] max-w-full h-full"
+    "bottom" =>
+      "w-full min-h-[220px] max-h-[420px] rounded-t-[14px] starting:translate-y-[260px]"
+    "left" => "w-[320px] max-w-full h-full starting:-translate-x-[320px]"
+    _ => "w-[320px] max-w-full h-full starting:translate-x-[320px]"
   }
 }
 
@@ -1089,7 +1091,13 @@ fn[Msg, R] prim_menu(
     }
     let parts : Array[@Ui.ViewNode[Msg, R]] = [lead]
     if !item.shortcut.is_empty() {
-      parts.push(prim_kbd(item.shortcut, design~))
+      parts.push(
+        prim_styled_text(
+          "menu-item-shortcut",
+          @skin.part_class(design, "menu.itemShortcut"),
+          @behaviors.display_shortcut(item.shortcut),
+        ),
+      )
     }
     rows.push(row.children(parts))
   }
@@ -1107,6 +1115,7 @@ fn[Msg, R] prim_menu(
 ///|
 fn[Msg, R] prim_select_trigger(
   label~ : String,
+  palette~ : @skin.SemanticPalette,
   has_value~ : Bool = true,
   open~ : Bool = false,
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
@@ -1139,14 +1148,13 @@ fn[Msg, R] prim_select_trigger(
   trig = prim_with_click(trig, disabled, on_toggle, on_toggle_cb)
   trig.children([
     prim_styled_text("select-trigger-text", text_cls, label),
-    prim_styled_text(
-      "select-chevron",
-      "text-[13px] leading-none text-muted-foreground shrink-0",
+    @UiKitAuthoring.glyph_view(
       if open {
-        "⌃"
+        @UiKitAuthoring.Glyph::ChevronUp
       } else {
-        "⌄"
+        ChevronDown
       },
+      color=palette.muted,
     ),
   ])
 }
@@ -1154,6 +1162,7 @@ fn[Msg, R] prim_select_trigger(
 ///|
 fn[Msg, R] prim_select_panel(
   options : ArrayView[(String, String)],
+  palette~ : @skin.SemanticPalette,
   value~ : String = "",
   selected_values~ : Array[String] = [],
   highlighted~ : String = "",
@@ -1224,9 +1233,7 @@ fn[Msg, R] prim_select_panel(
     ]
     if show_check && is_sel {
       row_children.push(
-        prim_styled_text(
-          "select-option-check", "text-[12px] font-bold text-primary", "✓",
-        ),
+        @UiKitAuthoring.glyph_view(Check, color=palette.accent, stroke=2.5),
       )
     }
     opt_nodes.push(row.children(row_children))
@@ -1245,6 +1252,7 @@ fn[Msg, R] prim_select_panel(
 ///|
 fn[Msg, R] prim_select(
   options : ArrayView[(String, String)],
+  palette~ : @skin.SemanticPalette,
   value~ : String = "",
   placeholder~ : String = "Select…",
   open~ : Bool = false,
@@ -1255,6 +1263,7 @@ fn[Msg, R] prim_select(
   on_toggle_cb? : () -> Unit,
   on_select? : (String) -> Msg,
   on_select_cb? : (String) -> Unit,
+  on_close_cb~ : () -> Unit,
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -1268,6 +1277,7 @@ fn[Msg, R] prim_select(
   }
   let has_val = !selected_label.is_empty()
   let trig_node : @Ui.ViewNode[Msg, R] = prim_select_trigger(
+    palette~,
     label=if has_val { selected_label } else { placeholder },
     has_value=has_val,
     open~,
@@ -1279,15 +1289,36 @@ fn[Msg, R] prim_select(
   )
   let wrapper_children : Array[@Ui.ViewNode[Msg, R]] = [trig_node]
   if open {
+    // The list floats in the same popover host as Combobox / DatePicker: an
+    // inline panel would grow the parent and push its siblings.
+    let panel : @Ui.ViewNode[Msg, R] = prim_select_panel(
+      options,
+      palette~,
+      value~,
+      highlighted~,
+      show_check=true,
+      design~,
+      on_select?,
+      on_select_cb?,
+    )
     wrapper_children.push(
-      prim_select_panel(
-        options,
-        value~,
-        highlighted~,
-        design~,
-        on_select?,
-        on_select_cb?,
-      ),
+      @Ui.ViewBuilder::make("ui:popover")
+      .attr("data-slot", "select-popover")
+      .prop_bool("open", true)
+      .prop_str("placement", "bottom")
+      .prop_str("align", "start")
+      .prop_num("offset", 4.0)
+      .on_ex("dismiss", fn(_) {
+        on_close_cb()
+        None
+      })
+      .on_ex("keydown", fn(ev) {
+        if ev.key() == "Escape" {
+          on_close_cb()
+        }
+        None
+      })
+      .children([panel]),
     )
   }
   prim_styled_el(prim_tag_vstack, "select-root", "relative", testid?, key?).children(

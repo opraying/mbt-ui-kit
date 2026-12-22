@@ -240,19 +240,19 @@ fn number_input_setup(
       @skin.part_class(
         design,
         "stepper.control",
-        extra="flex-row items-center w-[148px] min-w-[148px] h-[32px] rounded-(--radius-control) border border-input bg-field self-start shrink-0 opacity-40 shadow-(--shadow-raised)",
+        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field self-start shrink-0 opacity-40 shadow-(--shadow-raised)",
       )
     } else {
       @skin.part_class(
         design,
         "stepper.control",
-        extra="flex-row items-center w-[148px] min-w-[148px] h-[32px] rounded-(--radius-control) border border-input bg-field self-start shrink-0 shadow-(--shadow-raised)",
+        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field self-start shrink-0 shadow-(--shadow-raised)",
       )
     }
     let btn_cls = @skin.part_class(
       design,
       "stepper.button",
-      extra="w-[32px] h-[32px] shrink-0 bg-card hover:bg-hover items-center justify-center",
+      extra="w-[34px] h-full shrink-0 bg-card hover:bg-hover items-center justify-center",
     )
     let dec = slot_el(
         "ui:row_button",
@@ -277,7 +277,7 @@ fn number_input_setup(
         )
         None
       })
-      .children([text_el("-", class="text-[12px] font-bold text-foreground")])
+      .children([glyph_view(Minus, color=env.palette().label)])
     let inc = slot_el(
         "ui:row_button",
         "number-button",
@@ -301,7 +301,7 @@ fn number_input_setup(
         )
         None
       })
-      .children([text_el("+", class="text-[12px] font-bold text-foreground")])
+      .children([glyph_view(Plus, color=env.palette().label)])
     let mut inp = with_identity(
         @Ui.ViewBuilder::make("ui:text_field"),
         "\{p.id}-input",
@@ -311,7 +311,7 @@ fn number_input_setup(
       .attr("placeholder", "0")
       .prop_str("placeholder", "0")
       .prop_str(
-        "class", "w-[80px] h-[32px] shrink-0 px-2 bg-field text-[13px] font-mono font-semibold text-foreground text-center",
+        "class", "flex-1 min-w-0 h-full px-2 bg-field text-sm font-medium tabular-nums text-foreground text-center",
       )
     if p.disabled {
       inp = inp.prop_bool("disabled", true).attr("aria-disabled", "true")
@@ -343,9 +343,9 @@ fn number_input_setup(
       role="spinbutton",
     ).children([
       dec,
-      comp_col(class="w-[1px] h-[32px] shrink-0 bg-border"),
+      comp_col(class="w-px h-full shrink-0 bg-border"),
       inp.to_node(),
-      comp_col(class="w-[1px] h-[32px] shrink-0 bg-border"),
+      comp_col(class="w-px h-full shrink-0 bg-border"),
       inc,
     ])
     if p.label == "" {
@@ -567,8 +567,8 @@ fn secure_field_setup_for(
         "secure-toggle",
         @skin.part_class(
           design,
-          "button.root.secondary.sm",
-          extra="h-[32px] px-2.5 shrink-0",
+          "button.root.secondary.md",
+          extra="px-3 shrink-0",
         ),
         role="button",
         disabled=p.disabled,
@@ -592,7 +592,7 @@ fn secure_field_setup_for(
               "Show"
             }
           },
-          class="text-[12px] font-semibold text-foreground",
+          class=@skin.part_class(design, "button.label.secondary"),
         ),
       ])
     let row_cls = if p.disabled {
@@ -604,13 +604,13 @@ fn secure_field_setup_for(
     if p.label == "" {
       comp_col(
         id=eff_testid(p.id, p.testid),
-        class="w-full max-w-[320px] gap-1",
+        class="w-full max-w-[320px] gap-1.5",
         children=[field_row],
       )
     } else {
       comp_col(
         id=eff_testid(p.id, p.testid),
-        class="w-full max-w-[320px] gap-1",
+        class="w-full max-w-[320px] gap-1.5",
         children=[
           text_el(p.label, class="text-[12px] font-semibold text-foreground"),
           field_row,

@@ -93,7 +93,18 @@ fn hover_card_setup(
     let eff_id = eff_testid(p.id, p.testid)
     let is_open = bound(p.open, internal).get()
     let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
-      content_slot(p.trigger),
+      hover_trigger(content_slot(p.trigger), eff_id + "-trigger-wrap", fn(
+        next,
+      ) {
+        ignore(
+          hover_card_set_open(
+            props_of,
+            internal,
+            next,
+            @spec.ActionSource::User,
+          ),
+        )
+      }),
     ]
     if is_open {
       let panel = slot_el(
@@ -105,19 +116,29 @@ fn hover_card_setup(
         testid=eff_id,
       ).children([
         text_el(p.title, class="text-[12px] font-bold text-foreground"),
-        text_el(p.description, class="text-[12px] text-muted-foreground"),
+        slot_el(
+          "ui:paragraph", "hovercard-description", "w-full text-[12px] leading-snug text-muted-foreground",
+        )
+        .prop_str("text", p.description)
+        .text_child(p.description),
       ])
       kids.push(
-        overlay_popover(panel, eff_id + "-popover", fn() {
-          ignore(
-            hover_card_set_open(
-              props_of,
-              internal,
-              false,
-              @spec.ActionSource::User,
-            ),
-          )
-        }),
+        overlay_popover(
+          panel,
+          eff_id + "-popover",
+          fn() {
+            ignore(
+              hover_card_set_open(
+                props_of,
+                internal,
+                false,
+                @spec.ActionSource::User,
+              ),
+            )
+          },
+          placement=p.placement,
+          hint=true,
+        ),
       )
     }
     comp_col(children=kids)
@@ -311,8 +332,8 @@ fn render_menubar_entries(
         if !shortcut.is_empty() {
           row_children.push(
             text_el(
-              shortcut,
-              class="text-[11px] font-mono text-muted-foreground",
+              @behaviors.display_shortcut(shortcut),
+              class=@skin.part_class(design, "menu.itemShortcut"),
             ),
           )
         }

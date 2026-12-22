@@ -411,6 +411,7 @@ pub fn popover_spec() -> ComponentSpec {
       PropSpec::value("placement", ty=Text),
       PropSpec::value("align", ty=Text),
       PropSpec::value("offset", ty=Float),
+      PropSpec::value("bare", ty=Bool),
     ],
     events: [
       EventSpec::new("dismiss"),

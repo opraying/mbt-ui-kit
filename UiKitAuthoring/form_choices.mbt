@@ -179,13 +179,12 @@ fn checkbox_setup(
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
     let extra = if p.extra_class.is_empty() && !p.id.is_empty() {
-      "py-1 px-1 rounded-(--radius-control) hover:bg-hover self-start"
+      "self-start"
     } else {
       p.extra_class
     }
     let root_cls = @skin.part_class(design, "checkbox.root", extra~)
     let box_cls = @skin.part_class(design, "checkbox.indicator")
-    let mark_cls = @skin.part_class(design, "checkbox.mark")
     let lbl_cls = @skin.part_class(design, "label.regular.label.sm")
     let mut b = slot_el(
       "ui:row_button",
@@ -206,12 +205,7 @@ fn checkbox_setup(
       })
     }
     let ind_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = if cur {
-      [
-        slot_el("ui:label", "checkbox-mark", mark_cls, state~)
-        .prop_str("text", "✓")
-        .prop_num("font_size", 10.0)
-        .text_child("✓"),
-      ]
+      [glyph_view(Check, color=env.palette().on_accent, size=12, stroke=3.5)]
     } else {
       []
     }
@@ -373,9 +367,9 @@ fn radio_group_setup(
     let cur = bound(p.value, internal).get()
     let dir_extra = if p.direction == "horizontal" || p.direction == "row" {
       if p.extra_class.is_empty() {
-        "flex-row flex-wrap"
+        "flex-row flex-wrap gap-x-5 gap-y-2"
       } else {
-        "flex-row flex-wrap \{p.extra_class}"
+        "flex-row flex-wrap gap-x-5 gap-y-2 \{p.extra_class}"
       }
     } else {
       p.extra_class

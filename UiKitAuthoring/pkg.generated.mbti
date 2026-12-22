@@ -168,6 +168,8 @@ pub let emoji_picker_props_key : @Ui.SlotKey[EmojiPickerProps]
 
 pub fn encode_str_array(Array[String]) -> @UiKitSpec.PropValue
 
+pub fn[Msg, R] glyph_view(Glyph, color~ : UInt32, size? : Int32, stroke? : Double) -> @Ui.ViewNode[Msg, R]
+
 pub fn hex6(UInt32) -> String
 
 pub fn[Msg, R] hover_card(open? : @Ui.Bind[Bool], initial? : Bool, trigger~ : @Ui.ViewNode[Msg, R], title? : String, description? : String, placement? : @UiKitBehaviors.OverlaySide, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -234,7 +236,7 @@ pub let pagination_props_key : @Ui.SlotKey[PaginationProps]
 
 pub fn part_class(String, extra? : String, design? : @TailwindTokens.DesignSystemSpec?) -> String
 
-pub fn[Msg, R] popover(open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] popover(open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], content? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, bare? : Bool, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn popover_def() -> ComponentDef[PopoverProps]
 
@@ -619,6 +621,17 @@ pub(all) struct EmojiPickerProps {
   testid : String
 }
 
+#derive(Eq, Hash)
+pub(all) enum Glyph {
+  ChevronDown
+  ChevronUp
+  ChevronRight
+  Check
+  Cross
+  Plus
+  Minus
+}
+
 pub struct HostModel {
   // private fields
 }
@@ -755,6 +768,7 @@ pub(all) struct PopoverProps {
   placement : @UiKitBehaviors.OverlaySide
   align : @UiKitBehaviors.OverlayAlign
   offset : Double
+  bare : Bool
   on_open_change : ((Bool, @UiKitSpec.ActionSource) -> Unit)?
   extra_class : String
   id : String
