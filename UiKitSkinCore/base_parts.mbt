@@ -339,11 +339,20 @@ fn base_component_parts() -> Map[String, String] {
   parts["calendar.root"] = "w-[264px] flex-col gap-2 p-3 rounded-(--radius-card) bg-card border-(length:--border-w-card) border-border"
   // P6a batch2 slots (CalendarGrid/TimeField/ColorPicker): the layout
   // classes the UiKitReactive originals carried as literals, now recipes.
-  parts["calendar.day"] = "flex-1 min-w-[40px] h-[32px] shrink-0 rounded-[6px] items-center justify-center"
-  parts["timefield.root"] = "px-2 py-1.5 rounded-(--radius-control) border border-input bg-field items-center gap-2 self-start"
-  parts["timefield.value"] = "text-[13px] font-mono font-semibold tabular-nums min-w-[1.75rem] text-center text-foreground"
-  parts["colorpicker.root"] = "max-w-[22rem] gap-2.5 self-start items-start"
-  parts["colorpicker.swatch"] = "w-6 h-6 rounded-md"
+  parts["calendar.day"] = "flex-1 min-w-0 h-8 rounded-(--radius-control) items-center justify-center bg-transparent hover:bg-hover"
+  parts["calendar.month"] = "flex-1 min-w-0 h-10 rounded-(--radius-control) items-center justify-center bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+  parts["calendar.nav"] = "w-7 h-7 items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+  parts["calendar.title"] = "h-7 px-2 items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+  parts["calendar.titleText"] = "text-sm font-semibold text-foreground"
+  parts["calendar.weekday"] = "text-xs text-muted-foreground text-center"
+  parts["timefield.root"] = "h-9 px-2.5 flex-row items-center gap-px rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-input bg-field shadow-(--shadow-field) focus:border-primary focus:shadow-(--shadow-field-focus) self-start"
+  parts["timefield.value"] = "px-1 py-px rounded-[4px] text-sm tabular-nums text-center text-foreground"
+  parts["timefield.step"] = "w-5 h-3.5 items-center justify-center rounded-[4px] bg-transparent hover:bg-hover tabindex-[-1]"
+  parts["colorpicker.root"] = "w-[240px] flex-col gap-3 self-start items-start"
+  parts["colorpicker.plane"] = "relative w-full h-[150px] rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring"
+  parts["colorpicker.hue"] = "relative w-full h-4 rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+  parts["colorpicker.thumb"] = "w-4 h-4 shrink-0 rounded-full border-2 border-[#ffffff] shadow-md"
+  parts["colorpicker.swatch"] = "w-6 h-6 rounded-full border border-[#00000014] focus-visible:ring-2 focus-visible:ring-ring"
   parts["colorpicker.preview"] = "w-8 h-8 rounded-(--radius-control) border border-border shrink-0"
   // Catalog slot part keys (P4c): every slot a catalog component declares
   // has a base recipe, so the required list covers the whole registry.

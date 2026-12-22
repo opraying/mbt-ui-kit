@@ -11,12 +11,14 @@ pub(all) enum Glyph {
   ChevronDown
   ChevronUp
   ChevronRight
+  ChevronLeft
   Check
   Cross
   Plus
   Minus
   Filter
   Search
+  Calendar
 }
 
 ///|
@@ -25,6 +27,17 @@ fn Glyph::segments(self : Glyph) -> Array[(Double, Double, Double, Double)] {
   match self {
     ChevronDown => [(6.0, 9.0, 12.0, 15.0), (12.0, 15.0, 18.0, 9.0)]
     ChevronRight => [(9.0, 6.0, 15.0, 12.0), (15.0, 12.0, 9.0, 18.0)]
+    ChevronLeft => [(15.0, 6.0, 9.0, 12.0), (9.0, 12.0, 15.0, 18.0)]
+    Calendar =>
+      [
+        (4.0, 5.0, 20.0, 5.0),
+        (20.0, 5.0, 20.0, 20.0),
+        (20.0, 20.0, 4.0, 20.0),
+        (4.0, 20.0, 4.0, 5.0),
+        (4.0, 10.0, 20.0, 10.0),
+        (8.0, 3.0, 8.0, 7.0),
+        (16.0, 3.0, 16.0, 7.0),
+      ]
     ChevronUp => [(6.0, 15.0, 12.0, 9.0), (12.0, 9.0, 18.0, 15.0)]
     Check => [(4.0, 12.0, 9.0, 17.0), (9.0, 17.0, 20.0, 6.0)]
     Cross => [(6.0, 6.0, 18.0, 18.0), (18.0, 6.0, 6.0, 18.0)]

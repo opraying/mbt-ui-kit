@@ -2,9 +2,8 @@
 /// Color/emoji entries (P6a batch 2, continued): `ColorPicker` and
 /// `EmojiPicker`, migrated from `UiKitReactive` as typed registry
 /// entries. Both keep the originals' structure and firing semantics:
-/// the color entry owns HSV mirror signals initialized from the
-/// caller's color signal at setup (external writes to the signal do
-/// not re-seed the channels, as before), and the emoji entry owns
+/// the color entry keeps a colour model beside the caller's value
+/// (a grey has no hue of its own; the model remembers the last one), and the emoji entry owns
 /// category/query/recent state in setup while the selection signal
 /// stays caller-owned when provided.
 
@@ -32,56 +31,49 @@ fn color_picker_props_eq(a : ColorPickerProps, b : ColorPickerProps) -> Bool {
 }
 
 ///|
-fn color_sync_from_hsv(
+fn color_set(
   props_of : () -> ColorPickerProps,
   internal : @Reactive.Signal[UInt32],
   model_ref : Ref[@behaviors.ColorModel],
-  hue : @Reactive.Signal[Double],
-  sat : @Reactive.Signal[Double],
-  val : @Reactive.Signal[Double],
+  rev : @Reactive.Signal[Int32],
+  next : @behaviors.ColorModel,
   source : @spec.ActionSource,
 ) -> UInt32 {
-  let next = model_ref.val.with_hsv({
-    h: hue.peek(),
-    s: sat.peek(),
-    v: val.peek(),
-    a: 1.0,
-  })
-  model_ref.val = next
   let u = next.rgb.to_u32()
   let p = props_of()
-  bound(p.value, internal).set(u)
-  match p.on_change {
-    Some(cb) => cb(u, source)
-    None => ()
+  let state = bound(p.value, internal)
+  let changed = state.peek() != u
+  model_ref.val = next
+  // The hue of a grey changes nothing but the picker itself.
+  ignore(rev.set(rev.peek() + 1))
+  state.set(u)
+  if changed {
+    match p.on_change {
+      Some(cb) => cb(u, source)
+      None => ()
+    }
   }
   u
 }
 
 ///|
-fn color_apply_rgb(
-  props_of : () -> ColorPickerProps,
-  internal : @Reactive.Signal[UInt32],
-  model_ref : Ref[@behaviors.ColorModel],
-  hue : @Reactive.Signal[Double],
-  sat : @Reactive.Signal[Double],
-  val : @Reactive.Signal[Double],
-  rgb : @behaviors.Rgb,
-  source : @spec.ActionSource,
-) -> UInt32 {
-  let next = model_ref.val.follow_rgb(rgb)
-  model_ref.val = next
-  ignore(hue.set(next.hsv.h))
-  ignore(sat.set(next.hsv.s))
-  ignore(val.set(next.hsv.v))
-  let u = next.rgb.to_u32()
-  let p = props_of()
-  bound(p.value, internal).set(u)
-  match p.on_change {
-    Some(cb) => cb(u, source)
-    None => ()
+/// `#rgb` or `#rrggbb`, with or without the `#`.
+fn parse_hex_color(raw : String) -> UInt32? {
+  let digits : Array[UInt32] = []
+  for c in raw.trim() {
+    match c {
+      '#' if digits.is_empty() => ()
+      '0'..<='9' => digits.push(c.to_uint() - '0'.to_uint())
+      'a'..<='f' => digits.push(c.to_uint() - 'a'.to_uint() + 10U)
+      'A'..<='F' => digits.push(c.to_uint() - 'A'.to_uint() + 10U)
+      _ => return None
+    }
   }
-  u
+  match digits {
+    [r, g, b] => Some(((r * 17U) << 16) | ((g * 17U) << 8) | (b * 17U))
+    [_, _, _, _, _, _] => Some(digits.fold(init=0U, fn(n, d) { (n << 4) | d }))
+    _ => None
+  }
 }
 
 ///|
@@ -89,9 +81,7 @@ fn color_agent_hooks(
   props_of : () -> ColorPickerProps,
   internal : @Reactive.Signal[UInt32],
   model_ref : Ref[@behaviors.ColorModel],
-  hue : @Reactive.Signal[Double],
-  sat : @Reactive.Signal[Double],
-  val : @Reactive.Signal[Double],
+  rev : @Reactive.Signal[Int32],
 ) -> AgentHooks {
   AgentHooks::new(
     state=fn() {
@@ -111,14 +101,12 @@ fn color_agent_hooks(
           }
           match target {
             Some(u) => {
-              let now = color_apply_rgb(
+              let now = color_set(
                 props_of,
                 internal,
                 model_ref,
-                hue,
-                sat,
-                val,
-                @behaviors.Rgb::from_u32(u),
+                rev,
+                model_ref.val.follow_rgb(@behaviors.Rgb::from_u32(u)),
                 source,
               )
               Ok(Json::number(now.to_double()))
@@ -150,147 +138,241 @@ fn color_picker_setup(
   let model_ref : Ref[@behaviors.ColorModel] = {
     val: @behaviors.ColorModel::from_u32(bound(p0.value, internal).peek()),
   }
-  let hue_sig = graph.signal(model_ref.val.hsv.h)
-  let sat_sig = graph.signal(model_ref.val.hsv.s)
-  let val_sig = graph.signal(model_ref.val.hsv.v)
-  registrar.register(
-    color_agent_hooks(props_of, internal, model_ref, hue_sig, sat_sig, val_sig),
-  )
+  let rev = graph.signal(0)
+  registrar.register(color_agent_hooks(props_of, internal, model_ref, rev))
+  let plane = DragBox::new(COLOR_THUMB)
+  let hue_bar = DragBox::new(COLOR_THUMB)
+  let typed = Ref("")
+  // The model, brought up to a colour the owner has set.
+  let hsv = fn() {
+    ignore(rev.get())
+    let now = bound(props_of().value, internal).get()
+    if model_ref.val.rgb.to_u32() != now {
+      model_ref.val = model_ref.val.follow_rgb(@behaviors.Rgb::from_u32(now))
+    }
+    model_ref.val.hsv
+  }
+  let put = fn(h : Double, s : Double, v : Double) {
+    ignore(
+      color_set(
+        props_of,
+        internal,
+        model_ref,
+        rev,
+        model_ref.val.with_hsv({
+          h: h.max(0.0).min(359.99),
+          s: s.max(0.0).min(100.0),
+          v: v.max(0.0).min(100.0),
+          a: 1.0,
+        }),
+        @spec.ActionSource::User,
+      ),
+    )
+  }
+  let put_rgb = fn(u : UInt32) {
+    ignore(
+      color_set(
+        props_of,
+        internal,
+        model_ref,
+        rev,
+        model_ref.val.follow_rgb(@behaviors.Rgb::from_u32(u)),
+        @spec.ActionSource::User,
+      ),
+    )
+  }
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
     let cur_color = bound(p.value, internal).get()
-    let swatch_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-    for i in 0..<p.swatches.length() {
-      let sw = p.swatches[i]
-      swatch_nodes.push(
+    let hue = hsv().h
+    let pure = @behaviors.hsv_to_rgb({ h: hue, s: 100.0, v: 100.0, a: 1.0, }).to_u32()
+    let layer = fn(cls : String) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+      @Ui.ViewBuilder::make("ui:vstack")
+      .prop_str("class", "absolute inset-0 rounded-(--radius-control) " + cls)
+      .to_node()
+    }
+    let thumb = fn(color : UInt32) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+      slot_el(
+        "ui:vstack",
+        "color-thumb",
+        @skin.part_class(design, "colorpicker.thumb") + " bg-[\{hex6(color)}]",
+      ).to_node()
+    }
+    // Saturation goes across, brightness up.
+    let plane_node = plane
+      .wire(
         slot_el(
           "ui:row_button",
-          "color-swatch",
-          @skin.part_class(design, "colorpicker.swatch") + " bg-[\{hex6(sw)}]",
-          role="button",
-          testid="\{p.id}-swatch-\{i}",
-        )
-        .on_ex("click", fn(_) {
-          ignore(
-            color_apply_rgb(
-              props_of,
-              internal,
-              model_ref,
-              hue_sig,
-              sat_sig,
-              val_sig,
-              @behaviors.Rgb::from_u32(sw),
-              @spec.ActionSource::User,
-            ),
-          )
-          None
-        })
-        .to_node(),
-      )
-    }
-    let channel_row = fn(
-      lbl : String,
-      sig : @Reactive.Signal[Double],
-      max_v : Double,
-      step_v : Double,
-      cid : String,
-    ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
-      comp_row(class="items-center justify-start gap-2.5 shrink-0", children=[
-        text_el(
-          lbl,
-          class="text-[12px] font-semibold text-muted-foreground w-4 shrink-0 text-center",
+          "color-plane",
+          @skin.part_class(design, "colorpicker.plane"),
+          role="slider",
+          testid="\{p.id}-plane",
         ),
-        comp_row(
-          class="items-center gap-1 rounded-(--radius-control) border border-input bg-field px-1 py-0.5",
-          children=[
-            ghost_button(design, "-", "\{cid}-dec", fn() {
-              ignore(sig.set((sig.peek() - step_v).max(0.0)))
-              ignore(
-                color_sync_from_hsv(
-                  props_of,
-                  internal,
-                  model_ref,
-                  hue_sig,
-                  sat_sig,
-                  val_sig,
-                  @spec.ActionSource::User,
-                ),
-              )
-            }),
-            dyn_text_el(
-              fn() { "\{sig.get().round().to_int()}" },
-              class="text-[12px] font-mono font-semibold tabular-nums min-w-[2.75rem] text-center text-foreground",
-            ),
-            ghost_button(design, "+", "\{cid}-inc", fn() {
-              ignore(sig.set((sig.peek() + step_v).min(max_v)))
-              ignore(
-                color_sync_from_hsv(
-                  props_of,
-                  internal,
-                  model_ref,
-                  hue_sig,
-                  sat_sig,
-                  val_sig,
-                  @spec.ActionSource::User,
-                ),
-              )
-            }),
-          ],
+        fn(x, y) { put(hsv().h, x * 100.0, (1.0 - y) * 100.0) },
+      )
+      .attr("aria-label", "Saturation and brightness")
+      .on_ex("keydown", fn(ev) {
+        let by = if ev.shift_key() { 10.0 } else { 1.0 }
+        let c = hsv()
+        match ev.key() {
+          "ArrowLeft" => put(c.h, c.s - by, c.v)
+          "ArrowRight" => put(c.h, c.s + by, c.v)
+          "ArrowUp" => put(c.h, c.s, c.v + by)
+          "ArrowDown" => put(c.h, c.s, c.v - by)
+          _ => return None
+        }
+        ev.mark_default_prevented()
+        None
+      })
+      .children([
+        layer("bg-[\{hex6(pure)}]"),
+        layer("bg-linear-to-r from-[#ffffff] to-[#ffffff00]"),
+        layer("bg-linear-to-t from-[#000000] to-[#00000000]"),
+        plane.thumb_at(
+          fn() { hsv().s / 100.0 },
+          fn() { 1.0 - hsv().v / 100.0 },
+          thumb(cur_color),
         ),
       ])
+    let stops = [
+      "#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000",
+    ]
+    let parts = Array::makei(6, fn(i) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+      @Ui.ViewBuilder::make("ui:vstack")
+      .prop_str(
+        "class",
+        "flex-1 h-full bg-linear-to-r from-[\{stops[i]}] to-[\{stops[i + 1]}]",
+      )
+      .to_node()
+    })
+    let hue_node = hue_bar
+      .wire(
+        slot_el(
+          "ui:row_button",
+          "color-hue",
+          @skin.part_class(design, "colorpicker.hue"),
+          role="slider",
+          testid="\{p.id}-hue",
+        ),
+        fn(x, _) { put(x * 360.0, hsv().s, hsv().v) },
+      )
+      .attr("aria-label", "Hue")
+      .attr("aria-valuemin", "0")
+      .attr("aria-valuemax", "360")
+      .dyn_attr("aria-valuenow", fn() { "\{hsv().h.round().to_int()}" })
+      .on_ex("keydown", fn(ev) {
+        let by = if ev.shift_key() { 10.0 } else { 1.0 }
+        let c = hsv()
+        match ev.key() {
+          "ArrowLeft" | "ArrowDown" => put(c.h - by, c.s, c.v)
+          "ArrowRight" | "ArrowUp" => put(c.h + by, c.s, c.v)
+          _ => return None
+        }
+        ev.mark_default_prevented()
+        None
+      })
+      .children([
+        @Ui.ViewBuilder::make("ui:hstack")
+        .prop_str(
+          "class", "absolute inset-0 flex-row rounded-full overflow-hidden",
+        )
+        .children(parts),
+        hue_bar.thumb_at(fn() { hsv().h / 360.0 }, fn() { 0.5 }, thumb(pure)),
+      ])
+    let hex = hex6(cur_color)
+    let hex_field = slot_el(
+        "ui:text_field",
+        "input-root",
+        @skin.part_class(
+          design,
+          "input.root",
+          extra="flex-1 min-w-0 h-8 px-2 text-xs font-mono",
+        ),
+        role="textbox",
+        testid="\{p.id}-hex",
+      )
+      .attr("aria-label", "Hex colour")
+      .prop_str("value", hex)
+      .attr("value", hex)
+      .on_ex("input", fn(ev) {
+        typed.val = ev.value()
+        // Six digits are a colour; until then it is still being typed.
+        if ev.value().trim().length() >= 6 {
+          match parse_hex_color(ev.value()) {
+            Some(u) => put_rgb(u)
+            None => ()
+          }
+        }
+        None
+      })
+      .on_ex("keydown", fn(ev) {
+        // Return takes the short form as well.
+        if ev.key() == "Enter" {
+          match parse_hex_color(typed.val) {
+            Some(u) => put_rgb(u)
+            None => ()
+          }
+        }
+        None
+      })
+      .to_node()
+    let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
+      plane_node,
+      hue_node,
+      comp_row(class="w-full items-center gap-2", children=[
+        slot_el(
+          "ui:vstack",
+          "color-preview",
+          @skin.part_class(design, "colorpicker.preview") + " bg-[\{hex}]",
+          testid="\{p.id}-preview",
+        ).to_node(),
+        hex_field,
+      ]),
+    ]
+    if !p.swatches.is_empty() {
+      let swatches : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+      for i, sw in p.swatches {
+        swatches.push(
+          slot_el(
+            "ui:row_button",
+            "color-swatch",
+            @skin.part_class(
+              design,
+              "colorpicker.swatch",
+              extra=if sw == cur_color {
+                "ring-2 ring-ring ring-offset-2 ring-offset-background"
+              } else {
+                ""
+              },
+            ) +
+            " bg-[\{hex6(sw)}]",
+            role="button",
+            state=if sw == cur_color { "checked" } else { "idle" },
+            testid="\{p.id}-swatch-\{i}",
+          )
+          .attr("aria-label", hex6(sw))
+          .on_ex("click", fn(_) {
+            put_rgb(sw)
+            None
+          })
+          .to_node(),
+        )
+      }
+      kids.push(comp_row(class="w-full flex-wrap gap-2", children=swatches))
     }
     slot_el(
       "ui:vstack",
       "color-root",
       @skin.part_class(design, "colorpicker.root"),
       testid?=slot_testid(p.id, p.testid),
-    ).children([
-      comp_row(class="items-center justify-between gap-3 self-start min-w-0", children=[
-        comp_row(class="items-center gap-2.5 min-w-0", children=[
-          slot_el(
-            "ui:vstack",
-            "color-preview",
-            @skin.part_class(design, "colorpicker.preview") +
-            " bg-[\{hex6(cur_color)}]",
-            testid="\{p.id}-preview",
-          ).to_node(),
-          dyn_text_el(
-            fn() {
-              @behaviors.Rgb::from_u32(bound(props_of().value, internal).get()).to_hex()
-            },
-            class="text-[13px] font-mono font-semibold text-foreground",
-          ),
-        ]),
-        dyn_text_el(
-          fn() {
-            let _ = bound(props_of().value, internal).get()
-            let ok = model_ref.val.oklch
-            let c3 = (ok.c * 1000.0).round() / 1000.0
-            "oklch(\{ok.l.round().to_int()}% \{c3})"
-          },
-          class="text-[11px] font-mono text-muted-foreground shrink-0",
-        ),
-      ]),
-      comp_col(class="gap-1.5 self-start items-start", children=[
-        text_el(
-          "Swatches",
-          class="text-[11px] font-semibold text-muted-foreground tracking-wide uppercase",
-        ),
-        comp_row(class="flex-wrap gap-1.5", children=swatch_nodes),
-      ]),
-      comp_col(class="gap-1.5 self-start items-start", children=[
-        text_el(
-          "HSV",
-          class="text-[11px] font-semibold text-muted-foreground tracking-wide uppercase",
-        ),
-        channel_row("H", hue_sig, 360.0, 15.0, "\{p.id}-h"),
-        channel_row("S", sat_sig, 100.0, 10.0, "\{p.id}-s"),
-        channel_row("V", val_sig, 100.0, 10.0, "\{p.id}-v"),
-      ]),
-    ])
+    ).children(kids)
   }
 }
+
+///|
+/// Width of the round marks on the plane and the hue bar.
+const COLOR_THUMB : Double = 16.0
 
 ///|
 /// The `ColorPicker` component definition (Styled).

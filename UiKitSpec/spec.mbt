@@ -636,8 +636,17 @@ pub fn calendar_grid_spec() -> ComponentSpec {
     slots: [
       SlotSpec::new("calendar-root", part_key="calendar.root", role="grid"),
       SlotSpec::new("calendar-day", part_key="calendar.day", role="gridcell"),
+      SlotSpec::new("calendar-month", part_key="calendar.month", role="button"),
+      SlotSpec::new("calendar-nav", part_key="calendar.nav", role="button"),
+      SlotSpec::new("calendar-title", part_key="calendar.title", role="button"),
     ],
-    props: [PropSpec::value("selected", ty=Text)],
+    props: [
+      PropSpec::value("selected", ty=Text),
+      PropSpec::value("today", ty=Text),
+      PropSpec::value("min", ty=Text),
+      PropSpec::value("max", ty=Text),
+      PropSpec::value("first_day_of_week", ty=Int),
+    ],
     events: [EventSpec::new("change", payload=Text)],
     actions: [
       ActionSpec::new("prev_month", ret=Text),
@@ -661,7 +670,13 @@ pub fn date_picker_spec() -> ComponentSpec {
     slots: [
       SlotSpec::new("date-trigger", part_key="select.trigger", role="button"),
     ],
-    props: [PropSpec::value("selected", ty=Text)],
+    props: [
+      PropSpec::value("selected", ty=Text),
+      PropSpec::value("today", ty=Text),
+      PropSpec::value("min", ty=Text),
+      PropSpec::value("max", ty=Text),
+      PropSpec::value("first_day_of_week", ty=Int),
+    ],
     events: [EventSpec::new("change", payload=Text)],
     actions: [
       ActionSpec::new("open", ret=Bool),
@@ -681,6 +696,7 @@ pub fn time_field_spec() -> ComponentSpec {
     slots: [
       SlotSpec::new("time-root", part_key="timefield.root", role="spinbutton"),
       SlotSpec::new("time-value", part_key="timefield.value"),
+      SlotSpec::new("time-step", part_key="timefield.step", role="button"),
     ],
     props: [
       PropSpec::value("value", ty=Text),
@@ -704,6 +720,9 @@ pub fn color_picker_spec() -> ComponentSpec {
     layer: Core,
     slots: [
       SlotSpec::new("color-root", part_key="colorpicker.root"),
+      SlotSpec::new("color-plane", part_key="colorpicker.plane", role="slider"),
+      SlotSpec::new("color-hue", part_key="colorpicker.hue", role="slider"),
+      SlotSpec::new("color-thumb", part_key="colorpicker.thumb"),
       SlotSpec::new("color-swatch", part_key="colorpicker.swatch"),
       SlotSpec::new("color-preview", part_key="colorpicker.preview"),
     ],

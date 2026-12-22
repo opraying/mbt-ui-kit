@@ -192,18 +192,94 @@ async test "batch2: agent actions for calendar/date/time/color/emoji" {
 }
 
 ///|
+async test "calendar: the arrow keys go through the days, Return picks, limits hold" {
+  let sig = @Reactive.Signal::new(@UiKitBehaviors.CalDate::new(2026, 12, 30))
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "CalendarKeys",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitAuthoring.calendar_grid(
+        selected=@Ui.Bind::signal(sig),
+        today=@UiKitBehaviors.CalDate::new(2027, 1, 2),
+        max=@UiKitBehaviors.CalDate::new(2027, 1, 5),
+        first_day_of_week=1,
+        testid="cal",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  let days = @UiTesting.Locator::test_id("cal-days")
+  root.settle()
+  // The days around the month are there to pick as well.
+  assert_true(root.exists(@UiTesting.Locator::test_id("cal-out-2027-01-01")))
+  root.fire(days, "focus")
+  root.press_key(days, "ArrowDown")
+  root.settle()
+  assert_true(root.html().contains("January 2027"))
+  assert_true(root.html().contains("aria-current=\"date\""))
+  // The 6th is past the limit.
+  root.press_key(days, "Enter")
+  assert_eq(sig.peek().format_iso(), "2026-12-30")
+  root.press_key(days, "ArrowLeft")
+  root.press_key(days, "ArrowLeft")
+  root.press_key(days, "Enter")
+  root.settle()
+  assert_eq(sig.peek().format_iso(), "2027-01-04")
+  root.fire(@UiTesting.Locator::test_id("cal-title"), "click")
+  root.settle()
+  root.fire(@UiTesting.Locator::test_id("cal-prev"), "click")
+  root.settle()
+  root.fire(@UiTesting.Locator::test_id("cal-month-3"), "click")
+  root.settle()
+  assert_true(root.html().contains("March 2026"))
+  root.dispose()
+}
+
+///|
 async test "batch2: time/color/emoji user events" {
   let env = @UiKitAuthoring.builtin_env(@skin.default_skin())
   let model = make_batch2_model(env)
   let root = @UiTesting.mount_test_root(make_batch2_comp(model), ())
   root.settle()
 
-  root.fire(@UiTesting.Locator::test_id("time-h-inc"), "click")
-  root.settle()
+  // Hours first; the arrows step, digits go on to the minutes by themselves.
+  let time = @UiTesting.Locator::test_id("time")
+  let press = fn(key : String) { root.press_key(time, key) }
+  root.fire(time, "focus")
+  press("ArrowUp")
   assert_eq(model.time_sig.peek().format_24h(), "11:30")
-  root.fire(@UiTesting.Locator::test_id("time-m-dec"), "click")
+  root.fire(@UiTesting.Locator::test_id("time-dec"), "click")
+  assert_eq(model.time_sig.peek().format_24h(), "10:30")
+  for key in ["0", "9", "4", "5"] {
+    press(key)
+  }
+  assert_eq(model.time_sig.peek().format_24h(), "09:45")
+  // 7 can begin no two-digit minute: it is the minute.
+  press("7")
+  assert_eq(model.time_sig.peek().format_24h(), "09:07")
+  press("ArrowLeft")
+  press("3")
+  assert_eq(model.time_sig.peek().format_24h(), "03:07")
+  press("ArrowDown")
+  assert_eq(model.time_sig.peek().format_24h(), "03:06")
   root.settle()
-  assert_eq(model.time_sig.peek().format_24h(), "11:25")
+
+  let plane = @UiTesting.Locator::test_id("color-plane")
+  root.fire_value(plane, "layout", "0,0,216,116")
+  root.fire_value(plane, "pointerdown", "208,8")
+  root.fire_value(plane, "pointermove", "108,8")
+  root.fire_value(plane, "pointerup", "8,108")
+  root.settle()
+  // Black: no hue in the colour, but the picker still knows the red it had.
+  assert_eq(model.color_sig.peek(), 0U)
+  root.fire_value(plane, "pointermove", "208,8")
+  assert_eq(model.color_sig.peek(), 0U)
+  root.fire_value(plane, "pointerdown", "208,8")
+  assert_eq(model.color_sig.peek(), 0xff0000U)
+  root.fire_value(@UiTesting.Locator::test_id("color-hex"), "input", "#10b981")
+  assert_eq(model.color_sig.peek(), 0x10b981U)
+  root.settle()
 
   root.fire(@UiTesting.Locator::test_id("color-swatch-3"), "click")
   root.settle()

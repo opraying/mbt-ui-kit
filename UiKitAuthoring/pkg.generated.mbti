@@ -52,7 +52,7 @@ pub fn button_def() -> ComponentDef[ButtonProps]
 
 pub let button_props_key : @Ui.SlotKey[ButtonProps]
 
-pub fn[Msg, R] calendar_grid(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] calendar_grid(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, today? : @UiKitBehaviors.CalDate, min? : @UiKitBehaviors.CalDate, max? : @UiKitBehaviors.CalDate, first_day_of_week? : Int32, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn calendar_grid_def() -> ComponentDef[CalendarGridProps]
 
@@ -146,7 +146,7 @@ pub fn data_table_def() -> ComponentDef[DataTableProps]
 
 pub let data_table_props_key : @Ui.SlotKey[DataTableProps]
 
-pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, today? : @UiKitBehaviors.CalDate, min? : @UiKitBehaviors.CalDate, max? : @UiKitBehaviors.CalDate, first_day_of_week? : Int32, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn date_picker_def() -> ComponentDef[DatePickerProps]
 
@@ -477,6 +477,10 @@ pub(all) struct ButtonProps {
 pub(all) struct CalendarGridProps {
   selected : @Ui.Bind[@UiKitBehaviors.CalDate]?
   initial : @UiKitBehaviors.CalDate
+  today : @UiKitBehaviors.CalDate?
+  min : @UiKitBehaviors.CalDate?
+  max : @UiKitBehaviors.CalDate?
+  first_day_of_week : Int32
   on_change : ((@UiKitBehaviors.CalDate, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -655,6 +659,10 @@ pub(all) struct DataTableProps {
 pub(all) struct DatePickerProps {
   selected : @Ui.Bind[@UiKitBehaviors.CalDate]?
   initial : @UiKitBehaviors.CalDate
+  today : @UiKitBehaviors.CalDate?
+  min : @UiKitBehaviors.CalDate?
+  max : @UiKitBehaviors.CalDate?
+  first_day_of_week : Int32
   on_change : ((@UiKitBehaviors.CalDate, @UiKitSpec.ActionSource) -> Unit)?
   id : String
   testid : String
@@ -687,12 +695,14 @@ pub(all) enum Glyph {
   ChevronDown
   ChevronUp
   ChevronRight
+  ChevronLeft
   Check
   Cross
   Plus
   Minus
   Filter
   Search
+  Calendar
 }
 
 pub struct HostModel {
