@@ -203,7 +203,7 @@ pub fn[T, Msg, R] reorderable_list(
           @UiKitAuthoring.comp_pressable(
             id="\{id}-\{name}-\{idx}",
             class=if enabled {
-              "w-6 h-6 items-center justify-center rounded-[4px] hover:bg-hover"
+              "w-6 h-6 items-center justify-center rounded-[4px] hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
             } else {
               "w-6 h-6 items-center justify-center rounded-[4px] opacity-30"
             },
