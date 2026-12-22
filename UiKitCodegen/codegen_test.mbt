@@ -18,7 +18,7 @@ test "generate_ts_recipe_pack emits valid TS preset export" {
 }
 
 ///|
-test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for all 50 specs" {
+test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for the catalog" {
   let a = @UiKitCodegen.generate_ts_jsx_ui()
   let b = @UiKitCodegen.generate_ts_jsx_ui()
   assert_eq(a, b)
@@ -33,9 +33,6 @@ test "generate_ts_jsx_ui emits deterministic @holt/jsx/ui-host bindings for all 
   assert_true(a.contains("createElement(\"NavTabs\")"))
   assert_true(a.contains("createElement(\"NavSplit\")"))
   assert_true(a.contains("createElement(\"Icon\")"))
-  assert_true(a.contains("createElement(\"BarChart\")"))
-  assert_true(a.contains("JSON_WIRE_BarChart"))
-  assert_true(a.contains("JSON_WIRE_StackedBar"))
   assert_true(a.contains("bindNavStackHandle"))
   assert_true(a.contains("bindNavSplitHandle"))
   assert_true(a.contains("serializeKitProps"))
@@ -87,7 +84,7 @@ test "B-P0-07 generate_ts_jsx_ui emits JSON.stringify for all is_json_wire props
   )
   assert_true(
     ts.contains(
-      "const JSON_WIRE_TreeView: ReadonlySet<string> = new Set([\"rows\"]);",
+      "const JSON_WIRE_TreeView: ReadonlySet<string> = new Set([\"rows\", \"selected_ids\"]);",
     ),
   )
   // Breadcrumb has no WIRE_MAP and no actions, yet must still serialize JSON_WIRE_Breadcrumb.
@@ -189,7 +186,7 @@ test "B-P0-08 generate_ts_jsx_ui derives typed handle methods from ActionSpec wi
 ///|
 test "Target-A host parity entries, generator, and drift checker" {
   let entries = @UiKitCodegen.host_parity_entries()
-  assert_eq(entries.length(), 77)
+  assert_eq(entries.length(), 82)
   let tags = entries.map(fn(e) { e.host_tag })
   let all_actions = @UiKitCodegen.canonical_host_actions()
   assert_eq(
@@ -227,8 +224,11 @@ test "Target-A host parity entries, generator, and drift checker" {
     mbt_a.contains("pub let kit_host_canonical_actions : Array[String]"),
   )
   assert_true(mbt_a.contains("host_tag: \"DataTable\""))
-  assert_true(mbt_a.contains("host_tag: \"BarChart\""))
-  assert_true(mbt_a.contains("json_wire_props: [\"columns\", \"rows\"]"))
+  assert_true(
+    mbt_a.contains(
+      "json_wire_props: [\"columns\", \"rows\", \"selected_ids\", \"state\", \"page_sizes\"]",
+    ),
+  )
   assert_true(mbt_a.contains("(\"set_checked\", \"bool\", \"bool\")"))
   assert_true(mbt_a.contains("(\"set_value\", \"float\", \"float\")"))
 }
