@@ -606,7 +606,7 @@ fn text_area_setup_for(
         testid?=input_tid,
       )
       .prop_str("value", cur)
-      .prop_bool("multiline", true)
+      .prop_bool("__multiline", true)
     if p.rows > 0 && has_chrome {
       let min_h = (p.rows.max(2) * 20 + 16).to_double()
       b = b.prop_num("min_height", min_h)
