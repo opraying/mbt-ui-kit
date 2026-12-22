@@ -420,8 +420,7 @@ pub fn[Msg, R] switch(
   )
   let mut b = b1.attr("aria-checked", if cur { "true" } else { "false" })
   match title {
-    Some(t) if !t.is_empty() =>
-      b = b.attr("aria-label", t).prop_str("title", t)
+    Some(t) if !t.is_empty() => b = b.attr("aria-label", t).prop_str("title", t)
     _ => ()
   }
   match tint {
@@ -509,6 +508,8 @@ pub fn[Msg, R] slider(
     .attr("role", "slider")
     .prop_num("min", min)
     .prop_num("max", max)
+    // The track takes the design's accent, as an app's accent colour would.
+    .prop_str("class", "accent-primary")
     .prop_str("chrome", system_chrome_wire(Slider, size))
   let mut b = apply_bind_num(
     b0, "num_value", "change", value, initial, on_change, disabled,
@@ -804,7 +805,7 @@ pub fn[Msg, R] menu_button(
 }
 
 ///|
-/// Standalone OS-native anchored popover.
+/// Standalone anchored popover on the OS popover material (no arrow).
 pub fn[Msg, R] popover(
   open? : @Ui.Bind[Bool],
   initial~ : Bool = false,
@@ -815,8 +816,8 @@ pub fn[Msg, R] popover(
   anchor_width? : Double,
   width? : Double,
   height? : Double,
-  surface? : SurfaceToken,
-  corner_radius? : Double,
+  surface~ : SurfaceToken = Popover,
+  corner_radius~ : Double = 10.0,
   disabled? : Bool,
   key? : String,
   testid? : String,
@@ -888,7 +889,7 @@ pub fn[Msg, R] popover(
     Option::None => ()
   }
   b = apply_system_identity(
-    apply_full_layout(b, width?, height?, surface?, corner_radius?),
+    apply_full_layout(b, width?, height?, surface~, corner_radius~),
     key,
     testid,
     ref_,
