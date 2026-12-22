@@ -1,0 +1,177 @@
+///|
+/// Twelve people; the state is the test's.
+fn full_table(
+  state : @Ui.Signal[@behaviors.TableState],
+  ids : @Ui.Signal[Array[String]],
+  height? : Double,
+  count~ : Int32 = 12,
+) -> @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] {
+  let columns = @behaviors.TableColumns::new([
+    @behaviors.ColumnSpec::new("name", "Name", pin=Left, filter=ByText),
+    @behaviors.ColumnSpec::new("team", "Team", filter=ByChoice),
+    @behaviors.ColumnSpec::new("pay", "Pay", filter=ByNumber, align=AlignEnd),
+  ])
+  let rows = Array::makei(count, fn(i) {
+    @behaviors.DataTableRow::new("r\{i}", [
+      "Person \{i}",
+      if i % 3 == 0 {
+        "Core"
+      } else {
+        "Web"
+      },
+      "\{i * 100}",
+    ])
+  })
+  @Ui.UiComp::make(
+    "Table",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.data_table(
+        table_columns=columns,
+        rows~,
+        state=@Ui.Bind::signal(state),
+        selected_ids=@Ui.Bind::signal(ids),
+        checkboxes=true,
+        toolbar=true,
+        viewport_height?=height,
+        cell=fn(row, key) {
+          if key == "team" && row.id == "r0" {
+            Some(
+              @Ui.ViewBuilder::make("ui:label")
+              .prop_str("text", "custom team")
+              .text_child("custom team"),
+            )
+          } else {
+            None
+          }
+        },
+        testid="t",
+      )
+    },
+  )
+}
+
+///|
+async test "data_table: checkboxes, pages, filters and search" {
+  let state = @Ui.owned_signal(@behaviors.TableState::new(page_size=5))
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal([])
+  let root = @UiTesting.mount_test_root(full_table(state, ids), ())
+  root.settle()
+  let at = fn(id : String) { @UiTesting.Locator::test_id("t-" + id) }
+  let click = async fn(id : String) {
+    root.fire(at(id), "click")
+    root.settle()
+  }
+  assert_true(root.html().contains("0 of 12 selected"))
+  assert_true(root.html().contains("custom team"))
+  // A box adds its row without choosing it alone; the row is not clicked too.
+  click("check-r1")
+  click("check-r3")
+  assert_eq(ids.peek(), ["r1", "r3"])
+  assert_true(root.html().contains("aria-checked=\"mixed\""))
+  click("check-all")
+  assert_eq(ids.peek().length(), 5)
+  assert_false(root.html().contains("aria-checked=\"mixed\""))
+  // The next page has rows of its own.
+  root.fire(@UiTesting.Locator::test_id("t-pages-next"), "click")
+  root.settle()
+  assert_eq(state.peek().page, 1)
+  assert_true(root.html().contains("t-row-r5"))
+  click("check-all")
+  assert_eq(ids.peek().length(), 10)
+  click("check-all")
+  assert_eq(ids.peek(), ["r0", "r1", "r2", "r3", "r4"])
+  // The filter of a column: its values with their counts.
+  assert_false(root.html().contains("t-filter-team"))
+  click("filter-button-team")
+  assert_true(root.html().contains("t-filter-team-Core"))
+  click("filter-team-Core")
+  assert_eq(state.peek().filters.get("team"), Some(OneOf(["Core"])))
+  assert_eq(state.peek().page, 0)
+  assert_true(root.html().contains("5 of 4 selected"))
+  root.fire_value(at("search"), "input", "person 9")
+  root.settle()
+  assert_true(root.html().contains("t-row-r9"))
+  assert_false(root.html().contains("t-row-r6"))
+  root.fire_value(at("search"), "input", "nobody")
+  root.settle()
+  assert_true(root.html().contains("No rows match."))
+  click("empty-clear")
+  assert_false(state.peek().is_filtered())
+  assert_true(root.html().contains("t-row-r4"))
+  root.dispose()
+}
+
+///|
+async test "data_table: sort by two columns, column menu, moving and resizing" {
+  let state = @Ui.owned_signal(@behaviors.TableState::new())
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal([])
+  let root = @UiTesting.mount_test_root(full_table(state, ids), ())
+  root.settle()
+  let at = fn(id : String) { @UiTesting.Locator::test_id("t-" + id) }
+  let fire = async fn(id : String, event : String, value : String) {
+    root.fire_value(at(id), event, value)
+    root.settle()
+  }
+  fire("col-team", "click", "")
+  root.fire_payload(
+    at("col-pay"),
+    "click",
+    @Ui.DomEventPayload::make(shift_key=true),
+  )
+  root.settle()
+  assert_eq(state.peek().sort, [("team", Asc), ("pay", Asc)])
+  // 600 px: 40 for the boxes, 140 for the name, the others share 418.
+  root.fire_value(@UiTesting.Locator::test_id("t"), "layout", "0,0,600,300")
+  root.settle()
+  fire("resize-team", "pan_start", "0,0,0,0,0,0")
+  fire("resize-team", "pan_move", "0,0,0,0,31,0")
+  fire("resize-team", "pan_end", "0,0,0,0,31,0")
+  assert_eq(state.peek().widths.get("team"), Some(240.0))
+  // Team is dropped on Pay; the click that sorts is not part of it.
+  fire("col-team", "pan_start", "0,0,0,0,0,0")
+  fire("col-team", "pan_move", "0,0,0,0,220,0")
+  fire("col-team", "pan_end", "0,0,0,0,220,0")
+  assert_eq(state.peek().order, ["name", "pay", "team"])
+  // Not into the pinned ones.
+  fire("col-team", "pan_start", "0,0,0,0,0,0")
+  fire("col-team", "pan_move", "0,0,0,0,-900,0")
+  fire("col-team", "pan_end", "0,0,0,0,-900,0")
+  assert_eq(state.peek().order, ["name", "team", "pay"])
+  fire("resize-pay", "dblclick", "")
+  assert_true(state.peek().widths.contains("pay"))
+  fire("head-pay", "contextmenu", "5,6")
+  assert_true(root.html().contains("Pin left"))
+  root.dispose()
+}
+
+///|
+async test "data_table: only the rows in view are mounted" {
+  let state = @Ui.owned_signal(@behaviors.TableState::new())
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal([])
+  let root = @UiTesting.mount_test_root(
+    full_table(state, ids, height=360.0, count=5000),
+    (),
+  )
+  root.settle()
+  let mounted = fn() {
+    root.html().split("data-slot=\"table-row\"").count() - 1
+  }
+  assert_true(mounted() < 40)
+  assert_false(root.html().contains("t-row-r2500"))
+  root.fire_value(@UiTesting.Locator::test_id("t-body"), "scroll", "0,90000")
+  root.settle()
+  assert_true(root.html().contains("t-row-r2500"))
+  assert_true(mounted() < 40)
+  // To the last row with the keyboard.
+  root.fire_payload(
+    @UiTesting.Locator::test_id("t"),
+    "keydown",
+    @Ui.DomEventPayload::make(key="End"),
+  )
+  root.settle()
+  assert_eq(ids.peek(), ["r4999"])
+  assert_true(root.html().contains("t-row-r4999"))
+  root.dispose()
+}

@@ -15,6 +15,7 @@ pub(all) enum Glyph {
   Cross
   Plus
   Minus
+  Filter
 }
 
 ///|
@@ -28,6 +29,8 @@ fn Glyph::segments(self : Glyph) -> Array[(Double, Double, Double, Double)] {
     Cross => [(6.0, 6.0, 18.0, 18.0), (18.0, 6.0, 6.0, 18.0)]
     Plus => [(5.0, 12.0, 19.0, 12.0), (12.0, 5.0, 12.0, 19.0)]
     Minus => [(5.0, 12.0, 19.0, 12.0)]
+    Filter =>
+      [(3.0, 6.0, 21.0, 6.0), (7.0, 12.0, 17.0, 12.0), (10.0, 18.0, 14.0, 18.0)]
   }
 }
 

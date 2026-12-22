@@ -3,6 +3,7 @@ aspect_ratio_box.aspect # typed AspectRatio preset; resolves to spec `ratio`
 collapsible.content # ViewNode content slot of the typed pilot
 collapsing_header.trailing # ViewNode content slot of the typed pilot
 command_palette.on_execute # typed CommandItem callback; the wire event is `select`
+data_table.cell # typed cell render closure
 data_table.on_row_click # typed row callback (index, DataTableRow); the wire event is `select`
 data_table.on_sort_dir # typed sort callback; the wire event is `sort`
 data_table.row_menu # typed closure giving the items of a row's menu

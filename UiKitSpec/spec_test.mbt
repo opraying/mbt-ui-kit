@@ -194,7 +194,7 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
     "commands",
   ])
   assert_eq(@UiKitSpec.data_table_spec().json_wire_prop_keys(), [
-    "columns", "rows", "selected_ids",
+    "columns", "rows", "selected_ids", "state", "page_sizes",
   ])
   assert_eq(@UiKitSpec.nav_tabs_spec().json_wire_prop_keys(), ["items"])
   assert_eq(@UiKitSpec.tree_view_spec().json_wire_prop_keys(), ["rows"])
@@ -203,7 +203,7 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
   for s in @UiKitSpec.all_component_specs() {
     json_wire_count += s.json_wire_prop_keys().length()
   }
-  assert_eq(json_wire_count, 24)
+  assert_eq(json_wire_count, 26)
 }
 
 ///|

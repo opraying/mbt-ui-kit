@@ -442,18 +442,37 @@ fn base_component_parts() -> Map[String, String] {
 fn workbench_parts() -> Map[String, String] {
   Map([
     (
-      "table.root", "w-full min-w-[420px] flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden focus-visible:ring-2 focus-visible:ring-ring",
+      "table.root", "w-full min-w-[280px] flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (
-      "table.header", "w-full flex-row items-center bg-panel border-b border-border px-3 h-(--control-h-sm)",
+      "table.header", "w-full shrink-0 flex-row items-center bg-panel border-b border-border h-(--control-h-sm)",
     ),
     (
-      "table.headCell", "flex-1 text-xs font-semibold text-muted-foreground text-left",
+      "table.headCell", "flex-1 min-w-0 h-full px-3 flex-row items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (
-      "table.row", "w-full flex-row items-center px-3 h-(--control-h-md) border-b border-border-soft bg-card hover:bg-hover selected:bg-selection selected:hover:bg-selection transition-colors duration-150",
+      "table.row", "w-full shrink-0 flex-row items-center h-(--control-h-md) border-b border-border-soft bg-card hover:bg-hover selected:bg-selection selected:hover:bg-selection transition-colors duration-150",
     ),
-    ("table.cell", "flex-1 text-xs text-foreground"),
+    ("table.cell", "min-w-0 text-xs text-foreground truncate"),
+    ("table.cellBox", "h-full px-3 flex-row items-center overflow-hidden"),
+    ("table.checkCell", "w-10 h-full shrink-0 items-center justify-center"),
+    (
+      "table.headButton", "w-6 h-6 mr-1 shrink-0 items-center justify-center rounded-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    (
+      "table.resizer", "absolute right-0 top-0 w-2 h-full items-end justify-center cursor-col-resize group",
+    ),
+    (
+      "table.scrollbar", "h-1.5 rounded-full bg-border hover:bg-muted-foreground",
+    ),
+    ("table.empty", "w-full h-28 flex-col items-center justify-center gap-2"),
+    ("table.toolbar", "w-full flex-row items-center gap-2"),
+    ("table.footer", "w-full flex-row items-center gap-3"),
+    ("table.note", "text-xs text-muted-foreground"),
+    (
+      "table.option", "w-full h-(--control-h-sm) px-2 shrink-0 flex-row items-center gap-2 rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    ("table.optionLabel", "flex-1 min-w-0 text-xs text-foreground truncate"),
     (
       "list.root", "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden focus-visible:ring-2 focus-visible:ring-ring",
     ),

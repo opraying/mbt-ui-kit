@@ -77,7 +77,7 @@ test "B-P0-07 generate_ts_jsx_ui emits JSON.stringify for all is_json_wire props
   )
   assert_true(
     ts.contains(
-      "const JSON_WIRE_DataTable: ReadonlySet<string> = new Set([\"columns\", \"rows\", \"selected_ids\"]);",
+      "const JSON_WIRE_DataTable: ReadonlySet<string> = new Set([\"columns\", \"rows\", \"selected_ids\", \"state\", \"page_sizes\"]);",
     ),
   )
   assert_true(

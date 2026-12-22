@@ -38,13 +38,16 @@ test "default spec resolves every component-referenced part" {
     "shortcutsheet.panel", "shortcutsheet.row", "slider.range", "slider.root", "slider.thumb",
     "slider.track", "spinner.md", "spinner.row", "statcard.root", "statcard.title",
     "statcard.value", "stepper.button", "stepper.control", "switch.thumb", "switch.track",
-    "tab.label", "tab.root", "table.cell", "table.header", "table.root", "table.row",
-    "tabs.track", "terminal.buffer", "terminal.root", "timefield.root", "timefield.value",
-    "toast.body", "toast.root", "toast.title", "toggle.row", "tokeninput.field",
-    "tokeninput.remove", "tokeninput.remove.label", "tokeninput.root", "tokeninput.token",
-    "tokeninput.token.label", "toolbar.bar", "toolbar.bar.bottom", "toolbar.content",
-    "toolbar.leading", "toolbar.title", "toolbar.trailing", "tooltip.label", "tooltip.panel",
-    "tree.chevron", "tree.label", "tree.root", "tree.row",
+    "tab.label", "tab.root", "table.cell", "table.cellBox", "table.checkCell", "table.empty",
+    "table.footer", "table.headButton", "table.headCell", "table.header", "table.note",
+    "table.option", "table.optionLabel", "table.resizer", "table.scrollbar", "table.toolbar",
+    "table.root", "table.row", "tabs.track", "terminal.buffer", "terminal.root",
+    "timefield.root", "timefield.value", "toast.body", "toast.root", "toast.title",
+    "toggle.row", "tokeninput.field", "tokeninput.remove", "tokeninput.remove.label",
+    "tokeninput.root", "tokeninput.token", "tokeninput.token.label", "toolbar.bar",
+    "toolbar.bar.bottom", "toolbar.content", "toolbar.leading", "toolbar.title",
+    "toolbar.trailing", "tooltip.label", "tooltip.panel", "tree.chevron", "tree.label",
+    "tree.root", "tree.row",
   ]
   let default_spec = @tw.default_design_system()
   let missing : Array[String] = []
