@@ -63,6 +63,8 @@ pub(all) struct ColumnSpec {
   align : ColumnAlign
   /// Whether the user may hide it.
   hideable : Bool
+  /// Whether the user may group the rows by it.
+  groupable : Bool
 }
 
 ///|
@@ -79,6 +81,7 @@ pub fn ColumnSpec::new(
   filter~ : ColumnFilterKind = NoFilter,
   align~ : ColumnAlign = AlignStart,
   hideable~ : Bool = true,
+  groupable~ : Bool = filter == ByChoice,
 ) -> ColumnSpec {
   {
     key,
@@ -93,6 +96,7 @@ pub fn ColumnSpec::new(
     filter,
     align,
     hideable,
+    groupable,
   }
 }
 

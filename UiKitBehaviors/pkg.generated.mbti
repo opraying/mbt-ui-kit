@@ -508,8 +508,9 @@ pub(all) struct ColumnSpec {
   filter : ColumnFilterKind
   align : ColumnAlign
   hideable : Bool
+  groupable : Bool
 }
-pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool, filter? : ColumnFilterKind, align? : ColumnAlign, hideable? : Bool) -> Self
+pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool, filter? : ColumnFilterKind, align? : ColumnAlign, hideable? : Bool, groupable? : Bool) -> Self
 
 pub struct ComboboxState {
   options : Array[SelectOption]
@@ -1757,6 +1758,13 @@ pub fn TableColumns::total_width(Self) -> Double
 pub fn TableColumns::width_of(Self, Int32) -> Double
 
 #derive(Eq, @debug.Debug)
+pub(all) enum TableLine {
+  GroupLine(String, Array[String], Bool)
+  RowLine(Int32)
+  DetailLine(Int32)
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum TableMove {
   Up
   Down
@@ -1806,16 +1814,21 @@ pub(all) struct TableState {
   pins : Map[String, ColumnPin]
   page : Int32
   page_size : Int32
+  group_by : String?
+  closed : Array[String]
+  expanded : Array[String]
 }
 pub fn TableState::choices(Self, ArrayView[ColumnSpec], ArrayView[DataTableRow], String) -> Array[(String, Int32)]
 pub fn TableState::clear_filters(Self) -> Self
 pub fn TableState::columns(Self, ArrayView[ColumnSpec]) -> Array[TableColumn]
+pub fn TableState::copy_text(Self, ArrayView[ColumnSpec], Array[DataTableRow], ArrayView[String], manual? : Bool) -> String
 pub fn TableState::filter_by(Self, String, ColumnFilter?) -> Self
 pub fn TableState::go_to(Self, Int32) -> Self
+pub fn TableState::group_rows(Self, String?) -> Self
 pub fn TableState::hold_widths(Self, ArrayView[TableColumn], ArrayView[Double], String) -> Self
 pub fn TableState::is_filtered(Self) -> Bool
 pub fn TableState::move_column(Self, ArrayView[ColumnSpec], String, String) -> Self
-pub fn TableState::new(sort? : Array[(String, SortDir)], filters? : Map[String, ColumnFilter], search? : String, hidden? : Array[String], order? : Array[String], widths? : Map[String, Double], pins? : Map[String, ColumnPin], page? : Int32, page_size? : Int32) -> Self
+pub fn TableState::new(sort? : Array[(String, SortDir)], filters? : Map[String, ColumnFilter], search? : String, hidden? : Array[String], order? : Array[String], widths? : Map[String, Double], pins? : Map[String, ColumnPin], page? : Int32, page_size? : Int32, group_by? : String?, closed? : Array[String], expanded? : Array[String]) -> Self
 pub fn TableState::pin(Self, String, ColumnPin) -> Self
 pub fn TableState::search_for(Self, String) -> Self
 pub fn TableState::set_page_size(Self, Int32) -> Self
@@ -1823,6 +1836,8 @@ pub fn TableState::set_width(Self, String, Double?) -> Self
 pub fn TableState::sort_by(Self, String, SortDir?) -> Self
 pub fn TableState::sort_of(Self, String) -> SortDir?
 pub fn TableState::toggle_choice(Self, String, String) -> Self
+pub fn TableState::toggle_expanded(Self, String) -> Self
+pub fn TableState::toggle_group(Self, String) -> Self
 pub fn TableState::toggle_hidden(Self, String) -> Self
 pub fn TableState::toggle_sort(Self, String, add? : Bool) -> Self
 pub fn TableState::view(Self, ArrayView[ColumnSpec], Array[DataTableRow], manual? : Bool) -> TableView
@@ -1830,6 +1845,7 @@ pub fn TableState::view(Self, ArrayView[ColumnSpec], Array[DataTableRow], manual
 #derive(Eq, @debug.Debug)
 pub(all) struct TableView {
   rows : Array[DataTableRow]
+  lines : Array[TableLine]
   total : Int32
   page : Int32
   pages : Int32

@@ -39,6 +39,12 @@ pub(all) struct TableState {
   page : Int32
   /// 0: everything on one page.
   page_size : Int32
+  /// The column whose equal cells make a group.
+  group_by : String?
+  /// Groups shown without their rows, by the value of the column.
+  closed : Array[String]
+  /// Rows shown with their detail.
+  expanded : Array[String]
 }
 
 ///|
@@ -52,8 +58,24 @@ pub fn TableState::new(
   pins~ : Map[String, ColumnPin] = Map([]),
   page~ : Int32 = 0,
   page_size~ : Int32 = 0,
+  group_by~ : String? = None,
+  closed~ : Array[String] = [],
+  expanded~ : Array[String] = [],
 ) -> TableState {
-  { sort, filters, search, hidden, order, widths, pins, page, page_size, }
+  {
+    sort,
+    filters,
+    search,
+    hidden,
+    order,
+    widths,
+    pins,
+    page,
+    page_size,
+    group_by,
+    closed,
+    expanded,
+  }
 }
 
 ///|
@@ -216,6 +238,39 @@ pub fn TableState::go_to(self : TableState, page : Int32) -> TableState {
 ///|
 pub fn TableState::set_page_size(self : TableState, size : Int32) -> TableState {
   { ..self, page_size: size.max(0), page: 0, }
+}
+
+///|
+fn toggled(items : Array[String], item : String) -> Array[String] {
+  if items.contains(item) {
+    items.filter(fn(x) { x != item })
+  } else {
+    [..items, item]
+  }
+}
+
+///|
+/// Put rows with the same cell in this column together, all of them open.
+pub fn TableState::group_rows(self : TableState, key : String?) -> TableState {
+  { ..self, group_by: key, closed: [], page: 0, }
+}
+
+///|
+/// Close a group, or open it again.
+pub fn TableState::toggle_group(
+  self : TableState,
+  value : String,
+) -> TableState {
+  { ..self, closed: toggled(self.closed, value), }
+}
+
+///|
+/// Show the detail of a row, or put it away.
+pub fn TableState::toggle_expanded(
+  self : TableState,
+  id : String,
+) -> TableState {
+  { ..self, expanded: toggled(self.expanded, id), }
 }
 
 ///|
@@ -475,11 +530,25 @@ pub fn TableState::choices(
 }
 
 ///|
+/// What a table shows from top to bottom.
+#derive(Eq, Debug)
+pub(all) enum TableLine {
+  /// The head of a group: its value, the ids of all its rows, whether it is open.
+  GroupLine(String, Array[String], Bool)
+  /// A row, by its place in `TableView::rows`.
+  RowLine(Int32)
+  /// The detail of the row above.
+  DetailLine(Int32)
+}
+
+///|
 /// The rows to show.
 #derive(Eq, Debug)
 pub(all) struct TableView {
-  /// Of this page.
+  /// Of this page, without those in closed groups.
   rows : Array[DataTableRow]
+  /// The same with group heads and details in between.
+  lines : Array[TableLine]
   /// How many passed the filters, on all pages.
   total : Int32
   page : Int32
@@ -487,17 +556,12 @@ pub(all) struct TableView {
 }
 
 ///|
-/// Filter, sort and cut out the page. Rows that are equal keep their order.
-/// `manual`: the rows come sorted, filtered and paged from the app.
-pub fn TableState::view(
+/// The rows that pass the filters, sorted. Rows that are equal keep their order.
+fn TableState::arranged(
   self : TableState,
   specs : ArrayView[ColumnSpec],
   rows : Array[DataTableRow],
-  manual~ : Bool = false,
-) -> TableView {
-  if manual {
-    return { rows, total: rows.length(), page: 0, pages: 1, }
-  }
+) -> Array[DataTableRow] {
   let kept = if self.is_filtered() {
     let pass = self.tests(specs)
     rows.filter(pass)
@@ -505,42 +569,153 @@ pub fn TableState::view(
     rows
   }
   let by : Array[(Int32, Bool)] = []
-  for entry in self.sort {
-    if specs.search_by(fn(s) { s.key == entry.0 }) is Some(i) {
-      by.push((i, entry.1 == Desc))
+  let rule = fn(key : String, dir : SortDir?) {
+    if specs.search_by(fn(s) { s.key == key }) is Some(i) {
+      by.push((i, dir == Some(Desc)))
     }
   }
-  let sorted = if by.is_empty() {
-    kept
-  } else {
-    let marked = kept.mapi(fn(i, row) { (i, row) })
-    marked.sort_by(fn(a, b) {
-      for rule in by {
-        let x = cell_at(a.1, rule.0)
-        let y = cell_at(b.1, rule.0)
-        let c = compare_cells(x, y)
-        if c != 0 {
-          // Empty cells stay at the end either way.
-          return if rule.1 && !x.is_empty() && !y.is_empty() { -c } else { c }
+  // Groups come first, in the direction their column is sorted by.
+  if self.group_by is Some(key) {
+    rule(key, self.sort_of(key))
+  }
+  for entry in self.sort {
+    if self.group_by != Some(entry.0) {
+      rule(entry.0, Some(entry.1))
+    }
+  }
+  if by.is_empty() {
+    return kept
+  }
+  let marked = kept.mapi(fn(i, row) { (i, row) })
+  marked.sort_by(fn(a, b) {
+    for rule in by {
+      let x = cell_at(a.1, rule.0)
+      let y = cell_at(b.1, rule.0)
+      let c = compare_cells(x, y)
+      if c != 0 {
+        // Empty cells stay at the end either way.
+        return if rule.1 && !x.is_empty() && !y.is_empty() { -c } else { c }
+      }
+    }
+    a.0.compare(b.0)
+  })
+  marked.map(fn(m) { m.1 })
+}
+
+///|
+/// Filter, sort, group and cut out the page. The heads of groups count as lines
+/// of a page, the rows of closed ones do not; a page that starts within a group
+/// repeats its head. `manual`: the rows come sorted, filtered and paged from the
+/// app, and those of a group one after the other.
+pub fn TableState::view(
+  self : TableState,
+  specs : ArrayView[ColumnSpec],
+  rows : Array[DataTableRow],
+  manual~ : Bool = false,
+) -> TableView {
+  let sorted = if manual { rows } else { self.arranged(specs, rows) }
+  let total = sorted.length()
+  // Rows by their place in `sorted`, group heads as (value, ids, open).
+  let heads : Array[(String, Array[String], Bool)] = []
+  let items : Array[(Int32, Int32)] = []
+  let column = self.group_by.bind(fn(key) {
+    specs.search_by(fn(s) { s.key == key })
+  })
+  match column {
+    None =>
+      for i in 0..<total {
+        items.push((-1, i))
+      }
+    Some(at) =>
+      for i, row in sorted {
+        let value = cell_at(row, at)
+        if !(heads.last() is Some(head) && head.0 == value) {
+          items.push((heads.length(), -1))
+          heads.push((value, [], !self.closed.contains(value)))
+        }
+        let head = heads[heads.length() - 1]
+        head.1.push(row.id)
+        if head.2 {
+          items.push((heads.length() - 1, i))
         }
       }
-      a.0.compare(b.0)
-    })
-    marked.map(fn(m) { m.1 })
   }
-  let total = sorted.length()
-  if self.page_size <= 0 {
-    return { rows: sorted, total, page: 0, pages: 1, }
+  let count = items.length()
+  let (page, pages, from, to) = if manual || self.page_size <= 0 {
+    (0, 1, 0, count)
+  } else {
+    let pages = ((count + self.page_size - 1) / self.page_size).max(1)
+    let page = self.page.min(pages - 1).max(0)
+    let from = page * self.page_size
+    (page, pages, from, (from + self.page_size).min(count))
   }
-  let pages = ((total + self.page_size - 1) / self.page_size).max(1)
-  let page = self.page.min(pages - 1).max(0)
-  let from = page * self.page_size
-  {
-    rows: sorted[from:(from + self.page_size).min(total)].to_owned(),
-    total,
-    page,
-    pages,
+  let shown : Array[DataTableRow] = []
+  let lines : Array[TableLine] = []
+  let head_line = fn(g : Int32) {
+    let (value, ids, open) = heads[g]
+    lines.push(GroupLine(value, ids, open))
   }
+  if from < to && items[from] is (g, i) && g >= 0 && i >= 0 {
+    head_line(g)
+  }
+  for at in from..<to {
+    let (g, i) = items[at]
+    if i < 0 {
+      head_line(g)
+      continue
+    }
+    lines.push(RowLine(shown.length()))
+    if !self.expanded.is_empty() && self.expanded.contains(sorted[i].id) {
+      lines.push(DetailLine(shown.length()))
+    }
+    shown.push(sorted[i])
+  }
+  { rows: shown, lines, total, page, pages, }
+}
+
+///|
+/// These rows as text for a spreadsheet: a line for each, tabs between the
+/// visible columns. In the order of the table; those it does not show follow.
+pub fn TableState::copy_text(
+  self : TableState,
+  specs : ArrayView[ColumnSpec],
+  rows : Array[DataTableRow],
+  ids : ArrayView[String],
+  manual~ : Bool = false,
+) -> String {
+  let wanted : Map[String, Bool] = Map([])
+  for id in ids {
+    wanted[id] = true
+  }
+  let columns = self.columns(specs)
+  let buf = StringBuilder()
+  let write = fn(from : Array[DataTableRow]) {
+    for row in from {
+      guard wanted.contains(row.id) else { continue }
+      wanted.remove(row.id)
+      if !buf.is_empty() {
+        buf.write_char('\n')
+      }
+      for i, c in columns {
+        if i > 0 {
+          buf.write_char('\t')
+        }
+        buf.write_string(copied_cell(cell_at(row, c.index)))
+      }
+    }
+  }
+  write(if manual { rows } else { self.arranged(specs, rows) })
+  write(rows)
+  buf.to_string()
+}
+
+///|
+/// Quoted, as spreadsheets do it, when it would break the line.
+fn copied_cell(text : String) -> String {
+  if !text.iter().any(fn(c) { c is ('\t' | '\n' | '\r' | '"') }) {
+    return text
+  }
+  "\"" + text.replace_all(old="\"", new="\"\"") + "\""
 }
 
 ///|

@@ -122,3 +122,66 @@ test "table cells sort alphabetically, numbers by value" {
   assert_true(@state.compare_cells("apple", "Banana") < 0)
   assert_eq(@state.compare_cells("x", "x"), 0)
 }
+
+///|
+fn lines_of(state : @state.TableState) -> Array[String] {
+  let view = state.view(people_specs(), people())
+  view.lines.map(fn(line) {
+    match line {
+      GroupLine(value, ids, open) => "\{value} \{ids.length()} \{open}"
+      RowLine(i) => view.rows[i].id
+      DetailLine(i) => "detail " + view.rows[i].id
+    }
+  })
+}
+
+///|
+test "TableState: groups, closed ones, and the direction of their column" {
+  let s = @state.TableState::new().group_rows(Some("team"))
+  assert_eq(lines_of(s), [
+    "Core 2 true", "1", "3", "Ops 1 true", "5", "Web 2 true", "2", "4",
+  ])
+  let shut = s.toggle_group("Core")
+  assert_eq(shown(shut), ["5", "2", "4"])
+  assert_eq(shut.view(people_specs(), people()).total, 5)
+  assert_eq(shut.toggle_group("Core"), s)
+  // The groups follow their own column, the rows the others.
+  let s = s.sort_by("name", Some(Desc)).toggle_sort("team", add=true)
+  assert_eq(shown(s.toggle_sort("team", add=true)), ["4", "2", "5", "3", "1"])
+  assert_eq(
+    shown(s.group_rows(None).sort_by("team", None)),
+    shown(@state.TableState::new()),
+  )
+}
+
+///|
+test "TableState: a page that starts within a group repeats its head" {
+  let s = @state.TableState::new(page_size=4, group_by=Some("team"))
+  assert_eq(lines_of(s), ["Core 2 true", "1", "3", "Ops 1 true"])
+  assert_eq(lines_of(s.go_to(1)), ["Ops 1 true", "5", "Web 2 true", "2", "4"])
+  assert_eq(s.view(people_specs(), people()).pages, 2)
+}
+
+///|
+test "TableState: details follow their row" {
+  let s = @state.TableState::new().toggle_expanded("2")
+  assert_eq(lines_of(s), ["1", "2", "detail 2", "3", "4", "5"])
+  assert_eq(s.toggle_expanded("2"), @state.TableState::new())
+}
+
+///|
+test "TableState: rows as text, the visible columns in their order" {
+  let s = @state.TableState::new(hidden=["act"]).sort_by("name", Some(Desc))
+  let copy = fn(s : @state.TableState, ids : Array[String]) {
+    s.copy_text(people_specs(), people(), ids)
+  }
+  assert_eq(copy(s, ["1", "2"]), "Bo\tWeb\t$900\nAda\tCore\t$1,200")
+  // Chosen rows that a filter hides are still chosen.
+  assert_eq(
+    copy(s.search_for("bo"), ["1", "2"]),
+    "Bo\tWeb\t$900\nAda\tCore\t$1,200",
+  )
+  assert_eq(copy(s, []), "")
+  let odd = [@state.DataTableRow::new("x", ["a\"b", "c\td", "e", ""])]
+  assert_eq(s.copy_text(people_specs(), odd, ["x"]), "\"a\"\"b\"\t\"c\td\"\te")
+}
