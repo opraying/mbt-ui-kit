@@ -395,7 +395,7 @@ fn render_command_menu(
 
 ///|
 pub(all) struct ComboboxProps {
-  options : Array[(String, String)]
+  options : Array[@spec.Item]
   query : @Ui.Bind[String]?
   initial_query : String
   placeholder : String
@@ -517,13 +517,14 @@ fn combobox_setup(
     let is_open = bound(p.open, open_int).get()
     let sel_val = bound(p.selected, sel_int).get()
     let q = q_val.trim().to_owned().to_lower()
-    let filtered : Array[(String, String)] = []
+    let filtered : Array[@spec.Item] = []
     for opt in p.options {
-      if q.is_empty() || opt.1.to_lower().contains(q) {
+      if q.is_empty() || opt.label.to_lower().contains(q) {
         filtered.push(opt)
       }
     }
-    let ids = filtered.map(fn(o) { o.0 })
+    // The keyboard passes over what cannot be picked.
+    let ids = filtered.filter(fn(o) { !o.disabled }).map(fn(o) { o.id })
     let wanted = active.get()
     let current = active_row(
       ids,
@@ -544,8 +545,8 @@ fn combobox_setup(
       }
     }
     // Closed, the field reads as the picked option; opened, it is a filter.
-    let picked = match p.options.iter().find_first(fn(o) { o.0 == sel_val }) {
-      Some(o) if !sel_val.is_empty() => o.1
+    let picked = match p.options.iter().find_first(fn(o) { o.id == sel_val }) {
+      Some(o) if !sel_val.is_empty() => o.label
       _ => ""
     }
     let shown = if q_val.is_empty() && !is_open { picked } else { q_val }
@@ -667,7 +668,10 @@ fn combobox_setup(
         render_select_listbox(
           design,
           env.palette().accent,
-          filtered,
+          filtered.map(fn(o) { (o.id, o.label) }),
+          disabled_values=filtered
+            .filter(fn(o) { o.disabled })
+            .map(fn(o) { o.id }),
           value=sel_val,
           highlighted=current,
           show_check=true,
@@ -719,9 +723,7 @@ pub fn[Msg, R] combobox(
 ) -> @Ui.ViewNode[Msg, R] {
   let id = testid
   let props : ComboboxProps = {
-    options: options
-    .filter(fn(it) { !it.separator })
-    .map(fn(it) { (it.id, it.label) }),
+    options: options.filter(fn(it) { !it.separator }),
     query,
     initial_query,
     placeholder,

@@ -578,8 +578,21 @@ pub fn IconId::name(self : IconId) -> String {
 }
 
 ///|
-/// Lookup an `IconId` from its Lucide kebab-case name.
+/// The `IconId` of a name: the one from `IconId::name`, or the one Lucide
+/// uses today where that differs (`pencil` for `edit`).
 pub fn IconId::from_name(name : String) -> IconId? {
+  match name {
+    "sliders-horizontal" => return Some(Sliders)
+    "ellipsis" => return Some(MoreHorizontal)
+    "ellipsis-vertical" => return Some(MoreVertical)
+    "trash-2" => return Some(Trash)
+    "pencil" => return Some(Edit)
+    "undo-2" => return Some(Undo)
+    "redo-2" => return Some(Redo)
+    "circle-check" => return Some(CheckCircle)
+    "fingerprint-pattern" => return Some(Fingerprint)
+    _ => ()
+  }
   for id in all_icon_ids() {
     if id.name() == name {
       return Some(id)

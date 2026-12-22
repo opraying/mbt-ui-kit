@@ -26,6 +26,8 @@ pub fn palette_from_tokens(@TailwindTokens.DesignSystemSpec) -> SkinPalette
 
 pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
 
+pub fn part_class_or(@TailwindTokens.DesignSystemSpec, String, fallback~ : String, extra? : String) -> String
+
 pub fn required_part_keys() -> Array[String]
 
 pub fn resolve_palette(SemanticPalette?) -> SemanticPalette

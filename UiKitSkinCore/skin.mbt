@@ -338,6 +338,21 @@ pub fn resolve_palette(palette : SemanticPalette?) -> SemanticPalette {
 let part_merge_cache : Map[(String, String), String] = Map([])
 
 ///|
+/// `part_class` for a part whose key holds a name from the caller, such as a
+/// tone. A name nobody defined takes the look of `fallback`; without it the
+/// component would be there and not be seen.
+pub fn part_class_or(
+  design : @tw.DesignSystemSpec,
+  part : String,
+  fallback~ : String,
+  extra~ : String = "",
+) -> String {
+  let known = !design.part_class(part).is_empty() ||
+    base_parts_ref().contains(part)
+  part_class(design, if known { part } else { fallback }, extra~)
+}
+
+///|
 /// Resolve a component part's class list from `design` (falling back to the
 /// SkinCore base table), conflict-merging optional `extra` utilities.
 pub fn part_class(

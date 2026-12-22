@@ -171,3 +171,59 @@ async test "E4c links: LinkView / Breadcrumb hrefs are semantic links" {
   assert_true(html.contains("aria-current=\"page\""))
   root.dispose()
 }
+
+///|
+async test "disabled items stay disabled; an unknown tone is still seen" {
+  let got : Ref[Array[String]] = Ref([])
+  let items = [
+    @UiKitComponents.Item::new("a", label="First"),
+    @UiKitComponents.Item::new("b", label="Second", disabled=true),
+  ]
+  let say = fn(who : String) { fn(id : String) { got.val.push(who + id) } }
+  let root = @UiTesting.mount_test_root(
+    (
+      @Ui.UiComp::make(
+        "ItemsApp",
+        init=fn(ctx) { ctx.set(()) },
+        update=fn(ctx, _msg) { ctx.set(()) },
+        view=fn(h, _m) {
+          h
+          .el("ui:vstack")
+          .children([
+            @UiKitComponents.radio_group(
+              items~,
+              on_change=say("radio "),
+              testid="r",
+            ),
+            @UiKitComponents.segmented_control(
+              segments=items,
+              on_change=say("segment "),
+              testid="s",
+            ),
+            @UiKitComponents.tabs(items~, on_change=say("tab ")),
+            @UiKitComponents.accordion(
+              items~,
+              on_toggle=say("fold "),
+              testid="f",
+            ),
+            @UiKitComponents.avatar(
+              initials="MB",
+              tone="nobody-knows",
+              testid="av",
+            ),
+          ])
+        },
+      ) : @Ui.UiComp[Unit, Unit, Bool, @Ui.NoEnv]),
+    (),
+  )
+  root.settle()
+  for id in ["r-b", "s-b", "tabs-b", "f-b"] {
+    root.fire(@UiTesting.Locator::test_id(id), "click")
+  }
+  root.settle()
+  assert_eq(got.val, [])
+  root.fire(@UiTesting.Locator::test_id("r-a"), "click")
+  root.settle()
+  assert_eq(got.val, ["radio a"])
+  assert_true(root.html().contains("bg-primary"))
+}

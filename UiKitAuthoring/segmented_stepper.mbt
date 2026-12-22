@@ -155,7 +155,9 @@ fn segmented_agent_hooks(
           }
           match target {
             Some(key) => {
-              let known = props_of().segments.any(fn(pair) { pair.id == key })
+              let known = props_of().segments.any(fn(pair) {
+                pair.id == key && !pair.disabled
+              })
               if !known {
                 InvalidAction("unknown segment for SegmentedControl: " + key)
               } else {
@@ -216,7 +218,15 @@ fn segmented_control_setup(
           extra="bg-primary hover:bg-primary selected:bg-primary shadow-sm",
         )
       } else {
-        @skin.part_class(design, "segment.root")
+        @skin.part_class(
+          design,
+          "segment.root",
+          extra=if seg.disabled {
+            "opacity-50 hover:bg-transparent"
+          } else {
+            ""
+          },
+        )
       }
       let lbl = slot_el("ui:label", "segment-label", lbl_cls)
         .prop_str("text", label)
@@ -227,10 +237,14 @@ fn segmented_control_setup(
           btn_cls,
           role="tab",
           state=if on { "selected" } else { "idle" },
+          disabled=seg.disabled,
           testid="\{p.id}-\{key}",
         )
         .attr("aria-selected", if on { "true" } else { "false" })
         .on_ex("click", fn(_) {
+          if seg.disabled {
+            return None
+          }
           ignore(
             segmented_apply(
               props_of,
@@ -296,6 +310,16 @@ pub fn[Msg, R] segmented_control(
     testid,
   }
   mount_registered("SegmentedControl", segmented_control_props_key, props, key?)
+}
+
+///|
+/// A step button with nowhere to go.
+fn at_limit(at_end : Bool) -> String {
+  if at_end {
+    "opacity-40 hover:bg-card"
+  } else {
+    ""
+  }
 }
 
 ///|
@@ -436,14 +460,24 @@ fn stepper_control_setup(
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    let btn_cls = @skin.part_class(design, "stepper.button")
+    let now = bound(p.value, internal).get()
+    // The same box as `NumberInput`. At an end the button only fades: it may
+    // hold the focus.
+    let btn_cls = fn(at_end : Bool) {
+      @skin.part_class(
+        design,
+        "stepper.button",
+        extra="w-[30px] h-full bg-card \{at_limit(at_end)}",
+      )
+    }
     let dec = slot_el(
         "ui:row_button",
         "stepper-button",
-        btn_cls,
+        btn_cls(now <= p.min),
         role="button",
         testid="\{p.id}-dec",
       )
+      .attr("aria-label", "Decrement")
       .on_ex("click", fn(_) {
         let cur = props_of()
         ignore(
@@ -461,10 +495,11 @@ fn stepper_control_setup(
     let inc = slot_el(
         "ui:row_button",
         "stepper-button",
-        btn_cls,
+        btn_cls(now >= p.max),
         role="button",
         testid="\{p.id}-inc",
       )
+      .attr("aria-label", "Increment")
       .on_ex("click", fn(_) {
         let cur = props_of()
         ignore(
@@ -482,31 +517,39 @@ fn stepper_control_setup(
     let control = slot_el(
       "ui:hstack",
       "stepper-control",
-      @skin.part_class(design, "stepper.control", extra="items-center w-fit"),
+      @skin.part_class(
+        design,
+        "stepper.control",
+        extra="items-center w-fit h-9 shadow-(--shadow-raised)",
+      ),
       role="spinbutton",
     ).children([
       dec,
-      comp_col(class="w-[1px] h-[28px] bg-border"),
+      comp_col(class="w-[1px] h-full bg-border"),
       slot_el(
         "ui:vstack",
         "stepper-value-box",
         @skin.part_class(
           design,
           "stepper.valueBox",
-          extra="min-w-[36px] shrink-0",
+          extra="min-w-[44px] h-full shrink-0 border-x-0 bg-transparent",
         ),
       ).children([
         slot_el(
           "ui:label",
           "stepper-value-text",
-          @skin.part_class(design, "stepper.valueText"),
+          @skin.part_class(
+            design,
+            "stepper.valueText",
+            extra="text-sm font-sans font-medium tabular-nums",
+          ),
         )
         .dyn_attr("ui_prop:text", fn() {
           "\{bound(props_of().value, internal).get()}"
         })
         .dyn_text_child(fn() { "\{bound(props_of().value, internal).get()}" }),
       ]),
-      comp_col(class="w-[1px] h-[28px] bg-border"),
+      comp_col(class="w-[1px] h-full bg-border"),
       inc,
     ])
     if p.label == "" {

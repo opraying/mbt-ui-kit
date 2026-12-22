@@ -198,8 +198,15 @@ id += icons.map((i) => "    " + i.id + ",\n").join("") + "  ]\n}\n\n";
 id += "///|\n/// Canonical kebab-case Lucide icon name.\npub fn IconId::name(self : IconId) -> String {\n  match self {\n";
 id += icons.map((i) => `    ${i.id} => "${i.name}"\n`).join("") + "  }\n}\n\n";
 id += `///|
-/// Lookup an \`IconId\` from its Lucide kebab-case name.
+/// The \`IconId\` of a name: the one from \`IconId::name\`, or the one Lucide
+/// uses today where that differs (\`pencil\` for \`edit\`).
 pub fn IconId::from_name(name : String) -> IconId? {
+  match name {
+${icons
+  .filter((i) => i.lucide && !icons.some((o) => o.name === i.lucide))
+  .map((i) => `    "${i.lucide}" => return Some(${i.id})\n`)
+  .join("")}    _ => ()
+  }
   for id in all_icon_ids() {
     if id.name() == name {
       return Some(id)

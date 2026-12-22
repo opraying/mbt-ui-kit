@@ -155,6 +155,7 @@ fn base_component_parts() -> Map[String, String] {
   let avatar_tones : Array[(String, String)] = [
     ("accent", " bg-primary"),
     ("neutral", " bg-secondary"),
+    ("info", " bg-info"),
     ("success", " bg-success"),
     ("warning", " bg-warning"),
     ("danger", " bg-destructive"),

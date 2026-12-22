@@ -396,17 +396,18 @@ fn render_tabs(c : BagCtx) -> KitNode {
 
 ///|
 fn render_accordion(c : BagCtx) -> KitNode {
-  let raw_items = item_pairs(c.props, "items")
+  let raw_items = c.props.items("items").filter(fn(it) { !it.separator })
   let active = c.state_str("active")
   let open_ids = @UiKitAuthoring.bag_str_array(c.props, "open_ids")
   let items : Array[BagAccordionItem[@UiKitAuthoring.Silent, @Ui.NoEnv]] = []
-  for pair in raw_items {
-    let is_open = pair.0 == active || open_ids.contains(pair.0)
+  for item in raw_items {
+    let is_open = item.id == active || open_ids.contains(item.id)
     items.push({
-      id: pair.0,
-      title: pair.1,
+      id: item.id,
+      title: item.label,
       open: is_open,
-      body: c.slot_or_empty("body-" + pair.0),
+      disabled: item.disabled,
+      body: c.slot_or_empty("body-" + item.id),
     })
   }
   prim_accordion(

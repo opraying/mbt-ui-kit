@@ -560,7 +560,7 @@ pub(all) struct ColorPickerProps {
 }
 
 pub(all) struct ComboboxProps {
-  options : Array[(String, String)]
+  options : Array[@UiKitSpec.Item]
   query : @Ui.Bind[String]?
   initial_query : String
   placeholder : String
@@ -879,7 +879,7 @@ pub(all) struct PopoverProps {
 }
 
 pub(all) struct RadioGroupProps {
-  options : Array[(String, String)]
+  options : Array[@UiKitSpec.Item]
   value : @Ui.Bind[String]?
   initial : String
   direction : String

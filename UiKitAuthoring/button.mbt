@@ -145,9 +145,10 @@ fn button_setup(
     } else {
       "\{base_extra} \{p.class}"
     }
-    let root_cls = @skin.part_class(
+    let root_cls = @skin.part_class_or(
       design,
       "button.root.\{p.variant}.\{p.size}",
+      fallback="button.root.secondary.md",
       extra~,
     )
     let label_cls = @skin.part_class(

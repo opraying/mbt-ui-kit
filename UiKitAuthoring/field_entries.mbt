@@ -249,15 +249,18 @@ fn number_input_setup(
         extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field shrink-0 shadow-(--shadow-raised) focus-within:border-primary focus-within:shadow-(--shadow-field-focus)",
       )
     }
-    let btn_cls = @skin.part_class(
-      design,
-      "stepper.button",
-      extra="w-[34px] h-full shrink-0 bg-card hover:bg-hover items-center justify-center tabindex-[-1]",
-    )
+    let now = bound(p.value, internal).get()
+    let btn_cls = fn(at_end : Bool) {
+      @skin.part_class(
+        design,
+        "stepper.button",
+        extra="w-[34px] h-full shrink-0 bg-card hover:bg-hover items-center justify-center tabindex-[-1] \{at_limit(at_end)}",
+      )
+    }
     let dec = slot_el(
         "ui:row_button",
         "number-button",
-        btn_cls,
+        btn_cls(p.min is Some(m) && now <= m),
         role="button",
         disabled=p.disabled,
         testid="\{p.id}-dec",
@@ -281,7 +284,7 @@ fn number_input_setup(
     let inc = slot_el(
         "ui:row_button",
         "number-button",
-        btn_cls,
+        btn_cls(p.max is Some(m) && now >= m),
         role="button",
         disabled=p.disabled,
         testid="\{p.id}-inc",

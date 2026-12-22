@@ -280,7 +280,7 @@ pub fn[Msg, R] checkbox(
 
 ///|
 pub(all) struct RadioGroupProps {
-  options : Array[(String, String)]
+  options : Array[@spec.Item]
   value : @Ui.Bind[String]?
   initial : String
   direction : String
@@ -313,7 +313,7 @@ fn radio_select(
   val : String,
 ) -> String {
   let p = props_of()
-  if p.disabled {
+  if p.disabled || p.options.any(fn(o) { o.id == val && o.disabled }) {
     return bound(p.value, internal).peek()
   }
   bound(p.value, internal).set(val)
@@ -390,7 +390,8 @@ fn radio_group_setup(
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
     let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for opt in p.options {
-      let (opt_id, opt_lbl) = opt
+      let (opt_id, opt_lbl) = (opt.id, opt.label)
+      let off = p.disabled || opt.disabled
       let is_checked = opt_id == cur
       let state = if is_checked { "checked" } else { "unchecked" }
       let item_tid = if eff_id.is_empty() {
@@ -401,15 +402,19 @@ fn radio_group_setup(
       let mut row = slot_el(
         "ui:row_button",
         "radio-option",
-        opt_cls,
+        if off {
+          opt_cls + " opacity-50"
+        } else {
+          opt_cls
+        },
         role="radio",
         state~,
-        disabled=p.disabled,
+        disabled=off,
         checked=is_checked,
         testid?=item_tid,
         key=opt_id,
       ).attr("aria-checked", if is_checked { "true" } else { "false" })
-      if !p.disabled {
+      if !off {
         row = row.on_ex("click", fn(_) {
           ignore(radio_select(props_of, internal, opt_id))
           None
@@ -425,13 +430,20 @@ fn radio_group_setup(
         "radio-control",
         ctrl_cls,
         state~,
-        disabled=p.disabled,
         checked=is_checked,
       ).children(ctrl_kids)
       let lbl = slot_el("ui:label", "radio-label", lbl_cls)
         .prop_str("text", opt_lbl)
         .text_child(opt_lbl)
-      rows.push(row.children([ctrl, lbl]))
+      let text = if opt.detail.is_empty() {
+        lbl
+      } else {
+        comp_col(class="gap-0.5", children=[
+          lbl,
+          text_el(opt.detail, class="text-xs text-muted-foreground"),
+        ])
+      }
+      rows.push(row.children([ctrl, text]))
     }
     slot_el("ui:vstack", "radio-root", root_cls, role="radiogroup", testid?=tid).children(
       rows,
@@ -473,9 +485,7 @@ pub fn[Msg, R] radio_group(
 ) -> @Ui.ViewNode[Msg, R] {
   let id = testid
   let props : RadioGroupProps = {
-    options: items
-    .filter(fn(it) { !it.separator })
-    .map(fn(it) { (it.id, it.label) }),
+    options: items.filter(fn(it) { !it.separator }),
     value,
     initial,
     direction,

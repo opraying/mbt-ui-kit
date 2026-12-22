@@ -168,9 +168,10 @@ fn[Msg, R] prim_button(
   } else {
     motion + " " + extra_class
   }
-  let root_cls = @skin.part_class(
+  let root_cls = @skin.part_class_or(
     design,
     "button.root.\{variant}.\{size}",
+    fallback="button.root.secondary.md",
     extra=merged_extra,
   )
   let label_key = match size {
@@ -217,14 +218,16 @@ fn[Msg, R] prim_badge(
   testid? : String,
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let root_cls = @skin.part_class(
+  let root_cls = @skin.part_class_or(
     design,
     "badge.root.\{tone}",
+    fallback="badge.root.neutral",
     extra=extra_class,
   )
-  let label_cls = @skin.part_class(
+  let label_cls = @skin.part_class_or(
     design,
     "badge.label.\{tone}",
+    fallback="badge.label.neutral",
     extra=label_class,
   )
   let items : Array[@Ui.ViewNode[Msg, R]] = []
@@ -269,12 +272,13 @@ fn[Msg, R] prim_tabs(
         tab_cls,
         role="tab",
         state~,
+        disabled=item.disabled,
         testid="tabs-\{id}",
         key=id,
       )
       .attr("aria-selected", if selected { "true" } else { "false" })
       .prop_str("selected", if selected { id } else { "" }),
-      false,
+      item.disabled,
       id,
       on_select,
       on_select_cb,
@@ -338,7 +342,12 @@ fn[Msg, R] prim_callout(
   testid? : String,
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let root_cls = @skin.part_class(design, "callout.\{tone}", extra=extra_class)
+  let root_cls = @skin.part_class_or(
+    design,
+    "callout.\{tone}",
+    fallback="callout.neutral",
+    extra=extra_class,
+  )
   let items : Array[@Ui.ViewNode[Msg, R]] = []
   if !title.is_empty() {
     let title_cls = @skin.part_class(design, "callout.title.\{tone}")
@@ -388,9 +397,10 @@ fn[Msg, R] prim_avatar(
   testid? : String,
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let root_cls = @skin.part_class(
+  let root_cls = @skin.part_class_or(
     design,
     "avatar.root.\{size}.\{tone}",
+    fallback="avatar.root.md.accent",
     extra=extra_class,
   )
   let text_cls = @skin.part_class(design, "avatar.initials")
@@ -724,6 +734,7 @@ priv struct BagAccordionItem[Msg, R] {
   id : String
   title : String
   open : Bool
+  disabled : Bool
   body : @Ui.ViewNode[Msg, R]
 }
 
@@ -751,12 +762,17 @@ fn[Msg, R] prim_accordion(
       prim_styled_el(
         prim_tag_row_button,
         "accordion-trigger",
-        trig_cls,
+        if item.disabled {
+          trig_cls + " opacity-50"
+        } else {
+          trig_cls
+        },
         role="button",
         state~,
+        disabled=item.disabled,
         testid?=testid.map(fn(t) { t + "-" + item.id }),
       ).attr("aria-expanded", if item.open { "true" } else { "false" }),
-      false,
+      item.disabled,
       item.id,
       on_toggle,
       on_toggle_cb,

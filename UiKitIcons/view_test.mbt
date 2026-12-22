@@ -53,6 +53,7 @@ test "the kit draws the icons of items from this set" {
     @UiKitAuthoring.item_icon(name)
   }
   assert_true(icon("mail") is Some(_))
+  assert_true(icon("pencil") is Some(_))
   assert_true(icon("") is None)
   assert_true(icon("no-such-icon") is None)
 }
