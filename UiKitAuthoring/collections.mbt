@@ -1137,18 +1137,9 @@ fn tree_view_setup(
   let popup = MenuPopup::new()
   // Which rows of a tree that scrolls are mounted.
   let window = RowWindow::new()
-  // The row in hand ("" = none), what moves with it, and where it would go.
-  let held = @Reactive.Graph::default_graph().signal("")
-  let held_ids : Ref[Array[String]] = Ref([])
-  let drop_on : @Reactive.Signal[(String, @behaviors.TreeDrop)?] = @Reactive.Graph::default_graph().signal(
-    None,
-  )
+  let drag = RowDrag::new()
   // How high all rows of a tree that does not scroll are.
   let height = Ref(0.0)
-  let let_go = fn() {
-    ignore(held.set(""))
-    ignore(drop_on.set(None))
-  }
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1185,43 +1176,37 @@ fn tree_view_setup(
       "tree.chevron",
       extra="h-4 shrink-0 flex-row items-center justify-center",
     )
-    // The pointer of a drag from row `from`, given the numbers of its event.
-    let drag_to = fn(from : String, at : Array[Double]) {
-      let cur_p = props_of()
-      guard held.peek() == from &&
-        at is [_, y0, _, _, _, dy, ..] &&
-        cur_p.rows.search_by(fn(r) { r.id == from }) is Some(i) else {
-        return
-      }
-      let each = if scrolls {
+    let pitch = fn() {
+      if scrolls {
         row_height
       } else {
-        (height.val / cur_p.rows.length().to_double()).max(1.0)
+        (height.val / props_of().rows.length().to_double()).max(1.0)
       }
-      let y = i.to_double() + (y0 + dy) / each
-      let place = @behaviors.tree_drop_at(cur_p.rows, held_ids.val, y)
-      ignore(
-        drop_on.set(
-          match (place, cur_p.can_drop) {
-            (Some((id, drop)), Some(ok)) if !ok(held_ids.val, id, drop) => None
-            _ => place
-          },
-        ),
-      )
+    }
+    let place_at = fn(ids : Array[String], y : Double) {
+      let cur_p = props_of()
+      match @behaviors.tree_drop_at(cur_p.rows, ids, y / pitch()) {
+        Some((to, drop)) if cur_p.can_drop is Some(ok) && !ok(ids, to, drop) =>
+          None
+        place => place
+      }
+    }
+    let move_to = fn(ids : Array[String], to : String, drop) {
+      if props_of().on_move is Some(cb) {
+        cb(ids, to, drop)
+      }
+    }
+    // What moves with the chosen rows: they, in the order shown.
+    let chosen_now = fn() {
+      order.filter(fn(id) { picker.peek().ids.contains(id) })
     }
     let on_key = fn(ev : @Ui.DomEventPayload) {
-      if held.peek() != "" &&
-        !props_of().rows.iter().any(fn(r) { r.id == held.peek() }) {
-        // Gone while it was dragged.
-        let_go()
-      }
-      if held.peek() != "" {
-        // Escape puts it back; the pointer is still down.
-        if ev.key() == "Escape" {
-          ev.mark_default_prevented()
-          ev.stop_propagation()
-          let_go()
-        }
+      if props_of().on_move is Some(_) &&
+        drag.key(ev, props_of().rows, chosen_now, fn(ids, to, drop) {
+          if !(props_of().can_drop is Some(ok) && !ok(ids, to, drop)) {
+            move_to(ids, to, drop)
+          }
+        }) {
         return
       }
       let cur_p = props_of()
@@ -1278,23 +1263,11 @@ fn tree_view_setup(
         let is_dis = row.disabled
         let is_sel = chosen.contains(row.id)
         let pad = row.depth * 14 + 8
-        let in_hand = held.get()
-        let drop = match drop_on.get() {
-          Some((id, drop)) if id == row.id => Some(drop)
-          _ => None
-        }
-        // The row in hand stays mounted wherever the tree scrolls: the drag is its.
-        let parked = parked && in_hand == row.id
+        // The row in hand stays mounted wherever the tree scrolls.
+        let parked = parked && drag.in_hand() == row.id
         let row_pad_cls = "\{row_cls} pl-[\{pad}px]" +
-          (if p.on_move is Some(_) { " relative" } else { "" }) +
-          (if parked { " opacity-0 overflow-hidden" } else { "" }) +
-          (if !parked && in_hand != "" && held_ids.val.contains(row.id) {
-            " opacity-50"
-          } else {
-            ""
-          }) +
-          (if drop == Some(Inside) {
-            " ring-2 ring-inset ring-ring"
+          (if p.on_move is Some(_) {
+            drag.row_class(row.id, parked~)
           } else {
             ""
           })
@@ -1338,39 +1311,32 @@ fn tree_view_setup(
             None
           })
           if p.on_move is Some(_) {
-            r = r
-              .prop_bool("pan_enabled", true)
-              .prop_num("pan_threshold", 5.0)
-              .prop_bool("pan_scrolls", true)
-              .on_ex("pan_start", fn(ev) {
+            r = drag.listen(
+              r,
+              rid,
+              take=fn() {
                 // A row that is not chosen goes alone, and is chosen.
                 if !picker.peek().ids.contains(rid) {
                   picker.click(order, rid)
                 }
-                held_ids.val = order.filter(fn(id) {
-                  picker.peek().ids.contains(id)
-                })
-                ignore(held.set(rid))
-                drag_to(rid, event_numbers(ev.value()))
-                None
-              })
-              .on_ex("pan_move", fn(ev) {
-                drag_to(rid, event_numbers(ev.value()))
-                None
-              })
-              .on_ex("pan_end", fn(_) {
-                let place = drop_on.peek()
-                let ids = held_ids.val
-                let_go()
-                if place is Some((id, drop)) && props_of().on_move is Some(cb) {
-                  cb(ids, id, drop)
+                let at = props_of().rows
+                  .search_by(fn(r) { r.id == rid })
+                  .unwrap_or(0)
+                (chosen_now(), at.to_double() * pitch())
+              },
+              at=place_at,
+              on_drop=move_to,
+              on_rest=fn(to, drop) {
+                let cur_p = props_of()
+                if drop is Inside &&
+                  cur_p.rows
+                  .iter()
+                  .any(fn(r) { r.id == to && !r.expanded && !r.disabled }) &&
+                  cur_p.on_toggle is Some(cb) {
+                  cb(to)
                 }
-                None
-              })
-              .on_ex("pan_cancel", fn(_) {
-                let_go()
-                None
-              })
+              },
+            )
           }
           if p.row_menu is Some(_) {
             r = popup.listen(r, rid, before=fn() {
@@ -1420,16 +1386,8 @@ fn tree_view_setup(
           .prop_str("text", row.label)
           .text_child(row.label),
         ]
-        if drop is Some(Before | After as side) {
-          inner.push(
-            slot_el(
-              "ui:vstack",
-              "tree-drop",
-              "absolute left-[\{pad + 8}px] right-0 h-0.5 rounded-full bg-primary " +
-              (if side is Before { "top-0" } else { "bottom-0" }),
-              key="drop",
-            ).to_node(),
-          )
+        if drag.drop_line(row.id, left=pad + 8) is Some(line) {
+          inner.push(line)
         }
         nodes.push(r.children(inner))
         if menu_for == Some(rid) && p.row_menu is Some(f) {
@@ -1492,7 +1450,7 @@ fn tree_view_setup(
             if first > 0 {
               kids.push(gap("above", window.above()))
             }
-            let in_hand = held.get()
+            let in_hand = drag.in_hand()
             let at = if in_hand == "" {
               first
             } else {
@@ -1558,7 +1516,9 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
 /// With `on_move` rows can be dragged, all chosen ones together: it gets their
 /// ids, the row they were dropped at and whether before, inside or after it
 /// (`@behaviors.move_tree_items` does that to a tree of items). `can_drop` may
-/// refuse a place. Near an edge the tree scrolls on; Escape puts them back.
+/// refuse a place. Near an edge the tree scrolls on, over a closed folder it
+/// opens after a moment, and Escape puts them back. Option (Alt) with Up or Down
+/// moves them among the rows of their folder.
 /// `row_menu` gives the menu of a row's secondary click, which selects the row
 /// too; `on_row_menu` gets the row id and the item picked.
 pub fn[Msg, R] tree_view(

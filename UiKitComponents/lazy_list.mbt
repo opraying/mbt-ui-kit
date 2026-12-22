@@ -21,6 +21,10 @@ fn wire_numbers(raw : String) -> Array[Double] {
 /// keys, and Command+A all; `selected_ids` has them, `selected` the one chosen
 /// last. `text_of` is a row as text: typed letters find it and Copy (Command+C)
 /// puts it on the clipboard.
+/// With `on_move` rows can be dragged, all chosen ones together: it gets their
+/// keys, the row they were dropped at and whether before or after it
+/// (`@behaviors.move_rows` does that to an array). Near an edge the list scrolls
+/// on; Escape puts them back. Option (Alt) with Up or Down moves them too.
 /// `row_menu` gives the menu of a row's secondary click, which
 /// selects the row too; `on_row_menu` gets the row key and the item picked.
 pub fn[T, Msg, R] lazy_list(
@@ -37,6 +41,7 @@ pub fn[T, Msg, R] lazy_list(
   initial_selected_ids~ : Array[String] = [],
   on_selection_change? : (Array[String]) -> Unit,
   text_of? : (T) -> String,
+  on_move? : (Array[String], String, @behaviors.TreeDrop) -> Unit,
   row_menu? : (String) -> Array[Item],
   on_row_menu? : (String, String) -> Unit,
   class~ : String = "",
@@ -77,6 +82,12 @@ pub fn[T, Msg, R] lazy_list(
       },
     )
     let order = fn() { items().map(key) }
+    let drag = @UiKitAuthoring.RowDrag::new()
+    // The chosen rows, as shown.
+    let chosen = fn() {
+      let ids = picker.peek().ids
+      order().filter(fn(k) { ids.contains(k) })
+    }
     let show = fn(i : Int32, k : String) {
       window.equal(items().length(), row_height)
       window.bring(i)
@@ -109,21 +120,32 @@ pub fn[T, Msg, R] lazy_list(
           ),
         )
       }
-      for i in first..<last {
+      // The row in hand stays mounted wherever the list scrolls.
+      let in_hand = drag.in_hand()
+      let held_at = if in_hand == "" {
+        first
+      } else {
+        data.search_by(fn(t) { key(t) == in_hand }).unwrap_or(first)
+      }
+      let mounted = Array::makei(last - first, fn(i) { first + i })
+      if held_at < first {
+        mounted.insert(0, held_at)
+      } else if held_at >= last && held_at < data.length() {
+        mounted.push(held_at)
+      }
+      for i in mounted {
         let k = key(data[i])
+        let parked = i < first || i >= last
         let mut row = @UiKitAuthoring.slot_el(
             "ui:row_button",
             "list-row",
-            if i == data.length() - 1 {
-              last_row_cls
-            } else {
-              row_cls
-            },
+            (if i == data.length() - 1 { last_row_cls } else { row_cls }) +
+            (if on_move is Some(_) { drag.row_class(k, parked~) } else { "" }),
             role="option",
             testid="\{id}-row-\{k}",
             key=k,
           )
-          .prop_num("height", row_height)
+          .prop_num("height", if parked { 0.0 } else { row_height })
           .prop_bool("reveal", k == target)
           .dyn_attr("aria-selected", fn() {
             if picker.ids().contains(k) {
@@ -149,6 +171,24 @@ pub fn[T, Msg, R] lazy_list(
             )
             None
           })
+        if on_move is Some(move_to) {
+          row = drag.listen(
+            row,
+            k,
+            take=fn() {
+              ignore(moved.set(""))
+              // A row that is not chosen goes alone, and is chosen.
+              if !picker.peek().ids.contains(k) {
+                picker.click(order(), k)
+              }
+              (chosen(), i.to_double() * row_height)
+            },
+            at=fn(ids, y) {
+              @behaviors.list_drop_at(order(), ids, y / row_height)
+            },
+            on_drop=move_to,
+          )
+        }
         if row_menu is Some(menu) {
           row = popup.listen(row, k, before=fn() {
             if menu(k).is_empty() {
@@ -159,7 +199,11 @@ pub fn[T, Msg, R] lazy_list(
             true
           })
         }
-        kids.push(row.children([render(data[i], i)]))
+        let inner = [render(data[i], i)]
+        if on_move is Some(_) && drag.drop_line(k) is Some(line) {
+          inner.push(line)
+        }
+        kids.push(row.children(inner))
         if menu_for == Some(k) && row_menu is Some(menu) {
           kids.push(
             popup.view(menu(k), id=id + "-menu", on_select=fn(item) {
@@ -218,6 +262,22 @@ pub fn[T, Msg, R] lazy_list(
       .attr("aria-multiselectable", if multiple { "true" } else { "false" })
       .on_ex("keydown", fn(ev) {
         let keys = order()
+        if on_move is Some(move_to) &&
+          drag.key(
+            ev,
+            keys.map(fn(k) { @behaviors.TreeViewRow::new(k, k) }),
+            chosen,
+            fn(ids, to, drop) {
+              move_to(ids, to, drop)
+              // It stays in view.
+              if picker.peek().lead is Some(k) && order().search(k) is Some(i) {
+                ignore(moved.set(""))
+                show(i, k)
+              }
+            },
+          ) {
+          return None
+        }
         let page = window.page(row_height)
         let data = items()
         let label = text_of.map(fn(f) { fn(i : Int32) { f(data[i]) } })

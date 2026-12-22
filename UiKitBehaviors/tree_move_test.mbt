@@ -69,3 +69,28 @@ test "move_tree_items: several, a folder with what is in it, no way into itself"
   assert_eq(after(["a"], "a2", Before), show(items))
   assert_eq(after(["b"], "none", Before), show(items))
 }
+
+///|
+test "list_drop_at, move_rows: rows of a list" {
+  let ids = ["a", "b", "c", "d"]
+  assert_eq(@state.list_drop_at(ids, ["a"], 1.2), Some(("b", Before)))
+  assert_eq(@state.list_drop_at(ids, ["a"], 9.0), Some(("d", After)))
+  assert_eq(@state.list_drop_at(ids, ["a"], -1.0), None)
+  let after = fn(moving, to, drop) {
+    @state.move_rows(ids, fn(s) { s }, moving, to, drop).join("")
+  }
+  assert_eq(after(["d", "a"], "b", After), "badc")
+  assert_eq(after(["c"], "a", Before), "cabd")
+  assert_eq(after(["a"], "a", After), "abcd")
+}
+
+///|
+test "step_drop: past the next row of the same folder" {
+  let rows = drop_rows()
+  assert_eq(@state.step_drop(rows, ["b"], up=true), Some(("a", Before)))
+  assert_eq(@state.step_drop(rows, ["a"], up=false), Some(("b", After)))
+  assert_eq(@state.step_drop(rows, ["a1"], up=true), None)
+  assert_eq(@state.step_drop(rows, ["a1"], up=false), Some(("a2", After)))
+  assert_eq(@state.step_drop(rows, ["a2"], up=false), None)
+  assert_eq(@state.step_drop(rows, ["b", "c"], up=true), Some(("a", Before)))
+}

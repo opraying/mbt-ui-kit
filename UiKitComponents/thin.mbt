@@ -1127,6 +1127,7 @@ pub using @behaviors {
   type TreeDrop,
   type TreeItem,
   type TreeViewRow,
+  move_rows,
   move_tree_items,
   tone_part_key,
 }

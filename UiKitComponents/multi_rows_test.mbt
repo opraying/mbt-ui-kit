@@ -248,7 +248,7 @@ async test "tree: dragging chosen rows, a refused place, Escape" {
   pan("4", "start", 6.0)
   assert_eq(ids.peek(), ["4"])
   pan("4", "move", 47.0)
-  assert_true(html().contains("tree-drop"))
+  assert_true(html().contains("row-drop"))
   pan("4", "end", 47.0)
   assert_eq(moves, [(["4"], "6", After)])
   moves.clear()
@@ -274,5 +274,126 @@ async test "tree: dragging chosen rows, a refused place, Escape" {
   pan("a", "end", 4100.0)
   assert_eq(moves, [(["a"], "205", After)])
   assert_false(html().contains("v-row-a\""))
+  root.dispose()
+}
+
+///|
+async test "tree: a closed folder opens under a drag, Option moves rows" {
+  let opened : Array[String] = []
+  let moves : Array[(Array[String], String, @behaviors.TreeDrop)] = []
+  let one : @Ui.Signal[String?] = @Ui.owned_signal(Some("b"))
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Rest",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.tree_view(
+        rows=[
+          @behaviors.TreeViewRow::new("f", "f", has_children=true),
+          @behaviors.TreeViewRow::new("a", "a"),
+          @behaviors.TreeViewRow::new("b", "b"),
+        ],
+        viewport_height=100.0,
+        row_height=20.0,
+        selected=@Ui.Bind::signal(one),
+        on_toggle=fn(id) { opened.push(id) },
+        on_move=fn(ids, to, drop) { moves.push((ids, to, drop)) },
+        row_testid_prefix="r-",
+        testid="r",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let pan = async fn(phase : String, dy : Double) {
+    root.fire_value(
+      @UiTesting.Locator::test_id("r-b"),
+      "pan_" + phase,
+      "8,10,8,\{10.0 + dy},0,\{dy},0,0,1",
+    )
+    root.settle()
+  }
+  pan("start", -20.0)
+  // Between two rows nothing opens.
+  pan("move", -14.0)
+  pan("hold", -14.0)
+  assert_eq(opened, [])
+  pan("move", -40.0)
+  pan("hold", -40.0)
+  assert_eq(opened, ["f"])
+  pan("cancel", -40.0)
+  let press = async fn(key : String) {
+    root.fire_payload(
+      @UiTesting.Locator::test_id("r"),
+      "keydown",
+      @Ui.DomEventPayload::make(key~, alt_key=true),
+    )
+    root.settle()
+  }
+  press("ArrowUp")
+  assert_eq(moves, [(["b"], "a", Before)])
+  press("ArrowDown")
+  assert_eq(moves.length(), 1)
+  assert_eq(one.peek(), Some("b"))
+  root.dispose()
+}
+
+///|
+async test "lazy_list: several rows dragged together, and moved with Option" {
+  let data = @Ui.owned_signal(Array::makei(60, fn(i) { "k\{i}" }))
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal(["k0", "k2"])
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Rows",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.lazy_list(
+        fn() { data.get() },
+        key=fn(s) { s },
+        render=fn(s, _) { @Ui.ViewBuilder::make("span").text_child(s) },
+        row_height=20.0,
+        height=200.0,
+        multiple=true,
+        selected_ids=@Ui.Bind::signal(ids),
+        on_move=fn(moving, to, drop) {
+          ignore(
+            data.set(
+              @behaviors.move_rows(data.peek(), fn(s) { s }, moving, to, drop),
+            ),
+          )
+        },
+        testid="l",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let pan = async fn(phase : String, dy : Double) {
+    root.fire_value(
+      @UiTesting.Locator::test_id("l-row-k0"),
+      "pan_" + phase,
+      "8,10,8,\{10.0 + dy},0,\{dy},0,0,1",
+    )
+    root.settle()
+  }
+  pan("start", 6.0)
+  pan("move", 104.0)
+  assert_true(root.html().contains("row-drop"))
+  assert_eq(root.html().split("opacity-50").count() - 1, 2)
+  // Scrolled far on, the row in hand is still there.
+  root.fire_value(@UiTesting.Locator::test_id("l-body"), "scroll", "0,800")
+  root.settle()
+  assert_true(root.html().contains("l-row-k0\""))
+  assert_false(root.html().contains("l-row-k2\""))
+  root.fire_value(@UiTesting.Locator::test_id("l-body"), "scroll", "0,0")
+  pan("end", 104.0)
+  assert_eq(data.peek()[0:6].to_owned(), ["k1", "k3", "k4", "k5", "k0", "k2"])
+  root.fire_payload(
+    @UiTesting.Locator::test_id("l"),
+    "keydown",
+    @Ui.DomEventPayload::make(key="ArrowUp", alt_key=true),
+  )
+  root.settle()
+  assert_eq(data.peek()[0:6].to_owned(), ["k1", "k3", "k4", "k0", "k2", "k5"])
   root.dispose()
 }
