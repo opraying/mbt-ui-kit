@@ -6,7 +6,7 @@
 
 ## Packages
 
-- Core (8, `native+js`, zero `ui-core`/`ui-host`): `UiKitComponents` (Styled-only primary catalog facade, 79 functions / 80 specs, universal `Bind[T]` + `initial~` + `testid~`), `UiKitAuthoring`, `UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`, `UiKitCodegen`.
+- Core (8, `native+js`, zero `ui-core`/`ui-host`): `UiKitComponents` (Styled-only primary catalog facade, 80 functions / 81 specs, universal `Bind[T]` + `initial~` + `testid~`), `UiKitAuthoring`, `UiKitBehaviors`, `UiKitSpec`, `UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`, `UiKitCodegen`.
 - Peripheral (9, `native+js`, `ui-core` protocol only): `UiKitIcons`, `UiKitSystem` (independent portable OS-native controls, zero layout primitives, single-channel `Unit` callbacks + `Bind[T]`), `UiKitMacos`, `UiKitIos`, `UiKitAndroid`, `UiKitLinux`, `UiKitWindows`, `UiKitWeb`, `UiKitWatch`.
 
 ## Common Usage Patterns

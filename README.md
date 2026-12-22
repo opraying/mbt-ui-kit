@@ -1,6 +1,6 @@
 # opraying/ui-kit
 
-Zero-FFI, dual-target (`native+js`) headless UI behaviors, 80 primitive specs & agent bridge, skin contract (`UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`), component authoring (`UiKitAuthoring`), Styled-only component catalog (`UiKitComponents`, 79 facades, universal `Bind[T]`), and independent OS-native controls (`UiKitSystem` + 7 `UiKit<Os>` packages).
+Zero-FFI, dual-target (`native+js`) headless UI behaviors, 81 primitive specs & agent bridge, skin contract (`UiKitSkinCore`, `UiKitSkinBuiltin`, `UiKitSkinTesting`), component authoring (`UiKitAuthoring`), Styled-only component catalog (`UiKitComponents`, 80 facades, universal `Bind[T]`), and independent OS-native controls (`UiKitSystem` + 7 `UiKit<Os>` packages).
 
 - **Supported targets**: `native+js`
 
@@ -11,7 +11,7 @@ Zero-FFI, dual-target (`native+js`) headless UI behaviors, 80 primitive specs & 
 | `opraying/ui-kit/UiKitComponents` | Styled-only prefix-free facade (`button`, `switch`, `dialog`, `tabs`, `select`, `title_bar`, `split_view`, `dock_area`, `sidebar_shell`, …; universal `Bind[T]` + `initial~` + `testid~`) and catalog registry (`catalog_registry()`, `catalog_env(skin)`, `catalog_spec(name)`) |
 | `opraying/ui-kit/UiKitAuthoring` | Component authoring (`define_component`, `define_component_with_key`, `define_bag_component`), `KitEnv`, `KitEnvRef`, `kit_env_share`, `ComponentRegistry`, `mount_component`, internal `comp_*` primitives |
 | `opraying/ui-kit/UiKitBehaviors` | Pure interaction state machines (`ComboboxState`, `CommandPaletteState`, `TableColumns`, `TableSelectionState`, `OtpState`, `CalDate`, …) |
-| `opraying/ui-kit/UiKitSpec` | 80 `ComponentSpec` definitions, `PropSpec`, `EventSpec`, `SlotSpec`, `Item`, `AgentRegistry`, `ActionSource` |
+| `opraying/ui-kit/UiKitSpec` | 81 `ComponentSpec` definitions, `PropSpec`, `EventSpec`, `SlotSpec`, `Item`, `AgentRegistry`, `ActionSource` |
 | `opraying/ui-kit/UiKitSkinCore` | `Skin`, `SkinPalette`, `SemanticPalette`, `base_parts`, `part_class`, `compile_part`, `palette_from_tokens` |
 | `opraying/ui-kit/UiKitSkinBuiltin` | 8 lazy builtin skins (`default_skin`, `shadcn`, `material3`, `apple_hig`, `winui3`, `eightbit`, `cartridge`, `tokyo90s`, `find_skin`) |
 | `opraying/ui-kit/UiKitSkinTesting` | `check_skin(skin)` skin admission checks (`UnknownPartKey`, `EmptyPart`, `UncompiledPart`, `UnitlessBracketLength`) |

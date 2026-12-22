@@ -85,6 +85,8 @@ pub fn[Msg, R] key_value_table(rows? : Array[(String, String)], testid? : String
 
 pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : @UiKitBehaviors.LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Ui.Bind[Double], initial_scroll_offset? : Double, state? : @UiKitBehaviors.LazyGridState?, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[T, Msg, R] lazy_list(() -> Array[T], key~ : (T) -> String, render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], row_height? : Double, height? : Double, selected? : @Ui.Bind[String], initial_selected? : String, on_select? : (String) -> Unit, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] link_view(String, href? : String, kind? : String, disabled? : Bool, current? : Bool, on_press? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] list_row(String, subtitle? : String, detail? : String, chevron? : Bool, selected? : Bool, disabled? : Bool, compact? : Bool, leading? : Array[@Ui.ViewNode[Msg, R]], trailing? : Array[@Ui.ViewNode[Msg, R]], on_press? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]

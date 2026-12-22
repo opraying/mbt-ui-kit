@@ -1689,6 +1689,7 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     nav_tabs_spec(),
     nav_split_spec(),
     lazy_grid_spec(),
+    lazy_list_spec(),
     reorderable_list_spec(),
     title_bar_spec(),
     split_view_spec(),
@@ -1714,6 +1715,32 @@ pub fn lazy_grid_spec() -> ComponentSpec {
       PropSpec::value("scroll_offset", ty=Float),
     ],
     events: [],
+    actions: [],
+  }
+}
+
+///|
+pub fn lazy_list_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::LazyList",
+    js_name: "LazyList",
+    meta: ComponentMeta::new(
+      role="listbox",
+      states=["selected"],
+      focusable=true,
+    ),
+    layer: Core,
+    slots: [
+      SlotSpec::new("list-root", part_key="list.root", role="listbox"),
+      SlotSpec::new("list-row", part_key="list.row", role="option"),
+    ],
+    props: [
+      PropSpec::value("items", ty=Structured("Array<unknown>")),
+      PropSpec::value("row_height", ty=Float),
+      PropSpec::value("height", ty=Float),
+      PropSpec::value("selected", ty=Text),
+    ],
+    events: [EventSpec::new("select")],
     actions: [],
   }
 }

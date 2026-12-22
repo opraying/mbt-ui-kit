@@ -3,7 +3,7 @@ test "P4c catalog: core registry = typed pilots + bag entries, all from the spec
   let reg = @UiKitComponents.catalog_registry()
   let names = reg.names()
   assert_eq(names[:3].to_owned(), ["Button", "Switch", "Dialog"])
-  assert_eq(names.length(), 79)
+  assert_eq(names.length(), 80)
   for n in names {
     assert_true(
       @spec.all_component_specs().search_by(fn(s) { s.js_name == n }) is Some(_),

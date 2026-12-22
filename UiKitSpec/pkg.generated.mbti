@@ -113,6 +113,8 @@ pub fn key_value_table_spec() -> ComponentSpec
 
 pub fn lazy_grid_spec() -> ComponentSpec
 
+pub fn lazy_list_spec() -> ComponentSpec
+
 pub fn link_view_spec() -> ComponentSpec
 
 pub fn list_row_spec() -> ComponentSpec

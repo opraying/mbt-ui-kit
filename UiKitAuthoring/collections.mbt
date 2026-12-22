@@ -131,7 +131,7 @@ fn move_row(ids : Array[String], current : String, step : Int32) -> String {
 /// Where `key` moves the selection of a list of `n` rows from row `at` (`None` =
 /// nothing selected). `None` when the key does nothing. Lists stop at their
 /// ends, unlike the menus above.
-fn step_list(key : String, at : Int32?, n : Int32) -> Int32? {
+pub fn step_list(key : String, at : Int32?, n : Int32) -> Int32? {
   if n == 0 {
     return None
   }

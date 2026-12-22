@@ -1,5 +1,6 @@
 // Built-in component catalog as registry entries (`opraying/ui-kit/UiKitComponents`, kernel).
 import {
+  "opraying/reactive/Reactive",
   "opraying/ui/Ui",
   "opraying/tailwind/TailwindTokens" @tw,
   "opraying/ui-kit/UiKitSpec" @spec,
@@ -12,7 +13,6 @@ import {
 }
 
 import {
-  "opraying/reactive/Reactive",
   "opraying/ui/UiTesting",
   "opraying/ui-kit/UiKitSkinBuiltin" @skins,
   "opraying/ui-kit/UiKitComponents",

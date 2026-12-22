@@ -455,6 +455,12 @@ fn workbench_parts() -> Map[String, String] {
     ),
     ("table.cell", "flex-1 text-xs text-foreground"),
     (
+      "list.root", "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    (
+      "list.row", "w-full shrink-0 px-3 flex-row items-center gap-2 border-b border-border-soft bg-card hover:bg-hover selected:bg-selection selected:hover:bg-selection transition-colors duration-150",
+    ),
+    (
       "tree.root", "w-full flex-col gap-0.5 rounded-(--radius-control) focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (

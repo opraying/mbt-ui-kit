@@ -12,7 +12,7 @@
 | `UiKitSkinBuiltin/` | 8 builtin skins as lazy entries + Shadcn/8bit overlay deltas |
 | `UiKitSkinTesting/` | `check_skin` admission checks |
 | `UiKitAuthoring/` | `define_component` / `define_bag_component`, `KitEnv`, registry, static hosts, `bag_command`, internal `comp_*` primitives |
-| `UiKitComponents/` | **Styled-only component facade (v12):** 79 prefix-free thin functions over 80 specs (`Bind[T]` + `initial~` + `testid~`, 0 duplicates), catalog registry (`catalog_registry()`, `catalog_env(skin)`), and host-free shell layouts (`title_bar`, `split_view`, `dock_area`, `sidebar_shell`, `stat_card`, `lazy_grid`, `reorderable_list`) |
+| `UiKitComponents/` | **Styled-only component facade (v12):** 80 prefix-free thin functions over 81 specs (`Bind[T]` + `initial~` + `testid~`, 0 duplicates), catalog registry (`catalog_registry()`, `catalog_env(skin)`), and host-free shell layouts (`title_bar`, `split_view`, `dock_area`, `sidebar_shell`, `stat_card`, `lazy_grid`, `lazy_list`, `reorderable_list`) |
 | `UiKitCodegen/` | Recipe & native-control codegen helpers |
 | `UiKitIcons/` | Peripheral (`ui-core` only): `icon_view`, `icon_by_name`, `drawing_batch_canvas` |
 | `UiKitSystem/` | Peripheral (`ui-core` only): independent portable OS-native controls (zero layout primitives, zero `switch_toggle`/`popup_select` aliases, single-channel `Unit` callbacks + `Bind[T]` + `size?` + `testid?`) |

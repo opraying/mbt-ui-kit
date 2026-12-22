@@ -270,6 +270,8 @@ pub let segmented_control_props_key : @Ui.SlotKey[SegmentedControlProps]
 
 pub fn[Msg, R] slot_el(String, String, String, role? : String, state? : String, disabled? : Bool, checked? : Bool, testid? : String, key? : String) -> @Ui.ViewBuilder[Msg, R]
 
+pub fn step_list(String, Int32?, Int32) -> Int32?
+
 pub fn[Msg, R] stepper_control(value? : @Ui.Bind[Int32], initial? : Int32, min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn stepper_control_def() -> ComponentDef[StepperControlProps]
