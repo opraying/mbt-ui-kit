@@ -240,13 +240,13 @@ fn number_input_setup(
       @skin.part_class(
         design,
         "stepper.control",
-        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field self-start shrink-0 opacity-40 shadow-(--shadow-raised)",
+        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field shrink-0 opacity-40 shadow-(--shadow-raised)",
       )
     } else {
       @skin.part_class(
         design,
         "stepper.control",
-        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field self-start shrink-0 shadow-(--shadow-raised) focus-within:border-primary focus-within:shadow-(--shadow-field-focus)",
+        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field shrink-0 shadow-(--shadow-raised) focus-within:border-primary focus-within:shadow-(--shadow-field-focus)",
       )
     }
     let btn_cls = @skin.part_class(
@@ -371,18 +371,14 @@ fn number_input_setup(
     if p.label == "" {
       comp_row(
         id=eff_testid(p.id, p.testid),
-        class="items-center self-start shrink-0",
+        class="items-center w-fit shrink-0",
         children=[control],
       )
     } else {
-      comp_col(
-        id=eff_testid(p.id, p.testid),
-        class="gap-1.5 self-start min-w-0",
-        children=[
-          text_el(p.label, class="text-[12px] font-semibold text-foreground"),
-          comp_row(class="items-center shrink-0", children=[control]),
-        ],
-      )
+      comp_col(id=eff_testid(p.id, p.testid), class="gap-1.5 w-fit min-w-0", children=[
+        text_el(p.label, class="text-[12px] font-semibold text-foreground"),
+        comp_row(class="items-center shrink-0", children=[control]),
+      ])
     }
   }
 }
@@ -851,7 +847,7 @@ fn otp_input_setup(
     )
     comp_row(
       id=eff_testid(p.id, p.testid),
-      class="relative items-center gap-2 self-start",
+      class="relative items-center gap-2 w-fit",
       children=kids,
     )
   }

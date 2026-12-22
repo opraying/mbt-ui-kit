@@ -385,7 +385,7 @@ fn popover_setup(
             "\{eff_id}-trigger-wrap"
           }
           with_identity(@Ui.ViewBuilder::make("ui:pressable"), wrap_id)
-          .prop_str("class", "self-start")
+          .prop_str("class", "w-fit")
           .on_ex("click", fn(_) {
             ignore(
               popover_set_open(
@@ -554,7 +554,7 @@ fn hover_trigger(
   set_open : (Bool) -> Unit,
 ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
   with_identity(@Ui.ViewBuilder::make("ui:hstack"), id)
-  .prop_str("class", "self-start")
+  .prop_str("class", "w-fit")
   .prop_bool("hover_enabled", true)
   .prop_num("hover_delay", HINT_DELAY_MS)
   .on_ex("hover", fn(ev) {

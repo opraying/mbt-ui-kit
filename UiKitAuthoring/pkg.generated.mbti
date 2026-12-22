@@ -70,7 +70,7 @@ pub fn carousel_def() -> ComponentDef[CarouselProps]
 
 pub let carousel_props_key : @Ui.SlotKey[CarouselProps]
 
-pub fn[Msg, R] checkbox(checked? : @Ui.Bind[Bool], initial? : Bool, label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] checkbox(checked? : @Ui.Bind[Bool], initial? : Bool, label? : String, accessibility_label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn checkbox_def() -> ComponentDef[CheckboxProps]
 
@@ -296,7 +296,7 @@ pub fn stepper_control_def() -> ComponentDef[StepperControlProps]
 
 pub let stepper_control_props_key : @Ui.SlotKey[StepperControlProps]
 
-pub fn[Msg, R] switch(checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] switch(checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, label? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn switch_def() -> ComponentDef[SwitchProps]
 
@@ -511,6 +511,7 @@ pub(all) struct CarouselProps {
 
 pub(all) struct CheckboxProps {
   label : String
+  accessibility_label : String
   checked : @Ui.Bind[Bool]?
   initial : Bool
   disabled : Bool
@@ -985,6 +986,7 @@ pub(all) struct SwitchProps {
   initial : Bool
   on_change : ((Bool, @UiKitSpec.ActionSource) -> Unit)?
   disabled : Bool
+  label : String
   testid : String
 }
 

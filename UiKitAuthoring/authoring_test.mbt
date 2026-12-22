@@ -839,9 +839,9 @@ async test "agent ids: Dialog-content Switch and outer Switch are distinct, host
   assert_false(nested_id.is_empty())
   assert_false(outer_id.is_empty())
   // I3: realization segments are stripped from ALL path segments, so
-  // the nested id has the consistent `…/Dialog[]/Switch[]` shape and
+  // the nested id has the consistent `…/Dialog[]/Switch[…]` shape and
   // neither `|Styled` nor `|System` appears anywhere in either id.
-  assert_true(nested_id.contains("/Dialog[]/Switch[]"))
+  assert_true(nested_id.contains("/Dialog[]/Switch["))
   assert_false(nested_id.contains("|Styled"))
   assert_false(nested_id.contains("|System"))
   assert_false(outer_id.contains("Dialog["))

@@ -737,14 +737,10 @@ fn render_chip(c : BagCtx) -> KitNode {
     @skin.part_class(
       c.design,
       "chip.root",
-      extra="self-start bg-primary hover:bg-primary active:bg-primary border-primary \{c.extra_class()}",
+      extra="w-fit bg-primary hover:bg-primary active:bg-primary border-primary \{c.extra_class()}",
     )
   } else {
-    @skin.part_class(
-      c.design,
-      "chip.root",
-      extra="self-start \{c.extra_class()}",
-    )
+    @skin.part_class(c.design, "chip.root", extra="w-fit \{c.extra_class()}")
   }
   let lbl_cls = if selected {
     @skin.part_class(c.design, "chip.labelOn")

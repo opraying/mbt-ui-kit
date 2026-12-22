@@ -13,6 +13,8 @@ pub(all) struct SwitchProps {
   initial : Bool
   on_change : ((Bool, @spec.ActionSource) -> Unit)?
   disabled : Bool
+  /// What the switch is for, read out by a screen reader. It is not drawn.
+  label : String
   testid : String
 }
 
@@ -34,6 +36,7 @@ fn switch_props_eq(a : SwitchProps, b : SwitchProps) -> Bool {
   checked_eq &&
   a.initial == b.initial &&
   a.disabled == b.disabled &&
+  a.label == b.label &&
   a.testid == b.testid
 }
 
@@ -173,23 +176,19 @@ fn switch_setup(
     let track_cls = @skin.part_class(design, "switch.track") +
       (if cur { " justify-end" } else { " justify-start" })
     let thumb_cls = @skin.part_class(design, "switch.thumb")
-    let a11y_label = if !p.testid.is_empty() {
-      p.testid
-    } else {
-      "Toggle switch"
-    }
     let mut b = slot_el(
-        "ui:row_button",
-        "switch-track",
-        track_cls,
-        role="switch",
-        state~,
-        disabled=p.disabled,
-        checked=cur,
-        testid?=tid,
-      )
-      .attr("aria-checked", if cur { "true" } else { "false" })
-      .attr("aria-label", a11y_label)
+      "ui:row_button",
+      "switch-track",
+      track_cls,
+      role="switch",
+      state~,
+      disabled=p.disabled,
+      checked=cur,
+      testid?=tid,
+    ).attr("aria-checked", if cur { "true" } else { "false" })
+    if p.label != "" {
+      b = b.attr("aria-label", p.label)
+    }
     if !p.disabled {
       b = b.on_ex("click", fn(_) {
         let next = !switch_current(props_of, internal)
@@ -460,15 +459,24 @@ pub fn builtin_env(skin : @skin.Skin) -> KitEnv {
 /// `SwitchProps` from labelled arguments and mounts the registered entry.
 /// Reads the env (and thus the registry + binding) from `kit_env_slot`.
 /// `checked` binds the value (spec v11 §0.3); unbound, the switch keeps
-/// it, starting at `initial`.
+/// it, starting at `initial`. `label` is its name for a screen reader; the
+/// visible one is the caller's.
 pub fn[Msg, R] switch(
   checked? : @Ui.Bind[Bool],
   initial~ : Bool = false,
   on_change? : (Bool, @spec.ActionSource) -> Unit,
   disabled~ : Bool = false,
+  label~ : String = "",
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let props : SwitchProps = { checked, initial, on_change, disabled, testid, }
+  let props : SwitchProps = {
+    checked,
+    initial,
+    on_change,
+    disabled,
+    label,
+    testid,
+  }
   mount_registered("Switch", switch_props_key, props, key?)
 }

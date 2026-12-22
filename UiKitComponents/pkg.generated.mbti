@@ -45,7 +45,7 @@ pub fn catalog_registry() -> @UiKitAuthoring.ComponentRegistry
 
 pub fn catalog_spec(String) -> @UiKitSpec.ComponentSpec
 
-pub fn[Msg, R] checkbox(checked? : @Ui.Bind[Bool], initial? : Bool, label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] checkbox(checked? : @Ui.Bind[Bool], initial? : Bool, label? : String, accessibility_label? : String, disabled? : Bool, on_change? : (Bool) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] chip(String, selected? : @Ui.Bind[Bool], initial? : Bool, on_press? : () -> Unit, on_change? : (Bool) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -165,7 +165,7 @@ pub fn[Msg, R] stat_card(String, String, detail? : String, tone? : String, selec
 
 pub fn[Msg, R] stepper_control(value? : @Ui.Bind[Int32], initial? : Int32, min? : Int32, max? : Int32, step? : Int32, label? : String, on_change? : (Int32) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] switch(checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] switch(checked? : @Ui.Bind[Bool], initial? : Bool, on_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, disabled? : Bool, label? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] tabs(items? : Array[@UiKitSpec.Item], active? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

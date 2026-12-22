@@ -395,7 +395,11 @@ fn render_calendar(
   }
   comp_col(
     id=eff_testid(id, ""),
-    class=@skin.part_class(design, "calendar.root", extra="shrink-0 self-start"),
+    class=@skin.part_class(
+      design,
+      "calendar.root",
+      extra="shrink-0 w-fit h-fit",
+    ),
     children=[head, body],
   )
 }
@@ -723,7 +727,7 @@ fn date_picker_setup(
         @skin.part_class(
           design,
           "select.trigger",
-          extra="h-9 min-w-[148px] px-3 justify-between self-start",
+          extra="h-9 min-w-[148px] px-3 justify-between w-fit",
         ),
         role="button",
         testid=eff_testid(p.id, p.testid),

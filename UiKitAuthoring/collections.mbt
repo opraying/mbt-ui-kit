@@ -637,10 +637,7 @@ fn combobox_setup(
         @Ui.ViewBuilder::make("ui:hstack"),
         "\{combo_id}-box",
       )
-      .prop_str(
-        "class",
-        @skin.part_class(design, "combobox.field", extra="self-start"),
-      )
+      .prop_str("class", @skin.part_class(design, "combobox.field"))
       .on_ex("click", fn(_) {
         open_from_press(true)
         None

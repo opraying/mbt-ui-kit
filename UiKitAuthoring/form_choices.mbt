@@ -64,6 +64,7 @@ fn same_str_array(a : Array[String], b : Array[String]) -> Bool {
 ///|
 pub(all) struct CheckboxProps {
   label : String
+  accessibility_label : String
   checked : @Ui.Bind[Bool]?
   initial : Bool
   disabled : Bool
@@ -79,6 +80,7 @@ pub let checkbox_props_key : @Ui.SlotKey[CheckboxProps] = @Ui.SlotKey::new()
 ///|
 fn checkbox_props_eq(a : CheckboxProps, b : CheckboxProps) -> Bool {
   a.label == b.label &&
+  a.accessibility_label == b.accessibility_label &&
   same_bind(a.checked, b.checked) &&
   a.initial == b.initial &&
   a.disabled == b.disabled &&
@@ -178,11 +180,7 @@ fn checkbox_setup(
     let state = if cur { "checked" } else { "unchecked" }
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let extra = if p.extra_class.is_empty() && !p.id.is_empty() {
-      "self-start"
-    } else {
-      p.extra_class
-    }
+    let extra = if p.extra_class.is_empty() { "w-fit" } else { p.extra_class }
     let root_cls = @skin.part_class(design, "checkbox.root", extra~)
     let box_cls = @skin.part_class(design, "checkbox.indicator")
     let lbl_cls = @skin.part_class(design, "label.regular.label.sm")
@@ -217,6 +215,12 @@ fn checkbox_setup(
       disabled=p.disabled,
       checked=cur,
     ).children(ind_kids)
+    if p.accessibility_label != "" {
+      b = b.attr("aria-label", p.accessibility_label)
+    }
+    if p.label == "" {
+      return b.children([ind])
+    }
     let lbl = slot_el("ui:label", "checkbox-label", lbl_cls)
       .prop_str("text", p.label)
       .text_child(p.label)
@@ -242,11 +246,13 @@ pub fn checkbox_def() -> ComponentDef[CheckboxProps] {
 ///|
 /// Render a styled `Checkbox`. `checked` binds the value
 /// (`@Ui.Bind::signal` / `@Ui.Bind::of`); unbound, the checkbox keeps its
-/// own state from `initial`.
+/// own state from `initial`. Without a `label` only the box is drawn; say what
+/// it is for with `accessibility_label`.
 pub fn[Msg, R] checkbox(
   checked? : @Ui.Bind[Bool],
   initial~ : Bool = false,
-  label~ : String = "Option",
+  label~ : String = "",
+  accessibility_label~ : String = "",
   disabled~ : Bool = false,
   on_change? : (Bool) -> Unit,
   class~ : String = "",
@@ -256,6 +262,7 @@ pub fn[Msg, R] checkbox(
   let id = testid
   let props : CheckboxProps = {
     label,
+    accessibility_label,
     checked,
     initial,
     disabled,

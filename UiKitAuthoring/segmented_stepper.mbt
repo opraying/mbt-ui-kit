@@ -247,7 +247,7 @@ fn segmented_control_setup(
     slot_el(
       "ui:hstack",
       "segment-track",
-      @skin.part_class(design, "segment.track"),
+      @skin.part_class(design, "segment.track", extra="w-fit"),
       role="tablist",
       testid?=slot_testid(p.id, p.testid),
     ).children(nodes)
@@ -477,11 +477,7 @@ fn stepper_control_setup(
     let control = slot_el(
       "ui:hstack",
       "stepper-control",
-      @skin.part_class(
-        design,
-        "stepper.control",
-        extra="items-center self-start",
-      ),
+      @skin.part_class(design, "stepper.control", extra="items-center w-fit"),
       role="spinbutton",
     ).children([
       dec,
@@ -512,14 +508,14 @@ fn stepper_control_setup(
       slot_el(
         "ui:hstack",
         "stepper-root",
-        "items-center self-start",
+        "items-center w-fit",
         testid?=slot_testid(p.id, p.testid),
       ).children([control])
     } else {
       slot_el(
         "ui:hstack",
         "stepper-root",
-        "items-center gap-3 self-start",
+        "items-center gap-3 w-fit",
         testid?=slot_testid(p.id, p.testid),
       ).children([
         text_el(p.label, class="text-[12px] font-semibold text-foreground"),
