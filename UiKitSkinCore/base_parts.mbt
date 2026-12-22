@@ -394,8 +394,10 @@ fn base_component_parts() -> Map[String, String] {
   // P6a batch 3 slots
   parts["alertdialog.backdrop"] = "fixed inset-0 z-50 w-full h-full items-center justify-center p-6 bg-[#00000066] starting:opacity-0 transition-opacity duration-150"
   parts["alertdialog.panel"] = "w-[400px] max-w-full p-5 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex-col gap-3 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
-  parts["terminal.root"] = "w-full p-3 rounded-(--radius-card) bg-card text-card-foreground border border-border shadow-(--shadow-card) flex-col gap-2"
-  parts["terminal.buffer"] = "w-full p-2.5 gap-1 rounded-(--radius-control) bg-background border border-border flex-col"
+  parts["terminal.root"] = "w-full rounded-(--radius-card) corner-continuous bg-card text-card-foreground border border-border shadow-(--shadow-card) flex-col overflow-hidden"
+  parts["terminal.bar"] = "w-full h-9 pl-3 pr-1.5 flex-row items-center justify-between border-b border-border shrink-0"
+  parts["terminal.buffer"] = "w-full h-[300px] flex-col"
+  parts["terminal.input"] = "flex-1 min-w-0 h-5 p-0 border-0 bg-transparent font-mono text-[12px] text-foreground"
   parts["carousel.root"] = "w-full gap-2 flex-col"
   parts["carousel.viewport"] = "w-full rounded-(--radius-control) bg-card border border-border overflow-hidden flex-col"
   parts["carousel.track"] = "w-full flex-row items-stretch"

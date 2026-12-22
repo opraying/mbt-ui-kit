@@ -4,22 +4,11 @@
 ///|
 fn terminal_tone_class(tone : @behaviors.TerminalTone) -> String {
   match tone {
-    Info => "text-[12px] font-mono text-info"
+    Info => "text-[12px] font-mono text-foreground"
     Success => "text-[12px] font-mono text-success"
     Warn => "text-[12px] font-mono text-warning"
     Error => "text-[12px] font-mono text-destructive"
     Dim => "text-[12px] font-mono text-muted-foreground"
-  }
-}
-
-///|
-fn terminal_tone_prefix(tone : @behaviors.TerminalTone) -> String {
-  match tone {
-    Info => "INFO"
-    Success => "OK  "
-    Warn => "WARN"
-    Error => "ERR "
-    Dim => "DIM "
   }
 }
 
@@ -151,50 +140,63 @@ fn terminal_view_setup(
       },
     ),
   )
+  // What was typed before, the last one at the end, and how far back we are.
+  let typed : Array[String] = []
+  let back = Ref(0)
+  let submit = fn(cmd : String) {
+    let cmd = cmd.trim().to_owned()
+    if terminal_submit(props_of, internal, draft, cmd, @spec.ActionSource::User) {
+      if typed.last() != Some(cmd) {
+        typed.push(cmd)
+      }
+      back.val = 0
+    }
+  }
+  let recall = fn(step : Int32) {
+    let next = (back.val + step).max(0).min(typed.length())
+    if next != back.val {
+      back.val = next
+      ignore(
+        draft.set(if next == 0 { "" } else { typed[typed.length() - next] }),
+      )
+    }
+  }
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
     let buf = bound(p.lines, internal).get()
-    let header = comp_row(
-      class="w-full items-center justify-between gap-2 pb-1.5 border-b border-border",
-      children=[
-        comp_row(class="items-center gap-2", children=[
-          text_el(
-            p.title,
-            class="text-[12px] font-mono font-bold text-foreground",
-          ),
-          text_el(
-            "\{buf.length()} lines",
-            class="text-[11px] font-mono text-muted-foreground",
-          ),
-        ]),
-        ghost_button(design, "Clear", "\{eff_id}-clear", fn() {
-          ignore(terminal_clear(props_of, internal, @spec.ActionSource::User))
-        }),
-      ],
-    )
-    let output_area : @Ui.ViewNode[Silent, @Ui.NoEnv] = if buf.is_empty() {
-      comp_row(
-        id="\{eff_id}-empty",
-        class="w-full py-3 px-2 rounded-(--radius-control) bg-background border border-border",
-        children=[
-          text_el(
-            "Buffer cleared. Enter a command below.",
-            class="text-[12px] font-mono text-muted-foreground",
-          ),
-        ],
-      )
-    } else {
-      let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-      for i in 0..<buf.length() {
-        let line = buf[i]
+    let header = slot_el(
+      "ui:hstack",
+      "terminal-bar",
+      @skin.part_class(design, "terminal.bar"),
+    ).children([
+      text_el(p.title, class="text-[12px] font-semibold text-muted-foreground"),
+      ghost_button(design, "Clear", "\{eff_id}-clear", fn() {
+        ignore(terminal_clear(props_of, internal, @spec.ActionSource::User))
+      }),
+    ])
+    let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+    let mark = p.prompt + " "
+    for i, line in buf {
+      let entered = line.tone is Info && line.text.has_prefix(mark)
+      let id = "\{eff_id}-line-\{i}"
+      if entered {
         rows.push(
-          comp_row(id="\{eff_id}-line-\{i}", class="w-full items-start gap-2", children=[
+          comp_row(id~, class="w-full items-start gap-2", children=[
             text_el(
-              terminal_tone_prefix(line.tone),
-              class="text-[10px] font-mono font-bold text-muted-foreground shrink-0",
+              p.prompt,
+              class="text-[12px] font-mono text-muted-foreground shrink-0",
             ),
+            text_el(
+              line.text[mark.length():].to_owned(),
+              class="text-[12px] font-mono font-semibold text-foreground flex-1 min-w-0",
+            ),
+          ]),
+        )
+      } else {
+        rows.push(
+          comp_row(id~, class="w-full items-start", children=[
             text_el(
               line.text,
               class=terminal_tone_class(line.tone) + " flex-1 min-w-0",
@@ -202,12 +204,6 @@ fn terminal_view_setup(
           ]),
         )
       }
-      slot_el(
-        "ui:vstack",
-        "terminal-buffer",
-        @skin.part_class(design, "terminal.buffer"),
-        testid="\{eff_id}-buffer",
-      ).children(rows)
     }
     let input_node = with_identity(
         @Ui.ViewBuilder::make("ui:text_field"),
@@ -216,75 +212,53 @@ fn terminal_view_setup(
       .attr("role", "textbox")
       .prop_str("value", draft.peek())
       .prop_str("placeholder", p.placeholder)
-      .prop_str(
-        "class",
-        @skin.part_class(
-          design,
-          "input.root",
-          extra="flex-1 min-w-0 font-mono text-[12px]",
-        ),
-      )
+      .prop_str("class", @skin.part_class(design, "terminal.input"))
       .dyn_attr("ui_prop:value", fn() { draft.get() })
       .on_ex("input", fn(ev) {
         ignore(draft.set(ev.value()))
         None
       })
+      .on_ex("keydown", fn(ev) {
+        match ev.key() {
+          "ArrowUp" => recall(1)
+          "ArrowDown" => recall(-1)
+          _ => ()
+        }
+        None
+      })
       .on_ex("submit", fn(ev) {
-        ignore(
-          terminal_submit(
-            props_of,
-            internal,
-            draft,
-            ev.value(),
-            @spec.ActionSource::User,
-          ),
-        )
+        submit(ev.value())
         None
       })
       .to_node()
-    let run_btn = slot_el(
-        "ui:row_button",
-        "terminal-run",
-        @skin.part_class(design, "button.root.primary.sm"),
-        role="button",
-        testid="\{eff_id}-run",
-      )
-      .on_ex("click", fn(_) {
-        ignore(
-          terminal_submit(
-            props_of,
-            internal,
-            draft,
-            draft.peek(),
-            @spec.ActionSource::User,
-          ),
-        )
-        None
-      })
-      .children([
-        slot_el(
-          "ui:label",
-          "terminal-run-label",
-          @skin.part_class(design, "button.label.primary.sm"),
-        )
-        .prop_str("text", "Run")
-        .text_child("Run"),
-      ])
-    let prompt_row = comp_row(class="w-full items-center gap-2 pt-1", children=[
+    // Beside the lines and not one of them: it stays while they come and go.
+    let prompt_row = comp_row(class="w-full items-center gap-2", children=[
       text_el(
         p.prompt,
-        class="text-[12px] font-mono font-bold text-info shrink-0",
+        class="text-[12px] font-mono font-bold text-primary shrink-0",
       ),
       input_node,
-      run_btn,
     ])
+    let lines = buf.length()
+    let output = comp_scroll(
+      id="\{eff_id}-buffer",
+      class=@skin.part_class(design, "terminal.buffer"),
+      // The end is what one wants to see after every new line.
+      offset_y=fn() { lines.to_double() * 1000.0 },
+      children=[
+        comp_col(class="w-full gap-1 px-3 py-2.5", children=[
+          comp_col(class="w-full gap-1", children=rows),
+          prompt_row,
+        ]),
+      ],
+    )
     slot_el(
       "ui:vstack",
       "terminal-root",
       @skin.part_class(design, "terminal.root"),
       role="region",
       testid=eff_id,
-    ).children([header, output_area, prompt_row])
+    ).children([header, output])
   }
 }
 
