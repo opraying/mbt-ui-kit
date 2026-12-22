@@ -300,7 +300,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["pagination.row"] = "flex-row flex-wrap items-center gap-1"
   parts["pagination.gap"] = "w-4 items-center justify-center"
   parts["pagination.gapLabel"] = "text-xs text-muted-foreground"
-  parts["pagination.root"] = "h-(--control-h-sm) min-w-7 px-2 flex-row items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection selected:bg-primary disabled:opacity-40"
+  parts["pagination.root"] = "h-(--control-h-sm) min-w-7 px-2 flex-row items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring active:bg-selection selected:bg-primary selected:hover:bg-primary disabled:opacity-40"
   parts["pagination.label"] = "text-xs text-foreground selected:font-bold selected:text-primary-foreground disabled:text-muted-foreground"
   // Accordion (card-styled disclosure matching Studio Inspector Rail)
   parts["accordion.root"] = "w-full flex-col gap-2.5"
@@ -322,7 +322,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["tool.buttonLabel"] = "text-xs text-foreground checked:font-bold checked:text-primary disabled:text-muted-foreground"
   // SegmentedControl & SearchField
   parts["segment.track"] = "h-[30px] p-[3px] shrink-0 flex-row items-center gap-1 rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-border-soft bg-panel"
-  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card selected:bg-card disabled:opacity-55 transition-colors duration-150"
+  parts["segment.root"] = "h-6 px-2.5 flex-row items-center justify-center gap-1 rounded-sm corner-continuous bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring checked:bg-card checked:hover:bg-card selected:bg-card selected:hover:bg-card disabled:opacity-55 transition-colors duration-150"
   parts["segment.label"] = "text-xs text-muted-foreground checked:font-bold checked:text-foreground selected:font-bold selected:text-foreground"
   parts["segment.count"] = "text-xs text-muted-foreground"
   parts["search.row"] = "flex-1 h-(--control-h-sm) flex-row items-center gap-2 min-w-0"
@@ -409,7 +409,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["tokeninput.remove.label"] = "text-xs text-muted-foreground"
   parts["tokeninput.field"] = "flex-1 min-w-[80px] h-6 px-1 bg-transparent border-0 text-sm text-foreground"
   parts["listrow.root"] = "w-full min-h-[40px] px-3 py-2 flex-row items-center gap-3 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection selected:hover:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
-  parts["listrow.root.compact"] = "w-full min-h-(--control-h-sm) px-2.5 py-1 flex-row items-center gap-2 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
+  parts["listrow.root.compact"] = "w-full min-h-(--control-h-sm) px-2.5 py-1 flex-row items-center gap-2 rounded-(--radius-control) bg-transparent hover:bg-hover selected:bg-selection selected:hover:bg-selection focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
   parts["listrow.text"] = "flex-1 min-w-0 flex-col gap-0.5"
   parts["listrow.title"] = "text-sm text-foreground truncate"
   parts["listrow.subtitle"] = "text-xs text-muted-foreground truncate"

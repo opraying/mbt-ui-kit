@@ -599,7 +599,7 @@ fn render_chip(c : BagCtx) -> KitNode {
     @skin.part_class(
       c.design,
       "chip.root",
-      extra="self-start bg-primary border-primary \{c.extra_class()}",
+      extra="self-start bg-primary hover:bg-primary active:bg-primary border-primary \{c.extra_class()}",
     )
   } else {
     @skin.part_class(
