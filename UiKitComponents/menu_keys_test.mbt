@@ -212,3 +212,48 @@ async test "MenuBar: a submenu opens with Right, Left leaves it, Return picks in
   assert_false(root.html().contains("mb-file-list"))
   root.dispose()
 }
+
+///|
+async test "ContextMenu: a secondary click opens it at the pointer, nested rows are picked" {
+  let picked : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Keys4",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.context_menu(
+        content=@Ui.ViewNode::text("file.txt"),
+        items=[
+          @UiKitComponents.Item::new("copy", label="Copy"),
+          @UiKitComponents.Item::new("off", label="Off", disabled=true, children=[
+            @UiKitComponents.Item::new("never", label="Never"),
+          ]),
+          @UiKitComponents.Item::new("share", label="Share", children=[
+            @UiKitComponents.Item::new("mail", label="Mail"),
+          ]),
+        ],
+        on_select=fn(id, _) { picked.push(id) },
+        testid="cm",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let target = @UiTesting.Locator::test_id("cm")
+  let list = @UiTesting.Locator::test_id("cm-list")
+  assert_false(root.html().contains("cm-list"))
+  root.fire_value(target, "contextmenu", "12,30.5")
+  root.settle()
+  assert_true(root.html().contains("cm-list"))
+  // The disabled submenu is skipped.
+  for key in ["ArrowDown", "ArrowDown", "ArrowRight"] {
+    root.press_key(list, key)
+    root.settle()
+  }
+  assert_true(root.html().contains("cm-share-list"))
+  root.press_key(list, "Enter")
+  root.settle()
+  assert_eq(picked, ["mail"])
+  assert_false(root.html().contains("cm-list"))
+  root.dispose()
+}

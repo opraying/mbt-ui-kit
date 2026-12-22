@@ -156,11 +156,11 @@ test "registry: builtin Switch registered once, duplicate and missing impl are R
     "Button", "Switch", "Dialog", "SegmentedControl", "StepperControl", "NumberInput",
     "SecureField", "OtpInput", "CalendarGrid", "DatePicker", "TimeField", "ColorPicker",
     "EmojiPicker", "AlertDialog", "TerminalView", "Carousel", "CollapsingHeader",
-    "HoverCard", "MenuBar", "ObjectInspector", "Collapsible", "NumberRoller", "Card",
-    "AspectRatioBox", "Popover", "Tooltip", "Checkbox", "RadioGroup", "TextArea",
+    "HoverCard", "MenuBar", "ContextMenu", "ObjectInspector", "Collapsible", "NumberRoller",
+    "Card", "AspectRatioBox", "Popover", "Tooltip", "Checkbox", "RadioGroup", "TextArea",
     "ToggleGroup", "Pagination", "Combobox", "CommandPalette", "DataTable", "TreeView",
   ])
-  assert_eq(registry.specs().length(), 35)
+  assert_eq(registry.specs().length(), 36)
   assert_true(registry.get("Switch") is Some(_))
   // Slot part keys resolve against the Default design (spec §3.6).
   let design = @skin.default_skin()

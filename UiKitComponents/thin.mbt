@@ -1190,6 +1190,7 @@ pub using @UiKitAuthoring {
   collapsing_header,
   hover_card,
   menu_bar,
+  context_menu,
   object_inspector,
   collapsible,
   number_roller,

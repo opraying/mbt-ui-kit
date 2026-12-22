@@ -75,6 +75,8 @@ pub fn command_palette_spec() -> ComponentSpec
 
 pub fn component_catalog_json() -> @json.Json
 
+pub fn context_menu_spec() -> ComponentSpec
+
 pub fn core_component_specs() -> Array[ComponentSpec]
 
 pub fn data_table_spec() -> ComponentSpec

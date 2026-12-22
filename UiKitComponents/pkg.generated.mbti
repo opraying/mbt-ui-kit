@@ -59,6 +59,8 @@ pub fn[Msg, R] combobox(options? : Array[@UiKitSpec.Item], query? : @Ui.Bind[Str
 
 pub fn[Msg, R] command_palette(open? : @Ui.Bind[Bool], initial? : Bool, commands? : Array[@UiKitBehaviors.CommandItem], query? : @Ui.Bind[String], initial_query? : String, placeholder? : String, highlighted? : String, on_query? : (String) -> Unit, on_select? : (String) -> Unit, on_execute? : (@UiKitBehaviors.CommandItem) -> Unit, on_dismiss? : () -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] context_menu(content~ : @Ui.ViewNode[Msg, R], items? : Array[@UiKitSpec.Item], on_select? : (String, @UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]

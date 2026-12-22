@@ -134,6 +134,12 @@ pub fn[Msg] content_on_emit(key? : @Ui.SlotKey[Msg]) -> (@Ui.Dyn) -> Msg?
 
 pub fn content_slot(@Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]) -> @Ui.ViewNode[Silent, @Ui.NoEnv]
 
+pub fn[Msg, R] context_menu(content~ : @Ui.ViewNode[Msg, R], items? : Array[@UiKitSpec.Item], on_select? : (String, @UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn context_menu_def() -> ComponentDef[ContextMenuProps]
+
+pub let context_menu_props_key : @Ui.SlotKey[ContextMenuProps]
+
 pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn data_table_def() -> ComponentDef[DataTableProps]
@@ -577,6 +583,15 @@ pub fn ComponentRegistry::get(Self, String) -> RegistryEntry?
 pub fn ComponentRegistry::names(Self) -> Array[String]
 pub fn ComponentRegistry::new() -> Self
 pub fn ComponentRegistry::specs(Self) -> Array[@UiKitSpec.ComponentSpec]
+
+pub(all) struct ContextMenuProps {
+  items : Array[@UiKitBehaviors.MenuEntry]
+  content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
+  on_select : ((String, @UiKitSpec.ActionSource) -> Unit)?
+  extra_class : String
+  id : String
+  testid : String
+}
 
 pub(all) struct DataTableProps {
   columns : Array[(String, String)]

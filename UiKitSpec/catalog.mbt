@@ -905,6 +905,24 @@ pub fn hover_card_spec() -> ComponentSpec {
 }
 
 ///|
+pub fn context_menu_spec() -> ComponentSpec {
+  {
+    name: "ui-kit::ContextMenu",
+    js_name: "ContextMenu",
+    meta: ComponentMeta::new(role="menu", states=["open"], focusable=false),
+    layer: Core,
+    slots: [SlotSpec::new("menu-panel", part_key="menu.panel", role="menu")],
+    props: [PropSpec::value("items", ty=Json), PropSpec::slot("content")],
+    events: [EventSpec::new("select", payload=Text)],
+    actions: [
+      ActionSpec::new("open", ret=Bool),
+      ActionSpec::new("close", ret=Bool),
+      ActionSpec::new("select", arg=Text, ret=Text),
+    ],
+  }
+}
+
+///|
 pub fn menu_bar_spec() -> ComponentSpec {
   {
     name: "ui-kit::MenuBar",
@@ -1635,6 +1653,7 @@ pub fn all_component_specs() -> Array[ComponentSpec] {
     collapsing_header_spec(),
     hover_card_spec(),
     menu_bar_spec(),
+    context_menu_spec(),
     object_inspector_spec(),
     collapsible_spec(),
     number_roller_spec(),
