@@ -336,13 +336,14 @@ fn render_sheet(c : BagCtx) -> KitNode {
 
 ///|
 /// The lit row of an open list, moved by the pointer and the keyboard alike.
-/// `rows` are the ids that can be picked; `start` is lit until either moves it.
+/// `rows` are what can be picked, as (id, label); `start` is lit until either moves it.
 fn menu_input(
   c : BagCtx,
-  rows : Array[String],
+  options : Array[(String, String)],
   start~ : String,
   pick~ : (String) -> Unit,
 ) -> (String, MenuInput) {
+  let rows = options.map(fn(o) { o.0 })
   let cell = c.num_cell("menu.row", init=-1.0)
   let pointed = c.num_cell("menu.pointed")
   let current = fn() {
@@ -368,15 +369,26 @@ fn menu_input(
         light(-1)
       }
     },
-    key: fn(key) {
+    key: fn(key, typed) {
       let id = current()
+      let at = rows.search(id).unwrap_or(-1)
+      if typed {
+        let found = c
+          .type_select()
+          .find(key, at, rows.length(), fn(i) { options[i].1 })
+        if found is Some(row) {
+          pointed.val = 0.0
+          light(row)
+        }
+        return true
+      }
+      c.type_select().reset()
       if key is ("Enter" | " ") {
         if !id.is_empty() {
           pick(id)
         }
         return !id.is_empty()
       }
-      let at = rows.search(id).unwrap_or(-1)
       match @UiKitAuthoring.menu_step(key, at, rows.length()) {
         Some(row) => {
           pointed.val = 0.0
@@ -404,6 +416,7 @@ fn render_select(c : BagCtx) -> KitNode {
     c.num_cell("menu.row", init=-1.0).val = -1.0
   }
   let set_open = fn(next : Bool) {
+    c.type_select().reset()
     c.commit("open", Bool(next), "open_change", [Bool(next)])
   }
   let pick = fn(val : String) {
@@ -413,15 +426,26 @@ fn render_select(c : BagCtx) -> KitNode {
   let wanted = c.str("highlighted")
   let (highlighted, list) = menu_input(
     c,
-    opts.map(fn(o) { o.0 }),
+    opts,
     start=if wanted.is_empty() { c.state_str("value") } else { wanted },
     pick~,
   )
   let input : MenuInput = {
     ..list,
-    key: fn(key) {
+    key: fn(key, typed) {
       if c.state_bool("open") {
-        (list.key)(key)
+        (list.key)(key, typed)
+      } else if typed {
+        // Closed, letters change the value in place.
+        let value = c.state_str("value")
+        let at = opts.map(fn(o) { o.0 }).search(value).unwrap_or(-1)
+        let found = c
+          .type_select()
+          .find(key, at, opts.length(), fn(i) { opts[i].1 })
+        if found is Some(i) && i != at {
+          pick(opts[i].0)
+        }
+        true
       } else if key is ("ArrowDown" | "ArrowUp") {
         set_open(true)
         true

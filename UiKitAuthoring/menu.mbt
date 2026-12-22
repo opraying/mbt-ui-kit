@@ -44,6 +44,7 @@ fn menu_setup(
   }
   let path : @Reactive.Signal[Array[Int32]] = graph.signal(start())
   let under = Ref("")
+  let typed = TypeSelect::new()
   let close = fn() {
     under.val = ""
     ignore(path.set(start()))
@@ -103,6 +104,7 @@ fn menu_setup(
       prefix: id,
       path,
       under,
+      typed,
       close,
       on_item: fn(item_id) { ignore(select(item_id)) },
       on_side: fn(_) { () },

@@ -311,6 +311,7 @@ fn menu_bar_setup(
   let internal = graph.signal(props_of().initial)
   let path : @Reactive.Signal[Array[Int32]] = graph.signal([])
   let row_under = Ref("")
+  let typed = TypeSelect::new()
   // The title last under the pointer. A host reports `hover` again when a menu
   // window opens or closes there; that must not undo Left / Right.
   let under = Ref("")
@@ -432,6 +433,7 @@ fn menu_bar_setup(
           prefix: "\{eff_id}-\{mid}",
           path,
           under: row_under,
+          typed,
           close: fn() { show("") },
           on_item: fn(item_id) {
             ignore(

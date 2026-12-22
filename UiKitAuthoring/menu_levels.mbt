@@ -72,6 +72,7 @@ priv struct OpenMenu {
   /// The row last under the pointer. A host reports `hover` again when a
   /// window opens there; that must not undo what a key did.
   under : Ref[String]
+  typed : TypeSelect
   close : () -> Unit
   on_item : (String) -> Unit
   on_side : (Int32) -> Unit
@@ -92,8 +93,9 @@ fn OpenMenu::set_path(
 
 ///|
 /// The keyboard acts on the deepest level with a lit row, whichever panel the
-/// host hands the key to. Returns whether the key was used.
-fn OpenMenu::key(self : OpenMenu, key : String) -> Bool {
+/// host hands the key to. `typed`: the key is a letter to find a row with.
+/// Returns whether the key was used.
+fn OpenMenu::key(self : OpenMenu, key : String, typed~ : Bool) -> Bool {
   let path = self.path.peek()
   let mut entries = self.items
   let mut depth = 0
@@ -107,6 +109,19 @@ fn OpenMenu::key(self : OpenMenu, key : String) -> Bool {
   }
   let rows = entries.filter(fn(e) { menu_entry_id(e) is Some(_) })
   let at = path.get(depth).unwrap_or(-1)
+  if typed {
+    let found = self.typed.find(key, at, rows.length(), fn(i) {
+      match rows[i] {
+        Action(label~, ..) | Submenu(label~, ..) => label
+        Separator => ""
+      }
+    })
+    if found is Some(next) {
+      self.set_path(depth, [next])
+    }
+    return true
+  }
+  self.typed.reset()
   match (key, rows.get(at)) {
     ("ArrowRight" | "Enter" | " ", Some(Submenu(items~, ..))) => {
       let first = if items.any(fn(e) { menu_entry_id(e) is Some(_) }) {
@@ -343,8 +358,9 @@ fn[Msg, R] OpenMenu::render(
     state="open",
     testid=testid.unwrap_or(prefix + "-list"),
   )
+  .prop_bool("type_select", true)
   .on_ex("keydown", fn(ev) {
-    if self.key(ev.key()) {
+    if self.key(ev.key(), typed=TypeSelect::takes(ev)) {
       ev.mark_default_prevented()
       ev.stop_propagation()
     }

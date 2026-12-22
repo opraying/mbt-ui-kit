@@ -18,7 +18,7 @@ pub struct RowPicker {
   // The anchor and the lead; the ids are in the binds, which the app may write.
   priv mut marks : @behaviors.IdSelection
   priv mut by_key : Bool
-  priv typed : @behaviors.TypeaheadState
+  priv typed : TypeSelect
 }
 
 ///|
@@ -37,7 +37,7 @@ pub fn RowPicker::new(
     on_change,
     marks: @behaviors.IdSelection::empty(),
     by_key: false,
-    typed: @behaviors.TypeaheadState::new(timeout_ms=1000.0),
+    typed: TypeSelect::new(),
   }
 }
 
@@ -156,9 +156,10 @@ pub fn RowPicker::key(
     _ if last < 0 => None
     "PageDown" => Some((at.unwrap_or(0) + page.max(1)).min(last))
     "PageUp" => Some((at.unwrap_or(last) - page.max(1)).max(0))
-    key if key.length() == 1 && key != " " && !ev.alt_key() =>
+    key if TypeSelect::takes(ev) =>
       match label {
-        Some(text_of) => self.find(order, at, key, text_of)
+        Some(text_of) =>
+          self.typed.find(key, at.unwrap_or(-1), order.length(), text_of)
         None => None
       }
     key => step_list(key, at, order.length())
@@ -179,28 +180,6 @@ pub fn RowPicker::key(
   show(i)
   self.choose(now.pick(order, order[i], range=ev.shift_key() && many))
   Some(i)
-}
-
-///|
-/// The next row that begins with what was typed in quick succession. Spaces do
-/// not count: the space bar has other uses in a list.
-fn RowPicker::find(
-  self : RowPicker,
-  order : ArrayView[String],
-  at : Int32?,
-  key : String,
-  text_of : (Int32) -> String,
-) -> Int32? {
-  let items = order.mapi(fn(i, id) {
-    @behaviors.TypeaheadItem::new(id, text_of(i).replace_all(old=" ", new=""))
-  })
-  let found = self.typed.push(
-    key,
-    @env.now().to_double(),
-    items,
-    current_id?=at.map(fn(i) { order[i] }),
-  )
-  found.bind(fn(id) { order.search(id) })
 }
 
 ///|

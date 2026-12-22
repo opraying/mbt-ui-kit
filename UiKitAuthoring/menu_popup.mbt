@@ -20,6 +20,7 @@ pub struct MenuPopup {
   priv point : Ref[(Double, Double)?]
   priv path : @Reactive.Signal[Array[Int32]]
   priv under : Ref[String]
+  priv typed : TypeSelect
 }
 
 ///|
@@ -32,6 +33,7 @@ pub fn MenuPopup::new() -> MenuPopup {
     point: Ref(None),
     path: graph.signal([]),
     under: Ref(""),
+    typed: TypeSelect::new(),
   }
 }
 
@@ -107,6 +109,7 @@ fn[Msg, R] MenuPopup::view_entries(
     prefix: id,
     path: self.path,
     under: self.under,
+    typed: self.typed,
     close: fn() { self.close() },
     on_item,
     on_side: fn(_) { () },

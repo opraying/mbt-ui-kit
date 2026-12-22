@@ -1001,12 +1001,13 @@ fn[Msg, R] prim_overlay_header(
 
 ///|
 /// Pointer and keyboard for the rows of an open menu or option list:
-/// `hover(id, inside)` and `key(name)`, which returns whether it used the key.
+/// `hover(id, inside)` and `key(name, typed)`, which returns whether it used the
+/// key; `typed` says that it is a letter to find a row with.
 priv struct MenuInput {
   /// The pointer lit the current row: it is in view, nothing scrolls under it.
   pointed : Bool
   hover : (String, Bool) -> Unit
-  key : (String) -> Bool
+  key : (String, Bool) -> Bool
 }
 
 ///|
@@ -1031,8 +1032,10 @@ fn[Msg, R] with_menu_keys(
   input : MenuInput?,
 ) -> @Ui.ViewBuilder[Msg, R] {
   guard input is Some(input) else { return el }
-  el.on_ex("keydown", fn(ev) {
-    if (input.key)(ev.key()) {
+  el
+  .prop_bool("type_select", true)
+  .on_ex("keydown", fn(ev) {
+    if (input.key)(ev.key(), @UiKitAuthoring.TypeSelect::takes(ev)) {
       ev.mark_default_prevented()
       ev.stop_propagation()
     }

@@ -376,3 +376,67 @@ async test "TreeView, DataTable, lazy_list: a secondary click selects the row an
     root.dispose()
   }
 }
+
+///|
+async test "Menu and Select: typed letters go to the row that begins with them" {
+  let picked : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Typed",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @Ui.ViewNode::fragment([
+        @UiKitComponents.menu(
+          items=[
+            @UiKitComponents.Item::new("copy", label="Copy"),
+            @UiKitComponents.Item::new("cut", label="Cut", disabled=true),
+            @UiKitComponents.Item::new("clear", label="Clear all"),
+            @UiKitComponents.Item::new("share", label="Share", children=[
+              @UiKitComponents.Item::new("mail", label="Mail"),
+              @UiKitComponents.Item::new("notes", label="Notes"),
+            ]),
+          ],
+          on_select=fn(id) { picked.push(id) },
+          testid="m",
+        ),
+        @UiKitComponents.select(
+          items=["Berlin", "Lisbon", "London", "Osaka"].map(fn(name) {
+            @UiKitComponents.Item::new(name.to_lower(), label=name)
+          }),
+          initial_value="berlin",
+          on_change=fn(id) { picked.push(id) },
+          testid="s",
+        ),
+      ])
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let menu = @UiTesting.Locator::test_id("m")
+  // What cannot be chosen is passed over; the submenu has its own rows.
+  for key in ["s", "Enter", "n", "Enter"] {
+    root.press_key(menu, key)
+    root.settle()
+  }
+  assert_eq(picked, ["notes"])
+  picked.clear()
+  // Closed, letters change the value; the next one narrows it down.
+  let trigger = @UiTesting.Locator::test_id("s-trigger")
+  for key in ["l", "o"] {
+    root.press_key(trigger, key)
+    root.settle()
+  }
+  assert_eq(picked, ["lisbon", "london"])
+  assert_false(root.html().contains("s-list"))
+  // Open, they only light the row.
+  root.press_key(trigger, "ArrowDown")
+  root.settle()
+  let list = @UiTesting.Locator::test_id("s-list")
+  root.press_key(list, "b")
+  root.settle()
+  assert_eq(picked.length(), 2)
+  root.press_key(list, "Enter")
+  root.settle()
+  assert_eq(picked, ["lisbon", "london", "berlin"])
+  root.dispose()
+}

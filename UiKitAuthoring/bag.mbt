@@ -174,6 +174,7 @@ priv struct BagCells {
   flags : Map[String, Ref[Bool]]
   texts : Map[String, Ref[String]]
   states : Map[String, StateCell]
+  typed : TypeSelect
   rev : @Reactive.Signal[Int32]
 }
 
@@ -367,6 +368,12 @@ pub fn BagCtx::num_cell(
       r
     }
   }
+}
+
+///|
+/// This instance's lookup of rows by typed letters.
+pub fn BagCtx::type_select(self : BagCtx) -> TypeSelect {
+  self.cells.typed
 }
 
 ///|
@@ -660,6 +667,7 @@ fn bag_setup(
     bag_setups.val += 1
     let cells : BagCells = {
       nums: Map([]),
+      typed: TypeSelect::new(),
       flags: Map([]),
       texts: Map([]),
       states: Map([]),
