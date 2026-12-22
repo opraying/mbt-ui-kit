@@ -46,3 +46,13 @@ test "UiKitIcons icon_view and icon_by_name render HDB1 canvas" {
   )
   assert_eq(@icons.icon_bag_def().spec().js_name, "Icon")
 }
+
+///|
+test "the kit draws the icons of items from this set" {
+  let icon : (String) -> @Ui.ViewNode[Unit, @Ui.NoEnv]? = fn(name) {
+    @UiKitAuthoring.item_icon(name)
+  }
+  assert_true(icon("mail") is Some(_))
+  assert_true(icon("") is None)
+  assert_true(icon("no-such-icon") is None)
+}

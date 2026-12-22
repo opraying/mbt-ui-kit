@@ -41,9 +41,15 @@ test "icon HDB1 renderer produces valid batch and caches hits" {
   assert_eq(cache.len(), 2)
   assert_eq(view_spec.sf_symbol, Some("arrow.triangle.branch"))
   assert_true(@UiCanvas.draw_batch_is_hdb1(view_spec.batch))
-  assert_true(
-    @UiCanvas.draw_batch_decode(view_spec.batch).unwrap().length() >= 5,
+  // One stroke for the whole outline: no darker spots where its parts meet.
+  assert_eq(
+    @UiCanvas.draw_batch_decode(view_spec.batch)
+    .unwrap()
+    .filter(fn(cmd) { cmd is StrokePath(_, { cap: Round, join: Round, .. }, _) })
+    .length(),
+    1,
   )
+  assert_eq(@UiCanvas.draw_batch_decode(view_spec.batch).unwrap().length(), 4)
 }
 
 ///|

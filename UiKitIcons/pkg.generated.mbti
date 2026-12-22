@@ -151,6 +151,88 @@ pub(all) enum IconId {
   Calendar
   Palette
   Pipette
+  Mail
+  Inbox
+  Send
+  Archive
+  Paperclip
+  Link
+  AtSign
+  MessageCircle
+  MessageSquare
+  Phone
+  Globe
+  MapPin
+  Map
+  UserPlus
+  LogIn
+  LogOut
+  ThumbsUp
+  Smile
+  Wifi
+  WifiOff
+  Bluetooth
+  Battery
+  BatteryCharging
+  Power
+  Monitor
+  Laptop
+  Smartphone
+  Keyboard
+  Mouse
+  Printer
+  HardDrive
+  Server
+  Cloud
+  Camera
+  Headphones
+  Music
+  Key
+  Shield
+  Fingerprint
+  Bold
+  Italic
+  Underline
+  Strikethrough
+  Type
+  Heading
+  Quote
+  List
+  ListOrdered
+  ListChecks
+  AlignLeft
+  AlignCenter
+  AlignRight
+  Table
+  Grid
+  GripVertical
+  ZoomIn
+  ZoomOut
+  Hash
+  ChartBar
+  ChartLine
+  ChartPie
+  Activity
+  TrendingUp
+  TrendingDown
+  Briefcase
+  Building
+  Book
+  BookOpen
+  CreditCard
+  Wallet
+  ShoppingCart
+  ShoppingBag
+  Gift
+  Package
+  Truck
+  Hammer
+  Wrench
+  Lightbulb
+  Target
+  Timer
+  Coffee
+  Leaf
 }
 pub fn IconId::from_name(String) -> Self?
 pub fn IconId::name(Self) -> String
@@ -178,15 +260,10 @@ pub(all) struct IconViewSpec {
 pub(all) enum PathCmd {
   MoveTo(Double, Double)
   LineTo(Double, Double)
-  HLineTo(Double)
-  VLineTo(Double)
   CubicTo(Double, Double, Double, Double, Double, Double)
-  QuadTo(Double, Double, Double, Double)
-  ArcTo(Double, Double, Double, Bool, Bool, Double, Double)
   Close
   Rect(Double, Double, Double, Double, Double)
   Circle(Double, Double, Double)
-  Line(Double, Double, Double, Double)
 }
 
 // Type aliases

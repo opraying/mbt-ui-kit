@@ -3,6 +3,18 @@
 /// moved from `UiKitWidgets` (Component Authoring Spec v12).
 
 ///|
+/// The components of the kit draw the icons of their items from this set.
+fn init {
+  let drawn = IconDrawingCache::new()
+  @UiKitAuthoring.item_icons.val = fn(name, size) {
+    match IconId::from_name(name) {
+      Some(icon) => Some(drawn.get_or_render(icon, size~, stroke_width=1.75))
+      None => None
+    }
+  }
+}
+
+///|
 fn kit_color_from_argb(hex : UInt32) -> @color.Color {
   let rgb = if hex <= 0xFFFFFFU { hex } else { hex & 0xFFFFFFU }
   @color.Color::from_rgb_hex(rgb)

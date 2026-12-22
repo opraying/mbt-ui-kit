@@ -1,5 +1,7 @@
+// Written by scripts/icons/generate.mjs. Do not edit; change icons.json.
+
 ///|
-/// Core UI, IDE, file, arrow, media, and devtools icon identifiers.
+/// The line icons of the kit, by what they show.
 #derive(Eq, Hash, Debug)
 pub(all) enum IconId {
   // UI & actions
@@ -107,6 +109,92 @@ pub(all) enum IconId {
   Calendar
   Palette
   Pipette
+  // Mail, people & places
+  Mail
+  Inbox
+  Send
+  Archive
+  Paperclip
+  Link
+  AtSign
+  MessageCircle
+  MessageSquare
+  Phone
+  Globe
+  MapPin
+  Map
+  UserPlus
+  LogIn
+  LogOut
+  ThumbsUp
+  Smile
+  // Devices & system
+  Wifi
+  WifiOff
+  Bluetooth
+  Battery
+  BatteryCharging
+  Power
+  Monitor
+  Laptop
+  Smartphone
+  Keyboard
+  Mouse
+  Printer
+  HardDrive
+  Server
+  Cloud
+  Camera
+  Headphones
+  Music
+  Key
+  Shield
+  Fingerprint
+  // Text & layout
+  Bold
+  Italic
+  Underline
+  Strikethrough
+  Type
+  Heading
+  Quote
+  List
+  ListOrdered
+  ListChecks
+  AlignLeft
+  AlignCenter
+  AlignRight
+  Table
+  Grid
+  GripVertical
+  ZoomIn
+  ZoomOut
+  Hash
+  // Work, shops & charts
+  ChartBar
+  ChartLine
+  ChartPie
+  Activity
+  TrendingUp
+  TrendingDown
+  Briefcase
+  Building
+  Book
+  BookOpen
+  CreditCard
+  Wallet
+  ShoppingCart
+  ShoppingBag
+  Gift
+  Package
+  Truck
+  Hammer
+  Wrench
+  Lightbulb
+  Target
+  Timer
+  Coffee
+  Leaf
 }
 
 ///|
@@ -214,6 +302,88 @@ pub fn all_icon_ids() -> Array[IconId] {
     Calendar,
     Palette,
     Pipette,
+    Mail,
+    Inbox,
+    Send,
+    Archive,
+    Paperclip,
+    Link,
+    AtSign,
+    MessageCircle,
+    MessageSquare,
+    Phone,
+    Globe,
+    MapPin,
+    Map,
+    UserPlus,
+    LogIn,
+    LogOut,
+    ThumbsUp,
+    Smile,
+    Wifi,
+    WifiOff,
+    Bluetooth,
+    Battery,
+    BatteryCharging,
+    Power,
+    Monitor,
+    Laptop,
+    Smartphone,
+    Keyboard,
+    Mouse,
+    Printer,
+    HardDrive,
+    Server,
+    Cloud,
+    Camera,
+    Headphones,
+    Music,
+    Key,
+    Shield,
+    Fingerprint,
+    Bold,
+    Italic,
+    Underline,
+    Strikethrough,
+    Type,
+    Heading,
+    Quote,
+    List,
+    ListOrdered,
+    ListChecks,
+    AlignLeft,
+    AlignCenter,
+    AlignRight,
+    Table,
+    Grid,
+    GripVertical,
+    ZoomIn,
+    ZoomOut,
+    Hash,
+    ChartBar,
+    ChartLine,
+    ChartPie,
+    Activity,
+    TrendingUp,
+    TrendingDown,
+    Briefcase,
+    Building,
+    Book,
+    BookOpen,
+    CreditCard,
+    Wallet,
+    ShoppingCart,
+    ShoppingBag,
+    Gift,
+    Package,
+    Truck,
+    Hammer,
+    Wrench,
+    Lightbulb,
+    Target,
+    Timer,
+    Coffee,
+    Leaf,
   ]
 }
 
@@ -322,6 +492,88 @@ pub fn IconId::name(self : IconId) -> String {
     Calendar => "calendar"
     Palette => "palette"
     Pipette => "pipette"
+    Mail => "mail"
+    Inbox => "inbox"
+    Send => "send"
+    Archive => "archive"
+    Paperclip => "paperclip"
+    Link => "link"
+    AtSign => "at-sign"
+    MessageCircle => "message-circle"
+    MessageSquare => "message-square"
+    Phone => "phone"
+    Globe => "globe"
+    MapPin => "map-pin"
+    Map => "map"
+    UserPlus => "user-plus"
+    LogIn => "log-in"
+    LogOut => "log-out"
+    ThumbsUp => "thumbs-up"
+    Smile => "smile"
+    Wifi => "wifi"
+    WifiOff => "wifi-off"
+    Bluetooth => "bluetooth"
+    Battery => "battery"
+    BatteryCharging => "battery-charging"
+    Power => "power"
+    Monitor => "monitor"
+    Laptop => "laptop"
+    Smartphone => "smartphone"
+    Keyboard => "keyboard"
+    Mouse => "mouse"
+    Printer => "printer"
+    HardDrive => "hard-drive"
+    Server => "server"
+    Cloud => "cloud"
+    Camera => "camera"
+    Headphones => "headphones"
+    Music => "music"
+    Key => "key"
+    Shield => "shield"
+    Fingerprint => "fingerprint"
+    Bold => "bold"
+    Italic => "italic"
+    Underline => "underline"
+    Strikethrough => "strikethrough"
+    Type => "type"
+    Heading => "heading"
+    Quote => "quote"
+    List => "list"
+    ListOrdered => "list-ordered"
+    ListChecks => "list-checks"
+    AlignLeft => "align-left"
+    AlignCenter => "align-center"
+    AlignRight => "align-right"
+    Table => "table"
+    Grid => "grid-3x3"
+    GripVertical => "grip-vertical"
+    ZoomIn => "zoom-in"
+    ZoomOut => "zoom-out"
+    Hash => "hash"
+    ChartBar => "chart-column"
+    ChartLine => "chart-line"
+    ChartPie => "chart-pie"
+    Activity => "activity"
+    TrendingUp => "trending-up"
+    TrendingDown => "trending-down"
+    Briefcase => "briefcase"
+    Building => "building"
+    Book => "book"
+    BookOpen => "book-open"
+    CreditCard => "credit-card"
+    Wallet => "wallet"
+    ShoppingCart => "shopping-cart"
+    ShoppingBag => "shopping-bag"
+    Gift => "gift"
+    Package => "package"
+    Truck => "truck"
+    Hammer => "hammer"
+    Wrench => "wrench"
+    Lightbulb => "lightbulb"
+    Target => "target"
+    Timer => "timer"
+    Coffee => "coffee"
+    Leaf => "leaf"
   }
 }
 
@@ -441,5 +693,87 @@ pub fn IconId::sf_symbol(self : IconId) -> String? {
     Calendar => Some("calendar")
     Palette => Some("paintpalette")
     Pipette => Some("eyedropper")
+    Mail => Some("envelope")
+    Inbox => Some("tray")
+    Send => Some("paperplane")
+    Archive => Some("archivebox")
+    Paperclip => Some("paperclip")
+    Link => Some("link")
+    AtSign => Some("at")
+    MessageCircle => Some("message")
+    MessageSquare => Some("bubble.left")
+    Phone => Some("phone")
+    Globe => Some("globe")
+    MapPin => Some("mappin.and.ellipse")
+    Map => Some("map")
+    UserPlus => Some("person.badge.plus")
+    LogIn => Some("arrow.right.to.line")
+    LogOut => Some("rectangle.portrait.and.arrow.right")
+    ThumbsUp => Some("hand.thumbsup")
+    Smile => Some("face.smiling")
+    Wifi => Some("wifi")
+    WifiOff => Some("wifi.slash")
+    Bluetooth => Some("dot.radiowaves.left.and.right")
+    Battery => Some("battery.0")
+    BatteryCharging => Some("battery.100.bolt")
+    Power => Some("power")
+    Monitor => Some("display")
+    Laptop => Some("laptopcomputer")
+    Smartphone => Some("iphone")
+    Keyboard => Some("keyboard")
+    Mouse => Some("computermouse")
+    Printer => Some("printer")
+    HardDrive => Some("internaldrive")
+    Server => Some("server.rack")
+    Cloud => Some("cloud")
+    Camera => Some("camera")
+    Headphones => Some("headphones")
+    Music => Some("music.note")
+    Key => Some("key")
+    Shield => Some("shield")
+    Fingerprint => Some("touchid")
+    Bold => Some("bold")
+    Italic => Some("italic")
+    Underline => Some("underline")
+    Strikethrough => Some("strikethrough")
+    Type => Some("textformat")
+    Heading => Some("textformat.size")
+    Quote => Some("text.quote")
+    List => Some("list.bullet")
+    ListOrdered => Some("list.number")
+    ListChecks => Some("checklist")
+    AlignLeft => Some("text.alignleft")
+    AlignCenter => Some("text.aligncenter")
+    AlignRight => Some("text.alignright")
+    Table => Some("tablecells")
+    Grid => Some("square.grid.3x3")
+    GripVertical => Some("line.3.horizontal")
+    ZoomIn => Some("plus.magnifyingglass")
+    ZoomOut => Some("minus.magnifyingglass")
+    Hash => Some("number")
+    ChartBar => Some("chart.bar")
+    ChartLine => Some("chart.xyaxis.line")
+    ChartPie => Some("chart.pie")
+    Activity => Some("waveform.path.ecg")
+    TrendingUp => Some("chart.line.uptrend.xyaxis")
+    TrendingDown => Some("chart.line.downtrend.xyaxis")
+    Briefcase => Some("briefcase")
+    Building => Some("building.2")
+    Book => Some("book.closed")
+    BookOpen => Some("book")
+    CreditCard => Some("creditcard")
+    Wallet => Some("wallet.pass")
+    ShoppingCart => Some("cart")
+    ShoppingBag => Some("bag")
+    Gift => Some("gift")
+    Package => Some("shippingbox")
+    Truck => Some("box.truck")
+    Hammer => Some("hammer")
+    Wrench => Some("wrench")
+    Lightbulb => Some("lightbulb")
+    Target => Some("target")
+    Timer => Some("timer")
+    Coffee => Some("cup.and.saucer")
+    Leaf => Some("leaf")
   }
 }
