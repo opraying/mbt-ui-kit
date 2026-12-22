@@ -485,6 +485,19 @@ fn combobox_setup(
       _ => ""
     }
     let shown = if q_val.is_empty() && !is_open { picked } else { q_val }
+    // Opened, the picked option stays readable behind the empty filter.
+    let hint = if is_open && !picked.is_empty() {
+      picked
+    } else {
+      p.placeholder
+    }
+    let open_from_press = fn(focus : Bool) {
+      let sig = bound(props_of().open, open_int)
+      if !sig.peek() {
+        ignore(grab.set(focus))
+        sig.set(true)
+      }
+    }
     let inp = slot_el(
         "ui:text_field",
         "input-root",
@@ -500,8 +513,13 @@ fn combobox_setup(
       .prop_bool("autofocus", grab.get() && is_open)
       .attr("value", shown)
       .prop_str("value", shown)
-      .prop_str("placeholder", p.placeholder)
-      .attr("placeholder", p.placeholder)
+      .prop_str("placeholder", hint)
+      .attr("placeholder", hint)
+      .on_ex("click", fn(ev) {
+        ev.stop_propagation()
+        open_from_press(false)
+        None
+      })
       .on_ex("input", fn(ev) {
         let cur_p = props_of()
         let raw = ev.value()
@@ -527,6 +545,7 @@ fn combobox_setup(
         match ev.key() {
           "ArrowDown" | "ArrowUp" if !is_open =>
             bound(props_of().open, open_int).set(true)
+          "Tab" if is_open => bound(props_of().open, open_int).set(false)
           "ArrowDown" => ignore(active.set(move_row(ids, current, 1)))
           "ArrowUp" => ignore(active.set(move_row(ids, current, -1)))
           "Enter" if is_open && !current.is_empty() => {
@@ -544,8 +563,12 @@ fn combobox_setup(
         "\{combo_id}-toggle",
       )
       .attr("role", "button")
-      .prop_str("class", "p-0.5 -mr-0.5 rounded-[4px] hover:bg-hover")
-      .on_ex("click", fn(_) {
+      // The input is the one Tab stop; its arrow keys open the list too.
+      .prop_str(
+        "class", "p-0.5 -mr-0.5 rounded-[4px] hover:bg-hover tabindex-[-1]",
+      )
+      .on_ex("click", fn(ev) {
+        ev.stop_propagation()
         let cur_p = props_of()
         let next = !bound(cur_p.open, open_int).peek()
         ignore(grab.set(next))
@@ -553,11 +576,19 @@ fn combobox_setup(
         None
       })
       .children([glyph_view(ChevronDown, color=env.palette().muted)])
-    let trigger_row = comp_row(
-      id="\{combo_id}-box",
-      class=@skin.part_class(design, "combobox.field", extra="self-start"),
-      children=[inp, toggle_btn],
-    )
+    let trigger_row = with_identity(
+        @Ui.ViewBuilder::make("ui:hstack"),
+        "\{combo_id}-box",
+      )
+      .prop_str(
+        "class",
+        @skin.part_class(design, "combobox.field", extra="self-start"),
+      )
+      .on_ex("click", fn(_) {
+        open_from_press(true)
+        None
+      })
+      .children([inp, toggle_btn])
     let children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [trigger_row]
     if is_open {
       let popup_node = if filtered.is_empty() {
