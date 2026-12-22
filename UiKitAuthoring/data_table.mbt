@@ -32,6 +32,8 @@ pub(all) struct DataTableProps {
   row_menu : ((String) -> Array[@spec.Item])?
   on_row_menu : ((String, String) -> Unit)?
   cell : ((@behaviors.DataTableRow, String) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?)?
+  detail : ((@behaviors.DataTableRow) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?)?
+  detail_height : Double?
   toolbar : Bool
   footer : Bool
   page_sizes : Array[Int32]
@@ -51,7 +53,9 @@ fn data_table_props_eq(a : DataTableProps, b : DataTableProps) -> Bool {
   if a.rows_fn is Some(_) ||
     b.rows_fn is Some(_) ||
     a.cell is Some(_) ||
-    b.cell is Some(_) {
+    b.cell is Some(_) ||
+    a.detail is Some(_) ||
+    b.detail is Some(_) {
     return false
   }
   let tc_eq = match (a.table_columns, b.table_columns) {
@@ -100,6 +104,14 @@ const TABLE_OVERSCAN : Int32 = 6
 const TABLE_CHECK_WIDTH : Double = 40.0
 
 ///|
+/// Width of the column that opens the details.
+const TABLE_EXPAND_WIDTH : Double = 32.0
+
+///|
+/// Height of a detail in a table that scrolls, unless given.
+const TABLE_DETAIL_HEIGHT : Double = 120.0
+
+///|
 /// The numbers of a `scroll`, `layout` or `pan_*` event.
 fn event_numbers(raw : String) -> Array[Double] {
   let out : Array[Double] = []
@@ -110,19 +122,36 @@ fn event_numbers(raw : String) -> Array[Double] {
 }
 
 ///|
-/// First and last (exclusive) row to mount. In steps of the overscan, so that
-/// most scroll events change nothing.
+/// First and last (exclusive) line to mount, in steps of the overscan, so that
+/// most scroll events change nothing. `tops` has where each line begins and, at
+/// its end, where the last one ends.
 fn table_window(
-  count : Int32,
-  row_height : Double,
+  tops : ArrayView[Double],
   offset : Double,
   viewport : Double,
 ) -> (Int32, Int32) {
-  let max = (count.to_double() * row_height - viewport).max(0.0)
-  let y = offset.max(0.0).min(max)
-  let at = (y / row_height).floor().to_int() / TABLE_OVERSCAN * TABLE_OVERSCAN
-  let seen = (viewport / row_height).ceil().to_int()
-  ((at - TABLE_OVERSCAN).max(0), (at + seen + 2 * TABLE_OVERSCAN).min(count))
+  let count = tops.length() - 1
+  if count <= 0 {
+    return (0, 0)
+  }
+  // The last line that begins at or above `y`.
+  let line_at = fn(y : Double) {
+    let mut lo = 0
+    let mut hi = count - 1
+    while lo < hi {
+      let mid = (lo + hi + 1) / 2
+      if tops[mid] <= y {
+        lo = mid
+      } else {
+        hi = mid - 1
+      }
+    }
+    lo
+  }
+  let y = offset.max(0.0).min((tops[count] - viewport).max(0.0))
+  let at = line_at(y) / TABLE_OVERSCAN * TABLE_OVERSCAN
+  let end = line_at(y + viewport) / TABLE_OVERSCAN * TABLE_OVERSCAN
+  ((at - TABLE_OVERSCAN).max(0), (end + 2 * TABLE_OVERSCAN + 1).min(count))
 }
 
 ///|
@@ -297,11 +326,11 @@ fn data_table_setup(
   let scroll_x = graph.signal(0.0)
   let scroll_y = Ref(0.0)
   let window = graph.signal((0, 0))
-  let shown = Ref((0, 0.0))
+  // Where the lines of a table that scrolls begin.
+  let tops : Ref[Array[Double]] = Ref([])
   let place_window = fn() {
-    let (count, row_height) = shown.val
-    if props_of().viewport_height is Some(vh) && row_height > 0.0 {
-      ignore(window.set(table_window(count, row_height, scroll_y.val, vh)))
+    if props_of().viewport_height is Some(vh) {
+      ignore(window.set(table_window(tops.val, scroll_y.val, vh)))
     }
   }
   // A column in hand: resized (its width at the start) or moved.
@@ -353,6 +382,15 @@ fn data_table_setup(
     }
     let rows = view.rows
     let order = rows.map(fn(r) { r.id })
+    let detail_of = fn(row : @behaviors.DataTableRow) {
+      p.detail.bind(fn(f) { f(row) })
+    }
+    let lines = view.lines.filter(fn(line) {
+      match line {
+        DetailLine(i) => detail_of(rows[i]) is Some(_)
+        _ => true
+      }
+    })
     let columns = state.columns(specs)
     let zone = fn(pin : @behaviors.ColumnPin) {
       columns.filter(fn(c) { c.pin == pin })
@@ -363,9 +401,11 @@ fn data_table_setup(
     let left = zone(Left)
     let center = zone(Center)
     let right = zone(Right)
-    let check_width = if p.checkboxes { TABLE_CHECK_WIDTH } else { 0.0 }
+    // The checkbox and what opens the detail.
+    let lead_width = (if p.checkboxes { TABLE_CHECK_WIDTH } else { 0.0 }) +
+      (if p.detail is Some(_) { TABLE_EXPAND_WIDTH } else { 0.0 })
     let center_width = sum(center)
-    let sides = sum(left) + sum(right) + check_width
+    let sides = sum(left) + sum(right) + lead_width
     let center_room = fn() { (room.get() - sides).max(0.0) }
     // How far the center can go; nothing is known before the first layout.
     let max_x = fn() {
@@ -382,7 +422,7 @@ fn data_table_setup(
     }
     let wide = max_x() > 0.0
     let widths_now = fn() {
-      @behaviors.column_widths(columns, (room.peek() - check_width).max(0.0))
+      @behaviors.column_widths(columns, (room.peek() - lead_width).max(0.0))
     }
     let on_wheel = fn(ev : @Ui.DomEventPayload) -> Silent? {
       if ev.delta_x().abs() > ev.delta_y().abs() && max_x() > 0.0 {
@@ -391,15 +431,12 @@ fn data_table_setup(
       }
       None
     }
-    // One line of cells: checkbox, left, the center behind its window, right.
+    // One line of cells: checkbox and expander, left, the center behind its window, right.
     let line = fn(
-      check : @Ui.ViewNode[Silent, @Ui.NoEnv]?,
+      lead : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]],
       cell : (@behaviors.TableColumn) -> @Ui.ViewNode[Silent, @Ui.NoEnv],
     ) -> Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] {
-      let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-      if check is Some(c) {
-        kids.push(c)
-      }
+      let kids = lead.copy()
       let side = fn(
         name : String,
         cols : Array[@behaviors.TableColumn],
@@ -544,6 +581,30 @@ fn data_table_setup(
         None
       })
       .children([])
+    }
+    let lead = fn(
+      check : @Ui.ViewNode[Silent, @Ui.NoEnv]?,
+      expand : @Ui.ViewNode[Silent, @Ui.NoEnv]?,
+    ) -> Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] {
+      let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+      if p.checkboxes && check is Some(node) {
+        kids.push(node)
+      }
+      if p.detail is Some(_) {
+        kids.push(
+          match expand {
+            Some(node) => node
+            None =>
+              comp_box(
+                key="table-expand",
+                class="shrink-0",
+                width=Some(TABLE_EXPAND_WIDTH),
+                height=Some(1.0),
+              )
+          },
+        )
+      }
+      kids
     }
     // ---------------------------------------------------------------- header
     let filter_panel = fn(
@@ -743,6 +804,16 @@ fn data_table_setup(
           items.push(@spec.Item::new("unsort", label="Clear sort"))
         }
       }
+      if c.spec.groupable && !app_sorts(p) {
+        gap()
+        if state.group_by == Some(c.spec.key) {
+          items.push(@spec.Item::new("open-groups", label="Open all groups"))
+          items.push(@spec.Item::new("close-groups", label="Close all groups"))
+          items.push(@spec.Item::new("ungroup", label="Ungroup"))
+        } else {
+          items.push(@spec.Item::new("group", label="Group by " + c.spec.label))
+        }
+      }
       gap()
       if c.pin != Left {
         items.push(@spec.Item::new("left", label="Pin left"))
@@ -779,6 +850,17 @@ fn data_table_setup(
         "asc" => change(fn(s) { s.sort_by(key, Some(Asc)) })
         "desc" => change(fn(s) { s.sort_by(key, Some(Desc)) })
         "unsort" => change(fn(s) { s.sort_by(key, None) })
+        "group" => change(fn(s) { s.group_rows(Some(key)) })
+        "ungroup" => change(fn(s) { s.group_rows(None) })
+        "open-groups" => change(fn(s) { { ..s, closed: [], } })
+        "close-groups" =>
+          change(fn(s) {
+            {
+              ..s,
+              closed: s.choices(specs, raw_rows, key).map(fn(v) { v.0 }),
+              page: 0,
+            }
+          })
         "left" => change(fn(s) { s.pin(key, Left) })
         "right" => change(fn(s) { s.pin(key, Right) })
         "center" => change(fn(s) { s.pin(key, Center) })
@@ -1068,7 +1150,7 @@ fn data_table_setup(
       .on_ex("wheel", on_wheel)
       .children(
         line(
-          if p.checkboxes {
+          lead(
             Some(
               check_box(
                 all_on,
@@ -1084,10 +1166,9 @@ fn data_table_setup(
                   )
                 },
               ),
-            )
-          } else {
-            None
-          },
+            ),
+            None,
+          ),
           head_cell,
         ),
       )
@@ -1097,7 +1178,22 @@ fn data_table_setup(
       (None, Some(_)) => Some(TABLE_ROW_HEIGHT)
       (None, None) => None
     }
-    shown.val = (rows.length(), row_height.unwrap_or(0.0))
+    let detail_height = match (p.detail_height, p.viewport_height) {
+      (None, Some(_)) => Some(TABLE_DETAIL_HEIGHT)
+      (h, _) => h
+    }
+    if p.viewport_height is Some(_) {
+      let next = [0.0]
+      let mut y = 0.0
+      for line in lines {
+        y += match line {
+          DetailLine(_) => detail_height.unwrap_or(TABLE_DETAIL_HEIGHT)
+          _ => row_height.unwrap_or(TABLE_ROW_HEIGHT)
+        }
+        next.push(y)
+      }
+      tops.val = next
+    }
     place_window()
     let pick = fn(i : Int32, toggle : Bool, range : Bool) {
       let cur_p = props_of()
@@ -1121,13 +1217,100 @@ fn data_table_setup(
     let last_row_cls = part("row", "border-b-0")
     let cell_cls = part("cell", "")
     let menu_for = popup.target()
-    let row_view = fn(i : Int32) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+    let fold_mark = fn(open : Bool) {
+      glyph_view(
+        if open {
+          ChevronDown
+        } else {
+          ChevronRight
+        },
+        color=muted,
+        size=12,
+        stroke=2.5,
+      )
+    }
+    let group_label = match state.group_by {
+      Some(key) =>
+        match specs.search_by(fn(s) { s.key == key }) {
+          Some(at) => specs[at].label
+          None => key
+        }
+      None => ""
+    }
+    let group_view = fn(
+      value : String,
+      members : Array[String],
+      open : Bool,
+      is_last : Bool,
+    ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+      let on = members.filter(fn(id) { ids.contains(id) }).length()
+      let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+      if many(p) && p.checkboxes {
+        kids.push(
+          check_box(
+            on == members.length(),
+            on > 0,
+            "Select group",
+            tag("check-group-" + value),
+            fn(_) {
+              let cur_p = props_of()
+              by_key.val = false
+              choose(
+                cur_p,
+                marks.val.set(chosen(cur_p, false)).toggle_all(members),
+              )
+            },
+          ),
+        )
+      }
+      kids.push(
+        comp_box(
+          key="fold",
+          class="w-8 h-full shrink-0 items-center justify-center",
+          children=[fold_mark(open)],
+        ),
+      )
+      kids.push(text_el(group_label, class=part("note", "pl-3")))
+      kids.push(
+        text_el(
+          if value.is_empty() {
+            "(Empty)"
+          } else {
+            value
+          },
+          class=part("groupLabel", ""),
+        ),
+      )
+      kids.push(text_el(members.length().to_string(), class=part("note", "")))
+      let mut head = slot_el(
+        "ui:row_button",
+        "table-group",
+        part("groupRow", if is_last { "border-b-0" } else { "" }),
+        role="row",
+        state=if open { "open" } else { "closed" },
+        testid?=tag("group-" + value),
+        key="group-" + value,
+      ).attr("aria-expanded", if open { "true" } else { "false" })
+      if row_height is Some(h) {
+        head = head.prop_num("height", h)
+      }
+      head
+      .on_ex("click", fn(_) {
+        change(fn(s) { s.toggle_group(value) })
+        None
+      })
+      .children(kids)
+    }
+    let row_view = fn(
+      i : Int32,
+      is_last : Bool,
+    ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
       let row = rows[i]
       let is_sel = ids.contains(row.id)
       let mut r = slot_el(
           "ui:row_button",
           "table-row",
-          if i == rows.length() - 1 && p.viewport_height is None {
+          if is_last {
             last_row_cls
           } else {
             row_cls
@@ -1160,9 +1343,14 @@ fn data_table_setup(
           true
         })
       }
+      let has_detail = detail_of(row) is Some(_)
+      let open = has_detail && state.expanded.contains(row.id)
+      if has_detail {
+        r = r.attr("aria-expanded", if open { "true" } else { "false" })
+      }
       r.children(
         line(
-          if p.checkboxes {
+          lead(
             Some(
               check_box(is_sel, false, "Select row", tag("check-" + row.id), fn(
                 range,
@@ -1170,10 +1358,36 @@ fn data_table_setup(
                 by_key.val = false
                 pick(i, true, range)
               }),
-            )
-          } else {
-            None
-          },
+            ),
+            if has_detail {
+              Some(
+                slot_el(
+                  "ui:row_button",
+                  "table-expand",
+                  part("checkCell", "w-8"),
+                  state=if open { "open" } else { "closed" },
+                  testid?=tag("expand-" + row.id),
+                  key="table-expand",
+                )
+                .attr(
+                  "aria-label",
+                  if open {
+                    "Hide details"
+                  } else {
+                    "Show details"
+                  },
+                )
+                .on_ex("click", fn(ev) {
+                  ev.stop_propagation()
+                  change(fn(s) { s.toggle_expanded(row.id) })
+                  None
+                })
+                .children([fold_mark(open)]),
+              )
+            } else {
+              None
+            },
+          ),
           fn(c) {
             let text = if c.index < row.cells.length() {
               row.cells[c.index]
@@ -1210,8 +1424,32 @@ fn data_table_setup(
     }
     let row_nodes = fn(first : Int32, last : Int32) {
       let out : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-      for i in first..<last {
-        out.push(row_view(i))
+      for at in first..<last {
+        let is_last = at == lines.length() - 1 && p.viewport_height is None
+        let i = match lines[at] {
+          GroupLine(value, members, open) => {
+            out.push(group_view(value, members, open, is_last))
+            continue
+          }
+          DetailLine(i) => {
+            if detail_of(rows[i]) is Some(node) {
+              let mut box = slot_el(
+                "ui:vstack",
+                "table-detail",
+                part("detail", if is_last { "border-b-0" } else { "" }),
+                testid?=tag("detail-" + rows[i].id),
+                key="detail-" + rows[i].id,
+              )
+              if detail_height is Some(h) {
+                box = box.prop_num("height", h)
+              }
+              out.push(box.children([content_slot(node)]))
+            }
+            continue
+          }
+          RowLine(i) => i
+        }
+        out.push(row_view(i, is_last))
         let id = rows[i].id
         if menu_for == Some(id) && p.row_menu is Some(f) {
           out.push(
@@ -1278,14 +1516,10 @@ fn data_table_setup(
     let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = match
       p.viewport_height {
       Some(vh) => {
-        let h = row_height.unwrap_or(TABLE_ROW_HEIGHT)
-        let gap = fn(name : String, n : Int32) {
-          comp_box(
-            key=name,
-            class="w-full shrink-0",
-            height=Some(n.to_double() * h),
-          )
+        let gap = fn(name : String, height : Double) {
+          comp_box(key=name, class="w-full shrink-0", height=Some(height))
         }
+        let tops = tops.val
         [
           slot_el(
             "ui:scroll",
@@ -1310,15 +1544,15 @@ fn data_table_setup(
             .children([
               @Ui.reactive_dyn(key="rows", fn() {
                 let (first, last) = window.get()
-                let last = last.min(rows.length())
+                let last = last.min(lines.length())
                 let first = first.min(last)
                 let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
                 if first > 0 {
-                  kids.push(gap("above", first))
+                  kids.push(gap("above", tops[first]))
                 }
                 kids.append(row_nodes(first, last))
-                if last < rows.length() {
-                  kids.push(gap("below", rows.length() - last))
+                if last < lines.length() {
+                  kids.push(gap("below", tops[lines.length()] - tops[last]))
                 }
                 kids.append(nothing)
                 comp_col(class="w-full", children=kids)
@@ -1331,7 +1565,7 @@ fn data_table_setup(
         [
           slot_el("ui:vstack", "table-body", "w-full flex-col", key="body")
           .on_ex("wheel", on_wheel)
-          .children([..row_nodes(0, rows.length()), ..nothing]),
+          .children([..row_nodes(0, lines.length()), ..nothing]),
         ]
     }
     // ------------------------------------------------------------- scrollbar
@@ -1346,7 +1580,7 @@ fn data_table_setup(
           children=[
             comp_box(
               class="shrink-0",
-              width=Some(sum(left) + check_width),
+              width=Some(sum(left) + lead_width),
               height=Some(1.0),
             ),
             slot_el(
@@ -1414,6 +1648,16 @@ fn data_table_setup(
           choose(cur_p, now.all(order))
           return None
         }
+        // Right opens the detail of the row, Left closes it.
+        if ev.key() is ("ArrowLeft" | "ArrowRight") &&
+          now.lead is Some(id) &&
+          order.search(id) is Some(i) &&
+          detail_of(rows[i]) is Some(_) &&
+          state.expanded.contains(id) == (ev.key() == "ArrowLeft") {
+          ev.mark_default_prevented()
+          change(fn(s) { s.toggle_expanded(id) })
+          return None
+        }
         if ev.key() is ("ArrowLeft" | "ArrowRight") && max_x() > 0.0 {
           ev.mark_default_prevented()
           scroll_by(if ev.key() == "ArrowLeft" { -60.0 } else { 60.0 })
@@ -1425,14 +1669,21 @@ fn data_table_setup(
           by_key.val = true
           if cur_p.viewport_height is Some(vh) {
             // Not mounted yet: bring the window there, the reveal scrolls.
-            let h = row_height.unwrap_or(TABLE_ROW_HEIGHT)
             let (first, last) = window.peek()
-            if i < first || i >= last {
-              scroll_y.val = (i.to_double() * h - vh / 2.0).max(0.0)
+            if lines.search(RowLine(i)) is Some(at) &&
+              (at < first || at >= last) {
+              scroll_y.val = (tops.val[at] - vh / 2.0).max(0.0)
               place_window()
             }
           }
           pick(i, false, ev.shift_key())
+        }
+        None
+      })
+      .on_ex("copy", fn(ev) {
+        let ids = chosen(props_of(), false)
+        if !ids.is_empty() {
+          ev.set_clipboard_text(state.copy_text(specs, raw_rows, ids, manual~))
         }
         None
       })
@@ -1617,8 +1868,13 @@ pub fn data_table_def() -> ComponentDef[DataTableProps] {
 /// `row_menu` gives the menu of a row's secondary click, which selects the row
 /// too; `on_row_menu` gets the row id and the item picked.
 ///
+/// `detail` draws what a row opens to; a row it gives nothing for has none. Its
+/// arrow opens it, or the Right key. The column menu groups the rows by a column
+/// that is `groupable`. Copy (Command+C) puts the chosen rows on the clipboard as
+/// tab-separated text, which spreadsheets take.
+///
 /// With a `viewport_height` the rows scroll under the header and only those in
-/// view are mounted, all `row_height` high. `toolbar` adds search, reset and the
+/// view are mounted, all `row_height` high and details `detail_height`. `toolbar` adds search, reset and the
 /// choice of columns, `footer` the counts, `page_size` the pages (without a state
 /// of your own, which has it too).
 pub fn[Msg, R] data_table(
@@ -1651,6 +1907,8 @@ pub fn[Msg, R] data_table(
   row_menu? : (String) -> Array[@spec.Item],
   on_row_menu? : (String, String) -> Unit,
   cell? : (@behaviors.DataTableRow, String) -> @Ui.ViewNode[Msg, R]?,
+  detail? : (@behaviors.DataTableRow) -> @Ui.ViewNode[Msg, R]?,
+  detail_height? : Double,
   toolbar~ : Bool = false,
   footer~ : Bool = false,
   page_sizes~ : Array[Int32] = [10, 20, 50],
@@ -1667,6 +1925,13 @@ pub fn[Msg, R] data_table(
   ]?)? = match cell {
     Some(f) =>
       Some(fn(row, key) { f(row, key).map(fn(node) { pack_content(node) }) })
+    None => None
+  }
+  let packed_detail : ((@behaviors.DataTableRow) -> @Ui.ViewNode[
+    @Ui.Dyn,
+    @Ui.NoEnv,
+  ]?)? = match detail {
+    Some(f) => Some(fn(row) { f(row).map(fn(node) { pack_content(node) }) })
     None => None
   }
   let props : DataTableProps = {
@@ -1701,6 +1966,8 @@ pub fn[Msg, R] data_table(
     row_menu,
     on_row_menu,
     cell: packed_cell,
+    detail: packed_detail,
+    detail_height,
     toolbar,
     footer,
     page_sizes,

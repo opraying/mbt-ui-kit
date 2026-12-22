@@ -726,6 +726,7 @@ pub fn data_table_spec() -> ComponentSpec {
       PropSpec::value("page_sizes", ty=Structured("number[]")),
       PropSpec::value("loading", ty=Bool),
       PropSpec::value("empty_text", ty=Text),
+      PropSpec::value("detail_height", ty=Float),
     ],
     events: [
       EventSpec::new("sort", payload=Text),

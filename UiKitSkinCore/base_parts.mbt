@@ -472,6 +472,15 @@ fn workbench_parts() -> Map[String, String] {
     (
       "table.option", "w-full h-(--control-h-sm) px-2 shrink-0 flex-row items-center gap-2 rounded-(--radius-control) bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring",
     ),
+    (
+      "table.groupRow", "w-full shrink-0 flex-row items-center pr-3 h-(--control-h-md) border-b border-border-soft bg-panel hover:bg-hover",
+    ),
+    (
+      "table.groupLabel", "min-w-0 mx-2 text-xs font-semibold text-foreground truncate",
+    ),
+    (
+      "table.detail", "w-full shrink-0 flex-col px-3 py-3 border-b border-border-soft bg-panel overflow-hidden",
+    ),
     ("table.optionLabel", "flex-1 min-w-0 text-xs text-foreground truncate"),
     (
       "list.root", "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border bg-card overflow-hidden focus-visible:ring-2 focus-visible:ring-ring",

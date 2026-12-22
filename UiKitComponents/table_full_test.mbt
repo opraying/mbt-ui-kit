@@ -5,6 +5,7 @@ fn full_table(
   ids : @Ui.Signal[Array[String]],
   height? : Double,
   count~ : Int32 = 12,
+  details~ : Bool = false,
 ) -> @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] {
   let columns = @behaviors.TableColumns::new([
     @behaviors.ColumnSpec::new("name", "Name", pin=Left, filter=ByText),
@@ -45,6 +46,21 @@ fn full_table(
           } else {
             None
           }
+        },
+        detail?=if !details {
+          None
+        } else {
+          Some(fn(row : @behaviors.DataTableRow) {
+            if row.id == "r2" {
+              None
+            } else {
+              Some(
+                @Ui.ViewBuilder::make("ui:label")
+                .prop_str("text", "about " + row.id)
+                .text_child("about " + row.id),
+              )
+            }
+          })
         },
         testid="t",
       )
@@ -173,5 +189,75 @@ async test "data_table: only the rows in view are mounted" {
   root.settle()
   assert_eq(ids.peek(), ["r4999"])
   assert_true(root.html().contains("t-row-r4999"))
+  root.dispose()
+}
+
+///|
+async test "data_table: groups and details" {
+  let state = @Ui.owned_signal(
+    @behaviors.TableState::new(group_by=Some("team")),
+  )
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal([])
+  let root = @UiTesting.mount_test_root(
+    full_table(state, ids, details=true),
+    (),
+  )
+  root.settle()
+  let click = async fn(id : String) {
+    root.fire(@UiTesting.Locator::test_id("t-" + id), "click")
+    root.settle()
+  }
+  assert_true(root.html().contains("t-group-Core"))
+  // The box of a group chooses its rows without closing it.
+  click("check-group-Core")
+  assert_eq(ids.peek(), ["r0", "r3", "r6", "r9"])
+  assert_true(root.html().contains("t-row-r0"))
+  click("group-Core")
+  assert_eq(state.peek().closed, ["Core"])
+  assert_false(root.html().contains("t-row-r0"))
+  assert_true(root.html().contains("t-row-r1"))
+  // A row without a detail has no arrow.
+  assert_false(root.html().contains("t-expand-r2\""))
+  assert_false(root.html().contains("about r1"))
+  click("expand-r1")
+  assert_eq(state.peek().expanded, ["r1"])
+  assert_true(root.html().contains("about r1"))
+  // Opening it does not choose the row.
+  assert_eq(ids.peek().length(), 4)
+  click("expand-r1")
+  assert_false(root.html().contains("t-detail-r1"))
+  root.dispose()
+}
+
+///|
+async test "data_table: Copy takes the chosen rows, Right opens a detail" {
+  let state = @Ui.owned_signal(
+    @behaviors.TableState::new(expanded=["r1"], hidden=["team"]),
+  )
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal(["r3", "r1"])
+  let root = @UiTesting.mount_test_root(
+    full_table(state, ids, height=200.0, count=500, details=true),
+    (),
+  )
+  root.settle()
+  let table = @UiTesting.Locator::test_id("t")
+  let ev = @Ui.DomEventPayload::make()
+  root.fire_payload(table, "copy", ev)
+  assert_eq(ev.copied_text(), Some("Person 1\t100\nPerson 3\t300"))
+  assert_true(ev.is_default_prevented())
+  assert_true(root.html().contains("t-detail-r1"))
+  // Right opens the detail of the row chosen last, Left closes it.
+  root.fire(@UiTesting.Locator::test_id("t-row-r0"), "click")
+  root.settle()
+  root.press_key(table, "ArrowRight")
+  root.settle()
+  assert_eq(state.peek().expanded, ["r1", "r0"])
+  root.press_key(table, "ArrowLeft")
+  root.settle()
+  assert_eq(state.peek().expanded, ["r1"])
+  // The rows are found below an open detail too.
+  root.press_key(table, "End")
+  root.settle()
+  assert_true(root.html().contains("t-row-r499"))
   root.dispose()
 }
