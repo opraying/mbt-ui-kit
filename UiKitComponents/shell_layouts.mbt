@@ -302,9 +302,7 @@ fn[Msg, R] render_dock_panel(
       })
     }
     @behaviors.Stack(axis~, ..) => {
-      let kids = panel.children.map(fn(c) {
-        render_dock_panel(c, render_leaf)
-      })
+      let kids = panel.children.map(fn(c) { render_dock_panel(c, render_leaf) })
       match axis {
         @behaviors.Horizontal =>
           @UiKitAuthoring.comp_row(
@@ -698,11 +696,7 @@ pub fn[Msg, R] sidebar_shell(
     class=main_pad,
     children=[content_slot],
   )
-  let root_tag = if is_native_split {
-    "ui:custom:sidebar"
-  } else {
-    "ui:hstack"
-  }
+  let root_tag = if is_native_split { "ui:custom:sidebar" } else { "ui:hstack" }
   let mut root_b = @UiKitAuthoring.comp_with_identity(
       @Ui.ViewBuilder::make(root_tag),
       testid,

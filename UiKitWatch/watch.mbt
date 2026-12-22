@@ -44,9 +44,9 @@ fn[Msg, R] watch_vstack(
 ///|
 fn[Msg, R] watch_label(text : String, class : String) -> @Ui.ViewNode[Msg, R] {
   @Ui.ViewBuilder::make("ui:label")
-    .prop_str("text", text)
-    .prop_str("class", class)
-    .text_child(text)
+  .prop_str("text", text)
+  .prop_str("class", class)
+  .text_child(text)
 }
 
 ///|
@@ -64,11 +64,8 @@ pub fn[Msg, R] watch_face_stack(
     body.push(c)
   }
   watch_vstack(
-    6.0,
-    "w-full p-2.5 rounded-[16px] bg-surface border border-line gap-1.5 items-center",
-    key,
-    testid,
-    body,
+    6.0, "w-full p-2.5 rounded-[16px] bg-surface border border-line gap-1.5 items-center",
+    key, testid, body,
   )
 }
 

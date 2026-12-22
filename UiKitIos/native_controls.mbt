@@ -302,16 +302,7 @@ pub fn[Msg, R] ui_progress_view(
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
-  @UiKitSystem.progress(
-    value?,
-    min~,
-    max~,
-    tint?,
-    width?,
-    grow~,
-    key?,
-    testid?,
-  )
+  @UiKitSystem.progress(value?, min~, max~, tint?, width?, grow~, key?, testid?)
 }
 
 ///|
@@ -362,14 +353,7 @@ pub fn[Msg, R] ui_color_well(
   if !is_available() {
     return @Ui.ViewNode::empty()
   }
-  @UiKitSystem.color_well(
-    hex?,
-    initial~,
-    on_change?,
-    disabled~,
-    key?,
-    testid?,
-  )
+  @UiKitSystem.color_well(hex?, initial~, on_change?, disabled~, key?, testid?)
 }
 
 ///|
