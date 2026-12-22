@@ -23,6 +23,7 @@ fn same_menu_entries(
   for i, x in a {
     let same = match (x, b[i]) {
       (Separator, Separator) => true
+      (Heading(label~), Heading(label=l2)) => label == l2
       (
         Submenu(id~, label~, icon~, items~, disabled~),
         Submenu(id=i2, label=l2, icon=p2, items=n2, disabled=d2),
@@ -116,7 +117,7 @@ fn OpenMenu::key(self : OpenMenu, key : String, typed~ : Bool) -> Bool {
     let found = self.typed.find(key, at, rows.length(), fn(i) {
       match rows[i] {
         Action(label~, ..) | Submenu(label~, ..) => label
-        Separator => ""
+        Separator | Heading(..) => ""
       }
     })
     if found is Some(next) {
@@ -188,7 +189,7 @@ fn[Msg, R] OpenMenu::render(
     .any(fn(e) {
       match e {
         Action(icon~, ..) | Submenu(icon~, ..) => !icon.is_empty()
-        Separator => false
+        Separator | Heading(..) => false
       }
     })
   let lead = fn(
@@ -303,6 +304,7 @@ fn[Msg, R] OpenMenu::render(
   let rows : Array[@Ui.ViewNode[Msg, R]] = []
   for entry in entries {
     match entry {
+      Heading(label~) => rows.push(list_heading(label, design?=self.design))
       Separator =>
         rows.push(
           slot_el(

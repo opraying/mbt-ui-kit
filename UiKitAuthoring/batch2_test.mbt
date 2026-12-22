@@ -179,7 +179,7 @@ async test "batch2: agent actions for calendar/date/time/color/emoji" {
   assert_eq(model.emoji_sig.peek(), "🚀")
   assert_true(model.log.val.contains("emoji:🚀"))
   assert_true(
-    env.agents.act(emoji.id, "select", payload=Json::string("🦄"))
+    env.agents.act(emoji.id, "select", payload=Json::string("no emoji"))
     is InvalidAction(_),
   )
   assert_eq(
@@ -340,5 +340,45 @@ async test "carousel: a drag or a flick turns one slide, a short one goes back" 
   assert_eq(sig.peek(), 2)
   drag("150", "0")
   assert_eq(sig.peek(), 1)
+  root.dispose()
+}
+
+///|
+async test "EmojiPicker: down from the search, along the rows, Return picks" {
+  let picked : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "EmojiKeys",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitAuthoring.emoji_picker(
+        items=["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"].map(fn(n) {
+          @UiKitBehaviors.EmojiItem::new(n, n + "-name", Food)
+        }),
+        on_select=fn(g) { picked.push(g) },
+        testid="e",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  root.fire(@UiTesting.Locator::test_id("e-tab-food"), "click")
+  root.settle()
+  let search = @UiTesting.Locator::test_id("e-search")
+  // "a"; below it "i"; nothing below, so it stays; "j"; up to "b".
+  for
+    key in [
+      "ArrowDown", "Enter", "ArrowDown", "ArrowDown", "Enter", "ArrowRight", "ArrowUp",
+      "Enter",
+    ] {
+    root.press_key(search, key)
+    root.settle()
+  }
+  assert_eq(picked, ["a", "i", "b"])
+  // Up from the first row leaves the pictures; Return picks nothing then.
+  root.press_key(search, "ArrowUp")
+  root.press_key(search, "Enter")
+  root.settle()
+  assert_eq(picked.length(), 3)
   root.dispose()
 }

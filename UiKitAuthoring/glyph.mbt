@@ -185,6 +185,17 @@ pub fn[Msg, R] item_icon(
 }
 
 ///|
+/// The name of a few rows of an open list.
+pub fn[Msg, R] list_heading(
+  label : String,
+  design? : @tw.DesignSystemSpec,
+) -> @Ui.ViewNode[Msg, R] {
+  slot_el("ui:label", "menu-heading", part_class("command.heading", design~))
+  .prop_str("text", label)
+  .text_child(label)
+}
+
+///|
 /// What a button of a group shows: the icon and the label of its item, or the
 /// icon alone. The label then is what is read aloud (see `with_item_name`).
 fn[Msg, R] item_face(

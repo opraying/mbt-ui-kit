@@ -434,7 +434,7 @@ pub let emoji_picker_props_key : @Ui.SlotKey[EmojiPickerProps] = @Ui.SlotKey::ne
 
 ///|
 fn emoji_picker_props_eq(a : EmojiPickerProps, b : EmojiPickerProps) -> Bool {
-  a.items == b.items &&
+  (physical_equal(a.items, b.items) || a.items == b.items) &&
   a.initial_recent == b.initial_recent &&
   same_bind(a.selected, b.selected) &&
   a.initial_selected == b.initial_selected &&
@@ -517,6 +517,13 @@ fn emoji_agent_hooks(
 }
 
 ///|
+const EMOJI_COLUMNS : Int32 = 8
+
+///|
+/// A search for one letter would mount hundreds.
+const EMOJI_CELLS_MOST : Int32 = 96
+
+///|
 fn emoji_picker_setup(
   _env : KitEnv,
   props_of : () -> EmojiPickerProps,
@@ -529,6 +536,8 @@ fn emoji_picker_setup(
   let active_cat = graph.signal(@behaviors.EmojiCategory::Smileys)
   let query_sig = graph.signal("")
   let recent_sig = graph.signal(props_of().initial_recent.copy())
+  // The picture the arrow keys are on, "" for none.
+  let lit = graph.signal("")
   let internal_selected = graph.signal(props_of().initial_selected)
   registrar.register(
     emoji_agent_hooks(props_of, internal_selected, query_sig, recent_sig),
@@ -550,6 +559,34 @@ fn emoji_picker_setup(
       }
     }
     let query_now = query_sig.get()
+    let cur_cat = active_cat.get()
+    let found = @behaviors.filter_emojis(p.items, cur_cat, query_now)
+    let filtered = if found.length() > EMOJI_CELLS_MOST {
+      found[:EMOJI_CELLS_MOST].to_owned()
+    } else {
+      found
+    }
+    let lit_now = lit.get()
+    // The keys of the search field; what it leaves alone moves the caret.
+    let key = fn(key : String) -> Bool {
+      let at = filtered
+        .search_by(fn(it) { it.glyph == lit.peek() })
+        .unwrap_or(-1)
+      match
+        @behaviors.emoji_grid_step(key, at, filtered.length(), EMOJI_COLUMNS) {
+        Some(next) => {
+          ignore(lit.set(if next < 0 { "" } else { filtered[next].glyph }))
+          true
+        }
+        None =>
+          if key == "Enter" && at >= 0 {
+            handle_pick(filtered[at].glyph)
+            true
+          } else {
+            false
+          }
+      }
+    }
     let search_row = comp_row(class="w-full items-center gap-2", children=[
       slot_el(
         "ui:text_field",
@@ -561,154 +598,167 @@ fn emoji_picker_setup(
       .prop_str("value", "")
       .attr("placeholder", p.placeholder)
       .prop_str("placeholder", p.placeholder)
+      // Left and Right move the caret until a picture is lit.
+      .prop_bool("arrow_keys", lit_now != "")
       .dyn_attr("ui_prop:value", fn() { query_sig.get() })
       .on_ex("input", fn(ev) {
         ignore(query_sig.set(ev.value()))
+        ignore(lit.set(""))
+        None
+      })
+      .on_ex("keydown", fn(ev) {
+        if key(ev.key()) {
+          ev.mark_default_prevented()
+          ev.stop_propagation()
+        }
         None
       })
       .to_node(),
       if query_now != "" {
         ghost_button(design, "Clear", "\{p.id}-search-clear", fn() {
           ignore(query_sig.set(""))
+          ignore(lit.set(""))
         })
       } else {
         @Ui.ViewNode::empty()
       },
     ])
-    let cur_cat = active_cat.get()
-    let tab_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-    for cat in @behaviors.all_emoji_categories() {
-      let is_active = cat == cur_cat
-      let cid = @behaviors.emoji_category_id(cat)
-      let lbl = @behaviors.emoji_category_label(cat)
-      let btn_cls = if is_active {
-        @skin.part_class(
-          design,
-          "button.root.primary.sm",
-          extra="px-2.5 h-[28px] shrink-0",
-        )
+    let cell = fn(glyph : String, name : String, slot : String, id : String) {
+      let chosen = eff_selected.get() == glyph
+      let mark = if chosen {
+        " bg-selection"
+      } else if lit_now == glyph && slot == "emoji-cell" {
+        " bg-hover ring-1 ring-ring"
       } else {
-        @skin.part_class(
-          design,
-          "button.root.ghost.sm",
-          extra="px-2.5 h-[28px] shrink-0",
-        )
+        ""
       }
-      let txt_cls = if is_active {
-        @skin.part_class(
-          design,
-          "button.label.primary",
-          extra="text-[12px] font-semibold",
-        )
-      } else {
-        @skin.part_class(
-          design,
-          "button.label.ghost",
-          extra="text-[12px] font-medium",
-        )
-      }
-      tab_nodes.push(
-        slot_el(
-          "ui:row_button",
-          "emoji-tab",
-          btn_cls,
-          role="tab",
-          testid="\{p.id}-tab-\{cid}",
-        )
-        .attr("aria-label", "Emoji category " + lbl)
-        .on_ex("click", fn(_) {
-          ignore(active_cat.set(cat))
-          None
-        })
-        .children([text_el(lbl, class=txt_cls)]),
+      slot_el(
+        "ui:row_button",
+        slot,
+        "flex-1 min-w-0 h-9 items-center justify-center rounded-(--radius-control) bg-transparent hover:bg-hover tabindex-[-1]\{mark}",
+        role="button",
+        testid=id,
       )
+      .attr("aria-label", name)
+      .prop_str("tooltip", name.replace_all(old="-", new=" "))
+      .prop_bool("reveal", slot == "emoji-cell" && lit_now == glyph)
+      .on_ex("click", fn(_) {
+        handle_pick(glyph)
+        None
+      })
+      .children([text_el(glyph, class="text-[20px]")])
     }
-    let tabs_row = comp_row(
-      class="w-full flex-wrap items-center gap-1.5",
-      children=tab_nodes,
+    let filler : @Ui.ViewNode[Silent, @Ui.NoEnv] = comp_row(
+      class="flex-1 min-w-0 h-9",
+      children=[],
     )
-    let filtered = @behaviors.filter_emojis(p.items, cur_cat, query_now)
-    let sel = eff_selected.get()
+    // Rows of `EMOJI_COLUMNS`; the last one keeps the width of its cells.
+    let rows = fn(
+      cells : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]],
+    ) -> Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] {
+      let rows = []
+      for from = 0; from < cells.length(); from = from + EMOJI_COLUMNS {
+        rows.push(
+          comp_row(
+            class="w-full",
+            children=[
+              for i in 0..<EMOJI_COLUMNS => {
+                cells.get(from + i).unwrap_or(filler)
+              }
+            ],
+          ),
+        )
+      }
+      rows
+    }
+    let tabs_row = slot_el(
+      "ui:hstack",
+      "emoji-tabs",
+      "w-full items-center pb-1.5 border-b border-border",
+      role="tablist",
+    ).children(
+      [
+        ..@behaviors.all_emoji_categories().map(fn(cat) {
+          let active = cat == cur_cat && query_now == ""
+          let name = @behaviors.emoji_category_label(cat)
+          slot_el(
+            "ui:row_button",
+            "emoji-tab",
+            "flex-1 min-w-0 h-8 items-center justify-center rounded-(--radius-control) hover:bg-hover " +
+            (if active { "bg-selection" } else { "bg-transparent" }),
+            role="tab",
+            testid="\{p.id}-tab-\{@behaviors.emoji_category_id(cat)}",
+          )
+          .attr("aria-label", name)
+          .attr("aria-selected", if active { "true" } else { "false" })
+          .prop_str("tooltip", name)
+          .on_ex("click", fn(_) {
+            ignore(active_cat.set(cat))
+            ignore(query_sig.set(""))
+            ignore(lit.set(""))
+            None
+          })
+          .children([
+            text_el(@behaviors.emoji_category_glyph(cat), class="text-[16px]"),
+          ])
+        }),
+      ],
+    )
     let grid : @Ui.ViewNode[Silent, @Ui.NoEnv] = if filtered.is_empty() {
       comp_row(
         id="\{p.id}-empty",
-        class="w-full py-4 items-center justify-center",
+        class="w-full h-[216px] items-center justify-center",
         children=[
-          text_el(
-            "No matching emoji",
-            class="text-[12px] text-muted-foreground",
-          ),
+          text_el("Nothing found", class="text-[12px] text-muted-foreground"),
         ],
       )
     } else {
-      let cells : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-      for item in filtered {
-        let glyph = item.glyph
-        let cell_cls = if sel == glyph {
-          "w-[36px] h-[34px] rounded-(--radius-control) bg-primary items-center justify-center shrink-0"
-        } else {
-          "w-[36px] h-[34px] rounded-(--radius-control) bg-elevated border border-border items-center justify-center shrink-0"
-        }
-        cells.push(
-          slot_el(
-            "ui:row_button",
-            "emoji-cell",
-            cell_cls,
-            role="button",
-            testid="\{p.id}-item-\{item.name}",
-          )
-          .attr("aria-label", item.name)
-          .on_ex("click", fn(_) {
-            handle_pick(glyph)
-            None
-          })
-          .children([text_el(glyph, class="text-base")]),
-        )
-      }
-      comp_row(
-        id="\{p.id}-grid",
-        class="w-full flex-wrap items-center gap-1.5",
-        children=cells,
-      )
+      slot_el(
+        "ui:scroll",
+        "emoji-grid",
+        "w-full h-[216px]",
+        testid="\{p.id}-grid",
+      ).children([
+        comp_col(
+          class="w-full",
+          children=rows(
+            filtered.map(fn(it) {
+              cell(it.glyph, it.name, "emoji-cell", "\{p.id}-item-\{it.name}")
+            }),
+          ),
+        ),
+      ])
     }
     let rec = recent_sig.get()
     let recent_bar : @Ui.ViewNode[Silent, @Ui.NoEnv] = if rec.is_empty() {
       @Ui.ViewNode::empty()
     } else {
-      let pills : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
-        text_el(
-          "Recent",
-          class="text-[11px] font-semibold text-muted-foreground shrink-0",
-        ),
-      ]
-      for i in 0..<rec.length() {
-        let glyph = rec[i]
-        pills.push(
-          slot_el(
-            "ui:row_button",
-            "emoji-recent",
-            "w-[30px] h-[28px] rounded-(--radius-control) bg-elevated border border-border items-center justify-center shrink-0",
-            role="button",
-            testid="\{p.id}-recent-\{i}",
-          )
-          .attr("aria-label", "Recent emoji " + glyph)
-          .on_ex("click", fn(_) {
-            handle_pick(glyph)
-            None
-          })
-          .children([text_el(glyph, class="text-sm text-foreground")]),
-        )
-      }
-      comp_row(
+      comp_col(
         id="\{p.id}-recent-bar",
-        class="w-full flex-wrap items-center gap-1.5 pt-1 border-t border-border",
-        children=pills,
+        class="w-full gap-1 pt-2 border-t border-border",
+        children=[
+          text_el("Recent", class="px-1.5 text-[11px] text-muted-foreground"),
+          ..rows(
+            rec.mapi(fn(i, glyph) {
+              cell(
+                glyph,
+                "Recent emoji " + glyph,
+                "emoji-recent",
+                "\{p.id}-recent-\{i}",
+              )
+            }),
+          ),
+        ],
       )
     }
     slot_el(
       "ui:vstack",
       "emoji-root",
-      @skin.part_class(design, "card.root", extra="w-full p-3 gap-2.5"),
+      @skin.part_class(
+        design,
+        "card.root",
+        extra="w-full max-w-[344px] p-3 gap-2",
+      ),
       testid?=slot_testid(p.id, p.testid),
     ).children([search_row, tabs_row, grid, recent_bar])
   }

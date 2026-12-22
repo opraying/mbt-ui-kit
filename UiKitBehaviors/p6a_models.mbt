@@ -103,6 +103,8 @@ pub(all) enum MenuEntry {
     on_select~ : () -> Unit,
   )
   Separator
+  /// The name of the rows below it.
+  Heading(label~ : String)
   Submenu(
     id~ : String,
     label~ : String,

@@ -69,6 +69,7 @@ fn[Msg, R] overlay_popover(
   on_close : () -> Unit,
   placement~ : @behaviors.OverlaySide = Bottom,
   hint~ : Bool = false,
+  grow_to_anchor~ : Bool = false,
 ) -> @Ui.ViewNode[Msg, R] {
   @Ui.ViewBuilder::make("ui:popover")
   .attr("id", id)
@@ -79,6 +80,7 @@ fn[Msg, R] overlay_popover(
   .prop_str("align", "start")
   .prop_num("offset", 4.0)
   .prop_bool("hint", hint)
+  .prop_bool("grow_to_anchor", grow_to_anchor)
   .on_ex("dismiss", fn(_) {
     on_close()
     None

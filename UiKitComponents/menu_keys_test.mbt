@@ -440,3 +440,56 @@ async test "Menu and Select: typed letters go to the row that begins with them" 
   assert_eq(picked, ["lisbon", "london", "berlin"])
   root.dispose()
 }
+
+///|
+async test "Select and Menu: headings are shown, keys pass over them" {
+  let picked : Array[String] = []
+  let items = [
+    @UiKitComponents.Item::separator(label="Mine"),
+    @UiKitComponents.Item::new("home", label="Home", icon="house"),
+    @UiKitComponents.Item::separator(label="Shared"),
+    @UiKitComponents.Item::new("team", label="Team"),
+    @UiKitComponents.Item::new("off", label="Holidays", disabled=true),
+  ]
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Headings",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @Ui.ViewNode::fragment([
+        @UiKitComponents.menu(
+          items~,
+          on_select=fn(id) { picked.push(id) },
+          testid="m",
+        ),
+        @UiKitComponents.select(
+          items~,
+          initial_value="home",
+          initial_open=true,
+          on_change=fn(id) { picked.push(id) },
+          testid="s",
+        ),
+      ])
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  assert_eq(root.html().split("menu-heading").count(), 5)
+  assert_true(root.html().contains("Shared"))
+  for list in ["m", "s-list"] {
+    let list = @UiTesting.Locator::test_id(list)
+    // Past the end: over the row that is off, and around.
+    for key in ["Home", "ArrowDown", "ArrowDown", "ArrowDown", "Enter"] {
+      root.press_key(list, key)
+      root.settle()
+    }
+  }
+  assert_eq(picked, ["team", "team"])
+  root.dispose()
+}
+
+///|
+test "Item: the label of a heading survives the wire" {
+  let heading = @UiKitComponents.Item::separator(label="Mine")
+  assert_eq(@UiKitComponents.Item::from_json(heading.to_json()), Some(heading))
+}

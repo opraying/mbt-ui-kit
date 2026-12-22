@@ -526,13 +526,17 @@ fn menu_input(
 
 ///|
 /// Select options: `items` (the spec name), or the pre-item `options` key.
-fn select_items(b : @spec.PropBag) -> Array[(String, String)] {
-  item_pairs(b, if b.has("items") { "items" } else { "options" })
+fn select_items(b : @spec.PropBag) -> Array[@spec.Item] {
+  b.items(if b.has("items") { "items" } else { "options" })
 }
 
 ///|
 fn render_select(c : BagCtx) -> KitNode {
-  let opts = select_items(c.props)
+  let items = select_items(c.props)
+  // What the keyboard and the letters can reach.
+  let opts = items
+    .filter(fn(it) { !it.separator && !it.disabled })
+    .map(fn(it) { (it.id, it.label) })
   let open = c.state_bool("open")
   if !open {
     c.num_cell("menu.row", init=-1.0).val = -1.0
@@ -577,7 +581,7 @@ fn render_select(c : BagCtx) -> KitNode {
     },
   }
   prim_select(
-    opts[:],
+    items[:],
     palette=c.palette(),
     value=c.state_str("value"),
     placeholder=c.str("placeholder", default="Select…"),

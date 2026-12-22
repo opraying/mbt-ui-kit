@@ -226,7 +226,11 @@ fn menu_entries_of_items(
 ) -> Array[@behaviors.MenuEntry] {
   items.map(fn(it) {
     if it.separator {
-      @behaviors.MenuEntry::Separator
+      if it.label.is_empty() {
+        @behaviors.MenuEntry::Separator
+      } else {
+        @behaviors.MenuEntry::Heading(label=it.label)
+      }
     } else if !it.children.is_empty() {
       @behaviors.MenuEntry::Submenu(
         id=it.id,
@@ -266,7 +270,7 @@ fn find_menubar_action(
             return Some((off || disabled, on_select))
           None => ()
         }
-      Separator => ()
+      Separator | Heading(..) => ()
     }
   }
   None

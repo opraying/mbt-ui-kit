@@ -26,7 +26,8 @@ pub struct Item {
   disabled : Bool
   /// Check mark (menus, menubar).
   checked : Bool
-  /// A divider row; every other field is ignored.
+  /// A divider row, or with a `label` the heading of the rows below it; every
+  /// other field is ignored.
   separator : Bool
   /// Nested items (menubar menus, submenus).
   children : Array[Item]
@@ -60,11 +61,12 @@ pub fn Item::new(
 }
 
 ///|
-/// A divider row (menus, menubar menus).
-pub fn Item::separator() -> Item {
+/// A divider row (menus, menubar menus, select options). With a `label` it is
+/// the heading of the rows below it.
+pub fn Item::separator(label~ : String = "") -> Item {
   {
     id: "",
-    label: "",
+    label,
     detail: "",
     shortcut: "",
     icon: "",
@@ -81,7 +83,11 @@ pub fn Item::separator() -> Item {
 /// `id`, `label` and only the non-default optional fields.
 pub fn Item::to_json(self : Item) -> Json {
   if self.separator {
-    return Json::object(Map([("separator", Json::boolean(true))]))
+    let obj : Map[String, Json] = Map([("separator", Json::boolean(true))])
+    if self.label != "" {
+      obj["label"] = Json::string(self.label)
+    }
+    return Json::object(obj)
   }
   let obj : Map[String, Json] = Map([
     ("id", Json::string(self.id)),
@@ -130,7 +136,11 @@ pub fn Item::from_json(json : Json) -> Item? {
     Array([String(id), String(label), ..]) => Some(Item::new(id, label~))
     Object(obj) => {
       if obj.get("separator") is Some(True) {
-        return Some(Item::separator())
+        return Some(
+          Item::separator(
+            label=if obj.get("label") is Some(String(s)) { s } else { "" },
+          ),
+        )
       }
       fn text(keys : Array[String]) -> String {
         for k in keys {

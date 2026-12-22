@@ -87,9 +87,13 @@ pub fn default_emoji_catalog() -> Array[EmojiItem]
 
 pub fn display_shortcut(String) -> String
 
+pub fn emoji_category_glyph(EmojiCategory) -> String
+
 pub fn emoji_category_id(EmojiCategory) -> String
 
 pub fn emoji_category_label(EmojiCategory) -> String
+
+pub fn emoji_grid_step(String, Int32, Int32, Int32) -> Int32?
 
 pub fn[S : Eq + Hash, M, C : Eq + Hash] explore_bfs(initial~ : S, initial_pending? : Array[C], messages~ : (S) -> Array[M], step~ : (S, M) -> (S, Array[C]), settle~ : (S, C) -> Array[M], invariant~ : (S) -> String?, transition? : (S, M, S) -> String?, max_depth? : Int32, max_states? : Int32) -> ExploreResult[S, M]
 
@@ -722,6 +726,10 @@ pub fn DwellTracker::waiting(Self) -> Bool
 pub(all) enum EmojiCategory {
   Smileys
   Gestures
+  Nature
+  Food
+  Activity
+  Travel
   Objects
   Symbols
 }
@@ -929,6 +937,7 @@ pub fn MenuAimState::should_hold(Self, AimRect?, AimPoint, Double) -> Bool
 pub(all) enum MenuEntry {
   Action(id~ : String, label~ : String, detail~ : String, shortcut~ : String, icon~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
   Separator
+  Heading(label~ : String)
   Submenu(id~ : String, label~ : String, icon~ : String, items~ : Array[MenuEntry], disabled~ : Bool)
 }
 

@@ -9,6 +9,10 @@
 pub(all) enum EmojiCategory {
   Smileys
   Gestures
+  Nature
+  Food
+  Activity
+  Travel
   Objects
   Symbols
 }
@@ -34,7 +38,7 @@ pub fn EmojiItem::new(
 
 ///|
 pub fn all_emoji_categories() -> Array[EmojiCategory] {
-  [Smileys, Gestures, Objects, Symbols]
+  [Smileys, Gestures, Nature, Food, Activity, Travel, Objects, Symbols]
 }
 
 ///|
@@ -42,6 +46,10 @@ pub fn emoji_category_label(cat : EmojiCategory) -> String {
   match cat {
     Smileys => "Smileys"
     Gestures => "Gestures"
+    Nature => "Nature"
+    Food => "Food"
+    Activity => "Activity"
+    Travel => "Travel"
     Objects => "Objects"
     Symbols => "Symbols"
   }
@@ -52,87 +60,50 @@ pub fn emoji_category_id(cat : EmojiCategory) -> String {
   match cat {
     Smileys => "smileys"
     Gestures => "gestures"
+    Nature => "nature"
+    Food => "food"
+    Activity => "activity"
+    Travel => "travel"
     Objects => "objects"
     Symbols => "symbols"
   }
 }
 
 ///|
+/// The picture that stands for a group on its tab.
+pub fn emoji_category_glyph(cat : EmojiCategory) -> String {
+  match cat {
+    Smileys => "😀"
+    Gestures => "👋"
+    Nature => "🐻"
+    Food => "🍎"
+    Activity => "⚽"
+    Travel => "🚗"
+    Objects => "💡"
+    Symbols => "❤️"
+  }
+}
+
+///|
+/// Some 500 common emoji, grouped. The same array each time.
 pub fn default_emoji_catalog() -> Array[EmojiItem] {
-  [
-    // Smileys
-    EmojiItem::new("😀", "grinning", Smileys, keywords=[
-      "happy", "smile", "face",
-    ]),
-    EmojiItem::new("😄", "smile", Smileys, keywords=["joy", "happy", "laugh"]),
-    EmojiItem::new("😎", "sunglasses", Smileys, keywords=["cool", "chill"]),
-    EmojiItem::new("🥳", "party", Smileys, keywords=["celebrate", "tada"]),
-    EmojiItem::new("🤔", "thinking", Smileys, keywords=[
-      "hmm", "idea", "wonder",
-    ]),
-    EmojiItem::new("🚀", "rocket", Smileys, keywords=[
-      "launch", "ship", "fast",
-    ]),
-    EmojiItem::new("🔥", "fire", Smileys, keywords=["hot", "lit", "flame"]),
-    EmojiItem::new("✨", "sparkles", Smileys, keywords=[
-      "magic", "clean", "shine",
-    ]),
-    // Gestures
-    EmojiItem::new("👍", "thumbs-up", Gestures, keywords=[
-      "ok", "yes", "approve", "like",
-    ]),
-    EmojiItem::new("👏", "clap", Gestures, keywords=[
-      "bravo", "applause", "nice",
-    ]),
-    EmojiItem::new("🙌", "raised-hands", Gestures, keywords=[
-      "hooray", "celebrate",
-    ]),
-    EmojiItem::new("🤝", "handshake", Gestures, keywords=[
-      "deal", "agree", "team",
-    ]),
-    EmojiItem::new("👋", "wave", Gestures, keywords=["hello", "hi", "bye"]),
-    EmojiItem::new("🙏", "folded-hands", Gestures, keywords=[
-      "thanks", "please",
-    ]),
-    EmojiItem::new("💪", "flex", Gestures, keywords=["strong", "power"]),
-    EmojiItem::new("👀", "eyes", Gestures, keywords=[
-      "look", "review", "watch",
-    ]),
-    // Objects
-    EmojiItem::new("💻", "laptop", Objects, keywords=[
-      "code", "dev", "computer",
-    ]),
-    EmojiItem::new("📦", "package", Objects, keywords=[
-      "box", "build", "bundle",
-    ]),
-    EmojiItem::new("🔧", "wrench", Objects, keywords=["tool", "fix", "config"]),
-    EmojiItem::new("📝", "memo", Objects, keywords=["note", "doc", "write"]),
-    EmojiItem::new("🧪", "test-tube", Objects, keywords=[
-      "lab", "test", "experiment",
-    ]),
-    EmojiItem::new("🔒", "lock", Objects, keywords=["secure", "auth", "key"]),
-    EmojiItem::new("📌", "pushpin", Objects, keywords=["pin", "bookmark"]),
-    EmojiItem::new("☕", "coffee", Objects, keywords=[
-      "tea", "break", "morning",
-    ]),
-    // Symbols
-    EmojiItem::new("✅", "check", Symbols, keywords=[
-      "done", "pass", "ok", "green",
-    ]),
-    EmojiItem::new("⚠️", "warning", Symbols, keywords=[
-      "warn", "alert", "caution",
-    ]),
-    EmojiItem::new("❌", "cross", Symbols, keywords=["fail", "error", "no"]),
-    EmojiItem::new("ℹ️", "info", Symbols, keywords=[
-      "help", "about", "details",
-    ]),
-    EmojiItem::new("⚡", "zap", Symbols, keywords=["fast", "bolt", "perf"]),
-    EmojiItem::new("🎯", "target", Symbols, keywords=["goal", "focus", "hit"]),
-    EmojiItem::new("🔁", "repeat", Symbols, keywords=["loop", "sync", "soak"]),
-    EmojiItem::new("⭐", "star", Symbols, keywords=[
-      "favorite", "top", "rating",
-    ]),
-  ]
+  emoji_catalog
+}
+
+///|
+let emoji_catalog : Array[EmojiItem] = {
+  let items : Array[EmojiItem] = []
+  for group in emoji_table {
+    for line in group.1.split("\n") {
+      let words = line.split(" ").map(fn(w) { w.to_owned() }).to_array()
+      if words is [glyph, name, .. keywords] {
+        items.push(
+          EmojiItem::new(glyph, name, group.0, keywords=keywords.to_owned()),
+        )
+      }
+    }
+  }
+  items
 }
 
 ///|
@@ -199,4 +170,35 @@ pub fn push_recent_emoji(
     }
   }
   out
+}
+
+///|
+/// Where an arrow key goes in a grid of `count` pictures in rows of `columns`
+/// (`at` -1: none is lit yet): `Some(-1)` leaves the grid upwards, `None` is a
+/// key for somebody else.
+pub fn emoji_grid_step(
+  key : String,
+  at : Int32,
+  count : Int32,
+  columns : Int32,
+) -> Int32? {
+  if count == 0 {
+    return None
+  }
+  match key {
+    "ArrowDown" if at < 0 => Some(0)
+    _ if at < 0 => None
+    "ArrowDown" =>
+      if at + columns < count {
+        Some(at + columns)
+      } else if at / columns < (count - 1) / columns {
+        Some(count - 1)
+      } else {
+        Some(at)
+      }
+    "ArrowUp" => Some(if at < columns { -1 } else { at - columns })
+    "ArrowLeft" => Some((at - 1).max(0))
+    "ArrowRight" => Some((at + 1).min(count - 1))
+    _ => None
+  }
 }

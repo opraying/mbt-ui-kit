@@ -194,6 +194,8 @@ pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Mod
 
 pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
 
+pub fn[Msg, R] list_heading(String, design? : @TailwindTokens.DesignSystemSpec) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] menu(items? : Array[@UiKitSpec.Item], open? : @Ui.Bind[Bool], initial? : Bool, highlighted? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] menu_bar(menus? : Array[@UiKitSpec.Item], active_menu? : @Ui.Bind[String], initial? : String, on_select? : (String, @UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]

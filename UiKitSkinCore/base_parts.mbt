@@ -208,7 +208,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["menu.itemShortcut"] = "text-xs text-muted-foreground"
   parts["menu.itemLabel"] = "text-xs text-foreground"
   // Combobox
-  parts["select.panel"] = "starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
+  parts["select.panel"] = "w-auto min-w-[200px] starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["combobox.panel"] = "min-w-[200px] max-h-56 flex-col gap-0.5 p-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["combobox.field"] = "h-9 min-w-[200px] px-3 flex-row items-center gap-2 rounded-(--radius-control) corner-continuous bg-field border-(length:--border-w-control) border-input focus:border-primary focus-within:border-primary focus-within:ring-1 focus-within:ring-ring"
   parts["combobox.list"] = "w-full flex-col"

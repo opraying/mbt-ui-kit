@@ -684,9 +684,12 @@ fn combobox_setup(
         )
       }
       children.push(
-        overlay_popover(popup_node, "\{combo_id}-overlay", fn() {
-          bound(props_of().open, open_int).set(false)
-        }),
+        overlay_popover(
+          popup_node,
+          "\{combo_id}-overlay",
+          fn() { bound(props_of().open, open_int).set(false) },
+          grow_to_anchor=true,
+        ),
       )
     }
     comp_col(children~)

@@ -1136,12 +1136,11 @@ fn[Msg, R] prim_select_trigger(
 
 ///|
 fn[Msg, R] prim_select_panel(
-  options : ArrayView[(String, String)],
+  options : ArrayView[@spec.Item],
   palette~ : @skin.SemanticPalette,
   value~ : String = "",
   selected_values~ : Array[String] = [],
   highlighted~ : String = "",
-  disabled_values~ : Array[String] = [],
   show_check~ : Bool = false,
   panel_part_key~ : String = "select.panel",
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
@@ -1158,9 +1157,21 @@ fn[Msg, R] prim_select_panel(
   let opt_text_cls = @skin.part_class(design, "select.optionText")
   let opt_sel_cls = @skin.part_class(design, "select.optionTextSelected")
   let opt_nodes : Array[@Ui.ViewNode[Msg, R]] = []
+  // One icon moves every label along, so that they stay in line.
+  let icons = options.iter().any(fn(o) { !o.separator && !o.icon.is_empty() })
   for opt in options {
-    let (id, lbl) = opt
-    let is_dis = disabled_values.contains(id)
+    if opt.separator {
+      opt_nodes.push(
+        if opt.label.is_empty() {
+          prim_separator(design~, extra_class="my-0.5")
+        } else {
+          @UiKitAuthoring.list_heading(opt.label, design~)
+        },
+      )
+      continue
+    }
+    let (id, lbl) = (opt.id, opt.label)
+    let is_dis = opt.disabled
     let is_sel = id == value || selected_values.contains(id)
     let is_hi = !highlighted.is_empty() && id == highlighted
     let state = if is_dis {
@@ -1200,16 +1211,33 @@ fn[Msg, R] prim_select_panel(
       "reveal",
       is_hi && !(input is Some({ pointed: true, .. })),
     )
+    let text : @Ui.ViewNode[Msg, R] = prim_styled_text(
+      "select-option-text",
+      if is_sel {
+        opt_sel_cls
+      } else {
+        opt_text_cls
+      },
+      lbl,
+    )
     let row_children : Array[@Ui.ViewNode[Msg, R]] = [
-      prim_styled_text(
-        "select-option-text",
-        if is_sel {
-          opt_sel_cls
-        } else {
-          opt_text_cls
-        },
-        lbl,
-      ),
+      if icons {
+        prim_styled_el(
+          prim_tag_hstack, "select-option-lead", "items-center gap-2",
+        ).children([
+          prim_styled_el(
+            prim_tag_hstack, "select-option-icon", "w-3.5 h-3.5 shrink-0 items-center justify-center",
+          ).children(
+            match @UiKitAuthoring.item_icon(opt.icon) {
+              Some(icon) => [icon]
+              None => []
+            },
+          ),
+          text,
+        ])
+      } else {
+        text
+      },
     ]
     if show_check && is_sel {
       row_children.push(
@@ -1234,7 +1262,7 @@ fn[Msg, R] prim_select_panel(
 
 ///|
 fn[Msg, R] prim_select(
-  options : ArrayView[(String, String)],
+  options : ArrayView[@spec.Item],
   palette~ : @skin.SemanticPalette,
   value~ : String = "",
   placeholder~ : String = "Select…",
@@ -1254,8 +1282,8 @@ fn[Msg, R] prim_select(
 ) -> @Ui.ViewNode[Msg, R] {
   let mut selected_label = ""
   for opt in options {
-    if opt.0 == value {
-      selected_label = opt.1
+    if !opt.separator && opt.id == value {
+      selected_label = opt.label
       break
     }
   }
@@ -1295,6 +1323,7 @@ fn[Msg, R] prim_select(
       .prop_bool("open", true)
       .prop_str("placement", "bottom")
       .prop_str("align", "start")
+      .prop_bool("grow_to_anchor", true)
       .prop_num("offset", 4.0)
       .on_ex("dismiss", fn(_) {
         on_close_cb()
