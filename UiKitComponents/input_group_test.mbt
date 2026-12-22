@@ -69,3 +69,28 @@ async test "input: what stands beside the text is in its box; a plain one has no
   assert_false(root.exists(@UiTesting.Locator::test_id("plain-box")))
   root.dispose()
 }
+
+///|
+async test "input: whoever hears its keys gets the arrows, the field keeps the rest" {
+  let log : Array[String] = []
+  let root = @UiTesting.mount_test_root(
+    silent_root("InputKeys", fn() {
+      @Ui.ViewBuilder::make("ui:vstack").children([
+        @UiKitComponents.input(on_key_down=fn(k) { log.push(k) }, testid="q"),
+        @UiKitComponents.input(testid="plain"),
+      ])
+    }),
+    (),
+  )
+  root.settle()
+  let press = fn(id : String, key : String) {
+    let ev = @Ui.DomEventPayload::make(key~)
+    root.fire_payload(@UiTesting.Locator::test_id(id), "keydown", ev)
+    ev.is_default_prevented()
+  }
+  assert_true(press("q", "ArrowDown"))
+  assert_false(press("q", "ArrowLeft"))
+  assert_false(press("plain", "ArrowDown"))
+  assert_eq(log, ["ArrowDown", "ArrowLeft"])
+  root.dispose()
+}

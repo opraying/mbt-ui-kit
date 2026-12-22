@@ -1,6 +1,7 @@
 # Facade-only parameters (see scripts/check-facade-props.sh). Keep a reason on each line.
 accordion.content # typed closure giving the content of an item
 aspect_ratio_box.aspect # typed AspectRatio preset; resolves to spec `ratio`
+checkbox.accessibility_label # names a box without a visible label; the label itself is spec `label`
 collapsible.content # ViewNode content slot of the typed pilot
 collapsing_header.trailing # ViewNode content slot of the typed pilot
 command_palette.on_execute # typed CommandItem callback; the wire event is `select`

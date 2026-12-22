@@ -122,6 +122,14 @@ fn render_input(c : BagCtx) -> KitNode {
         None
       })
       .on_ex("keydown", fn(ev) {
+        if !ev.is_composing() {
+          c.emit("key_down", [Str(ev.key())])
+          // One line has no use for these: they are for the list below it.
+          if c.bool("lends_arrows") &&
+            ev.key() is ("ArrowUp" | "ArrowDown" | "PageUp" | "PageDown") {
+            ev.mark_default_prevented()
+          }
+        }
         match ev.key() {
           // Return that ends an input method's word is not one for the field.
           "Enter" if !ev.is_composing() =>
@@ -915,9 +923,14 @@ fn render_stat_card(c : BagCtx) -> KitNode {
 ///|
 fn render_key_value_table(c : BagCtx) -> KitNode {
   let pairs = @UiKitAuthoring.bag_pairs(c.props, "rows")
-  let row_cls = @skin.part_class(c.design, "kvtable.row")
   let rows : Array[KitNode] = []
-  for r in pairs {
+  for i, r in pairs {
+    // A line between the rows, none after the last.
+    let row_cls = @skin.part_class(
+      c.design,
+      "kvtable.row",
+      extra=if i + 1 < pairs.length() { "border-b" } else { "" },
+    )
     rows.push(
       @Ui.ViewBuilder::make("ui:hstack")
       .attr("data-slot", "kvtable-row")
@@ -926,11 +939,13 @@ fn render_key_value_table(c : BagCtx) -> KitNode {
       .prop_str("class", row_cls)
       .children([
         @Ui.ViewBuilder::make("ui:label")
-        .prop_str("class", "text-[12px] text-muted-foreground font-semibold")
+        .prop_str("class", "shrink-0 text-[12px] text-muted-foreground")
         .prop_str("text", r.0)
         .text_child(r.0),
         @Ui.ViewBuilder::make("ui:label")
-        .prop_str("class", "text-[12px] text-foreground font-mono")
+        .prop_str(
+          "class", "min-w-0 text-[12px] text-foreground text-right tabular-nums break-words",
+        )
         .prop_str("text", r.1)
         .text_child(r.1),
       ]),

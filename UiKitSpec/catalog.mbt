@@ -20,6 +20,7 @@ pub fn input_spec() -> ComponentSpec {
       SlotSpec::new("input-clear", part_key="input.clear", role="button"),
     ],
     props: [
+      PropSpec::value("lends_arrows", ty=Bool),
       PropSpec::value("label", ty=Text),
       PropSpec::value("clearable", ty=Bool),
       PropSpec::value("autofocus", ty=Bool),
@@ -35,6 +36,7 @@ pub fn input_spec() -> ComponentSpec {
       EventSpec::new("input", payload=Text),
       EventSpec::new("submit", payload=Text),
       EventSpec::new("clear"),
+      EventSpec::new("key_down", payload=Text),
     ],
     actions: [
       ActionSpec::new("set_value", arg=Text, ret=Text),

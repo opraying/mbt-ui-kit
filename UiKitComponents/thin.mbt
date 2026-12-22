@@ -150,6 +150,8 @@ pub fn[Msg, R] tabs(
 /// `leading` / `trailing` stand beside the text inside the same box;
 /// `clearable` adds a cross while there is text. `kind="search"` is both with a
 /// lens, and Escape clears it. `label` names a field without a visible label.
+/// `on_key_down` hears the name of each key; with it the up and down arrows no
+/// longer move the caret, so that they can walk a list below the field.
 pub fn[Msg, R] input(
   value? : @Ui.Bind[String],
   initial~ : String = "",
@@ -165,11 +167,13 @@ pub fn[Msg, R] input(
   on_input? : (String) -> Unit,
   on_submit? : (String) -> Unit,
   on_clear? : () -> Unit,
+  on_key_down? : (String) -> Unit,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let bag = @spec.PropBag::of([
+    ("lends_arrows", Bool(on_key_down is Some(_))),
     ("value", Str(seed(value, initial))),
     ("placeholder", Str(placeholder)),
     ("kind", Str(kind)),
@@ -209,6 +213,11 @@ pub fn[Msg, R] input(
           ("clear", _) =>
             match on_clear {
               Some(f) => f()
+              None => ()
+            }
+          ("key_down", [Str(k), ..]) =>
+            match on_key_down {
+              Some(f) => f(k)
               None => ()
             }
           _ => ()
