@@ -1123,6 +1123,7 @@ pub using @spec {type Item}
 pub using @behaviors {
   type Tone,
   type DataTableRow,
+  type TableState,
   type TreeViewRow,
   tone_part_key,
 }

@@ -25,6 +25,7 @@ pub(all) struct DataTableProps {
   initial_sort_dir : String
   row_height : Double?
   viewport_height : Double?
+  scrolls : Bool
   on_sort : ((String) -> Unit)?
   on_sort_dir : ((String?, @behaviors.SortDir?) -> Unit)?
   on_select : ((String) -> Unit)?
@@ -81,6 +82,7 @@ fn data_table_props_eq(a : DataTableProps, b : DataTableProps) -> Bool {
   a.initial_sort_dir == b.initial_sort_dir &&
   a.row_height == b.row_height &&
   a.viewport_height == b.viewport_height &&
+  a.scrolls == b.scrolls &&
   a.toolbar == b.toolbar &&
   a.footer == b.footer &&
   a.page_sizes == b.page_sizes &&
@@ -275,6 +277,11 @@ fn data_table_setup(
   let moving = graph.signal("")
   let drop_on = graph.signal("")
   let thumb_from = Ref(0.0)
+  // The head of a group the keyboard is on, instead of a row; and whether keys
+  // brought it there.
+  let at_head : @Reactive.Signal[String?] = graph.signal(None)
+  let head_by_key = Ref(false)
+  let leave_head = fn() { ignore(at_head.set(None)) }
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -650,7 +657,15 @@ fn data_table_setup(
                   checked=on,
                 ).children(mark),
                 text_el(label, class=part("optionLabel", "")),
-                text_el(count.to_string(), class=part("note", "")),
+                text_el(
+                  // The rows at hand are not all there are.
+                  if manual {
+                    ""
+                  } else {
+                    count.to_string()
+                  },
+                  class=part("note", ""),
+                ),
               ])
             })
           if options.length() <= 8 {
@@ -1107,16 +1122,16 @@ fn data_table_setup(
         ),
       )
     // ------------------------------------------------------------------ rows
-    let row_height = match (p.row_height, p.viewport_height) {
-      (Some(h), _) => Some(h)
-      (None, Some(_)) => Some(TABLE_ROW_HEIGHT)
-      (None, None) => None
+    let scrolls = p.scrolls || p.viewport_height is Some(_)
+    let row_height = match p.row_height {
+      None if scrolls => Some(TABLE_ROW_HEIGHT)
+      h => h
     }
-    let detail_height = match (p.detail_height, p.viewport_height) {
-      (None, Some(_)) => Some(TABLE_DETAIL_HEIGHT)
-      (h, _) => h
+    let detail_height = match p.detail_height {
+      None if scrolls => Some(TABLE_DETAIL_HEIGHT)
+      h => h
     }
-    if p.viewport_height is Some(vh) {
+    if scrolls {
       window.lines(
         lines.map(fn(line) {
           match line {
@@ -1125,7 +1140,9 @@ fn data_table_setup(
           }
         }),
       )
-      window.resized(vh)
+      if p.viewport_height is Some(vh) {
+        window.resized(vh)
+      }
     }
     let clicked = fn(i : Int32) {
       if props_of().on_row_click is Some(cb) {
@@ -1133,6 +1150,7 @@ fn data_table_setup(
       }
     }
     let pick = fn(i : Int32, toggle : Bool, range : Bool) {
+      leave_head()
       picker.click(order, rows[i].id, toggle~, range~)
       clicked(i)
     }
@@ -1199,20 +1217,30 @@ fn data_table_setup(
         ),
       )
       kids.push(text_el(members.length().to_string(), class=part("note", "")))
+      let lit = at_head.get() == Some(value) && head_by_key.val
       let mut head = slot_el(
-        "ui:row_button",
-        "table-group",
-        part("groupRow", if is_last { "border-b-0" } else { "" }),
-        role="row",
-        state=if open { "open" } else { "closed" },
-        testid?=tag("group-" + value),
-        key="group-" + value,
-      ).attr("aria-expanded", if open { "true" } else { "false" })
+          "ui:row_button",
+          "table-group",
+          part(
+            "groupRow",
+            (if is_last { "border-b-0" } else { "" }) +
+            (if lit { " ring-2 ring-inset ring-ring" } else { "" }),
+          ),
+          role="row",
+          state=if open { "open" } else { "closed" },
+          testid?=tag("group-" + value),
+          key="group-" + value,
+        )
+        .attr("aria-expanded", if open { "true" } else { "false" })
+        .prop_bool("reveal", lit)
       if row_height is Some(h) {
         head = head.prop_num("height", h)
       }
       head
       .on_ex("click", fn(_) {
+        // The arrow keys go on from here.
+        head_by_key.val = false
+        ignore(at_head.set(Some(value)))
         change(fn(s) { s.toggle_group(value) })
         None
       })
@@ -1251,6 +1279,7 @@ fn data_table_setup(
           guard props_of().row_menu is Some(f) && !f(row.id).is_empty() else {
             return false
           }
+          leave_head()
           picker.click_for_menu(order, row.id)
           true
         })
@@ -1336,7 +1365,7 @@ fn data_table_setup(
     let row_nodes = fn(first : Int32, last : Int32) {
       let out : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
       for at in first..<last {
-        let is_last = at == lines.length() - 1 && p.viewport_height is None
+        let is_last = at == lines.length() - 1 && !scrolls
         let i = match lines[at] {
           GroupLine(value, members, open) => {
             out.push(group_view(value, members, open, is_last))
@@ -1424,30 +1453,43 @@ fn data_table_setup(
         ).children(kids),
       ]
     }
-    let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = match
-      p.viewport_height {
-      Some(vh) => {
+    let fade = if p.loading && !rows.is_empty() { " opacity-50" } else { "" }
+    let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = match scrolls {
+      true => {
         let gap = fn(name : String, height : Double) {
           comp_box(key=name, class="w-full shrink-0", height=Some(height))
         }
-        [
-          slot_el(
+        let mut view_port = slot_el(
             "ui:scroll",
             "table-body",
-            "w-full",
+            "w-full" +
+            (if p.viewport_height is None { " flex-1 min-h-0" } else { "" }) +
+            fade,
             testid?=tag("body"),
-            key="body",
+            // Another page begins at its top.
+            key="body-\{view.page}",
           )
           .prop_bool("vertical", true)
-          .prop_num("height", vh)
           .on_ex("scroll", fn(ev) {
             if event_numbers(ev.value()) is [_, y, ..] {
               picker.scrolled()
+              head_by_key.val = false
               window.scrolled(y)
             }
             None
           })
-          .children([
+        view_port = match p.viewport_height {
+          Some(h) => view_port.prop_num("height", h)
+          None =>
+            view_port.on_ex("layout", fn(ev) {
+              if event_numbers(ev.value()) is [_, _, _, h, ..] {
+                window.resized(h)
+              }
+              None
+            })
+        }
+        [
+          view_port.children([
             slot_el("ui:vstack", "table-rows", "w-full flex-col")
             .on_ex("wheel", on_wheel)
             .children([
@@ -1468,9 +1510,14 @@ fn data_table_setup(
           ]),
         ]
       }
-      None =>
+      false =>
         [
-          slot_el("ui:vstack", "table-body", "w-full flex-col", key="body")
+          slot_el(
+            "ui:vstack",
+            "table-body",
+            "w-full flex-col" + fade,
+            key="body",
+          )
           .on_ex("wheel", on_wheel)
           .children([..row_nodes(0, lines.length()), ..nothing]),
         ]
@@ -1528,11 +1575,81 @@ fn data_table_setup(
         ),
       )
     }
+    // Up and Down stop at the heads of groups too; there Left closes the group and
+    // Right opens it, and Left on a row goes to its head. Whether it used the key.
+    let group_key = fn(key : String) -> Bool {
+      let stops : Array[Int32] = []
+      let mut here : Int32? = None
+      let mut own_head : Int32? = None
+      let lead = picker.peek().lead
+      let head = at_head.peek()
+      let mut last_head = 0
+      for at, line in lines {
+        match line {
+          GroupLine(value, _, _) => {
+            last_head = stops.length()
+            if head == Some(value) {
+              here = Some(last_head)
+            }
+          }
+          RowLine(i) =>
+            if head is None && lead == Some(rows[i].id) {
+              here = Some(stops.length())
+              own_head = Some(last_head)
+            }
+          DetailLine(_) => continue
+        }
+        stops.push(at)
+      }
+      let to = match (key, here.map(fn(n) { lines[stops[n]] })) {
+        ("ArrowLeft" | "ArrowRight", Some(GroupLine(value, _, open))) =>
+          if open == (key == "ArrowLeft") {
+            change(fn(s) { s.toggle_group(value) })
+            return true
+          } else if open {
+            here.map(fn(n) { n + 1 })
+          } else {
+            return true
+          }
+        ("ArrowLeft", Some(RowLine(i))) if scroll_x.peek().min(max_x()) <= 0.0 &&
+          !(state.expanded.contains(rows[i].id) && detail_of(rows[i]) is Some(_)) =>
+          own_head
+        ("ArrowUp" | "ArrowDown" | "Home" | "End", _) =>
+          step_list(key, here, stops.length())
+        _ => return false
+      }
+      guard to is Some(n) && stops.get(n) is Some(at) else { return true }
+      if scrolls {
+        window.bring(at)
+      }
+      match lines[at] {
+        GroupLine(value, _, _) => {
+          picker.scrolled()
+          head_by_key.val = true
+          ignore(at_head.set(Some(value)))
+        }
+        RowLine(i) | DetailLine(i) => {
+          leave_head()
+          picker.go(order, rows[i].id)
+          clicked(i)
+        }
+      }
+      true
+    }
     let bars = p.toolbar || p.footer || state.page_size > 0
     let table = slot_el(
         "ui:vstack",
         "table-root",
-        part("root", if bars { "" } else { p.extra_class }),
+        part(
+          "root",
+          if !bars {
+            p.extra_class
+          } else if p.scrolls && p.viewport_height is None {
+            "flex-1 min-h-0"
+          } else {
+            ""
+          },
+        ),
         role="table",
         testid?=if eff_id.is_empty() { None } else { Some(eff_id) },
         key="table",
@@ -1548,8 +1665,16 @@ fn data_table_setup(
         None
       })
       .on_ex("keydown", fn(ev) {
-        let cur_p = props_of()
         let now = picker.peek()
+        let plain = !ev.shift_key() &&
+          !ev.meta_key() &&
+          !ev.ctrl_key() &&
+          !ev.alt_key()
+        if plain && state.group_by is Some(_) && group_key(ev.key()) {
+          ev.mark_default_prevented()
+          return None
+        }
+        leave_head()
         // Right opens the detail of the row, Left closes it.
         if ev.key() is ("ArrowLeft" | "ArrowRight") &&
           now.lead is Some(id) &&
@@ -1565,9 +1690,9 @@ fn data_table_setup(
           scroll_by(if ev.key() == "ArrowLeft" { -60.0 } else { 60.0 })
           return None
         }
-        let page = match cur_p.viewport_height {
-          Some(_) => window.page(row_height.unwrap_or(TABLE_ROW_HEIGHT))
-          None => 10
+        let page = match scrolls {
+          true => window.page(row_height.unwrap_or(TABLE_ROW_HEIGHT))
+          false => 10
         }
         let label = fn(i : Int32) {
           match columns {
@@ -1577,8 +1702,7 @@ fn data_table_setup(
         }
         let went = picker.key(order, ev, page~, label~, show=fn(i) {
           // Not mounted yet: bring the window there, the reveal scrolls.
-          if cur_p.viewport_height is Some(_) &&
-            lines.search(RowLine(i)) is Some(at) {
+          if scrolls && lines.search(RowLine(i)) is Some(at) {
             window.bring(at)
           }
         })
@@ -1780,9 +1904,12 @@ pub fn data_table_def() -> ComponentDef[DataTableProps] {
 /// that is `groupable`. Copy (Command+C) puts the chosen rows on the clipboard as
 /// tab-separated text, which spreadsheets take.
 ///
-/// With a `viewport_height` the rows scroll under the header and only those in
-/// view are mounted, all `row_height` high and details `detail_height`. `toolbar` adds search, reset and the
-/// choice of columns, `footer` the counts, `page_size` the pages (without a state
+/// `scrolls`: the rows scroll under the header, in what `class` gives the table or,
+/// with a `viewport_height`, that high. Only those in view are mounted, all
+/// `row_height` high and details `detail_height`.
+///
+/// While `loading` the rows there are stay, faded; without any, grey lines stand
+/// for them. `toolbar` adds search, reset and the choice of columns, `footer` the counts, `page_size` the pages (without a state
 /// of your own, which has it too).
 pub fn[Msg, R] data_table(
   columns~ : Array[(String, String)] = [],
@@ -1807,6 +1934,7 @@ pub fn[Msg, R] data_table(
   initial_sort_dir~ : String = "",
   row_height? : Double,
   viewport_height? : Double,
+  scrolls~ : Bool = false,
   on_sort? : (String) -> Unit,
   on_sort_dir? : (String?, @behaviors.SortDir?) -> Unit,
   on_select? : (String) -> Unit,
@@ -1866,6 +1994,7 @@ pub fn[Msg, R] data_table(
     initial_sort_dir,
     row_height,
     viewport_height,
+    scrolls,
     on_sort,
     on_sort_dir,
     on_select,

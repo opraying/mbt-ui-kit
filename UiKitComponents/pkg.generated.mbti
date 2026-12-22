@@ -61,7 +61,7 @@ pub fn[Msg, R] command_palette(open? : @Ui.Bind[Bool], initial? : Bool, commands
 
 pub fn[Msg, R] context_menu(content~ : @Ui.ViewNode[Msg, R], items? : Array[@UiKitSpec.Item], on_select? : (String, @UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], state? : @Ui.Bind[@UiKitBehaviors.TableState], initial_state? : @UiKitBehaviors.TableState, page_size? : Int32, manual? : Bool, total_rows? : Int32, selected_id? : @Ui.Bind[String], initial_selected_id? : String, multiple? : Bool, checkboxes? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, cell? : (@UiKitBehaviors.DataTableRow, String) -> @Ui.ViewNode[Msg, R]?, detail? : (@UiKitBehaviors.DataTableRow) -> @Ui.ViewNode[Msg, R]?, detail_height? : Double, toolbar? : Bool, footer? : Bool, page_sizes? : Array[Int32], loading? : Bool, empty_text? : String, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], state? : @Ui.Bind[@UiKitBehaviors.TableState], initial_state? : @UiKitBehaviors.TableState, page_size? : Int32, manual? : Bool, total_rows? : Int32, selected_id? : @Ui.Bind[String], initial_selected_id? : String, multiple? : Bool, checkboxes? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, scrolls? : Bool, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, cell? : (@UiKitBehaviors.DataTableRow, String) -> @Ui.ViewNode[Msg, R]?, detail? : (@UiKitBehaviors.DataTableRow) -> @Ui.ViewNode[Msg, R]?, detail_height? : Double, toolbar? : Bool, footer? : Bool, page_sizes? : Array[Int32], loading? : Bool, empty_text? : String, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -212,6 +212,8 @@ pub using @UiKitBehaviors {type ReorderCommit}
 pub using @UiKitBehaviors {type ReorderController}
 
 pub using @UiKitBehaviors {type ReorderPhase}
+
+pub using @UiKitBehaviors {type TableState}
 
 pub using @UiKitBehaviors {type Tone}
 

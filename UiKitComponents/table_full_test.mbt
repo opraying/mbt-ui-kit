@@ -261,3 +261,149 @@ async test "data_table: Copy takes the chosen rows, Right opens a detail" {
   assert_true(root.html().contains("t-row-r499"))
   root.dispose()
 }
+
+///|
+async test "data_table: the arrows stop at group heads, Left closes, Right opens" {
+  let state = @Ui.owned_signal(
+    @behaviors.TableState::new(group_by=Some("team")),
+  )
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal([])
+  let root = @UiTesting.mount_test_root(
+    full_table(state, ids, height=200.0, count=600),
+    (),
+  )
+  root.settle()
+  let press = async fn(key : String) {
+    root.press_key(@UiTesting.Locator::test_id("t"), key)
+    root.settle()
+  }
+  // The head of Core, its first row, back, and shut.
+  press("ArrowDown")
+  assert_eq(ids.peek(), [])
+  press("ArrowDown")
+  assert_eq(ids.peek(), ["r0"])
+  press("ArrowDown")
+  assert_eq(ids.peek(), ["r3"])
+  press("ArrowLeft")
+  press("ArrowRight")
+  assert_eq(ids.peek(), ["r0"])
+  press("ArrowUp")
+  press("ArrowLeft")
+  assert_eq(state.peek().closed, ["Core"])
+  // Shut, Left has nothing to do; Down goes to the next head.
+  press("ArrowLeft")
+  press("ArrowDown")
+  press("ArrowLeft")
+  assert_eq(state.peek().closed, ["Core", "Web"])
+  press("ArrowRight")
+  assert_eq(state.peek().closed, ["Core"])
+  press("End")
+  assert_eq(ids.peek(), ["r599"])
+  assert_true(root.html().contains("t-row-r599"))
+  // Far up to the head of its group.
+  press("ArrowLeft")
+  assert_true(root.html().contains("t-group-Web"))
+  assert_false(root.html().contains("t-row-r599"))
+  press("ArrowRight")
+  assert_eq(ids.peek(), ["r1"])
+  // Shift goes on choosing rows only.
+  root.fire_payload(
+    @UiTesting.Locator::test_id("t"),
+    "keydown",
+    @Ui.DomEventPayload::make(key="ArrowDown", shift_key=true),
+  )
+  root.settle()
+  assert_eq(ids.peek(), ["r1", "r2"])
+  root.dispose()
+}
+
+///|
+async test "data_table: rows that come from the app page by page" {
+  let state = @Ui.owned_signal(@behaviors.TableState::new(page_size=20))
+  let loading = @Ui.owned_signal(true)
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal([])
+  let columns = @behaviors.TableColumns::new([
+    @behaviors.ColumnSpec::new("name", "Name"),
+    @behaviors.ColumnSpec::new("team", "Team", filter=ByChoice, choices=[
+      "Web", "Core",
+    ]),
+  ])
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Manual",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @Ui.reactive_dyn(key="t", fn() {
+        let now = state.get()
+        let first = now.page * 20
+        let rows = if loading.get() && now.page == 0 {
+          []
+        } else {
+          Array::makei(20, fn(i) {
+            @behaviors.DataTableRow::new("r\{first + i}", [
+              "Person \{first + i}",
+              "Core",
+            ])
+          })
+        }
+        @UiKitComponents.data_table(
+          table_columns=columns,
+          rows~,
+          manual=true,
+          total_rows=95,
+          state=@Ui.Bind::signal(state),
+          selected_ids=@Ui.Bind::signal(ids),
+          checkboxes=true,
+          scrolls=true,
+          loading=loading.get(),
+          testid="t",
+        )
+      })
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let click = async fn(id : String) {
+    root.fire(@UiTesting.Locator::test_id("t-" + id), "click")
+    root.settle()
+  }
+  // Nothing yet: grey lines, not "No rows".
+  assert_true(root.html().contains("table-loading"))
+  assert_false(root.html().contains("t-empty"))
+  ignore(loading.set(false))
+  root.settle()
+  assert_false(root.html().contains("table-loading"))
+  assert_true(root.html().contains("0 of 95 selected"))
+  root.fire_value(
+    @UiTesting.Locator::test_id("t-body"),
+    "layout",
+    "0,0,400,180",
+  )
+  root.settle()
+  assert_true(root.html().contains("t-row-r0\""))
+  assert_false(root.html().contains("t-row-r19\""))
+  click("check-r2")
+  // The rows are as the app gives them; what was chosen stays.
+  root.fire(@UiTesting.Locator::test_id("t-pages-next"), "click")
+  root.settle()
+  assert_eq(state.peek().page, 1)
+  assert_true(root.html().contains("t-row-r20\""))
+  assert_true(root.html().contains("1 of 95 selected"))
+  // Loading again keeps the rows, faded.
+  assert_false(root.html().contains("opacity-50"))
+  ignore(loading.set(true))
+  root.settle()
+  assert_true(root.html().contains("t-row-r20\""))
+  assert_true(root.html().contains("opacity-50"))
+  assert_true(root.html().contains("aria-busy=\"true\""))
+  // The filter offers what the spec says, not what this page has.
+  assert_eq(
+    state.peek().choices(columns.specs, [], "team").map(fn(c) { c.0 }),
+    ["Web", "Core"],
+  )
+  // The arrow keys go on in the new page.
+  root.press_key(@UiTesting.Locator::test_id("t"), "Home")
+  root.settle()
+  assert_eq(ids.peek(), ["r20"])
+  root.dispose()
+}

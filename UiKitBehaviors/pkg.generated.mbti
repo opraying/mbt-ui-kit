@@ -509,8 +509,9 @@ pub(all) struct ColumnSpec {
   align : ColumnAlign
   hideable : Bool
   groupable : Bool
+  choices : Array[String]
 }
-pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool, filter? : ColumnFilterKind, align? : ColumnAlign, hideable? : Bool, groupable? : Bool) -> Self
+pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool, filter? : ColumnFilterKind, align? : ColumnAlign, hideable? : Bool, groupable? : Bool, choices? : Array[String]) -> Self
 
 pub struct ComboboxState {
   options : Array[SelectOption]

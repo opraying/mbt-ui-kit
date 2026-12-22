@@ -508,8 +508,9 @@ fn TableState::tests(
 }
 
 ///|
-/// The values of a column with how many rows have them, for its filter. The
-/// other filters count, its own does not.
+/// The values of a column with how many rows have them, for its filter: the
+/// `choices` of its spec in their order, or else what is in the rows. The other
+/// filters count, its own does not.
 pub fn TableState::choices(
   self : TableState,
   specs : ArrayView[ColumnSpec],
@@ -518,13 +519,23 @@ pub fn TableState::choices(
 ) -> Array[(String, Int32)] {
   guard specs.search_by(fn(s) { s.key == key }) is Some(at) else { return [] }
   let pass = self.tests(specs, skip=key)
+  let given = specs[at].choices
   let counts : Map[String, Int32] = Map([])
+  for value in given {
+    counts[value] = 0
+  }
   for row in rows {
     let cell = cell_at(row, at)
+    if !given.is_empty() && !counts.contains(cell) {
+      continue
+    }
     let n = counts.get(cell).unwrap_or(0)
     counts[cell] = if pass(row) { n + 1 } else { n }
   }
   let out = counts.to_array()
+  if !given.is_empty() {
+    return out
+  }
   out.sort_by(fn(a, b) { compare_cells(a.0, b.0) })
   out
 }

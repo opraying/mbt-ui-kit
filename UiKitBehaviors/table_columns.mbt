@@ -65,6 +65,9 @@ pub(all) struct ColumnSpec {
   hideable : Bool
   /// Whether the user may group the rows by it.
   groupable : Bool
+  /// What a `ByChoice` filter offers; empty = the values in the rows. For tables
+  /// that do not have all rows at hand.
+  choices : Array[String]
 }
 
 ///|
@@ -82,6 +85,7 @@ pub fn ColumnSpec::new(
   align~ : ColumnAlign = AlignStart,
   hideable~ : Bool = true,
   groupable~ : Bool = filter == ByChoice,
+  choices~ : Array[String] = [],
 ) -> ColumnSpec {
   {
     key,
@@ -97,6 +101,7 @@ pub fn ColumnSpec::new(
     align,
     hideable,
     groupable,
+    choices,
   }
 }
 
