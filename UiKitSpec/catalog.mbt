@@ -359,7 +359,7 @@ pub fn dialog_spec() -> ComponentSpec {
       PropSpec::value("title", ty=Text),
       PropSpec::slot("children"),
     ],
-    events: [EventSpec::new("dismiss")],
+    events: [EventSpec::new("dismiss"), EventSpec::new("submit")],
     actions: [ActionSpec::new("open"), ActionSpec::new("close")],
   }
 }
