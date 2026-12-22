@@ -185,7 +185,7 @@ pub fn[Msg, R] toolbar(title? : String, leading? : Array[@Ui.ViewNode[Msg, R]], 
 
 pub fn[Msg, R] tooltip(text? : String, open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, scrolls? : Bool, viewport_height? : Double, row_height? : Double, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 

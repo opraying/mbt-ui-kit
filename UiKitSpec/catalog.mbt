@@ -758,6 +758,9 @@ pub fn tree_view_spec() -> ComponentSpec {
       PropSpec::value("selected_id", ty=Text),
       PropSpec::value("multiple", ty=Bool),
       PropSpec::value("selected_ids", ty=Structured("string[]")),
+      PropSpec::value("scrolls", ty=Bool),
+      PropSpec::value("viewport_height", ty=Float),
+      PropSpec::value("row_height", ty=Float),
     ],
     events: [
       EventSpec::new("toggle", payload=Text),

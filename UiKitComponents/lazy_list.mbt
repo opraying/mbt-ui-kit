@@ -1,8 +1,4 @@
 ///|
-/// Rows kept above and below what is visible.
-const LIST_OVERSCAN : Int32 = 4
-
-///|
 /// The payload of a `scroll` ("x,y") or `layout` ("x,y,w,h") event.
 fn wire_numbers(raw : String) -> Array[Double] {
   let out : Array[Double] = []
@@ -10,21 +6,6 @@ fn wire_numbers(raw : String) -> Array[Double] {
     out.push(@string.parse_double(part) catch { _ => return [] })
   }
   out
-}
-
-///|
-/// First and last (exclusive) row to mount.
-fn list_window(
-  count : Int32,
-  row_height : Double,
-  offset : Double,
-  viewport : Double,
-) -> (Int32, Int32) {
-  let max = (count.to_double() * row_height - viewport).max(0.0)
-  let y = offset.max(0.0).min(max)
-  let first = (y / row_height).floor().to_int() - LIST_OVERSCAN
-  let last = ((y + viewport) / row_height).ceil().to_int() + LIST_OVERSCAN
-  (first.max(0), last.min(count))
 }
 
 ///|
@@ -67,8 +48,7 @@ pub fn[T, Msg, R] lazy_list(
   // The list's own border closes the last row.
   let last_row_cls = @UiKitAuthoring.part_class("list.row", extra="border-b-0")
   @Ui.reactive_scoped(key="lazy_list:" + id, fn() {
-    let offset = @Ui.owned_signal(0.0)
-    let viewport = @Ui.owned_signal(height.unwrap_or(480.0))
+    let window = @UiKitAuthoring.RowWindow::new(viewport?=height)
     let own = @Ui.owned_signal(initial_selected)
     let sel = selected.unwrap_or(@Ui.Bind::signal(own))
     // The row to bring into view, until the list scrolls.
@@ -98,18 +78,8 @@ pub fn[T, Msg, R] lazy_list(
     )
     let order = fn() { items().map(key) }
     let show = fn(i : Int32, k : String) {
-      let view = viewport.peek()
-      let (first, last) = list_window(
-        items().length(),
-        row_height,
-        offset.peek(),
-        view,
-      )
-      if i < first || i >= last {
-        // Not mounted yet: bring the window there, the reveal does the rest.
-        let y = i.to_double() * row_height
-        ignore(offset.set(if i < first { y } else { y + row_height - view }))
-      }
+      window.equal(items().length(), row_height)
+      window.bring(i)
       ignore(moved.set(k))
     }
     // A selection made elsewhere comes into view too.
@@ -125,12 +95,8 @@ pub fn[T, Msg, R] lazy_list(
     @Ui.on_cleanup(fn() { follow.dispose() })
     let content = @Ui.reactive_dyn(key="lazy-list-" + id, fn() {
       let data = items()
-      let (first, last) = list_window(
-        data.length(),
-        row_height,
-        offset.get(),
-        viewport.get(),
-      )
+      window.equal(data.length(), row_height)
+      let (first, last) = window.range()
       let target = moved.get()
       let menu_for = popup.target()
       let kids : Array[@Ui.ViewNode[Msg, R]] = []
@@ -139,7 +105,7 @@ pub fn[T, Msg, R] lazy_list(
           @UiKitAuthoring.comp_box(
             id=id + "-top-spacer",
             class="w-full shrink-0",
-            height=Some(first.to_double() * row_height),
+            height=Some(window.above()),
           ),
         )
       }
@@ -209,7 +175,7 @@ pub fn[T, Msg, R] lazy_list(
           @UiKitAuthoring.comp_box(
             id=id + "-bottom-spacer",
             class="w-full shrink-0",
-            height=Some((data.length() - last).to_double() * row_height),
+            height=Some(window.below()),
           ),
         )
       }
@@ -229,13 +195,13 @@ pub fn[T, Msg, R] lazy_list(
       .on_ex("scroll", fn(ev) {
         if wire_numbers(ev.value()) is [_, y, ..] {
           ignore(moved.set(""))
-          ignore(offset.set(y))
+          window.scrolled(y)
         }
         None
       })
       .on_ex("layout", fn(ev) {
-        if wire_numbers(ev.value()) is [_, _, _, h, ..] && h > 0.0 {
-          ignore(viewport.set(h))
+        if wire_numbers(ev.value()) is [_, _, _, h, ..] {
+          window.resized(h)
         }
         None
       })
@@ -252,7 +218,7 @@ pub fn[T, Msg, R] lazy_list(
       .attr("aria-multiselectable", if multiple { "true" } else { "false" })
       .on_ex("keydown", fn(ev) {
         let keys = order()
-        let page = (viewport.peek() / row_height).to_int() - 1
+        let page = window.page(row_height)
         let data = items()
         let label = text_of.map(fn(f) { fn(i : Int32) { f(data[i]) } })
         ignore(

@@ -18,6 +18,8 @@ pub struct RowPicker {
   // The anchor and the lead; the ids are in the binds, which the app may write.
   priv mut marks : @behaviors.IdSelection
   priv mut by_key : Bool
+  // The last value of `one` that needs no following.
+  priv mut seen : String
   priv typed : TypeSelect
 }
 
@@ -37,6 +39,7 @@ pub fn RowPicker::new(
     on_change,
     marks: @behaviors.IdSelection::empty(),
     by_key: false,
+    seen: "",
     typed: TypeSelect::new(),
   }
 }
@@ -81,12 +84,12 @@ pub fn RowPicker::choose(
   if (self.many)() {
     (self.some)().set(next.ids)
   }
-  (self.one)().set(
-    match next.lead {
-      Some(id) if next.ids.contains(id) => id
-      _ => next.ids.last().unwrap_or("")
-    },
-  )
+  let one = match next.lead {
+    Some(id) if next.ids.contains(id) => id
+    _ => next.ids.last().unwrap_or("")
+  }
+  self.seen = one
+  (self.one)().set(one)
   (self.on_change)(next)
 }
 
@@ -197,6 +200,30 @@ pub fn RowPicker::go(
 /// Whether the row was reached with the keyboard and has to come into view.
 pub fn RowPicker::reveals(self : RowPicker, id : String) -> Bool {
   self.by_key && self.marks.lead == Some(id)
+}
+
+///|
+/// The row the app chose since the last call (the first one gives the row chosen
+/// at the start). It comes into view then, as if reached with the keyboard. Call
+/// it in the render; a list that mounts rows as needed has to mount this one.
+pub fn RowPicker::follow(self : RowPicker) -> String? {
+  let id = (self.one)().get()
+  if id == self.seen {
+    return None
+  }
+  self.seen = id
+  if id.is_empty() {
+    return None
+  }
+  let mut now = self.peek()
+  if !now.ids.contains(id) {
+    // The app chose it alone.
+    (self.some)().set([id])
+    now = @behaviors.IdSelection::only(id)
+  }
+  self.marks = { ids: now.ids, anchor: Some(id), lead: Some(id), }
+  self.by_key = true
+  Some(id)
 }
 
 ///|

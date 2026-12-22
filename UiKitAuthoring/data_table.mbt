@@ -96,10 +96,6 @@ fn data_table_props_eq(a : DataTableProps, b : DataTableProps) -> Bool {
 const TABLE_ROW_HEIGHT : Double = 36.0
 
 ///|
-/// Rows kept above and below what is visible.
-const TABLE_OVERSCAN : Int32 = 6
-
-///|
 /// Width of the checkbox column (`table.checkCell`).
 const TABLE_CHECK_WIDTH : Double = 40.0
 
@@ -119,39 +115,6 @@ fn event_numbers(raw : String) -> Array[Double] {
     out.push(@string.parse_double(part) catch { _ => 0.0 })
   }
   out
-}
-
-///|
-/// First and last (exclusive) line to mount, in steps of the overscan, so that
-/// most scroll events change nothing. `tops` has where each line begins and, at
-/// its end, where the last one ends.
-fn table_window(
-  tops : ArrayView[Double],
-  offset : Double,
-  viewport : Double,
-) -> (Int32, Int32) {
-  let count = tops.length() - 1
-  if count <= 0 {
-    return (0, 0)
-  }
-  // The last line that begins at or above `y`.
-  let line_at = fn(y : Double) {
-    let mut lo = 0
-    let mut hi = count - 1
-    while lo < hi {
-      let mid = (lo + hi + 1) / 2
-      if tops[mid] <= y {
-        lo = mid
-      } else {
-        hi = mid - 1
-      }
-    }
-    lo
-  }
-  let y = offset.max(0.0).min((tops[count] - viewport).max(0.0))
-  let at = line_at(y) / TABLE_OVERSCAN * TABLE_OVERSCAN
-  let end = line_at(y + viewport) / TABLE_OVERSCAN * TABLE_OVERSCAN
-  ((at - TABLE_OVERSCAN).max(0), (end + 2 * TABLE_OVERSCAN + 1).min(count))
 }
 
 ///|
@@ -305,15 +268,8 @@ fn data_table_setup(
   // Inner width of the table, once laid out.
   let room = graph.signal(0.0)
   let scroll_x = graph.signal(0.0)
-  let scroll_y = Ref(0.0)
-  let window = graph.signal((0, 0))
-  // Where the lines of a table that scrolls begin.
-  let tops : Ref[Array[Double]] = Ref([])
-  let place_window = fn() {
-    if props_of().viewport_height is Some(vh) {
-      ignore(window.set(table_window(tops.val, scroll_y.val, vh)))
-    }
-  }
+  // Which lines of a table that scrolls are mounted.
+  let window = RowWindow::new()
   // A column in hand: resized (its width at the start) or moved.
   let resize_from = Ref(0.0)
   let moving = graph.signal("")
@@ -1160,19 +1116,17 @@ fn data_table_setup(
       (None, Some(_)) => Some(TABLE_DETAIL_HEIGHT)
       (h, _) => h
     }
-    if p.viewport_height is Some(_) {
-      let next = [0.0]
-      let mut y = 0.0
-      for line in lines {
-        y += match line {
-          DetailLine(_) => detail_height.unwrap_or(TABLE_DETAIL_HEIGHT)
-          _ => row_height.unwrap_or(TABLE_ROW_HEIGHT)
-        }
-        next.push(y)
-      }
-      tops.val = next
+    if p.viewport_height is Some(vh) {
+      window.lines(
+        lines.map(fn(line) {
+          match line {
+            DetailLine(_) => detail_height.unwrap_or(TABLE_DETAIL_HEIGHT)
+            _ => row_height.unwrap_or(TABLE_ROW_HEIGHT)
+          }
+        }),
+      )
+      window.resized(vh)
     }
-    place_window()
     let clicked = fn(i : Int32) {
       if props_of().on_row_click is Some(cb) {
         cb(i, rows[i])
@@ -1476,7 +1430,6 @@ fn data_table_setup(
         let gap = fn(name : String, height : Double) {
           comp_box(key=name, class="w-full shrink-0", height=Some(height))
         }
-        let tops = tops.val
         [
           slot_el(
             "ui:scroll",
@@ -1489,9 +1442,8 @@ fn data_table_setup(
           .prop_num("height", vh)
           .on_ex("scroll", fn(ev) {
             if event_numbers(ev.value()) is [_, y, ..] {
-              scroll_y.val = y
               picker.scrolled()
-              place_window()
+              window.scrolled(y)
             }
             None
           })
@@ -1500,16 +1452,14 @@ fn data_table_setup(
             .on_ex("wheel", on_wheel)
             .children([
               @Ui.reactive_dyn(key="rows", fn() {
-                let (first, last) = window.get()
-                let last = last.min(lines.length())
-                let first = first.min(last)
+                let (first, last) = window.range()
                 let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
                 if first > 0 {
-                  kids.push(gap("above", tops[first]))
+                  kids.push(gap("above", window.above()))
                 }
                 kids.append(row_nodes(first, last))
                 if last < lines.length() {
-                  kids.push(gap("below", tops[lines.length()] - tops[last]))
+                  kids.push(gap("below", window.below()))
                 }
                 kids.append(nothing)
                 comp_col(class="w-full", children=kids)
@@ -1616,7 +1566,7 @@ fn data_table_setup(
           return None
         }
         let page = match cur_p.viewport_height {
-          Some(vh) => (vh / row_height.unwrap_or(TABLE_ROW_HEIGHT)).to_int() - 1
+          Some(_) => window.page(row_height.unwrap_or(TABLE_ROW_HEIGHT))
           None => 10
         }
         let label = fn(i : Int32) {
@@ -1627,12 +1577,9 @@ fn data_table_setup(
         }
         let went = picker.key(order, ev, page~, label~, show=fn(i) {
           // Not mounted yet: bring the window there, the reveal scrolls.
-          let (first, last) = window.peek()
-          if cur_p.viewport_height is Some(vh) &&
-            lines.search(RowLine(i)) is Some(at) &&
-            (at < first || at >= last) {
-            scroll_y.val = (tops.val[at] - vh / 2.0).max(0.0)
-            place_window()
+          if cur_p.viewport_height is Some(_) &&
+            lines.search(RowLine(i)) is Some(at) {
+            window.bring(at)
           }
         })
         if went is Some(i) {
@@ -1776,7 +1723,7 @@ fn data_table_setup(
         kids.push(
           pagination(
             page=@Ui.Bind::of(view.page + 1, fn(n) {
-              scroll_y.val = 0.0
+              window.scrolled(0.0)
               change(fn(s) { s.go_to(n - 1) })
             }),
             total_pages=view.pages,

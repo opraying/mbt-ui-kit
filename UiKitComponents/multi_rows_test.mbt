@@ -134,3 +134,64 @@ async test "tree and long list: Command, Shift, the arrows and Copy" {
     root.dispose()
   }
 }
+
+///|
+async test "a tree that scrolls mounts what is in view, and what is gone to" {
+  let one : @Ui.Signal[String?] = @Ui.owned_signal(None)
+  let closed : @Ui.Signal[Bool] = @Ui.owned_signal(false)
+  let rows = Array::makei(20000, fn(i) {
+    @behaviors.TreeViewRow::new(
+      "\{i}",
+      "Row \{i}",
+      depth=if i == 0 { 0 } else { 1 },
+      has_children=i == 0,
+      expanded=i == 0,
+    )
+  })
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Scrolls",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @Ui.reactive_dyn(key="t", fn() {
+        @UiKitComponents.tree_view(
+          rows=if closed.get() { rows[:1].to_owned() } else { rows },
+          viewport_height=280.0,
+          selected=@Ui.Bind::signal(one),
+          on_toggle=fn(_) { ignore(closed.set(true)) },
+          row_testid_prefix="v-row-",
+          testid="v",
+        )
+      })
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let mounted = fn() { root.html().split("role=\"treeitem\"").count() - 1 }
+  let has = fn(i : Int32) { root.html().contains("\"v-row-\{i}\"") }
+  let press = async fn(key : String) {
+    root.press_key(@UiTesting.Locator::test_id("v"), key)
+    root.settle()
+  }
+  assert_true(has(0) && !has(60))
+  assert_true(mounted() < 60)
+  root.fire_value(@UiTesting.Locator::test_id("v-body"), "scroll", "0,280000")
+  root.settle()
+  assert_true(has(10000) && !has(0))
+  assert_true(mounted() < 60)
+  press("End")
+  assert_eq(one.peek(), Some("19999"))
+  assert_true(has(19999) && !has(10000))
+  // The app chooses a row: it comes into view.
+  ignore(one.set(Some("5000")))
+  root.settle()
+  assert_true(has(5000) && !has(19999))
+  // Left goes to the folder far above, and closes it.
+  press("ArrowLeft")
+  assert_eq(one.peek(), Some("0"))
+  assert_true(has(0))
+  press("ArrowLeft")
+  assert_true(has(0) && !has(1))
+  assert_eq(mounted(), 1)
+  root.dispose()
+}

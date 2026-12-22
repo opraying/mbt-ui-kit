@@ -1002,6 +1002,10 @@ pub fn[Msg, R] command_palette(
 // =============================================================================
 
 ///|
+/// The rows of a tree that scrolls, unless `row_height` says otherwise.
+const TREE_ROW_HEIGHT : Double = 28.0
+
+///|
 pub(all) struct TreeViewProps {
   rows : Array[@behaviors.TreeViewRow]
   selected : @Ui.Bind[String?]?
@@ -1010,6 +1014,9 @@ pub(all) struct TreeViewProps {
   selected_ids : @Ui.Bind[Array[String]]?
   initial_selected_ids : Array[String]
   on_selection_change : ((Array[String]) -> Unit)?
+  scrolls : Bool
+  viewport_height : Double?
+  row_height : Double?
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
@@ -1031,6 +1038,9 @@ fn tree_view_props_eq(a : TreeViewProps, b : TreeViewProps) -> Bool {
   a.multiple == b.multiple &&
   same_bind(a.selected_ids, b.selected_ids) &&
   a.initial_selected_ids == b.initial_selected_ids &&
+  a.scrolls == b.scrolls &&
+  a.viewport_height == b.viewport_height &&
+  a.row_height == b.row_height &&
   a.row_testid_prefix == b.row_testid_prefix &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
@@ -1122,6 +1132,8 @@ fn tree_view_setup(
     ),
   )
   let popup = MenuPopup::new()
+  // Which rows of a tree that scrolls are mounted.
+  let window = RowWindow::new()
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1133,6 +1145,23 @@ fn tree_view_setup(
     }
     // The rows that can be chosen, as shown.
     let order = p.rows.filter(fn(r) { !r.disabled }).map(fn(r) { r.id })
+    let scrolls = p.scrolls || p.viewport_height is Some(_)
+    let row_height = p.row_height.unwrap_or(TREE_ROW_HEIGHT)
+    if scrolls {
+      window.equal(p.rows.length(), row_height)
+      if p.viewport_height is Some(h) {
+        window.resized(h)
+      }
+    }
+    // Rows that are not mounted yet; the row's reveal does the scrolling.
+    let bring = fn(id : String) {
+      if scrolls && p.rows.search_by(fn(r) { r.id == id }) is Some(i) {
+        window.bring(i)
+      }
+    }
+    if picker.follow() is Some(id) {
+      bring(id)
+    }
     let root_cls = @skin.part_class(design, "tree.root", extra=p.extra_class)
     let row_cls = @skin.part_class(design, "tree.row")
     let lbl_cls = @skin.part_class(design, "tree.label")
@@ -1154,15 +1183,29 @@ fn tree_view_setup(
               Some(cb) => cb(id)
               None => ()
             }
-          Go(id) => picker.go(order, id)
+          Go(id) => {
+            bring(id)
+            picker.go(order, id)
+          }
           Stay => ()
         }
         return
       }
-      ignore(picker.key(order, ev, label=fn(i) { rows[i].label }))
+      ignore(
+        picker.key(
+          order,
+          ev,
+          page=if scrolls { window.page(row_height) } else { 10 },
+          label=fn(i) { rows[i].label },
+          show=fn(i) { bring(order[i]) },
+        ),
+      )
     }
     let on_copy = fn(ev : @Ui.DomEventPayload) {
-      let ids = picker.peek().ids
+      let ids : Map[String, Bool] = Map([])
+      for id in picker.peek().ids {
+        ids[id] = true
+      }
       let labels = props_of().rows
         .filter(fn(r) { ids.contains(r.id) })
         .map(fn(r) { r.label })
@@ -1171,117 +1214,176 @@ fn tree_view_setup(
       }
     }
     let menu_for = popup.target()
-    let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-    for row in p.rows {
-      let is_dis = row.disabled
-      let is_sel = chosen.contains(row.id)
-      let pad = row.depth * 14 + 8
-      let row_pad_cls = "\{row_cls} pl-[\{pad}px]"
-      let row_tid = if p.row_testid_prefix.is_empty() {
-        None
-      } else {
-        Some(p.row_testid_prefix + row.id)
-      }
-      let state = if is_dis {
-        "disabled"
-      } else if is_sel {
-        "selected"
-      } else {
-        "idle"
-      }
-      let mut r = slot_el(
-          "ui:row_button",
-          "tree-row",
-          row_pad_cls,
-          role="treeitem",
-          state~,
-          disabled=is_dis,
-          testid?=row_tid,
-          key=row.id,
-        )
-        .attr("aria-expanded", if row.expanded { "true" } else { "false" })
-        .attr("aria-selected", if is_sel { "true" } else { "false" })
-        .prop_bool("reveal", picker.reveals(row.id))
-      let rid = row.id
-      if !is_dis {
-        r = r.on_ex("click", fn(ev) {
-          picker.click(
-            order,
-            rid,
-            toggle=ev.meta_key() || ev.ctrl_key(),
-            range=ev.shift_key(),
-          )
+    let row_nodes = fn(
+      first : Int32,
+      last : Int32,
+    ) -> Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] {
+      let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+      for i in first..<last {
+        let row = p.rows[i]
+        let is_dis = row.disabled
+        let is_sel = chosen.contains(row.id)
+        let pad = row.depth * 14 + 8
+        let row_pad_cls = "\{row_cls} pl-[\{pad}px]"
+        let row_tid = if p.row_testid_prefix.is_empty() {
           None
-        })
-        if p.row_menu is Some(_) {
-          r = popup.listen(r, rid, before=fn() {
-            guard props_of().row_menu is Some(f) && !f(rid).is_empty() else {
-              return false
+        } else {
+          Some(p.row_testid_prefix + row.id)
+        }
+        let state = if is_dis {
+          "disabled"
+        } else if is_sel {
+          "selected"
+        } else {
+          "idle"
+        }
+        let mut r = slot_el(
+            "ui:row_button",
+            "tree-row",
+            row_pad_cls,
+            role="treeitem",
+            state~,
+            disabled=is_dis,
+            testid?=row_tid,
+            key=row.id,
+          )
+          .attr("aria-expanded", if row.expanded { "true" } else { "false" })
+          .attr("aria-selected", if is_sel { "true" } else { "false" })
+          .prop_bool("reveal", picker.reveals(row.id))
+        if scrolls {
+          r = r.prop_num("height", row_height)
+        }
+        let rid = row.id
+        if !is_dis {
+          r = r.on_ex("click", fn(ev) {
+            picker.click(
+              order,
+              rid,
+              toggle=ev.meta_key() || ev.ctrl_key(),
+              range=ev.shift_key(),
+            )
+            None
+          })
+          if p.row_menu is Some(_) {
+            r = popup.listen(r, rid, before=fn() {
+              guard props_of().row_menu is Some(f) && !f(rid).is_empty() else {
+                return false
+              }
+              picker.click_for_menu(order, rid)
+              true
+            })
+          }
+        }
+        let mut chev = slot_el(
+          "ui:row_button",
+          "tree-chevron",
+          chev_cls,
+          disabled=is_dis,
+        )
+        // Leaves keep the column, so labels of one level line up.
+        let mark : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = if row.has_children {
+          [
+            glyph_view(
+              if row.expanded {
+                ChevronDown
+              } else {
+                ChevronRight
+              },
+              color=env.palette().muted,
+              size=12,
+              stroke=2.5,
+            ),
+          ]
+        } else {
+          []
+        }
+        if row.has_children && !is_dis {
+          chev = chev.on_ex("click", fn(_) {
+            match props_of().on_toggle {
+              Some(cb) => cb(rid)
+              None => ()
             }
-            picker.click_for_menu(order, rid)
-            true
+            None
           })
         }
+        nodes.push(
+          r.children([
+            chev.children(mark),
+            slot_el("ui:label", "tree-label", lbl_cls)
+            .prop_str("text", row.label)
+            .text_child(row.label),
+          ]),
+        )
+        if menu_for == Some(rid) && p.row_menu is Some(f) {
+          nodes.push(
+            popup.view(
+              f(rid),
+              id=if eff_id.is_empty() {
+                "kit-tree-menu"
+              } else {
+                eff_id + "-menu"
+              },
+              on_select=fn(item) {
+                if props_of().on_row_menu is Some(cb) {
+                  cb(rid, item)
+                }
+              },
+              design=Some(design),
+              palette=Some(env.palette()),
+            ),
+          )
+        }
       }
-      let mut chev = slot_el(
-        "ui:row_button",
-        "tree-chevron",
-        chev_cls,
-        disabled=is_dis,
-      )
-      // Leaves keep the column, so labels of one level line up.
-      let mark : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = if row.has_children {
-        [
-          glyph_view(
-            if row.expanded {
-              ChevronDown
-            } else {
-              ChevronRight
-            },
-            color=env.palette().muted,
-            size=12,
-            stroke=2.5,
-          ),
-        ]
-      } else {
-        []
+      nodes
+    }
+    let nodes = if scrolls {
+      let gap = fn(name : String, height : Double) {
+        comp_box(key=name, class="w-full shrink-0", height=Some(height))
       }
-      if row.has_children && !is_dis {
-        chev = chev.on_ex("click", fn(_) {
-          match props_of().on_toggle {
-            Some(cb) => cb(rid)
-            None => ()
+      let mut body = slot_el(
+          "ui:scroll",
+          "tree-body",
+          "w-full" +
+          (if p.viewport_height is None { " flex-1 min-h-0" } else { "" }),
+          testid?=tid.map(fn(t) { t + "-body" }),
+          key="body",
+        )
+        .prop_bool("vertical", true)
+        .on_ex("scroll", fn(ev) {
+          if event_numbers(ev.value()) is [_, y, ..] {
+            picker.scrolled()
+            window.scrolled(y)
           }
           None
         })
+      body = match p.viewport_height {
+        Some(h) => body.prop_num("height", h)
+        None =>
+          body.on_ex("layout", fn(ev) {
+            if event_numbers(ev.value()) is [_, _, _, h, ..] {
+              window.resized(h)
+            }
+            None
+          })
       }
-      nodes.push(
-        r.children([
-          chev.children(mark),
-          slot_el("ui:label", "tree-label", lbl_cls)
-          .prop_str("text", row.label)
-          .text_child(row.label),
+      [
+        body.children([
+          @Ui.reactive_dyn(key="rows", fn() {
+            let (first, last) = window.range()
+            let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+            if first > 0 {
+              kids.push(gap("above", window.above()))
+            }
+            kids.append(row_nodes(first, last))
+            if last < p.rows.length() {
+              kids.push(gap("below", window.below()))
+            }
+            comp_col(class="w-full", children=kids)
+          }),
         ]),
-      )
-      if menu_for == Some(rid) && p.row_menu is Some(f) {
-        nodes.push(
-          popup.view(
-            f(rid),
-            id=if eff_id.is_empty() {
-              "kit-tree-menu"
-            } else {
-              eff_id + "-menu"
-            },
-            on_select=fn(item) {
-              if props_of().on_row_menu is Some(cb) {
-                cb(rid, item)
-              }
-            },
-            design=Some(design),
-            palette=Some(env.palette()),
-          ),
-        )
-      }
+      ]
+    } else {
+      row_nodes(0, p.rows.length())
     }
     slot_el("ui:vstack", "tree-root", root_cls, role="tree", testid?=tid)
     .attr("aria-multiselectable", if p.multiple { "true" } else { "false" })
@@ -1314,6 +1416,9 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
 /// `multiple`: Command (Control) and Shift choose several rows, by click or arrow
 /// keys, and Command+A all; `selected_ids` has them, `selected` the one chosen
 /// last. Copy (Command+C) takes their labels.
+/// `scrolls`: the rows scroll inside the tree, which fills what `class` gives it,
+/// or with a `viewport_height` is that high. Only the rows in view are mounted,
+/// all `row_height` high: for trees of many thousand rows.
 /// `row_menu` gives the menu of a row's secondary click, which selects the row
 /// too; `on_row_menu` gets the row id and the item picked.
 pub fn[Msg, R] tree_view(
@@ -1324,6 +1429,9 @@ pub fn[Msg, R] tree_view(
   selected_ids? : @Ui.Bind[Array[String]],
   initial_selected_ids~ : Array[String] = [],
   on_selection_change? : (Array[String]) -> Unit,
+  scrolls~ : Bool = false,
+  viewport_height? : Double,
+  row_height? : Double,
   row_testid_prefix~ : String = "",
   on_toggle? : (String) -> Unit,
   on_select? : (String) -> Unit,
@@ -1342,6 +1450,9 @@ pub fn[Msg, R] tree_view(
     selected_ids,
     initial_selected_ids,
     on_selection_change,
+    scrolls,
+    viewport_height,
+    row_height,
     row_testid_prefix,
     on_toggle,
     on_select,
