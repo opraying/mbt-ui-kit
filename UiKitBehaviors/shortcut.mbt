@@ -131,3 +131,41 @@ pub fn format_chord(
   }
   out.join(" ")
 }
+
+///|
+/// Menu text for an accelerator string: `"Cmd+Shift+N"` reads `"⇧⌘N"`. Only
+/// strings that name the Cmd key are Apple notation; any other text is shown
+/// as written.
+pub fn display_shortcut(raw : String) -> String {
+  let mut ctrl = false
+  let mut alt = false
+  let mut shift = false
+  let mut meta = false
+  let mut key = ""
+  // A trailing `+` is the plus key itself (`Cmd++`).
+  let body = if raw.has_suffix("++") {
+    key = "+"
+    raw[:raw.length() - 2].to_owned()
+  } else {
+    raw
+  }
+  for part in body.split("+") {
+    let p = part.trim().to_owned()
+    match p.to_lower() {
+      "cmd" | "command" => meta = true
+      "ctrl" | "control" => ctrl = true
+      "alt" | "opt" | "option" => alt = true
+      "shift" => shift = true
+      _ => {
+        if !key.is_empty() {
+          return raw
+        }
+        key = p
+      }
+    }
+  }
+  if !meta || key.is_empty() {
+    return raw
+  }
+  format_shortcut({ ctrl, alt, shift, meta, }, key, apple=true)
+}

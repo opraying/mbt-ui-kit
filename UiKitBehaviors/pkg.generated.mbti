@@ -79,6 +79,8 @@ pub fn days_in_month(Int32, Int32) -> Int32
 
 pub fn default_emoji_catalog() -> Array[EmojiItem]
 
+pub fn display_shortcut(String) -> String
+
 pub fn emoji_category_id(EmojiCategory) -> String
 
 pub fn emoji_category_label(EmojiCategory) -> String
