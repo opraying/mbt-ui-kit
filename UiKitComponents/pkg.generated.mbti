@@ -27,7 +27,7 @@ pub fn[Msg, R] badge(label? : String, tone? : String, dot? : Bool, testid? : Str
 
 pub fn[Msg, R] breadcrumb(items? : Array[@UiKitSpec.Item], separator? : String, on_navigate? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] button(String, variant? : String, size? : String, disabled? : Bool, on_press? : (@UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] button(String, variant? : String, size? : String, disabled? : Bool, loading? : Bool, leading? : @Ui.ViewNode[Msg, R], trailing? : @Ui.ViewNode[Msg, R], copies? : String, on_press? : (@UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] calendar_grid(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

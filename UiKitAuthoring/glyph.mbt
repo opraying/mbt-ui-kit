@@ -127,3 +127,117 @@ pub fn[Msg, R] glyph_view(
     rgba=Some((px, px, bytes)),
   )
 }
+
+///|
+/// An arc of `fraction` of a circle, clockwise from the top, with round ends;
+/// `track` is the colour of the rest (RGB24, `None`: empty). `stroke` is the
+/// width of the line in the 24 grid of the glyphs.
+fn ring_rgba(
+  px : Int32,
+  fraction : Double,
+  color : UInt32,
+  track : UInt32?,
+  stroke : Double,
+) -> Bytes {
+  let unit = 24.0 / px.to_double()
+  let radius = 12.0 - stroke / 2.0 - 0.25
+  let sweep = fraction.max(0.0).min(1.0) * 2.0 * @math.PI
+  // The round end reaches back over the start when the circle is almost full.
+  let end_x = 12.0 + radius * @math.sin(sweep)
+  let end_y = 12.0 - radius * @math.cos(sweep)
+  let ch = fn(c : UInt32, shift : Int32) { ((c >> shift) & 0xFFU).to_double() }
+  let cover = fn(d : Double) {
+    ((stroke / 2.0 - d) / unit + 0.5).max(0.0).min(1.0)
+  }
+  let buf = FixedArray::make(px * px * 4, b'\x00')
+  for y in 0..<px {
+    for x in 0..<px {
+      let dx = (x.to_double() + 0.5) * unit - 12.0
+      let dy = (y.to_double() + 0.5) * unit - 12.0
+      let line = ((dx * dx + dy * dy).sqrt() - radius).abs()
+      let mut around = @math.atan2(dx, -dy)
+      if around < 0.0 {
+        around += 2.0 * @math.PI
+      }
+      let near = fn(cx : Double, cy : Double) {
+        let ex = dx + 12.0 - cx
+        let ey = dy + 12.0 - cy
+        (ex * ex + ey * ey).sqrt()
+      }
+      let on = if fraction <= 0.0 {
+        0.0
+      } else if around <= sweep {
+        cover(line)
+      } else {
+        cover(near(12.0, 12.0 - radius).min(near(end_x, end_y)))
+      }
+      let (under, base) = match track {
+        Some(t) => (cover(line) * (1.0 - on), t)
+        None => (0.0, 0U)
+      }
+      let a = on + under
+      if a > 0.0 {
+        let k = if glyph_premultiplied { 1.0 } else { 1.0 / a }
+        let off = (y * px + x) * 4
+        let mix = fn(shift : Int32) {
+          ((ch(color, shift) * on + ch(base, shift) * under) * k)
+          .round()
+          .to_int()
+          .to_byte()
+        }
+        buf[off] = mix(16)
+        buf[off + 1] = mix(8)
+        buf[off + 2] = mix(0)
+        buf[off + 3] = (a * 255.0).round().to_int().to_byte()
+      }
+    }
+  }
+  Bytes::from_array(buf[:])
+}
+
+///|
+let ring_cache : Map[(Int32, Int32, UInt32, UInt32?, Double), Bytes] = Map([])
+
+///|
+/// A `size`x`size` ring filled to `fraction` (0..1), sharp on every display.
+/// See `ring_rgba` for `track` and `stroke`; colours are RGB24.
+pub fn[Msg, R] ring_view(
+  size : Int32,
+  fraction : Double,
+  color~ : UInt32,
+  track? : UInt32,
+  stroke~ : Double = 2.5,
+) -> @Ui.ViewNode[Msg, R] {
+  let px = size.max(1) * (if size > 64 { 2 } else { GLYPH_SCALE })
+  // No display shows steps finer than this.
+  let steps = (fraction.max(0.0).min(1.0) * 400.0).round()
+  let key = (px, steps.to_int(), color, track, stroke)
+  let bytes = match ring_cache.get(key) {
+    Some(b) => b
+    None => {
+      if ring_cache.length() >= 128 {
+        ring_cache.clear()
+      }
+      let b = ring_rgba(px, steps / 400.0, color, track, stroke)
+      ring_cache[key] = b
+      b
+    }
+  }
+  comp_canvas(
+    size,
+    size,
+    class="shrink-0 pointer-events-none",
+    rgba=Some((px, px, bytes)),
+  )
+}
+
+///|
+/// A turning ring for work of unknown length.
+pub fn[Msg, R] spinner_view(
+  color~ : UInt32,
+  size~ : Int32 = 16,
+) -> @Ui.ViewNode[Msg, R] {
+  comp_col(class="shrink-0 animate-spin", children=[
+    ring_view(size, 0.75, color~),
+  ])
+}

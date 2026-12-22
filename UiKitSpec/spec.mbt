@@ -354,7 +354,9 @@ pub fn button_spec() -> ComponentSpec {
     js_name: "Button",
     meta: ComponentMeta::new(
       role="button",
-      states=["hover", "active", "focus-visible", "disabled", "selected"],
+      states=[
+        "hover", "active", "focus-visible", "disabled", "selected", "loading",
+      ],
       focusable=true,
     ),
     layer: Core,
@@ -371,6 +373,10 @@ pub fn button_spec() -> ComponentSpec {
       PropSpec::value("size", ty=Text),
       PropSpec::value("disabled", ty=Bool),
       PropSpec::value("selected", ty=Bool),
+      PropSpec::value("loading", ty=Bool),
+      PropSpec::value("copies", ty=Text),
+      PropSpec::slot("leading"),
+      PropSpec::slot("trailing"),
       PropSpec::slot("children"),
     ],
     events: [EventSpec::new("press")],

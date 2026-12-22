@@ -8,7 +8,6 @@ import {
   "opraying/ui-kit/UiKitBehaviors" @behaviors,
   "opraying/ui-kit/UiKitAuthoring",
   "moonbitlang/core/debug",
-  "moonbitlang/core/math",
   "moonbitlang/core/string",
 }
 

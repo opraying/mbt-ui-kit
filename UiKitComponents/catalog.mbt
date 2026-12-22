@@ -671,20 +671,10 @@ fn render_chip(c : BagCtx) -> KitNode {
 fn render_spinner(c : BagCtx) -> KitNode {
   let label = c.str("label")
   let sz = c.num("size", default=24.0).to_int().max(12)
-  let px = sz.max(16)
-  let pal = c.palette()
-  let fg = pal.label
-  let rgba = ring_rgba(px, 0.72, fg, ring_track_tint(fg, pal.surface))
-  let ring = @Ui.ViewBuilder::make("ui:custom:canvas")
+  let ring = @Ui.ViewBuilder::make("ui:vstack")
     .attr("data-slot", "spinner-ring")
-    .class_name("shrink-0")
     .prop_str("class", "shrink-0")
-    .prop_num("width", sz.to_double())
-    .prop_num("height", sz.to_double())
-    .prop_num("rgba_width", px.to_double())
-    .prop_num("rgba_height", px.to_double())
-    .prop_bytes("rgba", rgba)
-    .to_node()
+    .children([@UiKitAuthoring.ring_view(sz, 0.75, color=c.palette().label)])
   let ind_cls = @skin.part_class(
     c.design,
     "spinner.md",
@@ -863,15 +853,11 @@ fn render_link_view(c : BagCtx) -> KitNode {
   let kind = c.str("kind", default="inline")
   let disabled = c.bool("disabled")
   let current = c.bool("current")
-  let suffix = match kind {
-    "external" => " ↗"
-    "route" => " ›"
-    _ => ""
-  }
+  let suffix = if kind == "external" { " ↗" } else { "" }
   let text_cls = if disabled {
-    "text-[12px] text-muted-foreground opacity-40"
+    "text-sm font-medium text-muted-foreground"
   } else if current {
-    "text-[12px] font-bold text-foreground"
+    "text-sm font-semibold text-foreground"
   } else {
     @skin.part_class(c.design, "link.label")
   }
@@ -879,9 +865,9 @@ fn render_link_view(c : BagCtx) -> KitNode {
     c.design,
     "link.root",
     extra=if disabled {
-      "opacity-40 \{c.extra_class()}"
+      "opacity-60 \{c.extra_class()}"
     } else {
-      c.extra_class()
+      "hover:opacity-80 active:opacity-60 \{c.extra_class()}"
     },
   )
   let href = c.str("href")
