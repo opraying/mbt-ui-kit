@@ -3,6 +3,7 @@
 /// and Finder/DevTools keyboard navigation (`ArrowLeft`/`Right`/`Up`/`Down`/`Home`/`End`).
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TreeItem[T] {
   id : String
   label : String

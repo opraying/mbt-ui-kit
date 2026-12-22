@@ -144,6 +144,7 @@ pub fn[T, Msg, R] reorderable_list(
           .prop_bool("pan_enabled", true)
           .prop_num("pan_threshold", 2.0)
           .prop_str("pan_axis", "vertical")
+          .prop_bool("pan_scrolls", true)
           .prop_bool("autofocus", follow.val == idx)
           .on_ex("pan_start", fn(_) {
             drop.val = None

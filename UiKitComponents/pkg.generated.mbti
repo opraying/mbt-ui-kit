@@ -101,6 +101,8 @@ pub fn[Msg, R] menu_bar(menus? : Array[@UiKitSpec.Item], active_menu? : @Ui.Bind
 
 pub fn[Msg, R] meter(value? : Double, min? : Double, max? : Double, low? : Double, high? : Double, optimum? : Double, label? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[T] move_tree_items(Array[@UiKitBehaviors.TreeItem[T]], ArrayView[String], String, @UiKitBehaviors.TreeDrop) -> Array[@UiKitBehaviors.TreeItem[T]]
+
 pub fn[Msg, R] nav_screen(@Ui.ViewNode[Msg, R], screen_key? : String, title? : String, subtitle? : String, header_hidden? : Bool, active? : Bool, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] nav_split(@Ui.ViewNode[Msg, R], sidebar? : @Ui.ViewNode[Msg, R], trailing? : @Ui.ViewNode[Msg, R], sidebar_open? : Bool, sidebar_width? : Double, trailing_open? : Bool, trailing_width? : Double, title? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -185,7 +187,7 @@ pub fn[Msg, R] toolbar(title? : String, leading? : Array[@Ui.ViewNode[Msg, R]], 
 
 pub fn[Msg, R] tooltip(text? : String, open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, scrolls? : Bool, viewport_height? : Double, row_height? : Double, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, scrolls? : Bool, viewport_height? : Double, row_height? : Double, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_move? : (Array[String], String, @UiKitBehaviors.TreeDrop) -> Unit, can_drop? : (Array[String], String, @UiKitBehaviors.TreeDrop) -> Bool, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 
@@ -216,6 +218,10 @@ pub using @UiKitBehaviors {type ReorderPhase}
 pub using @UiKitBehaviors {type TableState}
 
 pub using @UiKitBehaviors {type Tone}
+
+pub using @UiKitBehaviors {type TreeDrop}
+
+pub using @UiKitBehaviors {type TreeItem}
 
 pub using @UiKitBehaviors {type TreeViewRow}
 

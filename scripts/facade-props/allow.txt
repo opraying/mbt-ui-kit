@@ -42,6 +42,7 @@ toggle_group.selected # Bind of spec `value`
 toolbar.leading # ViewNode content slot
 toolbar.trailing # ViewNode content slot
 tooltip.trigger # ViewNode content slot
+tree_view.can_drop # typed closure that may refuse a drop
 tree_view.row_menu # typed closure giving the items of a row's menu
 tree_view.row_testid_prefix # test hook for row test ids
 tree_view.selected # Bind of spec `selected_id`

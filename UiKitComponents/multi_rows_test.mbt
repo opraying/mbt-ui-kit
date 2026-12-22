@@ -195,3 +195,84 @@ async test "a tree that scrolls mounts what is in view, and what is gone to" {
   assert_eq(mounted(), 1)
   root.dispose()
 }
+
+///|
+async test "tree: dragging chosen rows, a refused place, Escape" {
+  let one : @Ui.Signal[String?] = @Ui.owned_signal(Some("a"))
+  let ids : @Ui.Signal[Array[String]] = @Ui.owned_signal(["a", "b"])
+  let moves : Array[(Array[String], String, @behaviors.TreeDrop)] = []
+  let rows = Array::makei(400, fn(i) {
+    let id = if i < 3 { ["a", "b", "f"][i] } else { "\{i}" }
+    @behaviors.TreeViewRow::new(id, id, has_children=id == "f")
+  })
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Drag",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.tree_view(
+        rows~,
+        multiple=true,
+        viewport_height=280.0,
+        row_height=20.0,
+        selected=@Ui.Bind::signal(one),
+        selected_ids=@Ui.Bind::signal(ids),
+        on_move=fn(ids, to, drop) { moves.push((ids, to, drop)) },
+        can_drop=fn(_, to, _) { to != "5" },
+        row_testid_prefix="v-row-",
+        testid="v",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let pan = async fn(id : String, phase : String, dy : Double) {
+    root.fire_value(
+      @UiTesting.Locator::test_id("v-row-" + id),
+      "pan_" + phase,
+      "8,10,8,\{10.0 + dy},0,\{dy},0,0,1",
+    )
+    root.settle()
+  }
+  let html = fn() { root.html() }
+  // Both chosen ones, into the folder: from the first row 40 down.
+  pan("a", "start", 6.0)
+  pan("a", "move", 40.0)
+  assert_true(html().contains("ring-inset"))
+  assert_eq(html().split("opacity-50").count() - 1, 2)
+  pan("a", "end", 40.0)
+  assert_eq(moves, [(["a", "b"], "f", Inside)])
+  assert_false(html().contains("ring-inset"))
+  moves.clear()
+  // Another row goes alone, and is chosen; a line shows where.
+  pan("4", "start", 6.0)
+  assert_eq(ids.peek(), ["4"])
+  pan("4", "move", 47.0)
+  assert_true(html().contains("tree-drop"))
+  pan("4", "end", 47.0)
+  assert_eq(moves, [(["4"], "6", After)])
+  moves.clear()
+  // Not where the app says no.
+  pan("4", "start", 6.0)
+  pan("4", "move", 20.0)
+  pan("4", "end", 20.0)
+  assert_eq(moves, [])
+  // Escape ends it, whatever the pointer does after.
+  pan("4", "start", 6.0)
+  root.press_key(@UiTesting.Locator::test_id("v"), "Escape")
+  root.settle()
+  pan("4", "move", 60.0)
+  pan("4", "end", 60.0)
+  assert_eq(moves, [])
+  // Far down: the row in hand stays, the drop is where the pointer is.
+  pan("a", "start", 6.0)
+  root.fire_value(@UiTesting.Locator::test_id("v-body"), "scroll", "0,4000")
+  root.settle()
+  assert_true(html().contains("v-row-a\""))
+  assert_false(html().contains("v-row-b\""))
+  pan("a", "move", 4100.0)
+  pan("a", "end", 4100.0)
+  assert_eq(moves, [(["a"], "205", After)])
+  assert_false(html().contains("v-row-a\""))
+  root.dispose()
+}

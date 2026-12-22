@@ -1124,7 +1124,10 @@ pub using @behaviors {
   type Tone,
   type DataTableRow,
   type TableState,
+  type TreeDrop,
+  type TreeItem,
   type TreeViewRow,
+  move_tree_items,
   tone_part_key,
 }
 

@@ -332,7 +332,7 @@ pub fn tooltip_def() -> ComponentDef[TooltipProps]
 
 pub let tooltip_props_key : @Ui.SlotKey[TooltipProps]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, scrolls? : Bool, viewport_height? : Double, row_height? : Double, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, scrolls? : Bool, viewport_height? : Double, row_height? : Double, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_move? : (Array[String], String, @UiKitBehaviors.TreeDrop) -> Unit, can_drop? : (Array[String], String, @UiKitBehaviors.TreeDrop) -> Bool, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tree_view_def() -> ComponentDef[TreeViewProps]
 
@@ -1025,6 +1025,8 @@ pub(all) struct TreeViewProps {
   row_height : Double?
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
+  on_move : ((Array[String], String, @UiKitBehaviors.TreeDrop) -> Unit)?
+  can_drop : ((Array[String], String, @UiKitBehaviors.TreeDrop) -> Bool)?
   on_select : ((String) -> Unit)?
   row_menu : ((String) -> Array[@UiKitSpec.Item])?
   on_row_menu : ((String, String) -> Unit)?

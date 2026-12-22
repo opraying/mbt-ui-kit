@@ -765,6 +765,7 @@ pub fn tree_view_spec() -> ComponentSpec {
     ],
     events: [
       EventSpec::new("toggle", payload=Text),
+      EventSpec::new("move", payload=Structured("TreeMove")),
       EventSpec::new("select", payload=Text),
       EventSpec::new("selection_change", payload=Structured("string[]")),
       EventSpec::new("row_menu", payload=Text),
