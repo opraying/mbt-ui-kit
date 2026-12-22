@@ -29,11 +29,14 @@ pub fn[T, Msg, R] lazy_grid(
     None =>
       @behaviors.LazyGridState::new(config~, container_width=viewport_width())
   }
+  // A keyed region keeps the closure it was first given, so another geometry
+  // needs another key.
+  let region = "\{id}:\{config.columns}:\{config.cell_height}:\{config.col_spacing}:\{config.row_spacing}"
   let build_grid = fn(
     get_sy : () -> Double,
     set_sy : (Double) -> Unit,
   ) -> @Ui.ViewNode[Msg, R] {
-    let inner = @Ui.reactive_dyn(key="lazy-grid-" + id, fn() {
+    let inner = @Ui.reactive_dyn(key="lazy-grid-" + region, fn() {
       let data = items()
       let vw = viewport_width()
       let vh = viewport_height()
@@ -145,7 +148,7 @@ pub fn[T, Msg, R] lazy_grid(
   match scroll_offset {
     Some(b) => build_grid(fn() { b.get() }, fn(y) { b.set(y) })
     None =>
-      @Ui.reactive_scoped(key="lazy_grid:" + id, fn() {
+      @Ui.reactive_scoped(key="lazy_grid:" + region, fn() {
         let s = @Ui.owned_signal(initial_scroll_offset)
         build_grid(fn() { s.get() }, fn(y) { ignore(s.set(y)) })
       })
