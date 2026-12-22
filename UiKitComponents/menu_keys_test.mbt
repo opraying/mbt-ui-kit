@@ -257,3 +257,46 @@ async test "ContextMenu: a secondary click opens it at the pointer, nested rows 
   assert_false(root.html().contains("cm-list"))
   root.dispose()
 }
+
+///|
+async test "Menu: nested items open beside it, details and check marks show" {
+  let picked : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Keys5",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.menu(
+        items=[
+          @UiKitComponents.Item::new(
+            "a",
+            label="A",
+            detail="First",
+            checked=true,
+          ),
+          @UiKitComponents.Item::new("export", label="Export", children=[
+            @UiKitComponents.Item::new("png", label="PNG"),
+            @UiKitComponents.Item::new("svg", label="SVG"),
+          ]),
+        ],
+        on_select=fn(id) { picked.push(id) },
+        testid="m",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let menu = @UiTesting.Locator::test_id("m")
+  assert_true(root.html().contains("First"))
+  assert_true(root.html().contains("aria-checked=\"true\""))
+  for key in ["ArrowUp", "ArrowRight", "ArrowDown"] {
+    root.press_key(menu, key)
+    root.settle()
+  }
+  assert_true(root.html().contains("m-export-list"))
+  root.press_key(menu, "Enter")
+  root.settle()
+  assert_eq(picked, ["svg"])
+  assert_false(root.html().contains("m-export"))
+  root.dispose()
+}

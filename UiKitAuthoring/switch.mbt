@@ -336,7 +336,11 @@ pub fn builtin_registry() -> ComponentRegistry {
   match registry.add(context_menu_def()) {
     Ok(_) => ()
     Err(_) =>
-      abort("UiKitAuthoring: builtin_registry failed to register MenuBar")
+      abort("UiKitAuthoring: builtin_registry failed to register ContextMenu")
+  }
+  match registry.add(menu_def()) {
+    Ok(_) => ()
+    Err(_) => abort("UiKitAuthoring: builtin_registry failed to register Menu")
   }
   match registry.add(object_inspector_def()) {
     Ok(_) => ()

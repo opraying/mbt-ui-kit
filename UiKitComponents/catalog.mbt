@@ -33,37 +33,6 @@ fn bag(
 }
 
 ///|
-fn json_menu_items(
-  b : @spec.PropBag,
-  key : String,
-) -> (Array[BagMenuItem], Map[String, String]) {
-  let out : Array[BagMenuItem] = []
-  let subtitles : Map[String, String] = Map([])
-  for it in b.items(key) {
-    if it.separator {
-      out.push(BagMenuItem::new("", "", separator=true))
-      continue
-    }
-    if it.detail != "" {
-      subtitles.set(it.id, it.detail)
-    }
-    out.push(
-      BagMenuItem::new(
-        it.id,
-        if it.checked {
-          "✓ " + it.label
-        } else {
-          it.label
-        },
-        disabled=it.disabled,
-        shortcut=it.shortcut,
-      ),
-    )
-  }
-  (out, subtitles)
-}
-
-///|
 /// `(id, label)` pairs of the item list under `key` (separators dropped),
 /// for primitives that only render a label.
 fn item_pairs(b : @spec.PropBag, key : String) -> Array[(String, String)] {
@@ -419,41 +388,6 @@ fn menu_input(
     },
   }
   (current(), input)
-}
-
-///|
-fn render_menu(c : BagCtx) -> KitNode {
-  let (items, subtitles) = json_menu_items(c.props, "items")
-  let open = c.state_bool("open", default=true)
-  if !open {
-    c.num_cell("menu.row", init=-1.0).val = -1.0
-  }
-  let pick = fn(item_id : String) {
-    if c.state_bool("open", default=true) {
-      c.set_state("open", Bool(false), render=false)
-    }
-    c.emit("select", [Str(item_id)])
-  }
-  let rows = items
-    .filter(fn(it) { !it.separator && !it.disabled })
-    .map(fn(it) { it.id })
-  let (highlighted, input) = menu_input(
-    c,
-    rows,
-    start=c.str("highlighted"),
-    pick~,
-  )
-  prim_menu(
-    items[:],
-    open~,
-    highlighted~,
-    subtitles~,
-    design=c.design,
-    on_select_cb=pick,
-    input~,
-    extra_class=c.extra_class(),
-    testid?=c.testid(),
-  )
 }
 
 ///|
@@ -1368,7 +1302,6 @@ pub fn catalog_bag_defs() -> Array[
     bag("TokenInput", render_token_input),
     bag("Accordion", render_accordion),
     bag("Sheet", render_sheet),
-    bag("Menu", render_menu),
     bag("Select", render_select),
     bag("Toast", render_toast),
     bag("Breadcrumb", render_breadcrumb),

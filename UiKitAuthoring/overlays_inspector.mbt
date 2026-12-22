@@ -238,6 +238,7 @@ fn menu_entries_of_items(
       @behaviors.menu_item(
         it.id,
         it.label,
+        detail=it.detail,
         shortcut=it.shortcut,
         checked=it.checked,
         disabled=it.disabled,
@@ -425,8 +426,8 @@ fn menu_bar_setup(
       let col_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [trigger]
       if is_open {
         let open_menu : OpenMenu = {
-          design,
-          chevron: env.palette().muted,
+          design: Some(design),
+          palette: env.palette(),
           items: menu.items,
           prefix: "\{eff_id}-\{mid}",
           path,

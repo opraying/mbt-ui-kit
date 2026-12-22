@@ -32,11 +32,20 @@ fn same_menu_entries(
         disabled == d2 &&
         same_menu_entries(items, n2)
       (
-        Action(id~, label~, shortcut~, checked~, disabled~, ..),
-        Action(id=i2, label=l2, shortcut=s2, checked=c2, disabled=d2, ..),
+        Action(id~, label~, detail~, shortcut~, checked~, disabled~, ..),
+        Action(
+          id=i2,
+          label=l2,
+          detail=t2,
+          shortcut=s2,
+          checked=c2,
+          disabled=d2,
+          ..
+        ),
       ) =>
         id == i2 &&
         label == l2 &&
+        detail == t2 &&
         shortcut == s2 &&
         checked == c2 &&
         disabled == d2
@@ -55,8 +64,8 @@ fn same_menu_entries(
 /// `[2, -1]` that submenu opened by the pointer, the keyboard still on row 2.
 /// Rows count what can be chosen, without separators and disabled ones.
 priv struct OpenMenu {
-  design : @tw.DesignSystemSpec
-  chevron : UInt32
+  design : @tw.DesignSystemSpec?
+  palette : @skin.SemanticPalette
   items : Array[@behaviors.MenuEntry]
   prefix : String
   path : @Reactive.Signal[Array[Int32]]
@@ -137,36 +146,90 @@ fn OpenMenu::key(self : OpenMenu, key : String) -> Bool {
 }
 
 ///|
-fn OpenMenu::render(
+/// `testid` names the panel (`{prefix}-list` unless given).
+fn[Msg, R] OpenMenu::render(
   self : OpenMenu,
   entries : Array[@behaviors.MenuEntry],
   depth : Int32,
   prefix : String,
-) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
-  let design = self.design
+  testid? : String,
+  class~ : String = "",
+) -> @Ui.ViewNode[Msg, R] {
+  let part = fn(key : String, extra : String) {
+    part_class(key, extra~, design=self.design)
+  }
   let path = self.path.get()
   let ids = entries.filter_map(menu_entry_id)
   let lit = ids.get(path.get(depth).unwrap_or(-1)).unwrap_or("")
   let sub_open = path.length() > depth + 1
-  let row_button = fn(id : String, enabled : Bool, tail : Array[Int32]) {
-    let mut btn = with_identity(
-        @Ui.ViewBuilder::make("ui:row_button"),
-        "\{prefix}-\{id}",
-      )
-      .attr("role", "menuitem")
-      .prop_str(
-        "class",
-        @skin.part_class(
-          design,
-          "menu.item",
-          extra="px-2.5" + menu_row_class(id == lit, lit != ""),
+  // With a check mark in a level, all its labels line up behind the marks.
+  let marks = entries.iter().any(fn(e) { e is Action(checked=true, ..) })
+  let lead = fn(
+    label : String,
+    detail : String,
+    checked : Bool,
+  ) -> @Ui.ViewNode[Msg, R] {
+    let kids : Array[@Ui.ViewNode[Msg, R]] = []
+    if marks {
+      kids.push(
+        comp_row(
+          class="w-3 h-3 shrink-0 items-center justify-center",
+          children=if checked {
+            [glyph_view(Check, color=self.palette.label, size=12, stroke=2.5)]
+          } else {
+            []
+          },
         ),
       )
+    }
+    let title = slot_el(
+        "ui:label",
+        "menu-item-label",
+        part("menu.itemLabel", ""),
+      )
+      .prop_str("text", label)
+      .text_child(label)
+    kids.push(
+      if detail.is_empty() {
+        title
+      } else {
+        comp_col(class="gap-0.5", children=[
+          title,
+          slot_el(
+            "ui:label", "menu-item-subtitle", "text-[11px] text-muted-foreground",
+          )
+          .prop_str("text", detail)
+          .text_child(detail),
+        ])
+      },
+    )
+    comp_row(class="items-center gap-2", children=kids)
+  }
+  let row_button = fn(
+    id : String,
+    enabled : Bool,
+    tall : Bool,
+    tail : Array[Int32],
+  ) -> @Ui.ViewBuilder[Msg, R] {
+    let mut btn : @Ui.ViewBuilder[Msg, R] = slot_el(
+      "ui:row_button",
+      "menu-item",
+      part(
+        "menu.item",
+        "px-2.5" +
+        (if tall { " h-auto py-1.5" } else { "" }) +
+        menu_row_class(id == lit, lit != ""),
+      ),
+      role="menuitem",
+      disabled=!enabled,
+      testid="\{prefix}-\{id}",
+      key=id,
+    )
     if id == lit {
       btn = btn.attr("data-highlighted", "true")
     }
     if !enabled {
-      return btn.bool_attr("disabled", true).prop_bool("disabled", true)
+      return btn
     }
     let at = ids.search(id).unwrap_or(-1)
     btn
@@ -198,12 +261,23 @@ fn OpenMenu::render(
       None
     })
   }
-  let rows : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+  let rows : Array[@Ui.ViewNode[Msg, R]] = []
   for entry in entries {
     match entry {
-      Separator => rows.push(comp_col(class="w-full h-px bg-border my-0.5"))
-      Action(id~, label~, shortcut~, checked~, disabled~, ..) => {
-        let mut btn = row_button(id, !disabled, [])
+      Separator =>
+        rows.push(
+          slot_el(
+            "ui:vstack",
+            "separator-root",
+            "w-full h-px bg-border my-0.5 shrink-0",
+            role="separator",
+          ).to_node(),
+        )
+      Action(id~, label~, detail~, shortcut~, checked~, disabled~, ..) => {
+        let mut btn = row_button(id, !disabled, !detail.is_empty(), [])
+        if checked {
+          btn = btn.attr("aria-checked", "true")
+        }
         if !disabled {
           btn = btn.on_ex("click", fn(_) {
             (self.close)()
@@ -211,22 +285,12 @@ fn OpenMenu::render(
             None
           })
         }
-        let left = comp_row(class="items-center gap-2", children=[
-          text_el(
-            if checked {
-              "✓ " + label
-            } else {
-              label
-            },
-            class=@skin.part_class(design, "menu.itemLabel"),
-          ),
-        ])
-        let row_children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [left]
+        let row_children = [lead(label, detail, checked)]
         if !shortcut.is_empty() {
           row_children.push(
             text_el(
               @behaviors.display_shortcut(shortcut),
-              class=@skin.part_class(design, "menu.itemShortcut"),
+              class=part("menu.itemShortcut", ""),
             ),
           )
         }
@@ -235,7 +299,7 @@ fn OpenMenu::render(
       Submenu(id~, label~, items~, disabled~) => {
         let at = ids.search(id).unwrap_or(-1)
         let is_open = sub_open && id == lit
-        let trigger = row_button(id, !disabled, [-1])
+        let trigger = row_button(id, !disabled, false, [-1])
           .attr("aria-haspopup", "menu")
           .attr("aria-expanded", if is_open { "true" } else { "false" })
           .on_ex("click", fn(_) {
@@ -247,8 +311,8 @@ fn OpenMenu::render(
             None
           })
           .children([
-            text_el(label, class=@skin.part_class(design, "menu.itemLabel")),
-            glyph_view(ChevronRight, color=self.chevron, size=12),
+            lead(label, "", false),
+            glyph_view(ChevronRight, color=self.palette.muted, size=12),
           ])
         let kids = [trigger]
         if is_open {
@@ -274,9 +338,10 @@ fn OpenMenu::render(
   slot_el(
     "ui:vstack",
     "menu-panel",
-    @skin.part_class(design, "menu.panel", extra="min-w-44"),
+    part("menu.panel", ("min-w-44 " + class).trim().to_owned()),
     role="menu",
-    testid=prefix + "-list",
+    state="open",
+    testid=testid.unwrap_or(prefix + "-list"),
   )
   .on_ex("keydown", fn(ev) {
     if self.key(ev.key()) {

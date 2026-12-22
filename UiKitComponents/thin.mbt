@@ -479,44 +479,6 @@ pub fn[Msg, R] sheet(
 }
 
 ///|
-/// `Menu` (catalog entry; see `@spec.find_component_spec("Menu")`).
-pub fn[Msg, R] menu(
-  items~ : Array[@spec.Item] = [],
-  open? : @Ui.Bind[Bool],
-  initial~ : Bool = true,
-  highlighted~ : String = "",
-  on_select? : (String) -> Unit,
-  testid~ : String = "",
-  class~ : String = "",
-  key? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  let bag = @spec.PropBag::of([
-    ("items", @spec.items_value(items)),
-    ("open", Bool(seed(open, initial))),
-    ("highlighted", Str(highlighted)),
-  ])
-  @UiKitAuthoring.mount_bag_named(
-    "Menu",
-    fallback_entry("Menu"),
-    @UiKitAuthoring.BagProps::new(
-      common_props(bag, testid, class),
-      binds=bind_one("open", open.map(@UiKitAuthoring.BagBind::bool)),
-      emit=fn(ev, args) {
-        match (ev, args) {
-          ("select", [Str(v), ..]) =>
-            match on_select {
-              Some(f) => f(v)
-              None => ()
-            }
-          _ => ()
-        }
-      },
-    ),
-    key?,
-  )
-}
-
-///|
 /// `Select` (catalog entry; see `@spec.find_component_spec("Select")`).
 pub fn[Msg, R] select(
   items~ : Array[@spec.Item] = [],
@@ -1191,6 +1153,7 @@ pub using @UiKitAuthoring {
   hover_card,
   menu_bar,
   context_menu,
+  menu,
   object_inspector,
   collapsible,
   number_roller,

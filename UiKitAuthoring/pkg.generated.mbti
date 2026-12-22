@@ -188,11 +188,17 @@ pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Mod
 
 pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
 
+pub fn[Msg, R] menu(items? : Array[@UiKitSpec.Item], open? : @Ui.Bind[Bool], initial? : Bool, highlighted? : String, on_select? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] menu_bar(menus? : Array[@UiKitSpec.Item], active_menu? : @Ui.Bind[String], initial? : String, on_select? : (String, @UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn menu_bar_def() -> ComponentDef[MenuBarProps]
 
 pub let menu_bar_props_key : @Ui.SlotKey[MenuBarProps]
+
+pub fn menu_def() -> ComponentDef[MenuProps]
+
+pub let menu_props_key : @Ui.SlotKey[MenuProps]
 
 pub fn menu_row_class(Bool, Bool) -> String
 
@@ -716,6 +722,27 @@ pub(all) struct MenuBarProps {
   active_menu : @Ui.Bind[String]?
   initial : String
   on_select : ((String, @UiKitSpec.ActionSource) -> Unit)?
+  id : String
+  testid : String
+}
+
+pub struct MenuPopup {
+  // private fields
+}
+pub fn MenuPopup::close(Self) -> Unit
+pub fn[Msg, R] MenuPopup::listen(Self, @Ui.ViewBuilder[Msg, R], String, before~ : () -> Bool) -> @Ui.ViewBuilder[Msg, R]
+pub fn MenuPopup::new() -> Self
+pub fn MenuPopup::open(Self, String, at? : String) -> Unit
+pub fn MenuPopup::target(Self) -> String?
+pub fn[Msg, R] MenuPopup::view(Self, Array[@UiKitSpec.Item], id~ : String, on_select~ : (String) -> Unit, design? : @TailwindTokens.DesignSystemSpec?, palette? : @UiKitSkinCore.SemanticPalette?) -> @Ui.ViewNode[Msg, R]
+
+pub(all) struct MenuProps {
+  items : Array[@UiKitBehaviors.MenuEntry]
+  open : @Ui.Bind[Bool]?
+  initial : Bool
+  highlighted : String
+  on_select : ((String) -> Unit)?
+  extra_class : String
   id : String
   testid : String
 }

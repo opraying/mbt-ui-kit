@@ -95,6 +95,7 @@ pub(all) enum MenuEntry {
   Action(
     id~ : String,
     label~ : String,
+    detail~ : String,
     shortcut~ : String,
     checked~ : Bool,
     disabled~ : Bool,
@@ -113,12 +114,13 @@ pub(all) enum MenuEntry {
 pub fn menu_item(
   id : String,
   label : String,
+  detail~ : String = "",
   shortcut~ : String = "",
   checked~ : Bool = false,
   disabled~ : Bool = false,
   on_select~ : () -> Unit = fn() { () },
 ) -> MenuEntry {
-  Action(id~, label~, shortcut~, checked~, disabled~, on_select~)
+  Action(id~, label~, detail~, shortcut~, checked~, disabled~, on_select~)
 }
 
 ///|

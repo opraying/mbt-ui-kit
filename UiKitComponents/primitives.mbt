@@ -1000,26 +1000,6 @@ fn[Msg, R] prim_overlay_header(
 }
 
 ///|
-priv struct BagMenuItem {
-  id : String
-  label : String
-  disabled : Bool
-  shortcut : String
-  separator : Bool
-}
-
-///|
-fn BagMenuItem::new(
-  id : String,
-  label : String,
-  disabled~ : Bool = false,
-  shortcut~ : String = "",
-  separator~ : Bool = false,
-) -> BagMenuItem {
-  { id, label, disabled, shortcut, separator, }
-}
-
-///|
 /// Pointer and keyboard for the rows of an open menu or option list:
 /// `hover(id, inside)` and `key(name)`, which returns whether it used the key.
 priv struct MenuInput {
@@ -1058,108 +1038,6 @@ fn[Msg, R] with_menu_keys(
     }
     None
   })
-}
-
-///|
-fn[Msg, R] prim_menu(
-  items : ArrayView[BagMenuItem],
-  open~ : Bool = true,
-  highlighted~ : String = "",
-  subtitles~ : Map[String, String] = Map([]),
-  design~ : @tw.DesignSystemSpec = @skin.default_design(),
-  on_select? : (String) -> Msg,
-  on_select_cb? : (String) -> Unit,
-  input? : MenuInput,
-  extra_class~ : String = "",
-  item_extra_class~ : String = "",
-  item_testid_prefix~ : String = "",
-  testid? : String,
-  key? : String,
-) -> @Ui.ViewNode[Msg, R] {
-  if !open {
-    return @Ui.ViewNode::empty()
-  }
-  let panel_cls = @skin.part_class(design, "menu.panel", extra=extra_class)
-  let lbl_cls = @skin.part_class(design, "menu.itemLabel")
-  let rows : Array[@Ui.ViewNode[Msg, R]] = []
-  for item in items {
-    if item.separator {
-      rows.push(prim_separator(design~, extra_class="my-1"))
-      continue
-    }
-    let is_hi = !highlighted.is_empty() && item.id == highlighted
-    let state = if item.disabled {
-      "disabled"
-    } else if is_hi {
-      "highlighted"
-    } else {
-      "idle"
-    }
-    let item_tid = if item_testid_prefix.is_empty() {
-      None
-    } else {
-      Some(item_testid_prefix + item.id)
-    }
-    let mut row = prim_styled_el(
-      prim_tag_row_button,
-      "menu-item",
-      @skin.part_class(
-        design,
-        "menu.item",
-        extra=item_extra_class +
-          @UiKitAuthoring.menu_row_class(is_hi, !highlighted.is_empty()),
-      ),
-      role="menuitem",
-      state~,
-      disabled=item.disabled,
-      testid?=item_tid,
-      key=item.id,
-    )
-    if is_hi {
-      row = row.attr("data-highlighted", "true")
-    }
-    row = prim_with_mapped_click(
-      row,
-      item.disabled,
-      item.id,
-      on_select,
-      on_select_cb,
-    )
-    row = with_menu_hover(row, input, item.id, item.disabled)
-    let lead : @Ui.ViewNode[Msg, R] = match subtitles.get(item.id) {
-      Some(sub) if !sub.is_empty() =>
-        prim_styled_el(prim_tag_vstack, "menu-item-text", "gap-0.5").children([
-          prim_styled_text("menu-item-label", lbl_cls, item.label),
-          prim_styled_text(
-            "menu-item-subtitle", "text-[12px] text-muted-foreground", sub,
-          ),
-        ])
-      _ => prim_styled_text("menu-item-label", lbl_cls, item.label)
-    }
-    let parts : Array[@Ui.ViewNode[Msg, R]] = [lead]
-    if !item.shortcut.is_empty() {
-      parts.push(
-        prim_styled_text(
-          "menu-item-shortcut",
-          @skin.part_class(design, "menu.itemShortcut"),
-          @behaviors.display_shortcut(item.shortcut),
-        ),
-      )
-    }
-    rows.push(row.children(parts))
-  }
-  with_menu_keys(
-    prim_styled_el(
-      prim_tag_vstack,
-      "menu-panel",
-      panel_cls,
-      role="menu",
-      state="open",
-      testid?,
-      key?,
-    ),
-    input,
-  ).children(rows)
 }
 
 ///|

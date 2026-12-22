@@ -63,13 +63,13 @@ fn ghost_button(
 /// The popover shell `DatePicker` opens its panel in (the
 /// `build_overlay_box` shape: `ui:popover`, open, bottom/start,
 /// dismiss + Escape close).
-fn overlay_popover(
-  panel : @Ui.ViewNode[Silent, @Ui.NoEnv],
+fn[Msg, R] overlay_popover(
+  panel : @Ui.ViewNode[Msg, R],
   id : String,
   on_close : () -> Unit,
   placement~ : @behaviors.OverlaySide = Bottom,
   hint~ : Bool = false,
-) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
+) -> @Ui.ViewNode[Msg, R] {
   @Ui.ViewBuilder::make("ui:popover")
   .attr("id", id)
   .attr("data-testid", id)

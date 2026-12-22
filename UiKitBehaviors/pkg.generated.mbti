@@ -113,7 +113,7 @@ pub fn is_leap_year(Int32) -> Bool
 
 pub fn is_number_text(String) -> Bool
 
-pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
+pub fn menu_item(String, String, detail? : String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
 
 pub fn menu_separator() -> MenuEntry
 
@@ -866,7 +866,7 @@ pub fn MenuAimState::reset(Self) -> Unit
 pub fn MenuAimState::should_hold(Self, AimRect?, AimPoint, Double) -> Bool
 
 pub(all) enum MenuEntry {
-  Action(id~ : String, label~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
+  Action(id~ : String, label~ : String, detail~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
   Separator
   Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry], disabled~ : Bool)
 }
