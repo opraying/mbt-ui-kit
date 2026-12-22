@@ -153,3 +153,62 @@ async test "AlertDialog: Return confirms, except when it is destructive" {
     root.dispose()
   }
 }
+
+///|
+async test "MenuBar: a submenu opens with Right, Left leaves it, Return picks in it" {
+  let picked : Array[String] = []
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Keys3",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.menu_bar(
+        menus=[
+          @UiKitComponents.Item::new("file", label="File", children=[
+            @UiKitComponents.Item::new("open", label="Open"),
+            @UiKitComponents.Item::new("recent", label="Recent", children=[
+              @UiKitComponents.Item::new("no", label="No", disabled=true),
+              @UiKitComponents.Item::new("a", label="A"),
+              @UiKitComponents.Item::new("more", label="More", children=[
+                @UiKitComponents.Item::new("deep", label="Deep"),
+              ]),
+            ]),
+          ]),
+          @UiKitComponents.Item::new("edit", label="Edit", children=[
+            @UiKitComponents.Item::new("undo", label="Undo"),
+          ]),
+        ],
+        initial="file",
+        on_select=fn(id, _) { picked.push(id) },
+        testid="mb",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let file = @UiTesting.Locator::test_id("mb-file-list")
+  let sub = "mb-file-recent-list"
+  let press = async fn(key : String) {
+    root.press_key(file, key)
+    root.settle()
+  }
+  press("ArrowUp")
+  assert_false(root.html().contains(sub))
+  press("ArrowRight")
+  assert_true(root.html().contains(sub))
+  assert_true(
+    root.html().contains("mb-edit") && !root.html().contains("mb-edit-list"),
+  )
+  press("ArrowLeft")
+  assert_false(root.html().contains(sub))
+  assert_true(root.html().contains("mb-file-list"))
+  // Return opens it too; two levels down, the deepest row is what is picked.
+  press("Enter")
+  press("ArrowDown")
+  press("ArrowRight")
+  assert_true(root.html().contains("mb-file-recent-more-list"))
+  press("Enter")
+  assert_eq(picked, ["deep"])
+  assert_false(root.html().contains("mb-file-list"))
+  root.dispose()
+}
