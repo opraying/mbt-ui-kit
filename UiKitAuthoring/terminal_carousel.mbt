@@ -840,29 +840,29 @@ fn collapsing_header_setup(
       collapsed_height=p.collapsed_height,
       collapse_range=p.collapse_range,
     )
-    let trailing_nodes = p.trailing.map(content_slot)
-    let title_row = comp_row(
-      class="w-full items-center justify-between gap-2 px-3 shrink-0",
-      children=[
-        text_el(p.title, class="text-base font-semibold text-foreground"),
-        comp_row(class="items-center gap-1.5 shrink-0", children=trailing_nodes),
-      ],
-    )
+    let part = fn(key : String) { @skin.part_class(design, key) }
+    let title_row = comp_row(class=part("collapsing_header.bar"), children=[
+      // Smaller step by step, in halves of a point.
+      text_el(
+        p.title,
+        class="\{part("collapsing_header.title")} text-[\{(44.0 - 14.0 * progress).round() / 2.0}px]",
+      ),
+      comp_row(
+        class="items-center gap-1.5 shrink-0",
+        children=p.trailing.map(content_slot),
+      ),
+    ])
     let body : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [title_row]
-    if !p.subtitle.is_empty() && progress < 0.85 {
+    if !p.subtitle.is_empty() && progress < 1.0 {
+      // Gone before the last of the height is, so that it is never cut.
+      let shown = (1.0 - progress * 1.8).max(0.0)
       body.push(
         text_el(
           p.subtitle,
-          class="px-3 text-[12px] text-muted-foreground leading-snug shrink-0",
+          class="\{part("collapsing_header.subtitle")} opacity-[\{(shown * 100.0).round() / 100.0}] h-[\{(20.0 * (1.0 - progress)).round().to_int()}px]",
         ),
       )
     }
-    body.push(
-      text_el(
-        "\{cur_h.round().to_int()} pt · scroll \{sy.round().to_int()}",
-        class="px-3 pb-2 text-[11px] font-mono text-muted-foreground shrink-0",
-      ),
-    )
     slot_el(
       "ui:vstack",
       "collapsing-header-root",

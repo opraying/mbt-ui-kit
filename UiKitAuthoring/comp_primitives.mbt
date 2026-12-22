@@ -377,6 +377,7 @@ pub fn[Msg, R] comp_canvas(
   canvas2d_ops~ : String = "",
   draw_batch~ : Bytes? = None,
   extra_props~ : Array[(String, String)] = [],
+  current_color~ : Bool = false,
   on_click~ : (() -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -407,6 +408,10 @@ pub fn[Msg, R] comp_canvas(
         .prop_num("rgba_height", rh.to_double())
         .prop_bytes("rgba", bytes)
     None => ()
+  }
+  // Drawn in the colour of the text around it.
+  if current_color {
+    b = b.prop_bool("current_color", true)
   }
   for pair in extra_props {
     b = b.prop_str(pair.0, pair.1)

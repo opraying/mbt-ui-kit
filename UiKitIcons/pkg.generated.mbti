@@ -13,7 +13,7 @@ import {
 // Values
 pub fn all_icon_ids() -> Array[IconId]
 
-pub fn[Msg, R] drawing_batch_canvas(Bytes, Double, Double, class? : String, extra_props? : Array[(String, String)], on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] drawing_batch_canvas(Bytes, Double, Double, class? : String, extra_props? : Array[(String, String)], current_color? : Bool, on_click? : (() -> Unit)?, id? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn emit_icon_ops(@UiCanvas.DrawBatchBuilder, IconId, size? : Double, color? : @Colors.Color, stroke_width? : Double) -> Unit
 

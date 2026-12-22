@@ -16,6 +16,7 @@ pub fn[Msg, R] drawing_batch_canvas(
   height : Double,
   class~ : String = "",
   extra_props~ : Array[(String, String)] = [],
+  current_color~ : Bool = false,
   on_click~ : (() -> Unit)? = None,
   id~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -27,13 +28,15 @@ pub fn[Msg, R] drawing_batch_canvas(
     class~,
     draw_batch=Some(batch),
     extra_props~,
+    current_color~,
     on_click~,
     id~,
   )
 }
 
 ///|
-/// Render a crisp Lucide / SF-Symbol vector icon backed by `UiKitIcons` (HDB1 draw batch).
+/// A line icon. Without `color` or `palette` it takes the colour of the text
+/// around it, so it follows the theme and the state of the button it is in.
 pub fn[Msg, R] icon_view(
   icon : IconId,
   size~ : Double = 16.0,
@@ -54,6 +57,7 @@ pub fn[Msg, R] icon_view(
     prefer_native_symbol~,
   )
   let props : Array[(String, String)] = [("iconName", icon.name())]
+  let follows = color is None && palette is None
   match spec.sf_symbol {
     Some(sym) if prefer_native_symbol => props.push(("sfSymbol", sym))
     _ => ()
@@ -64,6 +68,7 @@ pub fn[Msg, R] icon_view(
     size,
     class="shrink-0",
     extra_props=props,
+    current_color=follows,
     on_click~,
     id~,
   )
