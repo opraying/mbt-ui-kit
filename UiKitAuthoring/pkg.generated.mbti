@@ -120,7 +120,7 @@ pub fn[Msg, R] comp_pressable(class? : String, id? : String, testid? : String, k
 
 pub fn[Msg, R] comp_row(class? : String, id? : String, testid? : String, key? : String, role? : String, bg? : UInt32?, width? : Double?, height? : Double?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] comp_scroll(class? : String, id? : String, height? : Double?, bg? : UInt32?, on_scroll? : ((Double, Double) -> Unit)?, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] comp_scroll(class? : String, id? : String, height? : Double?, bg? : UInt32?, on_scroll? : ((Double, Double) -> Unit)?, offset_y? : () -> Double, children? : Array[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] comp_text(String, class? : String, id? : String, color? : UInt32?, bg? : UInt32?) -> @Ui.ViewNode[Msg, R]
 

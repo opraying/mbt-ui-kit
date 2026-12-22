@@ -35,13 +35,18 @@ fn render_pull_to_refresh(c : BagCtx) -> KitNode {
   }
   if inline && refreshing {
     let label = if title == "" { "Refreshing…" } else { title }
+    let status_cls = @skin.part_class(
+      c.design,
+      "ptr.status",
+      extra="starting:opacity-0 transition-opacity duration-200",
+    )
     kids.push(
       @Ui.ViewBuilder::make("ui:hstack")
       .attr("data-slot", "ptr-status")
       .attr("role", "status")
       .attr("aria-live", "polite")
-      .class_name(@skin.part_class(c.design, "ptr.status"))
-      .prop_str("class", @skin.part_class(c.design, "ptr.status"))
+      .class_name(status_cls)
+      .prop_str("class", status_cls)
       .children([part_label(c, "ptr-status-label", "ptr.status.label", label)]),
     )
   }

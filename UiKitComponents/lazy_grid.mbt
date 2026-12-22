@@ -10,7 +10,8 @@ pub using @behaviors {
 }
 
 ///|
-/// Viewport-windowed responsive `LazyGrid` component.
+/// Viewport-windowed responsive `LazyGrid` component. `scroll_offset` works both
+/// ways: it follows the scroll, and writing it scrolls the grid.
 pub fn[T, Msg, R] lazy_grid(
   items : () -> Array[T],
   render~ : (T, Int32) -> @Ui.ViewNode[Msg, R],
@@ -29,8 +30,7 @@ pub fn[T, Msg, R] lazy_grid(
     None =>
       @behaviors.LazyGridState::new(config~, container_width=viewport_width())
   }
-  // A keyed region keeps the closure it was first given, so another geometry
-  // needs another key.
+  // Another geometry is another grid: nothing of the old rows fits.
   let region = "\{id}:\{config.columns}:\{config.cell_height}:\{config.col_spacing}:\{config.row_spacing}"
   let build_grid = fn(
     get_sy : () -> Double,
@@ -142,6 +142,7 @@ pub fn[T, Msg, R] lazy_grid(
       class=root_cls,
       height=Some(viewport_height()),
       on_scroll=Some(fn(_x, y) { set_sy(y) }),
+      offset_y=get_sy,
       children=[inner],
     )
   }

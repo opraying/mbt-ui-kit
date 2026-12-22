@@ -334,6 +334,7 @@ pub fn[Msg, R] comp_scroll(
   height~ : Double? = None,
   bg~ : UInt32? = None,
   on_scroll~ : ((Double, Double) -> Unit)? = None,
+  offset_y? : () -> Double,
   children~ : Array[@Ui.ViewNode[Msg, R]] = [],
 ) -> @Ui.ViewNode[Msg, R] {
   let mut b : @Ui.ViewBuilder[Msg, R] = comp_with_identity(
@@ -349,6 +350,9 @@ pub fn[Msg, R] comp_scroll(
   match height {
     Some(h) => b = b.prop_num("height", h)
     None => ()
+  }
+  if offset_y is Some(y) {
+    b = b.dyn_attr("ui_prop:scroll_offset_y", fn() { y().to_string() })
   }
   match on_scroll {
     Some(cb) =>
