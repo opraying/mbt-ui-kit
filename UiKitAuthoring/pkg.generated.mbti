@@ -190,6 +190,8 @@ pub let menu_bar_props_key : @Ui.SlotKey[MenuBarProps]
 
 pub fn menu_row_class(Bool, Bool) -> String
 
+pub fn[Msg, R] menu_rows(Array[@Ui.ViewNode[Msg, R]]) -> Array[@Ui.ViewNode[Msg, R]]
+
 pub fn menu_step(String, Int32, Int32) -> Int32?
 
 pub fn merge_cls(String, String) -> String

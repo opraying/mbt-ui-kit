@@ -1023,6 +1023,8 @@ fn BagMenuItem::new(
 /// Pointer and keyboard for the rows of an open menu or option list:
 /// `hover(id, inside)` and `key(name)`, which returns whether it used the key.
 priv struct MenuInput {
+  /// The pointer lit the current row: it is in view, nothing scrolls under it.
+  pointed : Bool
   hover : (String, Bool) -> Unit
   key : (String) -> Bool
 }
@@ -1273,7 +1275,10 @@ fn[Msg, R] prim_select_panel(
       row = row.attr("data-highlighted", "true")
     }
     row = prim_with_mapped_click(row, is_dis, id, on_select, on_select_cb)
-    row = with_menu_hover(row, input, id, is_dis)
+    row = with_menu_hover(row, input, id, is_dis).prop_bool(
+      "reveal",
+      is_hi && !(input is Some({ pointed: true, .. })),
+    )
     let row_children : Array[@Ui.ViewNode[Msg, R]] = [
       prim_styled_text(
         "select-option-text",
@@ -1303,7 +1308,7 @@ fn[Msg, R] prim_select_panel(
       key?,
     ),
     input,
-  ).children(opt_nodes)
+  ).children(@UiKitAuthoring.menu_rows(opt_nodes))
 }
 
 ///|

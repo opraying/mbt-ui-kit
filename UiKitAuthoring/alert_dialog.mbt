@@ -162,6 +162,13 @@ fn alert_dialog_setup(
         ),
       )
     }
+    // Return on a focused button presses that button, not the default one too.
+    let keep_return = fn(ev : @Ui.DomEventPayload) -> Silent? {
+      if ev.key() == "Enter" {
+        ev.stop_propagation()
+      }
+      None
+    }
     let cancel_btn = slot_el(
         "ui:row_button",
         "alertdialog-cancel",
@@ -169,6 +176,7 @@ fn alert_dialog_setup(
         role="button",
         testid="\{eff_id}-cancel",
       )
+      .on_ex("keydown", keep_return)
       .on_ex("click", fn(_) {
         ignore(
           alert_dialog_cancel(props_of, internal, @spec.ActionSource::User),
@@ -192,6 +200,7 @@ fn alert_dialog_setup(
         role="button",
         testid="\{eff_id}-confirm",
       )
+      .on_ex("keydown", keep_return)
       .on_ex("click", fn(_) {
         ignore(
           alert_dialog_confirm(props_of, internal, @spec.ActionSource::User),
@@ -221,10 +230,17 @@ fn alert_dialog_setup(
         testid=eff_id,
       )
       .on_ex("keydown", fn(ev) {
-        if ev.key() == "Escape" {
-          ignore(
-            alert_dialog_cancel(props_of, internal, @spec.ActionSource::User),
-          )
+        match ev.key() {
+          "Escape" =>
+            ignore(
+              alert_dialog_cancel(props_of, internal, @spec.ActionSource::User),
+            )
+          // Never the default for something that cannot be undone.
+          "Enter" if !props_of().destructive =>
+            ignore(
+              alert_dialog_confirm(props_of, internal, @spec.ActionSource::User),
+            )
+          _ => ()
         }
         None
       })

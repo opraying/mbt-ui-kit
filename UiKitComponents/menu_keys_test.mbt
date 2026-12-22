@@ -122,3 +122,34 @@ async test "MenuBar: Left and Right switch menus, Return picks" {
   assert_false(root.html().contains("mb-edit-list"))
   root.dispose()
 }
+
+///|
+async test "AlertDialog: Return confirms, except when it is destructive" {
+  for destructive in [false, true] {
+    let confirmed = Ref(0)
+    let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "Alert",
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _) { ctx.set(()) },
+      view=fn(_, _) {
+        @UiKitComponents.alert_dialog(
+          initial=true,
+          title="Sure?",
+          destructive~,
+          on_confirm=fn(_) { confirmed.val += 1 },
+          testid="a",
+        )
+      },
+    )
+    let root = @UiTesting.mount_test_root(app, ())
+    root.settle()
+    // On a focused button Return is that button's, not the default's.
+    root.press_key(@UiTesting.Locator::test_id("a-cancel"), "Enter")
+    root.settle()
+    assert_eq(confirmed.val, 0)
+    root.press_key(@UiTesting.Locator::test_id("a"), "Enter")
+    root.settle()
+    assert_eq(confirmed.val, if destructive { 0 } else { 1 })
+    root.dispose()
+  }
+}

@@ -62,6 +62,7 @@ fn render_select_listbox(
       testid?=opt_tid,
       key=opt_id,
     ).attr("aria-selected", if is_sel { "true" } else { "false" })
+    row = row.prop_bool("reveal", is_hi)
     if is_hi {
       row = row
         .attr("data-highlighted", "true")
@@ -100,7 +101,7 @@ fn render_select_listbox(
     nodes.push(row.children(kids))
   }
   slot_el("ui:vstack", "select-panel", panel_cls, role="listbox", testid?).children(
-    nodes,
+    menu_rows(nodes),
   )
 }
 
@@ -177,6 +178,26 @@ pub fn menu_row_class(highlighted : Bool, any : Bool) -> String {
   } else {
     ""
   }
+}
+
+///|
+/// The rows of a popup list. Up to eight the list is as tall as its rows, above
+/// that they scroll.
+pub fn[Msg, R] menu_rows(
+  rows : Array[@Ui.ViewNode[Msg, R]],
+) -> Array[@Ui.ViewNode[Msg, R]] {
+  if rows.length() <= COMMAND_ROWS_UNSCROLLED {
+    return rows
+  }
+  [
+    @Ui.ViewBuilder::make("ui:scroll")
+    .prop_str("class", "w-full max-h-72")
+    .children([
+      @Ui.ViewBuilder::make("ui:vstack")
+      .prop_str("class", "w-full flex-col gap-0.5")
+      .children(rows),
+    ]),
+  ]
 }
 
 ///|
@@ -263,7 +284,7 @@ fn render_command_menu(
       disabled=it.disabled,
       testid?=item_tid,
       key=it.id,
-    )
+    ).prop_bool("reveal", is_hi)
     if !it.disabled {
       let chosen = it
       row = row.on_ex("click", fn(_) {
@@ -556,7 +577,7 @@ fn combobox_setup(
           show_check=true,
           panel_part_key="combobox.panel",
           on_select=choose,
-          extra_class="max-h-56",
+          extra_class="max-h-80",
           option_extra_class="justify-between px-2.5",
           option_testid_prefix="\{combo_id}-opt-",
           testid="\{combo_id}-popup",
@@ -1066,6 +1087,8 @@ fn data_table_setup(
       },
     ),
   )
+  // The selection was moved with the keyboard: scroll to it.
+  let by_key = Ref(false)
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1284,25 +1307,28 @@ fn data_table_setup(
         Some(row_prefix + row.id)
       }
       let mut r = slot_el(
-        "ui:row_button",
-        "table-row",
-        // The table's own border closes the last row.
-        if r_idx == eff_rows.length() - 1 && p.viewport_height is None {
-          last_row_cls
-        } else {
-          row_cls
-        },
-        role="row",
-        state=if is_sel { "selected" } else { "idle" },
-        testid?=row_tid,
-        key=row.id,
-      ).attr("aria-selected", if is_sel { "true" } else { "false" })
+          "ui:row_button",
+          "table-row",
+          // The table's own border closes the last row.
+          if r_idx == eff_rows.length() - 1 && p.viewport_height is None {
+            last_row_cls
+          } else {
+            row_cls
+          },
+          role="row",
+          state=if is_sel { "selected" } else { "idle" },
+          testid?=row_tid,
+          key=row.id,
+        )
+        .attr("aria-selected", if is_sel { "true" } else { "false" })
+        .prop_bool("reveal", by_key.val && row.id == cur_sel_id)
       match p.row_height {
         Some(rh) => r = r.prop_num("height", rh)
         None => ()
       }
       let r_i = r_idx
       r = r.on_ex("click", fn(_) {
+        by_key.val = false
         pick(r_i)
         None
       })
@@ -1335,6 +1361,7 @@ fn data_table_setup(
       let at = ids.search(bound(props_of().selected_id, sel_int).peek())
       if step_list(ev.key(), at, ids.length()) is Some(i) {
         ev.mark_default_prevented()
+        by_key.val = true
         pick(i)
       }
       None
@@ -1493,6 +1520,8 @@ fn tree_view_setup(
       },
     ),
   )
+  // The selection was moved with the keyboard: scroll to it.
+  let by_key = Ref(false)
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1516,6 +1545,7 @@ fn tree_view_setup(
       }
     }
     let on_key = fn(ev : @Ui.DomEventPayload) {
+      by_key.val = true
       let cur_p = props_of()
       let rows = cur_p.rows.filter(fn(r) { !r.disabled })
       let ids = rows.map(fn(r) { r.id })
@@ -1559,18 +1589,21 @@ fn tree_view_setup(
         "idle"
       }
       let mut r = slot_el(
-        "ui:row_button",
-        "tree-row",
-        row_pad_cls,
-        role="treeitem",
-        state~,
-        disabled=is_dis,
-        testid?=row_tid,
-        key=row.id,
-      ).attr("aria-expanded", if row.expanded { "true" } else { "false" })
+          "ui:row_button",
+          "tree-row",
+          row_pad_cls,
+          role="treeitem",
+          state~,
+          disabled=is_dis,
+          testid?=row_tid,
+          key=row.id,
+        )
+        .attr("aria-expanded", if row.expanded { "true" } else { "false" })
+        .prop_bool("reveal", by_key.val && is_sel)
       let rid = row.id
       if !is_dis {
         r = r.on_ex("click", fn(_) {
+          by_key.val = false
           pick(rid)
           None
         })

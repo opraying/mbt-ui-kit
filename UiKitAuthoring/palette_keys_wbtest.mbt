@@ -29,3 +29,12 @@ test "table cells sort alphabetically, numbers by value" {
   assert_true(compare_cells("apple", "Banana") < 0)
   assert_eq(compare_cells("x", "x"), 0)
 }
+
+///|
+test "a popup list of up to eight rows is as tall as its rows, a longer one scrolls" {
+  let rows = fn(n : Int32) -> Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] {
+    Array::makei(n, fn(_) { @Ui.ViewNode::empty() })
+  }
+  assert_eq(menu_rows(rows(8)).length(), 8)
+  assert_eq(menu_rows(rows(9)).length(), 1)
+}

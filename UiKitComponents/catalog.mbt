@@ -375,6 +375,7 @@ fn menu_input(
   pick~ : (String) -> Unit,
 ) -> (String, MenuInput) {
   let cell = c.num_cell("menu.row", init=-1.0)
+  let pointed = c.num_cell("menu.pointed")
   let current = fn() {
     match rows.get(cell.val.to_int()) {
       Some(id) => id
@@ -388,7 +389,9 @@ fn menu_input(
     }
   }
   let input : MenuInput = {
+    pointed: pointed.val > 0.0,
     hover: fn(id, inside) {
+      pointed.val = if inside { 1.0 } else { 0.0 }
       let row = rows.search(id).unwrap_or(-1)
       if inside {
         light(row)
@@ -407,6 +410,7 @@ fn menu_input(
       let at = rows.search(id).unwrap_or(-1)
       match @UiKitAuthoring.menu_step(key, at, rows.length()) {
         Some(row) => {
+          pointed.val = 0.0
           light(row)
           true
         }
