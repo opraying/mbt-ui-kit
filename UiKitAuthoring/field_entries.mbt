@@ -246,13 +246,13 @@ fn number_input_setup(
       @skin.part_class(
         design,
         "stepper.control",
-        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field self-start shrink-0 shadow-(--shadow-raised)",
+        extra="flex-row items-center w-[148px] min-w-[148px] h-9 rounded-(--radius-control) border border-input bg-field self-start shrink-0 shadow-(--shadow-raised) focus-within:border-primary focus-within:shadow-(--shadow-field-focus)",
       )
     }
     let btn_cls = @skin.part_class(
       design,
       "stepper.button",
-      extra="w-[34px] h-full shrink-0 bg-card hover:bg-hover items-center justify-center",
+      extra="w-[34px] h-full shrink-0 bg-card hover:bg-hover items-center justify-center tabindex-[-1]",
     )
     let dec = slot_el(
         "ui:row_button",
@@ -316,22 +316,42 @@ fn number_input_setup(
     if p.disabled {
       inp = inp.prop_bool("disabled", true).attr("aria-disabled", "true")
     } else {
-      inp = inp.on_ex("input", fn(ev) {
-        match parse_value_text(ev.value()) {
-          Some(n) =>
-            ignore(
-              number_apply(
-                props_of,
-                internal,
-                n,
-                @spec.ActionSource::User,
-                fire_same=true,
-              ),
-            )
-          None => ()
-        }
-        None
-      })
+      inp = inp
+        .on_ex("keydown", fn(ev) {
+          let by = match ev.key() {
+            "ArrowUp" => 1.0
+            "ArrowDown" => -1.0
+            _ => return None
+          }
+          let cur = props_of()
+          let eff = if cur.step > 0.0 { cur.step } else { 1.0 }
+          ignore(
+            number_apply(
+              props_of,
+              internal,
+              bound(cur.value, internal).peek() + by * eff,
+              @spec.ActionSource::User,
+              fire_same=false,
+            ),
+          )
+          None
+        })
+        .on_ex("input", fn(ev) {
+          match parse_value_text(ev.value()) {
+            Some(n) =>
+              ignore(
+                number_apply(
+                  props_of,
+                  internal,
+                  n,
+                  @spec.ActionSource::User,
+                  fire_same=true,
+                ),
+              )
+            None => ()
+          }
+          None
+        })
     }
     inp = inp.dyn_attr("ui_prop:value", fn() {
       format_value_text(bound(props_of().value, internal).get())
