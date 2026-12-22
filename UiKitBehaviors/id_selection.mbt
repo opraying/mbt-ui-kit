@@ -40,6 +40,15 @@ pub fn IdSelection::set(
 }
 
 ///|
+fn id_set(ids : ArrayView[String]) -> Map[String, Bool] {
+  let set : Map[String, Bool] = Map([])
+  for id in ids {
+    set[id] = true
+  }
+  set
+}
+
+///|
 /// Choose `id`. `toggle` (Command or Control) adds or removes it, `range`
 /// (Shift) chooses the rows from the anchor to it.
 pub fn IdSelection::pick(
@@ -60,9 +69,11 @@ pub fn IdSelection::pick(
     } else {
       // In the order shown, whatever the order of the clicks; rows on other
       // pages stay chosen.
+      let shown = id_set(order)
+      let chosen = id_set(self.ids)
       [
-        ..self.ids.filter(fn(x) { !order.contains(x) }),
-        ..order.filter(fn(x) { x == id || self.ids.contains(x) }),
+        ..self.ids.filter(fn(x) { !shown.contains(x) }),
+        ..order.filter(fn(x) { x == id || chosen.contains(x) }),
       ]
     }
     return { ids, anchor: Some(id), lead: Some(id), }
@@ -93,8 +104,10 @@ pub fn IdSelection::toggle_all(
   self : IdSelection,
   order : ArrayView[String],
 ) -> IdSelection {
-  let others = self.ids.filter(fn(x) { !order.contains(x) })
-  let ids = if order.iter().all(fn(x) { self.ids.contains(x) }) {
+  let shown = id_set(order)
+  let chosen = id_set(self.ids)
+  let others = self.ids.filter(fn(x) { !shown.contains(x) })
+  let ids = if order.iter().all(fn(x) { chosen.contains(x) }) {
     others
   } else {
     [..others, ..order]

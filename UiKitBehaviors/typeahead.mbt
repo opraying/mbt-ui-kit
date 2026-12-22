@@ -70,17 +70,14 @@ pub fn TypeaheadState::push(
   if n == 0 {
     return None
   }
+  // One letter goes on to the next match, more letters stay while they match.
   let mut start = 0
-  if same_single || query.length() == 1 {
-    match current_id {
-      Some(cid) =>
-        for i = 0; i < n; i = i + 1 {
-          if items[i].id == cid {
-            start = (i + 1) % n
-            break
-          }
-        }
-      None => ()
+  if current_id is Some(cid) {
+    for i = 0; i < n; i = i + 1 {
+      if items[i].id == cid {
+        start = if query.length() == 1 { (i + 1) % n } else { i }
+        break
+      }
     }
   }
   for offset = 0; offset < n; offset = offset + 1 {

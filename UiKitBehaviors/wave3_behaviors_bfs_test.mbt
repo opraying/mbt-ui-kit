@@ -1071,7 +1071,7 @@ test "explore_bfs audits existing CommandPaletteState + TypeaheadState (command.
         closed.to_string(),
       )
       assert_true(closed)
-      assert_eq(explored_states, 400)
+      assert_eq(explored_states, 450)
     }
     Failed(reason~, shortest_trace~, ..) => {
       let names = shortest_trace.map(fn(m) {
