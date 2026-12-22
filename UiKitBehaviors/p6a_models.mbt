@@ -97,6 +97,7 @@ pub(all) enum MenuEntry {
     label~ : String,
     detail~ : String,
     shortcut~ : String,
+    icon~ : String,
     checked~ : Bool,
     disabled~ : Bool,
     on_select~ : () -> Unit,
@@ -105,6 +106,7 @@ pub(all) enum MenuEntry {
   Submenu(
     id~ : String,
     label~ : String,
+    icon~ : String,
     items~ : Array[MenuEntry],
     disabled~ : Bool,
   )
@@ -116,11 +118,21 @@ pub fn menu_item(
   label : String,
   detail~ : String = "",
   shortcut~ : String = "",
+  icon~ : String = "",
   checked~ : Bool = false,
   disabled~ : Bool = false,
   on_select~ : () -> Unit = fn() { () },
 ) -> MenuEntry {
-  Action(id~, label~, detail~, shortcut~, checked~, disabled~, on_select~)
+  Action(
+    id~,
+    label~,
+    detail~,
+    shortcut~,
+    icon~,
+    checked~,
+    disabled~,
+    on_select~,
+  )
 }
 
 ///|
@@ -133,9 +145,10 @@ pub fn menu_submenu(
   id : String,
   label : String,
   items : Array[MenuEntry],
+  icon~ : String = "",
   disabled~ : Bool = false,
 ) -> MenuEntry {
-  Submenu(id~, label~, items~, disabled~)
+  Submenu(id~, label~, icon~, items~, disabled~)
 }
 
 ///|
@@ -379,6 +392,7 @@ pub fn tone_part_key(tone : Tone) -> String {
 pub(all) struct ToggleItem {
   id : String
   label : String
+  icon : String
   disabled : Bool
 }
 
@@ -386,9 +400,10 @@ pub(all) struct ToggleItem {
 pub fn ToggleItem::new(
   id : String,
   label : String,
+  icon~ : String = "",
   disabled~ : Bool = false,
 ) -> ToggleItem {
-  { id, label, disabled, }
+  { id, label, icon, disabled, }
 }
 
 ///|

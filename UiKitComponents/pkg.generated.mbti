@@ -141,7 +141,7 @@ pub fn[T, Msg, R] reorderable_list(() -> Array[T], render~ : (T, Int32, Bool) ->
 
 pub fn[Msg, R] secure_field(value? : @Ui.Bind[String], initial? : String, label? : String, placeholder? : String, disabled? : Bool, revealed? : @Ui.Bind[Bool], initial_revealed? : Bool, on_change? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, icons_only? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] select(items? : Array[@UiKitSpec.Item], value? : @Ui.Bind[String], initial_value? : String, placeholder? : String, open? : @Ui.Bind[Bool], initial_open? : Bool, highlighted? : String, disabled? : Bool, on_open_change? : (Bool) -> Unit, on_change? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -181,7 +181,7 @@ pub fn[Msg, R] toast(title? : String, body? : String, tone? : String, open? : @U
 
 pub fn[Msg, R] toaster(Toaster, placement? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[Array[String]], initial? : Array[String], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[Array[String]], initial? : Array[String], multiple? : Bool, disabled? : Bool, fill? : Bool, icons_only? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] token_input(tokens? : @Ui.Bind[Array[String]], initial_tokens? : Array[String], value? : @Ui.Bind[String], initial_value? : String, placeholder? : String, disabled? : Bool, on_add? : (String) -> Unit, on_remove? : (String) -> Unit, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

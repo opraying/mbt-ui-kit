@@ -231,6 +231,7 @@ fn menu_entries_of_items(
       @behaviors.MenuEntry::Submenu(
         id=it.id,
         label=it.label,
+        icon=it.icon,
         items=menu_entries_of_items(it.children),
         disabled=it.disabled,
       )
@@ -240,6 +241,7 @@ fn menu_entries_of_items(
         it.label,
         detail=it.detail,
         shortcut=it.shortcut,
+        icon=it.icon,
         checked=it.checked,
         disabled=it.disabled,
       )

@@ -186,6 +186,10 @@ pub fn hover_card_def() -> ComponentDef[HoverCardProps]
 
 pub let hover_card_props_key : @Ui.SlotKey[HoverCardProps]
 
+pub fn[Msg, R] item_icon(String, size? : Int32) -> @Ui.ViewNode[Msg, R]?
+
+pub let item_icons : @ref.Ref[(String, Double) -> Bytes?]
+
 pub fn[Model, Msg] kit_env_share((Model) -> KitEnvRef?) -> @Ui.SharedBinding[Model, Msg]
 
 pub let kit_env_slot : @Ui.SharedSlot[KitEnvRef?, KitInMsg]
@@ -278,7 +282,7 @@ pub fn secure_field_def() -> ComponentDef[SecureFieldProps]
 
 pub let secure_field_props_key : @Ui.SlotKey[SecureFieldProps]
 
-pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] segmented_control(segments? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[String], initial? : String, on_change? : (String) -> Unit, icons_only? : Bool, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps]
 
@@ -322,7 +326,7 @@ pub fn time_field_def() -> ComponentDef[TimeFieldProps]
 
 pub let time_field_props_key : @Ui.SlotKey[TimeFieldProps]
 
-pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[Array[String]], initial? : Array[String], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[Array[String]], initial? : Array[String], multiple? : Bool, disabled? : Bool, fill? : Bool, icons_only? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps]
 
@@ -957,7 +961,8 @@ pub(all) struct SecureFieldProps {
 }
 
 pub(all) struct SegmentedControlProps {
-  segments : Array[(String, String)]
+  segments : Array[@UiKitSpec.Item]
+  icons_only : Bool
   selected : @Ui.Bind[String]?
   initial : String
   on_change : ((String, @UiKitSpec.ActionSource) -> Unit)?
@@ -1034,6 +1039,7 @@ pub(all) struct ToggleGroupProps {
   multiple : Bool
   disabled : Bool
   fill : Bool
+  icons_only : Bool
   on_toggle : ((String) -> Unit)?
   on_change : ((Array[String]) -> Unit)?
   extra_class : String

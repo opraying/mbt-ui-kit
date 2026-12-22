@@ -362,7 +362,14 @@ fn render_command_menu(
       )
     }
     let row_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
-      comp_col(children=title_col_kids),
+      match item_icon(it.icon) {
+        Some(icon) =>
+          comp_row(class="items-center gap-2.5", children=[
+            icon,
+            comp_col(children=title_col_kids),
+          ])
+        None => comp_col(children=title_col_kids)
+      },
     ]
     if !it.shortcut.is_empty() {
       row_kids.push(

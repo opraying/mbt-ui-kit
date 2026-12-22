@@ -123,11 +123,11 @@ pub fn is_number_text(String) -> Bool
 
 pub fn list_drop_at(ArrayView[String], ArrayView[String], Double) -> (String, TreeDrop)?
 
-pub fn menu_item(String, String, detail? : String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
+pub fn menu_item(String, String, detail? : String, shortcut? : String, icon? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
 
 pub fn menu_separator() -> MenuEntry
 
-pub fn menu_submenu(String, String, Array[MenuEntry], disabled? : Bool) -> MenuEntry
+pub fn menu_submenu(String, String, Array[MenuEntry], icon? : String, disabled? : Bool) -> MenuEntry
 
 pub fn month_grid(Int32, Int32, week_starts_on? : Int32) -> Array[CalDate?]
 
@@ -552,10 +552,11 @@ pub(all) struct CommandItem {
   subtitle : String
   group : String
   shortcut : String
+  icon : String
   disabled : Bool
   keywords : Array[String]
 }
-pub fn CommandItem::new(String, String, subtitle? : String, group? : String, shortcut? : String, disabled? : Bool, keywords? : Array[String]) -> Self
+pub fn CommandItem::new(String, String, subtitle? : String, group? : String, shortcut? : String, icon? : String, disabled? : Bool, keywords? : Array[String]) -> Self
 
 pub struct CommandPaletteState {
   items : Array[CommandItem]
@@ -926,9 +927,9 @@ pub fn MenuAimState::reset(Self) -> Unit
 pub fn MenuAimState::should_hold(Self, AimRect?, AimPoint, Double) -> Bool
 
 pub(all) enum MenuEntry {
-  Action(id~ : String, label~ : String, detail~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
+  Action(id~ : String, label~ : String, detail~ : String, shortcut~ : String, icon~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
   Separator
-  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry], disabled~ : Bool)
+  Submenu(id~ : String, label~ : String, icon~ : String, items~ : Array[MenuEntry], disabled~ : Bool)
 }
 
 pub(all) struct MenubarMenu {
@@ -1968,9 +1969,10 @@ pub fn ToastQueue::visible_ids(Self) -> Array[String]
 pub(all) struct ToggleItem {
   id : String
   label : String
+  icon : String
   disabled : Bool
 }
-pub fn ToggleItem::new(String, String, disabled? : Bool) -> Self
+pub fn ToggleItem::new(String, String, icon? : String, disabled? : Bool) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Tone {

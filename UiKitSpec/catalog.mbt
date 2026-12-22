@@ -311,6 +311,7 @@ pub fn toggle_group_spec() -> ComponentSpec {
       PropSpec::value("multiple", ty=Bool),
       PropSpec::value("disabled", ty=Bool),
       PropSpec::value("fill", ty=Bool),
+      PropSpec::value("icons_only", ty=Bool),
     ],
     events: [
       EventSpec::new("change", payload=Text),

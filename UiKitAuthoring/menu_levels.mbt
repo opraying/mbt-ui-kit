@@ -24,20 +24,22 @@ fn same_menu_entries(
     let same = match (x, b[i]) {
       (Separator, Separator) => true
       (
-        Submenu(id~, label~, items~, disabled~),
-        Submenu(id=i2, label=l2, items=n2, disabled=d2),
+        Submenu(id~, label~, icon~, items~, disabled~),
+        Submenu(id=i2, label=l2, icon=p2, items=n2, disabled=d2),
       ) =>
         id == i2 &&
         label == l2 &&
+        icon == p2 &&
         disabled == d2 &&
         same_menu_entries(items, n2)
       (
-        Action(id~, label~, detail~, shortcut~, checked~, disabled~, ..),
+        Action(id~, label~, detail~, shortcut~, icon~, checked~, disabled~, ..),
         Action(
           id=i2,
           label=l2,
           detail=t2,
           shortcut=s2,
+          icon=p2,
           checked=c2,
           disabled=d2,
           ..
@@ -47,6 +49,7 @@ fn same_menu_entries(
         label == l2 &&
         detail == t2 &&
         shortcut == s2 &&
+        icon == p2 &&
         checked == c2 &&
         disabled == d2
       _ => false
@@ -179,9 +182,19 @@ fn[Msg, R] OpenMenu::render(
   let sub_open = path.length() > depth + 1
   // With a check mark in a level, all its labels line up behind the marks.
   let marks = entries.iter().any(fn(e) { e is Action(checked=true, ..) })
+  // The same for icons.
+  let icons = entries
+    .iter()
+    .any(fn(e) {
+      match e {
+        Action(icon~, ..) | Submenu(icon~, ..) => !icon.is_empty()
+        Separator => false
+      }
+    })
   let lead = fn(
     label : String,
     detail : String,
+    icon : String,
     checked : Bool,
   ) -> @Ui.ViewNode[Msg, R] {
     let kids : Array[@Ui.ViewNode[Msg, R]] = []
@@ -193,6 +206,17 @@ fn[Msg, R] OpenMenu::render(
             [glyph_view(Check, color=self.palette.label, size=12, stroke=2.5)]
           } else {
             []
+          },
+        ),
+      )
+    }
+    if icons {
+      kids.push(
+        comp_row(
+          class="w-3.5 h-3.5 shrink-0 items-center justify-center",
+          children=match item_icon(icon) {
+            Some(node) => [node]
+            None => []
           },
         ),
       )
@@ -288,7 +312,7 @@ fn[Msg, R] OpenMenu::render(
             role="separator",
           ).to_node(),
         )
-      Action(id~, label~, detail~, shortcut~, checked~, disabled~, ..) => {
+      Action(id~, label~, detail~, shortcut~, icon~, checked~, disabled~, ..) => {
         let mut btn = row_button(id, !disabled, !detail.is_empty(), [])
         if checked {
           btn = btn.attr("aria-checked", "true")
@@ -300,7 +324,7 @@ fn[Msg, R] OpenMenu::render(
             None
           })
         }
-        let row_children = [lead(label, detail, checked)]
+        let row_children = [lead(label, detail, icon, checked)]
         if !shortcut.is_empty() {
           row_children.push(
             text_el(
@@ -311,7 +335,7 @@ fn[Msg, R] OpenMenu::render(
         }
         rows.push(btn.children(row_children))
       }
-      Submenu(id~, label~, items~, disabled~) => {
+      Submenu(id~, label~, icon~, items~, disabled~) => {
         let at = ids.search(id).unwrap_or(-1)
         let is_open = sub_open && id == lit
         let trigger = row_button(id, !disabled, false, [-1])
@@ -326,7 +350,7 @@ fn[Msg, R] OpenMenu::render(
             None
           })
           .children([
-            lead(label, "", false),
+            lead(label, "", icon, false),
             glyph_view(ChevronRight, color=self.palette.muted, size=12),
           ])
         let kids = [trigger]

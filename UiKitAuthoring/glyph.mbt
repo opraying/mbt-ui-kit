@@ -157,6 +157,70 @@ pub fn[Msg, R] glyph_view(
 }
 
 ///|
+/// The outline of an icon by its name, as a draw batch for a canvas of the
+/// given size. `UiKitIcons` puts its set here when it is linked in; this
+/// package cannot name it, and draws no icons without it.
+pub let item_icons : Ref[(String, Double) -> Bytes?] = Ref(fn(_, _) { None })
+
+///|
+/// The icon of an `Item`, in the colour of the text beside it. `None` for an
+/// empty or an unknown name.
+pub fn[Msg, R] item_icon(
+  name : String,
+  size~ : Int32 = 14,
+) -> @Ui.ViewNode[Msg, R]? {
+  guard !name.is_empty() else { return None }
+  guard (item_icons.val)(name, size.to_double()) is Some(batch) else {
+    return None
+  }
+  Some(
+    comp_canvas(
+      size,
+      size,
+      class="shrink-0 pointer-events-none",
+      draw_batch=Some(batch),
+      current_color=true,
+    ),
+  )
+}
+
+///|
+/// What a button of a group shows: the icon and the label of its item, or the
+/// icon alone. The label then is what is read aloud (see `with_item_name`).
+fn[Msg, R] item_face(
+  icon : String,
+  label : @Ui.ViewNode[Msg, R],
+  ink~ : String,
+  icons_only~ : Bool,
+) -> Array[@Ui.ViewNode[Msg, R]] {
+  match item_icon(icon) {
+    Some(node) => {
+      // The classes of the label, for the colour they give.
+      let node = comp_row(class=ink, children=[node])
+      if icons_only {
+        [node]
+      } else {
+        [comp_row(class="items-center gap-1.5", children=[node, label])]
+      }
+    }
+    None => [label]
+  }
+}
+
+///|
+fn[Msg, R] with_item_name(
+  b : @Ui.ViewBuilder[Msg, R],
+  label : String,
+  icons_only~ : Bool,
+) -> @Ui.ViewBuilder[Msg, R] {
+  if icons_only {
+    b.attr("aria-label", label)
+  } else {
+    b
+  }
+}
+
+///|
 /// An arc of `fraction` of a circle, clockwise from the top, with round ends;
 /// `track` is the colour of the rest (RGB24, `None`: empty). `stroke` is the
 /// width of the line in the 24 grid of the glyphs.

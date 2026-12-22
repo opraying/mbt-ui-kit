@@ -77,7 +77,8 @@ fn[Msg, R] dyn_text_el(
 /// signal (the store, as in the `UiKitReactive` original);
 /// `on_change` is the single change channel.
 pub(all) struct SegmentedControlProps {
-  segments : Array[(String, String)]
+  segments : Array[@spec.Item]
+  icons_only : Bool
   selected : @Ui.Bind[String]?
   initial : String
   on_change : ((String, @spec.ActionSource) -> Unit)?
@@ -94,6 +95,7 @@ fn segmented_control_props_eq(
   b : SegmentedControlProps,
 ) -> Bool {
   a.segments == b.segments &&
+  a.icons_only == b.icons_only &&
   same_bind(a.selected, b.selected) &&
   a.initial == b.initial &&
   a.id == b.id &&
@@ -138,7 +140,7 @@ fn segmented_agent_hooks(
           "segments",
           Json::array(
             p.segments.map(fn(pair) {
-              Json::array([Json::string(pair.0), Json::string(pair.1)])
+              Json::array([Json::string(pair.id), Json::string(pair.label)])
             }),
           ),
         ),
@@ -153,7 +155,7 @@ fn segmented_agent_hooks(
           }
           match target {
             Some(key) => {
-              let known = props_of().segments.any(fn(pair) { pair.0 == key })
+              let known = props_of().segments.any(fn(pair) { pair.id == key })
               if !known {
                 InvalidAction("unknown segment for SegmentedControl: " + key)
               } else {
@@ -196,7 +198,7 @@ fn segmented_control_setup(
     let cur = bound(p.selected, internal).get()
     let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for seg in p.segments {
-      let (key, label) = seg
+      let (key, label) = (seg.id, seg.label)
       let on = cur == key
       let lbl_cls = if on {
         @skin.part_class(
@@ -219,8 +221,7 @@ fn segmented_control_setup(
       let lbl = slot_el("ui:label", "segment-label", lbl_cls)
         .prop_str("text", label)
         .text_child(label)
-      nodes.push(
-        slot_el(
+      let btn = slot_el(
           "ui:row_button",
           "segment-root",
           btn_cls,
@@ -241,7 +242,10 @@ fn segmented_control_setup(
           )
           None
         })
-        .children([lbl]),
+      nodes.push(
+        with_item_name(btn, label, icons_only=p.icons_only).children(
+          item_face(seg.icon, lbl, ink=lbl_cls, icons_only=p.icons_only),
+        ),
       )
     }
     slot_el(
@@ -267,20 +271,21 @@ pub fn segmented_control_def() -> ComponentDef[SegmentedControlProps] {
 }
 
 ///|
-/// Thin mount function for `SegmentedControl` (the codegen shape, §4).
+/// One of a few choices, side by side. With `icons_only` the icons of the
+/// segments show, and their labels are only read aloud.
 pub fn[Msg, R] segmented_control(
   segments~ : Array[@spec.Item] = [],
   selected? : @Ui.Bind[String],
   initial~ : String = "",
   on_change? : (String) -> Unit,
+  icons_only~ : Bool = false,
   testid~ : String = "",
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let id = if testid.is_empty() { "kit-segmented" } else { testid }
   let props : SegmentedControlProps = {
-    segments: segments
-    .filter(fn(it) { !it.separator })
-    .map(fn(it) { (it.id, it.label) }),
+    segments: segments.filter(fn(it) { !it.separator }),
+    icons_only,
     selected,
     initial,
     on_change: match on_change {

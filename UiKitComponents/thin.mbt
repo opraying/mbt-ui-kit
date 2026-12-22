@@ -1324,8 +1324,8 @@ pub fn[Msg, R] toolbar(
 
 ///|
 /// `ListRow` (catalog entry; see `@spec.find_component_spec("ListRow")`):
-/// pressable row with title / subtitle, trailing `detail` and `chevron`,
-/// and optional `leading` / `trailing` nodes.
+/// row with title / subtitle, trailing `detail` and `chevron`; optional
+/// `leading` / `trailing` nodes. A button only when it has `on_press`.
 pub fn[Msg, R] list_row(
   title : String,
   subtitle~ : String = "",
@@ -1349,6 +1349,7 @@ pub fn[Msg, R] list_row(
     ("selected", Bool(selected)),
     ("disabled", Bool(disabled)),
     ("compact", Bool(compact)),
+    ("__still", Bool(on_press is None)),
   ])
   let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
   push_slot(slots, "leading", leading)

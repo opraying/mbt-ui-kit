@@ -45,6 +45,11 @@ fn bars_lists_app(
               on_press=fn() { log.val.push("press:bt") },
               testid="row-bt",
             ),
+            @UiKitComponents.list_row(
+              "Address",
+              detail="1.2.3",
+              testid="row-ip",
+            ),
           ],
           testid="sec",
         ),
@@ -80,6 +85,11 @@ async test "E4c Toolbar / ListSection / ListRow: slots, text, press, disabled" {
   let html = root.html()
   assert_true(html.contains("toolbar-root"))
   assert_true(html.contains("listsection-body"))
+  // Nothing hears the last row: it is no button and does not light up.
+  let still = html[html.find("row-ip").unwrap() - 200:].to_owned()
+  let still = still[:still.find("Address").unwrap()].to_owned()
+  let still = still[still.rev_find("<").unwrap():].to_owned()
+  assert_false(still.contains("hover:"))
   assert_true(html.contains("listrow-chevron"))
   root.dispose()
 }

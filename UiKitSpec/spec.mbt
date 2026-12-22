@@ -478,6 +478,7 @@ pub fn segmented_control_spec() -> ComponentSpec {
     ],
     props: [
       PropSpec::value("segments", ty=Json),
+      PropSpec::value("icons_only", ty=Bool),
       PropSpec::value("selected", ty=Text),
     ],
     events: [EventSpec::new("change", payload=Text)],

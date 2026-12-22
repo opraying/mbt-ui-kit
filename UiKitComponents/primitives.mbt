@@ -245,7 +245,7 @@ fn[Msg, R] prim_badge(
 
 ///|
 fn[Msg, R] prim_tabs(
-  items : ArrayView[(String, String)],
+  items : ArrayView[@spec.Item],
   active~ : String,
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
   on_select? : (String) -> Msg,
@@ -259,7 +259,7 @@ fn[Msg, R] prim_tabs(
   let label_cls = @skin.part_class(design, "tab.label")
   let triggers : Array[@Ui.ViewNode[Msg, R]] = []
   for item in items {
-    let (id, label) = item
+    let (id, label) = (item.id, item.label)
     let selected = id == active
     let state = if selected { "selected" } else { "idle" }
     let t = prim_with_mapped_click(
@@ -280,7 +280,20 @@ fn[Msg, R] prim_tabs(
       on_select_cb,
     )
     triggers.push(
-      t.children([prim_styled_text("tab-label", label_cls, label, state~)]),
+      t.children(
+        {
+          let text = prim_styled_text("tab-label", label_cls, label, state~)
+          match @UiKitAuthoring.item_icon(item.icon) {
+            Some(icon) =>
+              [
+                @Ui.ViewBuilder::make(prim_tag_hstack)
+                .prop_str("class", "items-center gap-1.5 " + label_cls)
+                .children([icon, text]),
+              ]
+            None => [text]
+          }
+        },
+      ),
     )
   }
   prim_styled_el(
@@ -682,7 +695,7 @@ fn[Msg, R] prim_nav_tabs_bar(
     key?,
   ).children([
     prim_tabs(
-      items,
+      items.map(fn(pair) { @spec.Item::new(pair.0, label=pair.1) }),
       active~,
       design~,
       on_select?=on_change,

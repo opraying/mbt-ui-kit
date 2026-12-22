@@ -376,10 +376,10 @@ fn render_skeleton(c : BagCtx) -> KitNode {
 
 ///|
 fn render_tabs(c : BagCtx) -> KitNode {
-  let items = item_pairs(c.props, "items")
+  let items = c.props.items("items").filter(fn(it) { !it.separator })
   // No selection yet (or an empty initial): the first tab.
   let active = match c.state_str("active") {
-    "" if !items.is_empty() => items[0].0
+    "" if !items.is_empty() => items[0].id
     a => a
   }
   prim_tabs(
@@ -1318,7 +1318,9 @@ fn render_list_row(c : BagCtx) -> KitNode {
   } else {
     "listrow.root"
   }
-  let root_cls = @skin.part_class(
+  // A row that nothing hears is not a button: no hover, no stop for Tab.
+  let still = c.bool("__still")
+  let styled = @skin.part_class(
     c.design,
     root_part,
     extra=if disabled {
@@ -1327,6 +1329,7 @@ fn render_list_row(c : BagCtx) -> KitNode {
       c.extra_class()
     },
   )
+  let root_cls = if still { without_states(styled) } else { styled }
   let text_col : Array[KitNode] = [
     part_label(c, "listrow-title", "listrow.title", c.str("title")),
   ]
@@ -1358,9 +1361,15 @@ fn render_list_row(c : BagCtx) -> KitNode {
       ]),
     )
   }
-  let mut b = @Ui.ViewBuilder::make("ui:row_button")
+  let mut b = @Ui.ViewBuilder::make(
+      if still {
+        "ui:hstack"
+      } else {
+        "ui:row_button"
+      },
+    )
     .attr("data-slot", "listrow-root")
-    .attr("role", "button")
+    .attr("role", if still { "listitem" } else { "button" })
     .class_name(root_cls)
     .prop_str("class", root_cls)
     .prop_bool("selected", selected)
@@ -1369,13 +1378,27 @@ fn render_list_row(c : BagCtx) -> KitNode {
   }
   if disabled {
     b = b.bool_attr("disabled", true).prop_bool("disabled", true)
-  } else {
+  } else if !still {
     b = b.on_ex("click", fn(_) {
       c.emit("press", [])
       None
     })
   }
   with_bag_testid(b, c).children(kids)
+}
+
+///|
+/// A class list without what it does under the pointer or with the keyboard.
+fn without_states(cls : String) -> String {
+  cls
+  .split(" ")
+  .filter(fn(t) {
+    !(t.contains("hover:") ||
+    t.contains("active:") ||
+    t.contains("focus-visible:"))
+  })
+  .to_array()
+  .join(" ")
 }
 
 ///|

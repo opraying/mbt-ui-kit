@@ -10,6 +10,7 @@ pub(all) struct CommandItem {
   subtitle : String
   group : String
   shortcut : String
+  icon : String
   disabled : Bool
   keywords : Array[String]
 }
@@ -21,10 +22,11 @@ pub fn CommandItem::new(
   subtitle~ : String = "",
   group~ : String = "",
   shortcut~ : String = "",
+  icon~ : String = "",
   disabled~ : Bool = false,
   keywords~ : Array[String] = [],
 ) -> CommandItem {
-  { id, title, subtitle, group, shortcut, disabled, keywords, }
+  { id, title, subtitle, group, shortcut, icon, disabled, keywords, }
 }
 
 ///|

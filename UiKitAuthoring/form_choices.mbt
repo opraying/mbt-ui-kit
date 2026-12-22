@@ -741,6 +741,7 @@ pub(all) struct ToggleGroupProps {
   multiple : Bool
   disabled : Bool
   fill : Bool
+  icons_only : Bool
   on_toggle : ((String) -> Unit)?
   on_change : ((Array[String]) -> Unit)?
   extra_class : String
@@ -759,6 +760,7 @@ fn toggle_group_props_eq(a : ToggleGroupProps, b : ToggleGroupProps) -> Bool {
   a.multiple == b.multiple &&
   a.disabled == b.disabled &&
   a.fill == b.fill &&
+  a.icons_only == b.icons_only &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
   a.testid == b.testid
@@ -926,7 +928,11 @@ fn toggle_group_styled_view(
       let lbl = slot_el("ui:label", "toggle-label", lbl_cls)
         .prop_str("text", item.label)
         .text_child(item.label)
-      children.push(b.children([lbl]))
+      children.push(
+        with_item_name(b, item.label, icons_only=p.icons_only).children(
+          item_face(item.icon, lbl, ink=lbl_cls, icons_only=p.icons_only),
+        ),
+      )
     }
     slot_el("ui:hstack", "toggle-row", row_cls, role="group", testid?=tid).children(
       children,
@@ -970,6 +976,8 @@ pub fn toggle_group_def() -> ComponentDef[ToggleGroupProps] {
 /// items are inert). `selected` binds the selected ids (`@Ui.Bind::signal` /
 /// `@Ui.Bind::of`); unbound, the group keeps its own selection, seeded from
 /// `initial`.
+/// With `icons_only` the icons of the items show, and their labels are only
+/// read aloud.
 pub fn[Msg, R] toggle_group(
   items~ : Array[@spec.Item] = [],
   selected? : @Ui.Bind[Array[String]],
@@ -977,6 +985,7 @@ pub fn[Msg, R] toggle_group(
   multiple~ : Bool = false,
   disabled~ : Bool = false,
   fill~ : Bool = false,
+  icons_only~ : Bool = false,
   on_toggle? : (String) -> Unit,
   on_change? : (Array[String]) -> Unit,
   class~ : String = "",
@@ -987,7 +996,12 @@ pub fn[Msg, R] toggle_group(
   let resolved_items = items
     .filter(fn(it) { !it.separator })
     .map(fn(it) {
-      @behaviors.ToggleItem::new(it.id, it.label, disabled=it.disabled)
+      @behaviors.ToggleItem::new(
+        it.id,
+        it.label,
+        icon=it.icon,
+        disabled=it.disabled,
+      )
     })
   let props : ToggleGroupProps = {
     items: resolved_items,
@@ -996,6 +1010,7 @@ pub fn[Msg, R] toggle_group(
     multiple,
     disabled,
     fill,
+    icons_only,
     on_toggle,
     on_change,
     extra_class: class,
