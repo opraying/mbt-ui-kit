@@ -102,7 +102,7 @@ fn build_demo_page() -> @ui.ViewNode[String, @ui.NoEnv] {
       ]),
       @kit.separator(),
       @kit.field(label="Module", hint="Zero-FFI native + js component kit"),
-      @kit.input(value="opraying/ui-kit", placeholder="Package name"),
+      @kit.input(initial="opraying/ui-kit", placeholder="Package name"),
       row([
         @kit.switch(initial=true),
         @kit.checkbox(initial=true, label="Enable AgentBridge"),
@@ -124,7 +124,7 @@ fn build_demo_page() -> @ui.ViewNode[String, @ui.NoEnv] {
         { id: "3", cells: ["UiKitSkinBuiltin", "L3", "skins"], },
         { id: "4", cells: ["UiKitComponents", "L4", "facade"], },
       ],
-      selected_id="4",
+      initial_selected_id="4",
     ),
     @kit.pagination(initial=1, total_pages=3),
   ])
