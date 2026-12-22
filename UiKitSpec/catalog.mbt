@@ -14,15 +14,28 @@ pub fn input_spec() -> ComponentSpec {
       native_widget=NativeWidgetKind::TextField.ordinal(),
     ),
     layer: Core,
-    slots: [SlotSpec::new("input-root", part_key="input.root", role="textbox")],
+    slots: [
+      SlotSpec::new("input-root", part_key="input.root", role="textbox"),
+      SlotSpec::new("input-group", part_key="input.group"),
+      SlotSpec::new("input-clear", part_key="input.clear", role="button"),
+    ],
     props: [
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("clearable", ty=Bool),
+      PropSpec::value("autofocus", ty=Bool),
+      PropSpec::slot("leading"),
+      PropSpec::slot("trailing"),
       PropSpec::value("value", ty=Text),
       PropSpec::value("placeholder", ty=Text),
       PropSpec::value("disabled", ty=Bool),
       PropSpec::value("kind", ty=Text),
       PropSpec::value("invalid", ty=Bool),
     ],
-    events: [EventSpec::new("input", payload=Text)],
+    events: [
+      EventSpec::new("input", payload=Text),
+      EventSpec::new("submit", payload=Text),
+      EventSpec::new("clear"),
+    ],
     actions: [
       ActionSpec::new("set_value", arg=Text, ret=Text),
       ActionSpec::new("clear"),
@@ -671,6 +684,7 @@ pub fn command_palette_spec() -> ComponentSpec {
     slots: [
       SlotSpec::new("command-panel", part_key="command.panel", role="dialog"),
       SlotSpec::new("command-list", part_key="command.list", role="menu"),
+      SlotSpec::new("menu-heading", part_key="command.heading"),
     ],
     props: [
       PropSpec::value("open", ty=Bool),

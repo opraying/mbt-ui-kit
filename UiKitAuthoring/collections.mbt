@@ -238,6 +238,25 @@ fn tree_side_key(
 }
 
 ///|
+/// The commands of a group together, groups in the order they first come.
+fn by_group(
+  items : Array[@behaviors.CommandItem],
+) -> Array[@behaviors.CommandItem] {
+  let groups : Map[String, Array[@behaviors.CommandItem]] = Map([])
+  for it in items {
+    match groups.get(it.group) {
+      Some(rows) => rows.push(it)
+      None => groups[it.group] = [it]
+    }
+  }
+  let out : Array[@behaviors.CommandItem] = []
+  for _, rows in groups {
+    out.append(rows)
+  }
+  out
+}
+
+///|
 fn render_command_menu(
   design : @tw.DesignSystemSpec,
   items : Array[@behaviors.CommandItem],
@@ -246,19 +265,44 @@ fn render_command_menu(
   extra_class~ : String = "",
   item_extra_class~ : String = "",
   item_testid_prefix~ : String = "",
+  headings~ : Bool = false,
+  on_point? : (String) -> Unit,
 ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
   let root_cls = @skin.part_class(design, "menu.root", extra=extra_class)
   let item_cls = @skin.part_class(design, "menu.item", extra=item_extra_class)
-  let lbl_cls = @skin.part_class(design, "menu.itemLabel")
-  let sub_cls = @skin.part_class(design, "select.optionText")
+  let lbl_cls = @skin.part_class(design, "command.label")
+  let sub_cls = @skin.part_class(design, "menu.itemShortcut")
   let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+  let mut group = ""
   for it in items {
+    if headings && it.group != group {
+      group = it.group
+      if !group.is_empty() {
+        nodes.push(
+          slot_el(
+            "ui:label",
+            "menu-heading",
+            @skin.part_class(design, "command.heading"),
+            key="heading-" + group,
+          )
+          .prop_str("text", group)
+          .text_child(group),
+        )
+      }
+    }
     let is_hi = !highlighted_id.is_empty() && it.id == highlighted_id
     let item_cls = if is_hi {
       @skin.part_class(
         design,
         "menu.item",
         extra=item_extra_class + " bg-hover",
+      )
+    } else if on_point is Some(_) {
+      // The pointer moves the highlight; no second one under it.
+      @skin.part_class(
+        design,
+        "menu.item",
+        extra=item_extra_class + " hover:bg-transparent",
       )
     } else {
       item_cls
@@ -291,6 +335,19 @@ fn render_command_menu(
         on_select(chosen)
         None
       })
+      // One highlight for the pointer and the arrow keys.
+      match on_point {
+        Some(point) if !is_hi =>
+          row = row
+            .prop_bool("hover_enabled", true)
+            .on_ex("hover", fn(ev) {
+              if ev.checked() {
+                point(chosen.id)
+              }
+              None
+            })
+        _ => ()
+      }
     }
     let title_col_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
       slot_el("ui:label", "menu-item-label", lbl_cls)
@@ -299,7 +356,7 @@ fn render_command_menu(
     ]
     if !it.subtitle.is_empty() {
       title_col_kids.push(
-        slot_el("ui:label", "menu-item-subtitle", "text-[11px] " + sub_cls)
+        slot_el("ui:label", "menu-item-subtitle", sub_cls)
         .prop_str("text", it.subtitle)
         .text_child(it.subtitle),
       )
@@ -598,7 +655,7 @@ fn combobox_setup(
           children=[
             text_el(
               "No matches.",
-              class="text-[12px] p-2 text-muted-foreground",
+              class="text-sm px-2.5 py-2 text-muted-foreground",
             ),
           ],
         )
@@ -756,6 +813,8 @@ fn command_palette_setup(
   let query_int = graph.signal(init.initial_query)
   let internal = graph.signal(init.initial)
   let active = graph.signal(init.highlighted)
+  // What was run here before ranks higher in a search.
+  let recent : Array[String] = []
   let current_open = fn() -> Bool { bound(props_of().open, internal).peek() }
   let current_query = fn() -> String {
     bound(props_of().query, query_int).peek()
@@ -809,18 +868,20 @@ fn command_palette_setup(
       return @Ui.ViewNode::empty()
     }
     let q_raw = bound(p.query, query_int).get()
-    let q = q_raw.trim().to_owned().to_lower()
-    let filtered : Array[@behaviors.CommandItem] = []
-    for cmd in p.commands {
-      if q.is_empty() || cmd.title.to_lower().contains(q) {
-        filtered.push(cmd)
-      }
-    }
+    let palette = @behaviors.CommandPaletteState::new(p.commands)
+    palette.recent_ids.append(recent)
+    palette.set_query(q_raw)
+    let searching = !q_raw.trim().is_empty()
+    let found = palette.filter_commands().map(fn(s) { s.item })
+    // Best match first while searching, group by group otherwise.
+    let filtered = if searching { found } else { by_group(found) }
     let cmd_id = if eff_id.is_empty() { "kit-command-palette" } else { eff_id }
     let ids = filtered.filter(fn(c) { !c.disabled }).map(fn(c) { c.id })
     let current = active_row(ids, active.get())
     let run = fn(it : @behaviors.CommandItem) {
       let cur_p = props_of()
+      recent.retain(fn(id) { id != it.id })
+      recent.insert(0, it.id)
       bound(cur_p.open, internal).set(false)
       match cur_p.on_execute {
         Some(cb) => cb(it)
@@ -834,7 +895,7 @@ fn command_palette_setup(
     let list_node : @Ui.ViewNode[Silent, @Ui.NoEnv] = if filtered.is_empty() {
       text_el(
         "No matching commands.",
-        class="text-[12px] p-2 text-muted-foreground",
+        class="text-sm px-2.5 py-3 text-muted-foreground",
       )
     } else {
       let menu = render_command_menu(
@@ -843,8 +904,10 @@ fn command_palette_setup(
         current,
         run,
         extra_class="w-full border-0 shadow-none p-0 bg-transparent",
-        item_extra_class="w-full justify-between px-3 py-2",
+        item_extra_class="w-full justify-between h-9 px-2.5",
         item_testid_prefix="\{cmd_id}-item-",
+        headings=!searching,
+        on_point=fn(id) { ignore(active.set(id)) },
       )
       if filtered.length() <= COMMAND_ROWS_UNSCROLLED {
         // As tall as its rows; a scroll view always takes its full height.
@@ -916,7 +979,7 @@ fn command_palette_setup(
       .attr("aria-modal", "true")
       .prop_str(
         "class",
-        @skin.part_class(design, "command.panel", extra="w-96"),
+        @skin.part_class(design, "command.panel", extra="w-[520px]"),
       )
       .on_ex("click", fn(ev) {
         ev.stop_propagation()

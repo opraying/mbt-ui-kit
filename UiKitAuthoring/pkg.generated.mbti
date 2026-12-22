@@ -692,6 +692,7 @@ pub(all) enum Glyph {
   Plus
   Minus
   Filter
+  Search
 }
 
 pub struct HostModel {

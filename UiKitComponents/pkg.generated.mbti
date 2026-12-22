@@ -79,7 +79,7 @@ pub fn[Msg, R] glass_card(title? : String, subtitle? : String, testid? : String,
 
 pub fn[Msg, R] hover_card(open? : @Ui.Bind[Bool], initial? : Bool, trigger~ : @Ui.ViewNode[Msg, R], title? : String, description? : String, placement? : @UiKitBehaviors.OverlaySide, on_open_change? : (Bool, @UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] input(value? : @Ui.Bind[String], initial? : String, placeholder? : String, kind? : String, disabled? : Bool, invalid? : Bool, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] input(value? : @Ui.Bind[String], initial? : String, placeholder? : String, kind? : String, disabled? : Bool, invalid? : Bool, label? : String, leading? : @Ui.ViewNode[Msg, R], trailing? : @Ui.ViewNode[Msg, R], clearable? : Bool, autofocus? : Bool, on_input? : (String) -> Unit, on_submit? : (String) -> Unit, on_clear? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] kbd(text? : String, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

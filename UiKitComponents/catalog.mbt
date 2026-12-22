@@ -76,22 +76,134 @@ fn render_badge(c : BagCtx) -> KitNode {
 }
 
 ///|
+/// `Input`: a bare field, or, with something beside the text, a box that
+/// looks like the field and holds it with its neighbours.
 fn render_input(c : BagCtx) -> KitNode {
-  prim_input(
-    value=c.state_str("value"),
+  let kind = c.str("kind", default=c.str("input_type", default="text"))
+  let search = kind == "search"
+  let clearable = c.bool("clearable") || search
+  let disabled = c.bool("disabled")
+  let invalid = c.bool("invalid")
+  let boxed = clearable || c.has_slot("leading") || c.has_slot("trailing")
+  let value = c.state_str("value")
+  let focused = c.flag_cell("focused")
+  let put = fn(val : String, render : Bool) {
+    c.set_state("value", Str(val), render~)
+    c.emit("input", [Str(val)])
+  }
+  let clear = fn() {
+    put("", true)
+    c.emit("clear", [])
+  }
+  let field = prim_input(
+    value~,
     placeholder=c.str("placeholder"),
-    input_type=c.str("kind", default=c.str("input_type", default="text")),
+    input_type=kind,
     design=c.design,
-    disabled=c.bool("disabled"),
-    invalid=c.bool("invalid"),
+    disabled~,
+    invalid~,
     on_input=fn(val) {
-      c.set_state("value", Str(val), render=false)
-      c.emit("input", [Str(val)])
+      // The cross comes and goes with the text.
+      put(val, clearable && c.state_str("value").is_empty() != val.is_empty())
       c.inert()
     },
-    extra_class=c.extra_class(),
+    wire=fn(b) {
+      b
+      .prop_bool("autofocus", c.bool("autofocus") || c.state_bool("grab"))
+      .on_ex("focus", fn(_) {
+        focused.val = true
+        None
+      })
+      .on_ex("blur", fn(_) {
+        focused.val = false
+        if c.state_bool("grab") {
+          c.set_state("grab", Bool(false))
+        }
+        None
+      })
+      .on_ex("keydown", fn(ev) {
+        match ev.key() {
+          // Return that ends an input method's word is not one for the field.
+          "Enter" if !ev.is_composing() =>
+            c.emit("submit", [Str(c.state_str("value"))])
+          // A search is given up first, what is around it after that.
+          "Escape" if search && !c.state_str("value").is_empty() => {
+            ev.stop_propagation()
+            clear()
+          }
+          _ => ()
+        }
+        None
+      })
+    },
+    part_key=if boxed { "input.inner" } else { "input.root" },
+    accessibility_label=c.str("label"),
+    extra_class=if boxed { "" } else { c.extra_class() },
     testid?=c.testid(),
   )
+  if !boxed {
+    return field
+  }
+  let kids : Array[KitNode] = []
+  match c.slot("leading") {
+    Some(node) => kids.push(node)
+    None =>
+      if search {
+        kids.push(@UiKitAuthoring.glyph_view(Search, color=c.palette().muted))
+      }
+  }
+  kids.push(field)
+  if clearable && !disabled && !value.is_empty() {
+    kids.push(
+      @Ui.ViewBuilder::make("ui:pressable")
+      .attr("role", "button")
+      .attr("aria-label", "Clear")
+      .attr("data-slot", "input-clear")
+      .attr("data-testid", c.testid().unwrap_or("input") + "-clear")
+      // Tab goes past it: Escape and the Delete key do the same.
+      .prop_str("class", @skin.part_class(c.design, "input.clear"))
+      .on_ex("click", fn(ev) {
+        ev.stop_propagation()
+        clear()
+        c.set_state("grab", Bool(true))
+        None
+      })
+      .children([
+        @UiKitAuthoring.glyph_view(Cross, color=c.palette().muted, size=12),
+      ]),
+    )
+  }
+  match c.slot("trailing") {
+    Some(node) => kids.push(node)
+    None => ()
+  }
+  let mut box = @Ui.ViewBuilder::make("ui:hstack")
+    .attr("data-slot", "input-group")
+    .attr("data-testid", c.testid().unwrap_or("input") + "-box")
+    .prop_str(
+      "class",
+      @skin.part_class(
+        c.design,
+        "input.group",
+        extra=(if invalid {
+            "border-destructive focus-within:border-destructive "
+          } else {
+            ""
+          }) +
+          (if disabled { "opacity-50 " } else { "" }) +
+          c.extra_class(),
+      ),
+    )
+  if !disabled {
+    box = box.on_ex("click", fn(_) {
+      // A press on the glyph or the edge is a press on the field.
+      if !focused.val {
+        c.set_state("grab", Bool(true))
+      }
+      None
+    })
+  }
+  box.children(kids)
 }
 
 ///|

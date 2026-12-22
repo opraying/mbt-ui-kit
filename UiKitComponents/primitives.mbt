@@ -416,16 +416,19 @@ fn[Msg, R] prim_input(
   disabled~ : Bool = false,
   invalid~ : Bool = false,
   on_input? : (String) -> Msg,
+  part_key~ : String = "input.root",
+  accessibility_label~ : String = "",
+  wire? : (@Ui.ViewBuilder[Msg, R]) -> @Ui.ViewBuilder[Msg, R],
   extra_class~ : String = "",
   testid? : String,
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let inv_extra = if invalid {
+  let inv_extra = if invalid && part_key == "input.root" {
     "border-destructive focus:border-destructive " + extra_class
   } else {
     extra_class
   }
-  let cls = @skin.part_class(design, "input.root", extra=inv_extra)
+  let cls = @skin.part_class(design, part_key, extra=inv_extra)
   let state = if disabled {
     "disabled"
   } else if invalid {
@@ -457,6 +460,13 @@ fn[Msg, R] prim_input(
       Some(f) => b = b.on_input(f)
       None => ()
     }
+    match wire {
+      Some(f) => b = f(b)
+      None => ()
+    }
+  }
+  if !accessibility_label.is_empty() {
+    b = b.attr("aria-label", accessibility_label)
   }
   b.to_node()
 }

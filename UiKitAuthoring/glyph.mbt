@@ -16,6 +16,7 @@ pub(all) enum Glyph {
   Plus
   Minus
   Filter
+  Search
 }
 
 ///|
@@ -31,6 +32,20 @@ fn Glyph::segments(self : Glyph) -> Array[(Double, Double, Double, Double)] {
     Minus => [(5.0, 12.0, 19.0, 12.0)]
     Filter =>
       [(3.0, 6.0, 21.0, 6.0), (7.0, 12.0, 17.0, 12.0), (10.0, 18.0, 14.0, 18.0)]
+    Search => {
+      // The lens as a polygon: finer than a raster pixel at any control size.
+      let corner = fn(i : Int32) {
+        let a = i.to_double() * @math.PI / 16.0
+        (11.0 + 8.0 * @math.cos(a), 11.0 + 8.0 * @math.sin(a))
+      }
+      let lens = Array::makei(32, fn(i) {
+        let (x0, y0) = corner(i)
+        let (x1, y1) = corner(i + 1)
+        (x0, y0, x1, y1)
+      })
+      lens.push((16.65, 16.65, 21.0, 21.0))
+      lens
+    }
   }
 }
 

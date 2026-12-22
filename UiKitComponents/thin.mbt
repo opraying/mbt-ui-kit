@@ -147,6 +147,9 @@ pub fn[Msg, R] tabs(
 
 ///|
 /// `Input` (catalog entry; see `@spec.find_component_spec("Input")`).
+/// `leading` / `trailing` stand beside the text inside the same box;
+/// `clearable` adds a cross while there is text. `kind="search"` is both with a
+/// lens, and Escape clears it. `label` names a field without a visible label.
 pub fn[Msg, R] input(
   value? : @Ui.Bind[String],
   initial~ : String = "",
@@ -154,7 +157,14 @@ pub fn[Msg, R] input(
   kind~ : String = "text",
   disabled~ : Bool = false,
   invalid~ : Bool = false,
+  label~ : String = "",
+  leading? : @Ui.ViewNode[Msg, R],
+  trailing? : @Ui.ViewNode[Msg, R],
+  clearable~ : Bool = false,
+  autofocus~ : Bool = false,
   on_input? : (String) -> Unit,
+  on_submit? : (String) -> Unit,
+  on_clear? : () -> Unit,
   testid~ : String = "",
   class~ : String = "",
   key? : String,
@@ -165,8 +175,20 @@ pub fn[Msg, R] input(
     ("kind", Str(kind)),
     ("disabled", Bool(disabled)),
     ("invalid", Bool(invalid)),
+    ("label", Str(label)),
+    ("clearable", Bool(clearable)),
+    ("autofocus", Bool(autofocus)),
   ])
-  @UiKitAuthoring.mount_bag_named(
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  match leading {
+    Some(node) => slots.push(("leading", node))
+    None => ()
+  }
+  match trailing {
+    Some(node) => slots.push(("trailing", node))
+    None => ()
+  }
+  @UiKitAuthoring.mount_bag_named_slots(
     "Input",
     fallback_entry("Input"),
     @UiKitAuthoring.BagProps::new(
@@ -179,10 +201,21 @@ pub fn[Msg, R] input(
               Some(f) => f(v)
               None => ()
             }
+          ("submit", [Str(v), ..]) =>
+            match on_submit {
+              Some(f) => f(v)
+              None => ()
+            }
+          ("clear", _) =>
+            match on_clear {
+              Some(f) => f()
+              None => ()
+            }
           _ => ()
         }
       },
     ),
+    slots,
     key?,
   )
 }

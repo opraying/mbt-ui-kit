@@ -192,6 +192,11 @@ fn base_component_parts() -> Map[String, String] {
   parts["radio.option"] = "gap-2"
   parts["radio.control"] = "border-(length:--border-w-control)"
   parts["checkbox.root"] = "gap-2"
+  // A field with something beside the text: the box takes the look, the field
+  // in it none.
+  parts["input.group"] = "w-full h-9 px-2.5 flex-row items-center gap-2 rounded-(--radius-control) corner-continuous bg-field border-(length:--border-w-control) border-input shadow-(--shadow-field) focus-within:border-primary focus-within:shadow-(--shadow-field-focus)"
+  parts["input.inner"] = "flex-1 min-w-0 h-6 px-0 border-0 bg-transparent shadow-none text-sm text-foreground"
+  parts["input.clear"] = "p-1 -mr-1 shrink-0 rounded-full bg-transparent hover:bg-hover tabindex-[-1]"
   parts["field.multi"] = "w-full h-[72px] px-3 py-2 rounded-(--radius-panel) corner-continuous bg-field border-(length:--border-w-control) border-input text-sm text-foreground shadow-(--shadow-field) focus:border-primary focus:shadow-(--shadow-field-focus) disabled:opacity-50"
   parts["code.root"] = "w-full px-3 py-1.5 rounded-[14px] corner-continuous bg-background border-(length:--border-w-control) border-border font-mono text-xs text-foreground focus:border-primary"
   // Menu & ContextMenu
@@ -520,8 +525,12 @@ fn workbench_parts() -> Map[String, String] {
     ("empty.title", "text-sm font-semibold text-foreground"),
     ("empty.detail", "text-xs text-muted-foreground"),
     (
-      "command.panel", "w-full max-w-[480px] flex-col gap-2 p-3 rounded-(--radius-card) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out",
+      "command.panel", "w-full max-w-[520px] flex-col gap-1.5 p-2 rounded-(--radius-card) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out",
     ),
     ("command.list", "w-full flex-col gap-0.5 max-h-[280px] overflow-y-auto"),
+    (
+      "command.heading", "px-2.5 pt-2 pb-1 text-xs font-medium text-muted-foreground",
+    ),
+    ("command.label", "text-sm text-foreground"),
   ])
 }
