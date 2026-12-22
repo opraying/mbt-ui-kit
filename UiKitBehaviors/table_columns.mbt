@@ -27,6 +27,27 @@ pub(all) enum SortDir {
 }
 
 ///|
+/// How the column can be filtered in its header.
+#derive(Eq, Debug)
+pub(all) enum ColumnFilterKind {
+  NoFilter
+  /// Cells that contain a text.
+  ByText
+  /// Cells equal to one of the values chosen from those in the column.
+  ByChoice
+  /// Numbers in a range.
+  ByNumber
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum ColumnAlign {
+  AlignStart
+  AlignCenter
+  AlignEnd
+}
+
+///|
 #derive(Eq, Debug)
 pub(all) struct ColumnSpec {
   key : String
@@ -38,6 +59,10 @@ pub(all) struct ColumnSpec {
   grow : Double
   sortable : Bool
   resizable : Bool
+  filter : ColumnFilterKind
+  align : ColumnAlign
+  /// Whether the user may hide it.
+  hideable : Bool
 }
 
 ///|
@@ -51,8 +76,24 @@ pub fn ColumnSpec::new(
   grow~ : Double = 0.0,
   sortable~ : Bool = true,
   resizable~ : Bool = true,
+  filter~ : ColumnFilterKind = NoFilter,
+  align~ : ColumnAlign = AlignStart,
+  hideable~ : Bool = true,
 ) -> ColumnSpec {
-  { key, label, width, min_width, max_width, pin, grow, sortable, resizable, }
+  {
+    key,
+    label,
+    width,
+    min_width,
+    max_width,
+    pin,
+    grow,
+    sortable,
+    resizable,
+    filter,
+    align,
+    hideable,
+  }
 }
 
 ///|
@@ -314,6 +355,17 @@ pub fn TableColumns::toggle_sort(
     }
   }
   (self.sort_key, self.sort_dir)
+}
+
+///|
+/// Sort by `key` as given, or by nothing.
+pub fn TableColumns::set_sort(
+  self : TableColumns,
+  key : String?,
+  dir : SortDir?,
+) -> Unit {
+  self.sort_key = key
+  self.sort_dir = dir
 }
 
 ///|

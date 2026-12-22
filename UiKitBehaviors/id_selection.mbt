@@ -58,8 +58,12 @@ pub fn IdSelection::pick(
     let ids = if self.ids.contains(id) {
       self.ids.filter(fn(x) { x != id })
     } else {
-      // In the order shown, whatever the order of the clicks.
-      order.filter(fn(x) { x == id || self.ids.contains(x) })
+      // In the order shown, whatever the order of the clicks; rows on other
+      // pages stay chosen.
+      [
+        ..self.ids.filter(fn(x) { !order.contains(x) }),
+        ..order.filter(fn(x) { x == id || self.ids.contains(x) }),
+      ]
     }
     return { ids, anchor: Some(id), lead: Some(id), }
   }
@@ -80,4 +84,20 @@ pub fn IdSelection::all(
       _ => order.last()
     },
   }
+}
+
+///|
+/// The box in the header: choose all of `order` or, when they all are, none of
+/// them. Rows not in `order` stay as they are.
+pub fn IdSelection::toggle_all(
+  self : IdSelection,
+  order : ArrayView[String],
+) -> IdSelection {
+  let others = self.ids.filter(fn(x) { !order.contains(x) })
+  let ids = if order.iter().all(fn(x) { self.ids.contains(x) }) {
+    others
+  } else {
+    [..others, ..order]
+  }
+  { ids, anchor: None, lead: None, }
 }

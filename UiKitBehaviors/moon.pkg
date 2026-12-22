@@ -2,6 +2,7 @@
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/math",
+  "moonbitlang/core/string",
   "opraying/colors/Colors",
   "opraying/fabric/Fabric" @fabric,
 }

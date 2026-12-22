@@ -51,6 +51,8 @@ pub fn calendar_weeks(CalDate, Int32) -> Array[Array[CalDate]]
 
 pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
 
+pub fn cell_number(String) -> Double?
+
 pub fn claims_nav_edge_swipe(Double, Double, Double, edge_width? : Double, slop? : Double) -> Bool
 
 pub fn clamp_number(Double, min? : Double?, max? : Double?) -> Double
@@ -62,6 +64,10 @@ pub fn collapse_threshold_px(Double, threshold? : Double?) -> Double
 pub fn collapsing_header_height(Double, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double) -> Double
 
 pub fn collapsing_header_progress(Double, collapse_range? : Double) -> Double
+
+pub fn column_widths(ArrayView[TableColumn], Double) -> Array[Double]
+
+pub fn compare_cells(String, String) -> Int32
 
 pub fn copy_object_path(ObjectRow) -> String
 
@@ -94,6 +100,8 @@ pub fn filter_emojis(Array[EmojiItem], EmojiCategory, String) -> Array[EmojiItem
 pub fn[T] filter_keep_ancestors(Array[TreeItem[T]], (TreeItem[T]) -> Bool) -> Map[String, Bool]
 
 pub fn filter_object_rows(Array[ObjectRow], String) -> Array[ObjectRow]
+
+pub fn fit_column_width(TableColumn, ArrayView[DataTableRow]) -> Double
 
 pub fn format_chord(Array[(ShortcutMods, String)], apple? : Bool) -> String
 
@@ -457,6 +465,29 @@ pub fn ColorModel::with_hsv(Self, @Colors.Hsv) -> Self
 pub fn ColorModel::with_oklch(Self, @Colors.Oklch) -> Self
 
 #derive(Eq, @debug.Debug)
+pub(all) enum ColumnAlign {
+  AlignStart
+  AlignCenter
+  AlignEnd
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColumnFilter {
+  Contains(String)
+  OneOf(Array[String])
+  Between(Double?, Double?)
+}
+pub fn ColumnFilter::is_empty(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColumnFilterKind {
+  NoFilter
+  ByText
+  ByChoice
+  ByNumber
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum ColumnPin {
   Left
   Center
@@ -474,8 +505,11 @@ pub(all) struct ColumnSpec {
   grow : Double
   sortable : Bool
   resizable : Bool
+  filter : ColumnFilterKind
+  align : ColumnAlign
+  hideable : Bool
 }
-pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool) -> Self
+pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool, filter? : ColumnFilterKind, align? : ColumnAlign, hideable? : Bool) -> Self
 
 pub struct ComboboxState {
   options : Array[SelectOption]
@@ -781,6 +815,7 @@ pub fn IdSelection::empty() -> Self
 pub fn IdSelection::only(String) -> Self
 pub fn IdSelection::pick(Self, ArrayView[String], String, toggle? : Bool, range? : Bool) -> Self
 pub fn IdSelection::set(Self, ArrayView[String]) -> Self
+pub fn IdSelection::toggle_all(Self, ArrayView[String]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct KeyEnv {
@@ -1685,6 +1720,15 @@ pub fn TableAxis::scroll_f32_for_content(Self, Double) -> Float
 pub fn TableAxis::scroll_offset(Self, Double) -> Double
 pub fn TableAxis::visible_rows(Self, Double, Double, Int32, overscan? : Int32) -> (Int32, Int32)
 
+#derive(Eq, @debug.Debug)
+pub(all) struct TableColumn {
+  spec : ColumnSpec
+  index : Int32
+  pin : ColumnPin
+  width : Double
+  grow : Double
+}
+
 pub struct TableColumns {
   specs : Array[ColumnSpec]
   mut sort_key : String?
@@ -1706,6 +1750,7 @@ pub fn TableColumns::new(Array[ColumnSpec]) -> Self
 pub fn TableColumns::reorder_in_zone(Self, Int32, Int32) -> Bool
 pub fn TableColumns::right_zone_width(Self) -> Double
 pub fn TableColumns::set_room(Self, Double) -> Unit
+pub fn TableColumns::set_sort(Self, String?, SortDir?) -> Unit
 pub fn TableColumns::start_of_disp(Self, Int32) -> Double
 pub fn TableColumns::toggle_sort(Self, String) -> (String?, SortDir?)
 pub fn TableColumns::total_width(Self) -> Double
@@ -1749,6 +1794,46 @@ pub fn TableSelectionState::select_cell(Self, Int32, Int32, additive? : Bool) ->
 pub fn TableSelectionState::select_row(Self, Int32, additive? : Bool, range? : Bool) -> TableSelection
 pub fn TableSelectionState::selected_rows(Self) -> Array[Int32]
 pub fn TableSelectionState::set_dimensions(Self, Int32, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TableState {
+  sort : Array[(String, SortDir)]
+  filters : Map[String, ColumnFilter]
+  search : String
+  hidden : Array[String]
+  order : Array[String]
+  widths : Map[String, Double]
+  pins : Map[String, ColumnPin]
+  page : Int32
+  page_size : Int32
+}
+pub fn TableState::choices(Self, ArrayView[ColumnSpec], ArrayView[DataTableRow], String) -> Array[(String, Int32)]
+pub fn TableState::clear_filters(Self) -> Self
+pub fn TableState::columns(Self, ArrayView[ColumnSpec]) -> Array[TableColumn]
+pub fn TableState::filter_by(Self, String, ColumnFilter?) -> Self
+pub fn TableState::go_to(Self, Int32) -> Self
+pub fn TableState::hold_widths(Self, ArrayView[TableColumn], ArrayView[Double], String) -> Self
+pub fn TableState::is_filtered(Self) -> Bool
+pub fn TableState::move_column(Self, ArrayView[ColumnSpec], String, String) -> Self
+pub fn TableState::new(sort? : Array[(String, SortDir)], filters? : Map[String, ColumnFilter], search? : String, hidden? : Array[String], order? : Array[String], widths? : Map[String, Double], pins? : Map[String, ColumnPin], page? : Int32, page_size? : Int32) -> Self
+pub fn TableState::pin(Self, String, ColumnPin) -> Self
+pub fn TableState::search_for(Self, String) -> Self
+pub fn TableState::set_page_size(Self, Int32) -> Self
+pub fn TableState::set_width(Self, String, Double?) -> Self
+pub fn TableState::sort_by(Self, String, SortDir?) -> Self
+pub fn TableState::sort_of(Self, String) -> SortDir?
+pub fn TableState::toggle_choice(Self, String, String) -> Self
+pub fn TableState::toggle_hidden(Self, String) -> Self
+pub fn TableState::toggle_sort(Self, String, add? : Bool) -> Self
+pub fn TableState::view(Self, ArrayView[ColumnSpec], Array[DataTableRow], manual? : Bool) -> TableView
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TableView {
+  rows : Array[DataTableRow]
+  total : Int32
+  page : Int32
+  pages : Int32
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalLine {
