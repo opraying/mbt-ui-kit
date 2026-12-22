@@ -1009,6 +1009,10 @@ pub(all) struct DataTableProps {
   rows_fn : (() -> Array[@behaviors.DataTableRow])?
   selected_id : @Ui.Bind[String]?
   initial_selected_id : String
+  multiple : Bool
+  selected_ids : @Ui.Bind[Array[String]]?
+  initial_selected_ids : Array[String]
+  on_selection_change : ((Array[String]) -> Unit)?
   sort_column : @Ui.Bind[String]?
   initial_sort_column : String
   sort_dir : @Ui.Bind[String]?
@@ -1045,6 +1049,9 @@ fn data_table_props_eq(a : DataTableProps, b : DataTableProps) -> Bool {
   a.rows == b.rows &&
   same_bind(a.selected_id, b.selected_id) &&
   a.initial_selected_id == b.initial_selected_id &&
+  a.multiple == b.multiple &&
+  same_bind(a.selected_ids, b.selected_ids) &&
+  a.initial_selected_ids == b.initial_selected_ids &&
   same_bind(a.sort_column, b.sort_column) &&
   a.initial_sort_column == b.initial_sort_column &&
   same_bind(a.sort_dir, b.sort_dir) &&
@@ -1093,13 +1100,51 @@ fn data_table_setup(
   let sel_int = graph.signal(init.initial_selected_id)
   let scol_int = graph.signal(init.initial_sort_column)
   let sdir_int = graph.signal(init.initial_sort_dir)
-  let sel_state = @behaviors.TableSelectionState::new(mode=@behaviors.Row)
+  let ids_int = graph.signal(init.initial_selected_ids)
+  // Where the last click left the anchor and the lead; the ids it chose are
+  // in `selected_id` or `selected_ids`, which the app may write too.
+  let marks = Ref(@behaviors.IdSelection::empty())
+  let chosen = fn(p : DataTableProps, track : Bool) -> Array[String] {
+    if p.multiple {
+      let ids = bound(p.selected_ids, ids_int)
+      return if track { ids.get() } else { ids.peek() }
+    }
+    let one = bound(p.selected_id, sel_int)
+    let id = if track { one.get() } else { one.peek() }
+    if id.is_empty() {
+      []
+    } else {
+      [id]
+    }
+  }
+  let choose = fn(p : DataTableProps, next : @behaviors.IdSelection) {
+    marks.val = next
+    if p.multiple {
+      bound(p.selected_ids, ids_int).set(next.ids)
+    }
+    // With several rows this is the one chosen last.
+    let id = match next.lead {
+      Some(id) if next.ids.contains(id) => id
+      _ => next.ids.last().unwrap_or("")
+    }
+    bound(p.selected_id, sel_int).set(id)
+    if p.on_select is Some(cb) && next.lead is Some(id) {
+      cb(id)
+    }
+    if p.on_selection_change is Some(cb) {
+      cb(next.ids)
+    }
+  }
   registrar.register(
     AgentHooks::new(
       state=fn() {
         let p = props_of()
         Map([
           ("selected_id", Json::string(bound(p.selected_id, sel_int).peek())),
+          (
+            "selected_ids",
+            Json::array(chosen(p, false).map(fn(id) { Json::string(id) })),
+          ),
           ("sort_column", Json::string(bound(p.sort_column, scol_int).peek())),
           ("sort_dir", Json::string(bound(p.sort_dir, sdir_int).peek())),
         ])
@@ -1110,11 +1155,7 @@ fn data_table_setup(
           "select" =>
             match payload {
               String(row_id) => {
-                bound(p.selected_id, sel_int).set(row_id)
-                match p.on_select {
-                  Some(cb) => cb(row_id)
-                  None => ()
-                }
+                choose(p, @behaviors.IdSelection::only(row_id))
                 Ok(Json::string(row_id))
               }
               _ => InvalidAction("select expects row id string")
@@ -1133,10 +1174,9 @@ fn data_table_setup(
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
     let _ = rev.get()
-    let (eff_cols, eff_rows, eff_sel_ids, eff_sort_col, eff_sort_dir) : (
+    let (eff_cols, eff_rows, eff_sort_col, eff_sort_dir) : (
       Array[(String, String)],
       Array[@behaviors.DataTableRow],
-      Array[String],
       String,
       String,
     ) = match p.table_columns {
@@ -1177,14 +1217,12 @@ fn data_table_setup(
           }
           _ => ()
         }
-        sel_state.set_dimensions(raw_rows.length(), columns.len())
         let kit_cols : Array[(String, String)] = []
         for def_i in order {
           let spec = columns.specs[def_i]
           kit_cols.push((spec.key, spec.label))
         }
         let kit_rows : Array[@behaviors.DataTableRow] = []
-        let selected_ids : Array[String] = []
         for r_idx in 0..<raw_rows.length() {
           let row_data = raw_rows[r_idx]
           let reordered : Array[String] = []
@@ -1199,9 +1237,6 @@ fn data_table_setup(
             )
           }
           kit_rows.push({ id: row_data.id, cells: reordered, })
-          if sel_state.is_row_selected(r_idx) {
-            selected_ids.push(row_data.id)
-          }
         }
         let sort_col = columns.sort_key.unwrap_or("")
         let sort_dir = match columns.sort_dir {
@@ -1209,7 +1244,7 @@ fn data_table_setup(
           Some(@behaviors.Desc) => "desc"
           None => ""
         }
-        (kit_cols, kit_rows, selected_ids, sort_col, sort_dir)
+        (kit_cols, kit_rows, sort_col, sort_dir)
       }
       None => {
         let base_rows = match p.rows_fn {
@@ -1219,7 +1254,6 @@ fn data_table_setup(
         (
           p.columns,
           base_rows,
-          [],
           bound(p.sort_column, scol_int).get(),
           bound(p.sort_dir, sdir_int).get(),
         )
@@ -1314,32 +1348,29 @@ fn data_table_setup(
       role="row",
     ).children(head_cells)
     let row_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-    let cur_sel_id = bound(p.selected_id, sel_int).get()
-    let pick = fn(i : Int32) {
-      let row = eff_rows[i]
+    let order = eff_rows.map(fn(r) { r.id })
+    let cur_ids = chosen(p, true)
+    let pick = fn(i : Int32, toggle : Bool, range : Bool) {
       let cur_p = props_of()
-      match cur_p.table_columns {
-        Some(_) => {
-          ignore(sel_state.select_row(i))
-          ignore(rev.set(rev.peek() + 1))
-        }
-        None => ()
-      }
-      bound(cur_p.selected_id, sel_int).set(row.id)
-      match cur_p.on_row_click {
-        Some(cb) => cb(i, row)
-        None => ()
-      }
-      match cur_p.on_select {
-        Some(cb) => cb(row.id)
-        None => ()
+      let now = marks.val.set(chosen(cur_p, false))
+      let row = eff_rows[i]
+      choose(
+        cur_p,
+        now.pick(
+          order,
+          row.id,
+          toggle=toggle && cur_p.multiple,
+          range=range && cur_p.multiple,
+        ),
+      )
+      if cur_p.on_row_click is Some(cb) {
+        cb(i, row)
       }
     }
     let menu_for = popup.target()
     for r_idx in 0..<eff_rows.length() {
       let row = eff_rows[r_idx]
-      let is_sel = (!cur_sel_id.is_empty() && row.id == cur_sel_id) ||
-        eff_sel_ids.contains(row.id)
+      let is_sel = cur_ids.contains(row.id)
       let row_tid = if row_prefix.is_empty() {
         None
       } else {
@@ -1360,15 +1391,15 @@ fn data_table_setup(
           key=row.id,
         )
         .attr("aria-selected", if is_sel { "true" } else { "false" })
-        .prop_bool("reveal", by_key.val && row.id == cur_sel_id)
+        .prop_bool("reveal", by_key.val && marks.val.lead == Some(row.id))
       match p.row_height {
         Some(rh) => r = r.prop_num("height", rh)
         None => ()
       }
       let r_i = r_idx
-      r = r.on_ex("click", fn(_) {
+      r = r.on_ex("click", fn(ev) {
         by_key.val = false
-        pick(r_i)
+        pick(r_i, ev.meta_key() || ev.ctrl_key(), ev.shift_key())
         None
       })
       if p.row_menu is Some(_) {
@@ -1377,7 +1408,10 @@ fn data_table_setup(
             return false
           }
           by_key.val = false
-          pick(r_i)
+          // The menu is for all chosen rows when opened on one of them.
+          if !chosen(props_of(), false).contains(row.id) {
+            pick(r_i, false, false)
+          }
           true
         })
       }
@@ -1424,13 +1458,21 @@ fn data_table_setup(
         }
     }
     slot_el("ui:vstack", "table-root", root_cls, role="table", testid?=tid)
+    .attr("aria-multiselectable", if p.multiple { "true" } else { "false" })
     .on_ex("keydown", fn(ev) {
-      let ids = eff_rows.map(fn(r) { r.id })
-      let at = ids.search(bound(props_of().selected_id, sel_int).peek())
-      if step_list(ev.key(), at, ids.length()) is Some(i) {
+      let cur_p = props_of()
+      let now = marks.val.set(chosen(cur_p, false))
+      if cur_p.multiple && ev.key() == "a" && (ev.meta_key() || ev.ctrl_key()) {
+        ev.mark_default_prevented()
+        by_key.val = false
+        choose(cur_p, now.all(order))
+        return None
+      }
+      let at = now.lead.bind(fn(id) { order.search(id) })
+      if step_list(ev.key(), at, order.length()) is Some(i) {
         ev.mark_default_prevented()
         by_key.val = true
-        pick(i)
+        pick(i, false, ev.shift_key())
       }
       None
     })
@@ -1453,6 +1495,10 @@ pub fn data_table_def() -> ComponentDef[DataTableProps] {
 /// or static `(id, label)` `columns` + `rows`. `row_menu` gives the menu of a
 /// row's secondary click, which selects the row too; `on_row_menu` gets the row
 /// id and the item picked.
+///
+/// With `multiple`, Command (Control) and Shift choose several rows, by click or
+/// arrow keys, and Command+A all: `selected_ids` has them in the order shown,
+/// `selected_id` the one chosen last. Sorting keeps the chosen rows.
 pub fn[Msg, R] data_table(
   columns~ : Array[(String, String)] = [],
   rows~ : Array[@behaviors.DataTableRow] = [],
@@ -1460,6 +1506,10 @@ pub fn[Msg, R] data_table(
   rows_fn? : () -> Array[@behaviors.DataTableRow],
   selected_id? : @Ui.Bind[String],
   initial_selected_id~ : String = "",
+  multiple~ : Bool = false,
+  selected_ids? : @Ui.Bind[Array[String]],
+  initial_selected_ids~ : Array[String] = [],
+  on_selection_change? : (Array[String]) -> Unit,
   sort_column? : @Ui.Bind[String],
   initial_sort_column~ : String = "",
   sort_dir? : @Ui.Bind[String],
@@ -1484,6 +1534,10 @@ pub fn[Msg, R] data_table(
     rows_fn,
     selected_id,
     initial_selected_id,
+    multiple,
+    selected_ids,
+    initial_selected_ids,
+    on_selection_change,
     sort_column,
     initial_sort_column,
     sort_dir,

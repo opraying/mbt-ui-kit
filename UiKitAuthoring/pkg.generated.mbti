@@ -140,7 +140,7 @@ pub fn context_menu_def() -> ComponentDef[ContextMenuProps]
 
 pub let context_menu_props_key : @Ui.SlotKey[ContextMenuProps]
 
-pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn data_table_def() -> ComponentDef[DataTableProps]
 
@@ -606,6 +606,10 @@ pub(all) struct DataTableProps {
   rows_fn : (() -> Array[@UiKitBehaviors.DataTableRow])?
   selected_id : @Ui.Bind[String]?
   initial_selected_id : String
+  multiple : Bool
+  selected_ids : @Ui.Bind[Array[String]]?
+  initial_selected_ids : Array[String]
+  on_selection_change : ((Array[String]) -> Unit)?
   sort_column : @Ui.Bind[String]?
   initial_sort_column : String
   sort_dir : @Ui.Bind[String]?

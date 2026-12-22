@@ -712,6 +712,8 @@ pub fn data_table_spec() -> ComponentSpec {
       PropSpec::value("columns", ty=Structured("DataTableColumn[]")),
       PropSpec::value("rows", ty=Structured("DataTableRow[]")),
       PropSpec::value("selected_id", ty=Text),
+      PropSpec::value("multiple", ty=Bool),
+      PropSpec::value("selected_ids", ty=Structured("string[]")),
       PropSpec::value("sort_column", ty=Text),
       PropSpec::value("sort_dir", ty=Text),
     ],

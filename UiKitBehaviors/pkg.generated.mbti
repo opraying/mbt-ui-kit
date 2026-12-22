@@ -771,6 +771,18 @@ pub fn HoverIntent::set_submenu_panel(Self, AimRect?) -> Unit
 pub fn HoverIntent::tick(Self, Double) -> String?
 
 #derive(Eq, @debug.Debug)
+pub(all) struct IdSelection {
+  ids : Array[String]
+  anchor : String?
+  lead : String?
+}
+pub fn IdSelection::all(Self, ArrayView[String]) -> Self
+pub fn IdSelection::empty() -> Self
+pub fn IdSelection::only(String) -> Self
+pub fn IdSelection::pick(Self, ArrayView[String], String, toggle? : Bool, range? : Bool) -> Self
+pub fn IdSelection::set(Self, ArrayView[String]) -> Self
+
+#derive(Eq, @debug.Debug)
 pub(all) struct KeyEnv {
   apple : Bool
   rtl : Bool
