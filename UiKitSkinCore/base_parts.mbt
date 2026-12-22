@@ -220,6 +220,22 @@ fn base_component_parts() -> Map[String, String] {
   parts["toast.region.bottom-end"] = "absolute right-3 bottom-3 flex-col gap-2 items-end"
   parts["toast.root"] = "w-full max-w-[360px] px-3 py-2 flex-col gap-1 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-200 ease-out"
   parts["toast.title"] = "text-sm font-bold text-foreground"
+  parts["toast.card"] = "relative w-full pl-4 pr-9 py-3 flex-row items-start gap-3 rounded-(--radius-panel) corner-continuous bg-popover [backdrop-filter:var(--surface-backdrop)] border border-border shadow-lg transition-all duration-200 ease-out starting:opacity-0 starting:translate-y-3"
+  parts["toast.cardTop"] = "relative w-full pl-4 pr-9 py-3 flex-row items-start gap-3 rounded-(--radius-panel) corner-continuous bg-popover [backdrop-filter:var(--surface-backdrop)] border border-border shadow-lg transition-all duration-200 ease-out starting:opacity-0 starting:-translate-y-3"
+  parts["toast.text"] = "flex-1 min-w-0 flex-col gap-0.5"
+  parts["toast.close"] = "absolute right-2 top-2 w-6 h-6 flex-row items-center justify-center rounded-(--radius-control) hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+  for
+    place in [
+      ("top", "inset-x-0 mx-auto top-4"),
+      ("bottom", "inset-x-0 mx-auto bottom-4"),
+      ("top-start", "left-4 top-4"),
+      ("top-end", "right-4 top-4"),
+      ("bottom-start", "left-4 bottom-4"),
+      ("bottom-end", "right-4 bottom-4"),
+    ] {
+    parts["toaster.\{place.0}"] = "fixed z-50 w-[340px] max-w-full flex-col gap-2 " +
+      place.1
+  }
   parts["toast.body"] = "text-xs text-muted-foreground"
   // Popover, Tooltip, Sheet
   parts["popover.panel"] = "flex-col gap-2 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
@@ -393,8 +409,12 @@ fn base_component_parts() -> Map[String, String] {
   parts["hovercard.panel"] = "w-60 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) flex-col gap-1 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["menubar.root"] = "h-[34px] px-2 gap-1 flex-row items-center rounded-(--radius-control) border border-border bg-card self-start"
   parts["menubar.item"] = "h-[26px] px-2.5 rounded-[5px] flex-row items-center justify-center hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring shrink-0"
-  parts["inspector.root"] = "w-full min-w-[420px] p-2 rounded-lg gap-0.5 flex-col bg-panel"
-  parts["inspector.row"] = "w-full px-2 py-1 rounded flex-row items-center justify-between gap-2 bg-card"
+  parts["inspector.root"] = "w-full p-1 flex-col"
+  parts["inspector.row"] = "w-full h-7 pr-1 rounded-(--radius-control) flex-row items-center gap-1.5 hover:bg-hover group"
+  parts["inspector.rowCurrent"] = "w-full h-7 pr-1 rounded-(--radius-control) flex-row items-center gap-1.5 bg-selection group"
+  parts["inspector.key"] = "shrink-0 text-xs font-mono font-medium text-foreground"
+  parts["inspector.value"] = "flex-1 min-w-0 text-xs font-mono truncate"
+  parts["inspector.copy"] = "h-5 px-1.5 shrink-0 flex-row items-center rounded text-muted-foreground bg-card border border-border opacity-0 group-hover:opacity-100 hover:text-foreground"
   parts["collapsible.root"] = "w-full rounded-(--radius-control) border border-border bg-card overflow-hidden flex-col"
   parts["collapsible.content"] = "w-full px-3 py-2.5 border-t border-border bg-background flex-col starting:opacity-0 transition-opacity duration-200 ease-out"
   parts["roller.root"] = "flex-row items-center shrink-0"
@@ -437,7 +457,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["listrow.title"] = "text-sm text-foreground truncate"
   parts["listrow.subtitle"] = "text-xs text-muted-foreground truncate"
   parts["listrow.detail"] = "shrink-0 text-xs text-muted-foreground"
-  parts["listrow.chevron"] = "shrink-0 text-sm font-bold text-muted-foreground"
+  parts["listrow.chevron"] = "shrink-0"
   parts["listsection.root"] = "w-full flex-col gap-1.5"
   parts["listsection.title"] = "px-2 text-xs font-semibold text-muted-foreground"
   parts["listsection.body"] = "w-full flex-col gap-0.5 p-1 rounded-(--radius-card) corner-continuous bg-card border-(length:--border-w-card) border-border"

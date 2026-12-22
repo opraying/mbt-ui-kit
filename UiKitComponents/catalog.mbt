@@ -1337,7 +1337,15 @@ fn render_list_row(c : BagCtx) -> KitNode {
     kids.push(c.slot_or_empty("trailing"))
   }
   if c.bool("chevron") {
-    kids.push(part_label(c, "listrow-chevron", "listrow.chevron", "›"))
+    kids.push(
+      part_box(c, "ui:vstack", "listrow-chevron", "listrow.chevron", [
+        @UiKitAuthoring.glyph_view(
+          ChevronRight,
+          color=c.palette().muted,
+          size=12,
+        ),
+      ]),
+    )
   }
   let mut b = @Ui.ViewBuilder::make("ui:row_button")
     .attr("data-slot", "listrow-root")

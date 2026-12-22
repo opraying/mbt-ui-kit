@@ -641,6 +641,8 @@ fn object_inspector_setup(
   let internal : @Reactive.Signal[Array[String]] = graph.signal(
     props_of().initial.copy(),
   )
+  // The row the arrow keys start from.
+  let cursor = graph.signal("")
   registrar.register(
     AgentHooks::new(
       state=fn() {
@@ -687,22 +689,21 @@ fn object_inspector_setup(
       hide_root=p.hide_root,
       query=p.query,
     )
-    let surface_bg = "bg-[\{hex6_inspector(pal.surface)}]"
-    let muted_fg = "text-[\{hex6_inspector(pal.muted)}]"
-    let accent_fg = "text-[\{hex6_inspector(pal.accent)}]"
-    let panel_bg = "bg-[\{hex6_inspector(pal.panel)}]"
+    let at = cursor.get()
+    let copies = p.on_copy_path is Some(_)
+    let copy = fn(r : @behaviors.ObjectRow) {
+      if props_of().on_copy_path is Some(cb) {
+        cb(@behaviors.copy_object_path(r), @spec.ActionSource::User)
+      }
+    }
+    let toggle = fn(r : @behaviors.ObjectRow) {
+      ignore(inspector_set_path(props_of, internal, r.path, 0))
+      if r.loading && props_of().on_load_lazy is Some(cb) {
+        cb(r.path, @spec.ActionSource::User)
+      }
+    }
     let row_nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for r in rows {
-      let indent = (r.depth * 14).to_double()
-      let chevron = if r.expandable {
-        if r.expanded {
-          "⌄ "
-        } else {
-          "› "
-        }
-      } else {
-        "  "
-      }
       let val_color = if r.is_circular {
         pal.danger
       } else if r.loading || r.more_count > 0 {
@@ -710,97 +711,138 @@ fn object_inspector_setup(
       } else {
         code_tone_color(@behaviors.value_kind_tone(r.kind), pal)
       }
-      let rpath = r.path
-      let copy_btn : @Ui.ViewNode[Silent, @Ui.NoEnv] = if !r.loading &&
-        r.more_count == 0 {
-        slot_el(
-          "ui:row_button",
-          "inspector-copy",
-          @skin.part_class(
-            design,
-            "button.root.outline.sm",
-            extra="h-6 px-2 text-[11px]",
-          ),
-          role="button",
-          testid="\{eff_id}-copy-\{rpath}",
-        )
-        .on_ex("click", fn(_) {
-          match props_of().on_copy_path {
-            Some(cb) =>
-              cb(@behaviors.copy_object_path(r), @spec.ActionSource::User)
-            None => ()
-          }
-          None
-        })
-        .children([
-          slot_el(
-            "ui:label",
-            "button-label",
-            @skin.part_class(design, "button.label.outline.sm"),
-          )
-          .prop_str("text", "Copy")
-          .text_child("Copy"),
-        ])
-      } else {
-        @Ui.ViewNode::empty()
-      }
-      let mut trigger = @Ui.ViewBuilder::make("ui:row_button").prop_str(
-        "class", "flex-1 flex-row items-center gap-1",
-      )
-      if !r.expandable {
-        trigger = trigger
-          .bool_attr("disabled", true)
-          .prop_bool("disabled", true)
-      } else {
-        trigger = trigger.on_ex("click", fn(_) {
-          ignore(inspector_set_path(props_of, internal, rpath, 0))
-          if r.loading {
-            match props_of().on_load_lazy {
-              Some(cb) => cb(rpath, @spec.ActionSource::User)
-              None => ()
-            }
-          }
-          None
-        })
-      }
-      let row_kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
-        @Ui.ViewBuilder::make("ui:vstack").prop_num("width", indent).to_node(),
-        text_el(chevron, class="text-[13px] leading-none font-mono \{muted_fg}"),
+      let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
+        @Ui.ViewBuilder::make("ui:vstack")
+        .prop_str("class", "shrink-0")
+        .prop_num("width", (r.depth * 14).to_double())
+        .to_node(),
+        comp_box(
+          class="w-4 shrink-0 items-center justify-center",
+          children=if r.expandable {
+            [fold_mark(r.expanded, color=pal.muted)]
+          } else {
+            []
+          },
+        ),
       ]
       if !r.key.is_empty() {
-        row_kids.push(
-          text_el(
-            r.key + ": ",
-            class="text-[12px] font-mono font-bold \{accent_fg}",
-          ),
+        kids.push(
+          text_el(r.key + ":", class=@skin.part_class(design, "inspector.key")),
         )
       }
-      row_kids.push(
+      kids.push(
         text_el(
           r.preview,
-          class="text-[12px] font-mono truncate text-[\{hex6_inspector(val_color)}]",
+          class=@skin.part_class(
+            design,
+            "inspector.value",
+            extra="text-[\{hex6_inspector(val_color)}]",
+          ),
         ),
       )
-      row_nodes.push(
-        slot_el(
-          "ui:hstack",
+      if copies && !r.loading && r.more_count == 0 {
+        kids.push(
+          slot_el(
+            "ui:row_button",
+            "inspector-copy",
+            @skin.part_class(design, "inspector.copy"),
+            role="button",
+            testid="\{eff_id}-copy-\{r.path}",
+          )
+          .attr("aria-label", "Copy path")
+          .attr("tabindex", "-1")
+          .on_ex("click", fn(ev) {
+            ev.stop_propagation()
+            copy(r)
+            None
+          })
+          .children([text_el("Copy path", class="text-[11px] font-medium")]),
+        )
+      }
+      let mut row = slot_el(
+          "ui:row_button",
           "inspector-row",
-          @skin.part_class(design, "inspector.row", extra=surface_bg),
+          @skin.part_class(
+            design,
+            if at == r.path {
+              "inspector.rowCurrent"
+            } else {
+              "inspector.row"
+            },
+          ),
           role="treeitem",
-          testid="\{eff_id}-row-\{rpath}",
-        ).children([trigger.children(row_kids), copy_btn]),
-      )
+          testid="\{eff_id}-row-\{r.path}",
+          key=r.path,
+        )
+        .attr("aria-level", (r.depth + 1).to_string())
+        .attr("aria-selected", (at == r.path).to_string())
+        .on_ex("click", fn(_) {
+          ignore(cursor.set(r.path))
+          if r.expandable {
+            toggle(r)
+          }
+          None
+        })
+      if r.expandable {
+        row = row.attr("aria-expanded", r.expanded.to_string())
+      }
+      row_nodes.push(row.children(kids))
     }
     let need_scroll = row_nodes.length() > 8
-    let root_tag = if need_scroll { "ui:scroll" } else { "ui:vstack" }
-    let root_extra = if need_scroll { "\{panel_bg} max-h-72" } else { panel_bg }
     slot_el(
-      root_tag,
+      if need_scroll {
+        "ui:scroll"
+      } else {
+        "ui:vstack"
+      },
       "inspector-root",
-      @skin.part_class(design, "inspector.root", extra=root_extra),
+      @skin.part_class(
+        design,
+        "inspector.root",
+        extra=if need_scroll { "max-h-72" } else { "" },
+      ),
       role="tree",
       testid=eff_id,
-    ).children([comp_col(class="w-full gap-0.5", children=row_nodes)])
+    )
+    .on_ex("keydown", fn(ev) {
+      if rows.is_empty() {
+        return None
+      }
+      let i = rows.search_by(fn(r) { r.path == at })
+      let go = fn(to : Int32) {
+        ignore(cursor.set(rows[to.max(0).min(rows.length() - 1)].path))
+      }
+      match (ev.key(), i) {
+        ("ArrowDown", None) | ("Home", _) => go(0)
+        ("ArrowDown", Some(i)) => go(i + 1)
+        ("ArrowUp", Some(i)) => go(i - 1)
+        ("ArrowUp", None) | ("End", _) => go(rows.length() - 1)
+        ("ArrowRight", Some(i)) if rows[i].expandable =>
+          if rows[i].expanded {
+            go(i + 1)
+          } else {
+            toggle(rows[i])
+          }
+        ("ArrowLeft", Some(i)) =>
+          if rows[i].expandable && rows[i].expanded {
+            toggle(rows[i])
+          } else {
+            // Up to what it belongs to.
+            for j = i - 1; j >= 0; j = j - 1 {
+              if rows[j].depth < rows[i].depth {
+                go(j)
+                break
+              }
+            }
+          }
+        ("Enter" | " ", Some(i)) if rows[i].expandable => toggle(rows[i])
+        ("c", Some(i)) if ev.meta_key() || ev.ctrl_key() => copy(rows[i])
+        _ => return None
+      }
+      ev.mark_default_prevented()
+      None
+    })
+    .children([comp_col(class="w-full", children=row_nodes)])
   }
 }
 

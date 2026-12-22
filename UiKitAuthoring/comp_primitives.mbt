@@ -33,11 +33,13 @@ pub fn code_tone_color(
   tone : @behaviors.CodeTone,
   pal : @skin.SemanticPalette,
 ) -> UInt32 {
+  // On a light ground the bright ones could not be read.
+  let dark = luma(pal.surface) < 0.5
   match tone {
     Keyword => pal.accent
-    Literal => 0x38bdf8U
-    Str => pal.success
-    Num => 0xf59e0bU
+    Literal => if dark { 0x38bdf8U } else { 0x0369a1U }
+    Str => if dark { 0x4ade80U } else { 0x15803dU }
+    Num => if dark { 0xfbbf24U } else { 0xb45309U }
     Comment => pal.muted
     TypeName => pal.accent
     Punctuation | Plain => pal.label
@@ -454,4 +456,11 @@ pub fn normalize_role(raw : String) -> String {
     }
   }
   ""
+}
+
+///|
+/// How light a colour (RGB24) looks, from 0 to 1.
+fn luma(rgb : UInt32) -> Double {
+  let part = fn(shift : Int32) { ((rgb >> shift) & 0xFFU).to_double() / 255.0 }
+  0.299 * part(16) + 0.587 * part(8) + 0.114 * part(0)
 }

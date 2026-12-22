@@ -179,6 +179,8 @@ pub fn[Msg, R] title_bar(String, subtitle? : String, leading? : Array[@Ui.ViewNo
 
 pub fn[Msg, R] toast(title? : String, body? : String, tone? : String, open? : @Ui.Bind[Bool], initial? : Bool, on_dismiss? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
+pub fn[Msg, R] toaster(Toaster, placement? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
+
 pub fn[Msg, R] toggle_group(items? : Array[@UiKitSpec.Item], selected? : @Ui.Bind[Array[String]], initial? : Array[String], multiple? : Bool, disabled? : Bool, fill? : Bool, on_toggle? : (String) -> Unit, on_change? : (Array[String]) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] token_input(tokens? : @Ui.Bind[Array[String]], initial_tokens? : Array[String], value? : @Ui.Bind[String], initial_value? : String, placeholder? : String, disabled? : Bool, on_add? : (String) -> Unit, on_remove? : (String) -> Unit, on_input? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
@@ -194,6 +196,14 @@ pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? :
 // Errors
 
 // Types and methods
+pub struct Toaster {
+  // private fields
+}
+pub fn Toaster::clear(Self) -> Unit
+pub fn Toaster::dismiss(Self, String) -> Unit
+pub fn Toaster::new(max? : Int32) -> Self
+pub fn Toaster::show(Self, String, body? : String, tone? : String, action? : (String, () -> Unit), duration_ms? : Double, id? : String) -> String
+
 #derive(Eq, @debug.Debug)
 pub(all) enum ToolbarPlacement {
   Top

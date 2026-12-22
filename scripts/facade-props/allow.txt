@@ -48,3 +48,4 @@ tree_view.can_drop # typed closure that may refuse a drop
 tree_view.row_menu # typed closure giving the items of a row's menu
 tree_view.row_testid_prefix # test hook for row test ids
 tree_view.selected # Bind of spec `selected_id`
+toaster.* # not a component of its own: shows the messages of a `Toaster`, each a Toast

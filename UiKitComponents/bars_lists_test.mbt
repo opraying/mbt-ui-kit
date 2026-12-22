@@ -66,11 +66,12 @@ async test "E4c Toolbar / ListSection / ListRow: slots, text, press, disabled" {
   let text = root.text()
   for
     s in [
-      "Inbox", "Back", "Edit", "Share", "Network", "Wi-Fi", "Connected", "›", "Bluetooth",
+      "Inbox", "Back", "Edit", "Share", "Network", "Wi-Fi", "Connected", "Bluetooth",
       "Off", "Footer note", "3 items",
     ] {
     assert_true(text.contains(s), msg="missing \{s}")
   }
+  assert_true(root.html().contains("listrow-chevron"))
   assert_true(root.exists(@UiTesting.Locator::test_id("tb-back")))
   root.fire(@UiTesting.Locator::test_id("row-wifi"), "click")
   root.fire(@UiTesting.Locator::test_id("row-bt"), "click")
