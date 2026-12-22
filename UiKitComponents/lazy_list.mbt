@@ -34,7 +34,13 @@ fn list_window(
 ///
 /// `render` draws the inside of a row, the row itself (hover, selection,
 /// divider) comes from the skin. Without a `height` the list fills what
-/// `class` gives it. `row_menu` gives the menu of a row's secondary click, which
+/// `class` gives it.
+///
+/// `multiple`: Command (Control) and Shift choose several rows, by click or arrow
+/// keys, and Command+A all; `selected_ids` has them, `selected` the one chosen
+/// last. `text_of` is a row as text: typed letters find it and Copy (Command+C)
+/// puts it on the clipboard.
+/// `row_menu` gives the menu of a row's secondary click, which
 /// selects the row too; `on_row_menu` gets the row key and the item picked.
 pub fn[T, Msg, R] lazy_list(
   items : () -> Array[T],
@@ -45,6 +51,11 @@ pub fn[T, Msg, R] lazy_list(
   selected? : @Ui.Bind[String],
   initial_selected~ : String = "",
   on_select? : (String) -> Unit,
+  multiple~ : Bool = false,
+  selected_ids? : @Ui.Bind[Array[String]],
+  initial_selected_ids~ : Array[String] = [],
+  on_selection_change? : (Array[String]) -> Unit,
+  text_of? : (T) -> String,
   row_menu? : (String) -> Array[Item],
   on_row_menu? : (String, String) -> Unit,
   class~ : String = "",
@@ -64,13 +75,28 @@ pub fn[T, Msg, R] lazy_list(
     let moved = @Ui.owned_signal("")
     let seen = Ref(sel.peek())
     let popup = @UiKitAuthoring.MenuPopup::new()
-    let pick = fn(k : String) {
-      seen.val = k
-      sel.set(k)
-      if on_select is Some(cb) {
-        cb(k)
-      }
-    }
+    let own_ids = @Ui.owned_signal(initial_selected_ids)
+    let sel_ids = selected_ids.unwrap_or(@Ui.Bind::signal(own_ids))
+    let picker = @UiKitAuthoring.RowPicker::new(
+      one=fn() {
+        // What the list sets itself it need not follow.
+        @Ui.Bind::of(sel.get(), fn(k) {
+          seen.val = k
+          sel.set(k)
+        })
+      },
+      some=fn() { sel_ids },
+      many=fn() { multiple },
+      on_change=fn(now) {
+        if on_select is Some(cb) && now.lead is Some(k) {
+          cb(k)
+        }
+        if on_selection_change is Some(cb) {
+          cb(now.ids)
+        }
+      },
+    )
+    let order = fn() { items().map(key) }
     let show = fn(i : Int32, k : String) {
       let view = viewport.peek()
       let (first, last) = list_window(
@@ -134,22 +160,27 @@ pub fn[T, Msg, R] lazy_list(
           .prop_num("height", row_height)
           .prop_bool("reveal", k == target)
           .dyn_attr("aria-selected", fn() {
-            if sel.get() == k {
+            if picker.ids().contains(k) {
               "true"
             } else {
               "false"
             }
           })
           .dyn_attr("ui_prop:selected", fn() {
-            if sel.get() == k {
+            if picker.ids().contains(k) {
               k
             } else {
               ""
             }
           })
-          .on_ex("click", fn(_) {
+          .on_ex("click", fn(ev) {
             ignore(moved.set(""))
-            pick(k)
+            picker.click(
+              order(),
+              k,
+              toggle=ev.meta_key() || ev.ctrl_key(),
+              range=ev.shift_key(),
+            )
             None
           })
         if row_menu is Some(menu) {
@@ -158,7 +189,7 @@ pub fn[T, Msg, R] lazy_list(
               return false
             }
             ignore(moved.set(""))
-            pick(k)
+            picker.click_for_menu(order(), k)
             true
           })
         }
@@ -211,25 +242,41 @@ pub fn[T, Msg, R] lazy_list(
     if height is Some(h) {
       body = body.prop_num("height", h)
     }
-    @UiKitAuthoring.slot_el(
-      "ui:vstack",
-      "list-root",
-      root_cls,
-      role="listbox",
-      testid=id,
-    )
-    .on_ex("keydown", fn(ev) {
-      let data = items()
-      let cur = sel.peek()
-      let at = data.search_by(fn(t) { key(t) == cur })
-      if @UiKitAuthoring.step_list(ev.key(), at, data.length()) is Some(i) {
-        ev.mark_default_prevented()
-        let k = key(data[i])
-        show(i, k)
-        pick(k)
-      }
-      None
-    })
-    .children([body.children([content])])
+    let mut root = @UiKitAuthoring.slot_el(
+        "ui:vstack",
+        "list-root",
+        root_cls,
+        role="listbox",
+        testid=id,
+      )
+      .attr("aria-multiselectable", if multiple { "true" } else { "false" })
+      .on_ex("keydown", fn(ev) {
+        let keys = order()
+        let page = (viewport.peek() / row_height).to_int() - 1
+        let data = items()
+        let label = text_of.map(fn(f) { fn(i : Int32) { f(data[i]) } })
+        ignore(
+          picker.key(keys, ev, page~, label?, show=fn(i) { show(i, keys[i]) }),
+        )
+        None
+      })
+    if text_of is Some(text_of) {
+      root = root
+        .prop_bool("type_select", true)
+        .on_ex("copy", fn(ev) {
+          let ids : Map[String, Bool] = Map([])
+          for k in picker.peek().ids {
+            ids[k] = true
+          }
+          let lines = items()
+            .filter(fn(t) { ids.contains(key(t)) })
+            .map(text_of)
+          if !lines.is_empty() {
+            ev.set_clipboard_text(lines.join("\n"))
+          }
+          None
+        })
+    }
+    root.children([body.children([content])])
   })
 }

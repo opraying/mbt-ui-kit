@@ -22,6 +22,7 @@ lazy_grid.state # typed LazyGridState controller
 lazy_grid.viewport_height # dynamic viewport height getter
 lazy_grid.viewport_width # dynamic viewport width getter
 lazy_list.render # typed item render closure
+lazy_list.text_of # typed closure giving a row as text
 lazy_list.row_menu # typed closure giving the items of a row's menu
 list_row.leading # ViewNode content slot
 list_row.trailing # ViewNode content slot

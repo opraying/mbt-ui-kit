@@ -164,6 +164,11 @@ fn align_class(align : @behaviors.ColumnAlign) -> String {
 }
 
 ///|
+fn many(p : DataTableProps) -> Bool {
+  p.multiple || p.checkboxes
+}
+
+///|
 fn data_table_setup(
   _env : KitEnv,
   props_of : () -> DataTableProps,
@@ -239,41 +244,20 @@ fn data_table_setup(
   let change = fn(f : (@behaviors.TableState) -> @behaviors.TableState) {
     update(f(current(props_of(), false)))
   }
-  // Where the last click left the anchor and the lead; the ids it chose are
-  // in `selected_id` or `selected_ids`, which the app may write too.
-  let marks = Ref(@behaviors.IdSelection::empty())
-  let many = fn(p : DataTableProps) { p.multiple || p.checkboxes }
-  let chosen = fn(p : DataTableProps, track : Bool) -> Array[String] {
-    if many(p) {
-      let ids = bound(p.selected_ids, ids_int)
-      return if track { ids.get() } else { ids.peek() }
-    }
-    let one = bound(p.selected_id, sel_int)
-    let id = if track { one.get() } else { one.peek() }
-    if id.is_empty() {
-      []
-    } else {
-      [id]
-    }
-  }
-  let choose = fn(p : DataTableProps, next : @behaviors.IdSelection) {
-    marks.val = next
-    if many(p) {
-      bound(p.selected_ids, ids_int).set(next.ids)
-    }
-    // With several rows this is the one chosen last.
-    let id = match next.lead {
-      Some(id) if next.ids.contains(id) => id
-      _ => next.ids.last().unwrap_or("")
-    }
-    bound(p.selected_id, sel_int).set(id)
-    if p.on_select is Some(cb) && next.lead is Some(id) {
-      cb(id)
-    }
-    if p.on_selection_change is Some(cb) {
-      cb(next.ids)
-    }
-  }
+  let picker = RowPicker::new(
+    one=fn() { props_of().selected_id.unwrap_or(@Ui.Bind::signal(sel_int)) },
+    some=fn() { props_of().selected_ids.unwrap_or(@Ui.Bind::signal(ids_int)) },
+    many=fn() { many(props_of()) },
+    on_change=fn(now) {
+      let p = props_of()
+      if p.on_select is Some(cb) && now.lead is Some(id) {
+        cb(id)
+      }
+      if p.on_selection_change is Some(cb) {
+        cb(now.ids)
+      }
+    },
+  )
   registrar.register(
     AgentHooks::new(
       state=fn() {
@@ -294,19 +278,18 @@ fn data_table_setup(
           ("selected_id", Json::string(bound(p.selected_id, sel_int).peek())),
           (
             "selected_ids",
-            Json::array(chosen(p, false).map(fn(id) { Json::string(id) })),
+            Json::array(picker.peek().ids.map(fn(id) { Json::string(id) })),
           ),
           ("sort_column", Json::string(sort_column)),
           ("sort_dir", Json::string(sort_dir)),
         ])
       },
       invoke=fn(action, payload, _source) {
-        let p = props_of()
         match action {
           "select" =>
             match payload {
               String(row_id) => {
-                choose(p, @behaviors.IdSelection::only(row_id))
+                picker.choose(@behaviors.IdSelection::only(row_id))
                 Ok(Json::string(row_id))
               }
               _ => InvalidAction("select expects row id string")
@@ -316,8 +299,6 @@ fn data_table_setup(
       },
     ),
   )
-  // The selection was moved with the keyboard: scroll to it.
-  let by_key = Ref(false)
   let popup = MenuPopup::new()
   let column_popup = MenuPopup::new()
   let filter_open = graph.signal("")
@@ -1137,8 +1118,12 @@ fn data_table_setup(
       }
       box.children(kids)
     }
-    let ids = chosen(p, true)
-    let on_page = order.filter(fn(id) { ids.contains(id) }).length()
+    let ids = picker.ids()
+    let is_on : Map[String, Bool] = Map([])
+    for id in ids {
+      is_on[id] = true
+    }
+    let on_page = order.filter(fn(id) { is_on.contains(id) }).length()
     let all_on = on_page > 0 && on_page == order.length()
     let header = slot_el(
         "ui:hstack",
@@ -1157,14 +1142,7 @@ fn data_table_setup(
                 on_page > 0,
                 "Select all rows",
                 tag("check-all"),
-                fn(_) {
-                  let cur_p = props_of()
-                  by_key.val = false
-                  choose(
-                    cur_p,
-                    marks.val.set(chosen(cur_p, false)).toggle_all(order),
-                  )
-                },
+                fn(_) { picker.toggle_all(order) },
               ),
             ),
             None,
@@ -1195,22 +1173,14 @@ fn data_table_setup(
       tops.val = next
     }
     place_window()
-    let pick = fn(i : Int32, toggle : Bool, range : Bool) {
-      let cur_p = props_of()
-      let now = marks.val.set(chosen(cur_p, false))
-      let row = rows[i]
-      choose(
-        cur_p,
-        now.pick(
-          order,
-          row.id,
-          toggle=toggle && many(cur_p),
-          range=range && many(cur_p),
-        ),
-      )
-      if cur_p.on_row_click is Some(cb) {
-        cb(i, row)
+    let clicked = fn(i : Int32) {
+      if props_of().on_row_click is Some(cb) {
+        cb(i, rows[i])
       }
+    }
+    let pick = fn(i : Int32, toggle : Bool, range : Bool) {
+      picker.click(order, rows[i].id, toggle~, range~)
+      clicked(i)
     }
     let row_cls = part("row", "")
     // The table's own border closes the last row.
@@ -1243,7 +1213,7 @@ fn data_table_setup(
       open : Bool,
       is_last : Bool,
     ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
-      let on = members.filter(fn(id) { ids.contains(id) }).length()
+      let on = members.filter(fn(id) { is_on.contains(id) }).length()
       let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
       if many(p) && p.checkboxes {
         kids.push(
@@ -1252,14 +1222,7 @@ fn data_table_setup(
             on > 0,
             "Select group",
             tag("check-group-" + value),
-            fn(_) {
-              let cur_p = props_of()
-              by_key.val = false
-              choose(
-                cur_p,
-                marks.val.set(chosen(cur_p, false)).toggle_all(members),
-              )
-            },
+            fn(_) { picker.toggle_all(members) },
           ),
         )
       }
@@ -1306,7 +1269,7 @@ fn data_table_setup(
       is_last : Bool,
     ) -> @Ui.ViewNode[Silent, @Ui.NoEnv] {
       let row = rows[i]
-      let is_sel = ids.contains(row.id)
+      let is_sel = is_on.contains(row.id)
       let mut r = slot_el(
           "ui:row_button",
           "table-row",
@@ -1321,12 +1284,11 @@ fn data_table_setup(
           key=row.id,
         )
         .attr("aria-selected", if is_sel { "true" } else { "false" })
-        .prop_bool("reveal", by_key.val && marks.val.lead == Some(row.id))
+        .prop_bool("reveal", picker.reveals(row.id))
       if row_height is Some(h) {
         r = r.prop_num("height", h)
       }
       r = r.on_ex("click", fn(ev) {
-        by_key.val = false
         pick(i, ev.meta_key() || ev.ctrl_key(), ev.shift_key())
         None
       })
@@ -1335,11 +1297,7 @@ fn data_table_setup(
           guard props_of().row_menu is Some(f) && !f(row.id).is_empty() else {
             return false
           }
-          by_key.val = false
-          // The menu is for all chosen rows when opened on one of them.
-          if !chosen(props_of(), false).contains(row.id) {
-            pick(i, false, false)
-          }
+          picker.click_for_menu(order, row.id)
           true
         })
       }
@@ -1355,7 +1313,6 @@ fn data_table_setup(
               check_box(is_sel, false, "Select row", tag("check-" + row.id), fn(
                 range,
               ) {
-                by_key.val = false
                 pick(i, true, range)
               }),
             ),
@@ -1533,7 +1490,7 @@ fn data_table_setup(
           .on_ex("scroll", fn(ev) {
             if event_numbers(ev.value()) is [_, y, ..] {
               scroll_y.val = y
-              by_key.val = false
+              picker.scrolled()
               place_window()
             }
             None
@@ -1631,6 +1588,7 @@ fn data_table_setup(
         key="table",
       )
       .attr("aria-multiselectable", if many(p) { "true" } else { "false" })
+      .prop_bool("type_select", true)
       .attr("aria-busy", if p.loading { "true" } else { "false" })
       .on_ex("layout", fn(ev) {
         if event_numbers(ev.value()) is [_, _, w, ..] && w > 0.0 {
@@ -1641,13 +1599,7 @@ fn data_table_setup(
       })
       .on_ex("keydown", fn(ev) {
         let cur_p = props_of()
-        let now = marks.val.set(chosen(cur_p, false))
-        if many(cur_p) && ev.key() == "a" && (ev.meta_key() || ev.ctrl_key()) {
-          ev.mark_default_prevented()
-          by_key.val = false
-          choose(cur_p, now.all(order))
-          return None
-        }
+        let now = picker.peek()
         // Right opens the detail of the row, Left closes it.
         if ev.key() is ("ArrowLeft" | "ArrowRight") &&
           now.lead is Some(id) &&
@@ -1663,25 +1615,33 @@ fn data_table_setup(
           scroll_by(if ev.key() == "ArrowLeft" { -60.0 } else { 60.0 })
           return None
         }
-        let at = now.lead.bind(fn(id) { order.search(id) })
-        if step_list(ev.key(), at, order.length()) is Some(i) {
-          ev.mark_default_prevented()
-          by_key.val = true
-          if cur_p.viewport_height is Some(vh) {
-            // Not mounted yet: bring the window there, the reveal scrolls.
-            let (first, last) = window.peek()
-            if lines.search(RowLine(i)) is Some(at) &&
-              (at < first || at >= last) {
-              scroll_y.val = (tops.val[at] - vh / 2.0).max(0.0)
-              place_window()
-            }
+        let page = match cur_p.viewport_height {
+          Some(vh) => (vh / row_height.unwrap_or(TABLE_ROW_HEIGHT)).to_int() - 1
+          None => 10
+        }
+        let label = fn(i : Int32) {
+          match columns {
+            [first, ..] => rows[i].cells.get(first.index).unwrap_or("")
+            [] => ""
           }
-          pick(i, false, ev.shift_key())
+        }
+        let went = picker.key(order, ev, page~, label~, show=fn(i) {
+          // Not mounted yet: bring the window there, the reveal scrolls.
+          let (first, last) = window.peek()
+          if cur_p.viewport_height is Some(vh) &&
+            lines.search(RowLine(i)) is Some(at) &&
+            (at < first || at >= last) {
+            scroll_y.val = (tops.val[at] - vh / 2.0).max(0.0)
+            place_window()
+          }
+        })
+        if went is Some(i) {
+          clicked(i)
         }
         None
       })
       .on_ex("copy", fn(ev) {
-        let ids = chosen(props_of(), false)
+        let ids = picker.peek().ids
         if !ids.is_empty() {
           ev.set_clipboard_text(state.copy_text(specs, raw_rows, ids, manual~))
         }

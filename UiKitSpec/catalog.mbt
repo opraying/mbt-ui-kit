@@ -756,10 +756,13 @@ pub fn tree_view_spec() -> ComponentSpec {
     props: [
       PropSpec::value("rows", ty=Structured("TreeRowItem[]")),
       PropSpec::value("selected_id", ty=Text),
+      PropSpec::value("multiple", ty=Bool),
+      PropSpec::value("selected_ids", ty=Structured("string[]")),
     ],
     events: [
       EventSpec::new("toggle", payload=Text),
       EventSpec::new("select", payload=Text),
+      EventSpec::new("selection_change", payload=Structured("string[]")),
       EventSpec::new("row_menu", payload=Text),
     ],
     actions: [
@@ -1774,8 +1777,14 @@ pub fn lazy_list_spec() -> ComponentSpec {
       PropSpec::value("row_height", ty=Float),
       PropSpec::value("height", ty=Float),
       PropSpec::value("selected", ty=Text),
+      PropSpec::value("multiple", ty=Bool),
+      PropSpec::value("selected_ids", ty=Structured("string[]")),
     ],
-    events: [EventSpec::new("select"), EventSpec::new("row_menu", payload=Text)],
+    events: [
+      EventSpec::new("select"),
+      EventSpec::new("selection_change", payload=Structured("string[]")),
+      EventSpec::new("row_menu", payload=Text),
+    ],
     actions: [],
   }
 }

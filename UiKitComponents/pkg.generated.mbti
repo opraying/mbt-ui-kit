@@ -87,7 +87,7 @@ pub fn[Msg, R] key_value_table(rows? : Array[(String, String)], testid? : String
 
 pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : @UiKitBehaviors.LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Ui.Bind[Double], initial_scroll_offset? : Double, state? : @UiKitBehaviors.LazyGridState?, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[T, Msg, R] lazy_list(() -> Array[T], key~ : (T) -> String, render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], row_height? : Double, height? : Double, selected? : @Ui.Bind[String], initial_selected? : String, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[T, Msg, R] lazy_list(() -> Array[T], key~ : (T) -> String, render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], row_height? : Double, height? : Double, selected? : @Ui.Bind[String], initial_selected? : String, on_select? : (String) -> Unit, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, text_of? : (T) -> String, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] link_view(String, href? : String, kind? : String, disabled? : Bool, current? : Bool, on_press? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -185,7 +185,7 @@ pub fn[Msg, R] toolbar(title? : String, leading? : Array[@Ui.ViewNode[Msg, R]], 
 
 pub fn[Msg, R] tooltip(text? : String, open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 

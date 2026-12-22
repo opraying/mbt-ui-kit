@@ -197,13 +197,15 @@ test "B-P0-07 wire_prop_keys and json_wire_prop_keys cover all Json and Structur
     "columns", "rows", "selected_ids", "state", "page_sizes",
   ])
   assert_eq(@UiKitSpec.nav_tabs_spec().json_wire_prop_keys(), ["items"])
-  assert_eq(@UiKitSpec.tree_view_spec().json_wire_prop_keys(), ["rows"])
+  assert_eq(@UiKitSpec.tree_view_spec().json_wire_prop_keys(), [
+    "rows", "selected_ids",
+  ])
   assert_eq(@UiKitSpec.token_input_spec().json_wire_prop_keys(), ["tokens"])
   let mut json_wire_count = 0
   for s in @UiKitSpec.all_component_specs() {
     json_wire_count += s.json_wire_prop_keys().length()
   }
-  assert_eq(json_wire_count, 26)
+  assert_eq(json_wire_count, 28)
 }
 
 ///|

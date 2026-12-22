@@ -1006,6 +1006,10 @@ pub(all) struct TreeViewProps {
   rows : Array[@behaviors.TreeViewRow]
   selected : @Ui.Bind[String?]?
   initial : String?
+  multiple : Bool
+  selected_ids : @Ui.Bind[Array[String]]?
+  initial_selected_ids : Array[String]
+  on_selection_change : ((Array[String]) -> Unit)?
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
@@ -1024,6 +1028,9 @@ fn tree_view_props_eq(a : TreeViewProps, b : TreeViewProps) -> Bool {
   a.rows == b.rows &&
   a.initial == b.initial &&
   same_bind(a.selected, b.selected) &&
+  a.multiple == b.multiple &&
+  same_bind(a.selected_ids, b.selected_ids) &&
+  a.initial_selected_ids == b.initial_selected_ids &&
   a.row_testid_prefix == b.row_testid_prefix &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
@@ -1042,6 +1049,30 @@ fn tree_view_setup(
   let internal : @Reactive.Signal[String?] = @Reactive.Graph::default_graph().signal(
     props_of().initial,
   )
+  let internal_ids = @Reactive.Graph::default_graph().signal(
+    props_of().initial_selected_ids,
+  )
+  let picker = RowPicker::new(
+    one=fn() {
+      let one = bound(props_of().selected, internal)
+      @Ui.Bind::of(one.get().unwrap_or(""), fn(id) {
+        one.set(if id.is_empty() { None } else { Some(id) })
+      })
+    },
+    some=fn() {
+      props_of().selected_ids.unwrap_or(@Ui.Bind::signal(internal_ids))
+    },
+    many=fn() { props_of().multiple },
+    on_change=fn(now) {
+      let p = props_of()
+      if p.on_select is Some(cb) && now.lead is Some(id) {
+        cb(id)
+      }
+      if p.on_selection_change is Some(cb) {
+        cb(now.ids)
+      }
+    },
+  )
   registrar.register(
     AgentHooks::new(
       state=fn() {
@@ -1049,6 +1080,10 @@ fn tree_view_setup(
         let cur_sel = bound(p.selected, internal).peek().unwrap_or("")
         Map([
           ("selected_id", Json::string(cur_sel)),
+          (
+            "selected_ids",
+            Json::array(picker.peek().ids.map(fn(id) { Json::string(id) })),
+          ),
           ("row_count", Json::number(p.rows.length().to_double())),
         ])
       },
@@ -1058,11 +1093,7 @@ fn tree_view_setup(
           "select" =>
             match payload {
               String(row_id) => {
-                bound(p.selected, internal).set(Some(row_id))
-                match p.on_select {
-                  Some(cb) => cb(row_id)
-                  None => ()
-                }
+                picker.choose(@behaviors.IdSelection::only(row_id))
                 Ok(Json::string(row_id))
               }
               _ => InvalidAction("select expects row id string")
@@ -1090,15 +1121,18 @@ fn tree_view_setup(
       },
     ),
   )
-  // The selection was moved with the keyboard: scroll to it.
-  let by_key = Ref(false)
   let popup = MenuPopup::new()
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
     let eff_id = eff_testid(p.id, p.testid)
     let tid = if eff_id.is_empty() { None } else { Some(eff_id) }
-    let cur_sel = bound(p.selected, internal).get().unwrap_or("")
+    let chosen : Map[String, Bool] = Map([])
+    for id in picker.ids() {
+      chosen[id] = true
+    }
+    // The rows that can be chosen, as shown.
+    let order = p.rows.filter(fn(r) { !r.disabled }).map(fn(r) { r.id })
     let root_cls = @skin.part_class(design, "tree.root", extra=p.extra_class)
     let row_cls = @skin.part_class(design, "tree.row")
     let lbl_cls = @skin.part_class(design, "tree.label")
@@ -1107,45 +1141,40 @@ fn tree_view_setup(
       "tree.chevron",
       extra="h-4 shrink-0 flex-row items-center justify-center",
     )
-    let pick = fn(id : String) {
-      let cur_p = props_of()
-      bound(cur_p.selected, internal).set(Some(id))
-      match cur_p.on_select {
-        Some(cb) => cb(id)
-        None => ()
-      }
-    }
     let on_key = fn(ev : @Ui.DomEventPayload) {
-      by_key.val = true
       let cur_p = props_of()
       let rows = cur_p.rows.filter(fn(r) { !r.disabled })
-      let ids = rows.map(fn(r) { r.id })
-      let at = ids.search(bound(cur_p.selected, internal).peek().unwrap_or(""))
-      match (ev.key(), at) {
-        ("ArrowLeft" | "ArrowRight", Some(i)) => {
-          ev.mark_default_prevented()
-          match tree_side_key(rows, i, ev.key()) {
-            Toggle(id) =>
-              match cur_p.on_toggle {
-                Some(cb) => cb(id)
-                None => ()
-              }
-            Go(id) => pick(id)
-            Stay => ()
-          }
+      if ev.key() is ("ArrowLeft" | "ArrowRight") &&
+        picker.peek().lead is Some(lead) &&
+        order.search(lead) is Some(i) {
+        ev.mark_default_prevented()
+        match tree_side_key(rows, i, ev.key()) {
+          Toggle(id) =>
+            match cur_p.on_toggle {
+              Some(cb) => cb(id)
+              None => ()
+            }
+          Go(id) => picker.go(order, id)
+          Stay => ()
         }
-        (key, _) =>
-          if step_list(key, at, ids.length()) is Some(i) {
-            ev.mark_default_prevented()
-            pick(ids[i])
-          }
+        return
+      }
+      ignore(picker.key(order, ev, label=fn(i) { rows[i].label }))
+    }
+    let on_copy = fn(ev : @Ui.DomEventPayload) {
+      let ids = picker.peek().ids
+      let labels = props_of().rows
+        .filter(fn(r) { ids.contains(r.id) })
+        .map(fn(r) { r.label })
+      if !labels.is_empty() {
+        ev.set_clipboard_text(labels.join("\n"))
       }
     }
     let menu_for = popup.target()
     let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for row in p.rows {
       let is_dis = row.disabled
-      let is_sel = !cur_sel.is_empty() && row.id == cur_sel
+      let is_sel = chosen.contains(row.id)
       let pad = row.depth * 14 + 8
       let row_pad_cls = "\{row_cls} pl-[\{pad}px]"
       let row_tid = if p.row_testid_prefix.is_empty() {
@@ -1172,12 +1201,16 @@ fn tree_view_setup(
         )
         .attr("aria-expanded", if row.expanded { "true" } else { "false" })
         .attr("aria-selected", if is_sel { "true" } else { "false" })
-        .prop_bool("reveal", by_key.val && is_sel)
+        .prop_bool("reveal", picker.reveals(row.id))
       let rid = row.id
       if !is_dis {
-        r = r.on_ex("click", fn(_) {
-          by_key.val = false
-          pick(rid)
+        r = r.on_ex("click", fn(ev) {
+          picker.click(
+            order,
+            rid,
+            toggle=ev.meta_key() || ev.ctrl_key(),
+            range=ev.shift_key(),
+          )
           None
         })
         if p.row_menu is Some(_) {
@@ -1185,8 +1218,7 @@ fn tree_view_setup(
             guard props_of().row_menu is Some(f) && !f(rid).is_empty() else {
               return false
             }
-            by_key.val = false
-            pick(rid)
+            picker.click_for_menu(order, rid)
             true
           })
         }
@@ -1252,8 +1284,14 @@ fn tree_view_setup(
       }
     }
     slot_el("ui:vstack", "tree-root", root_cls, role="tree", testid?=tid)
+    .attr("aria-multiselectable", if p.multiple { "true" } else { "false" })
+    .prop_bool("type_select", true)
     .on_ex("keydown", fn(ev) {
       on_key(ev)
+      None
+    })
+    .on_ex("copy", fn(ev) {
+      on_copy(ev)
       None
     })
     .children(nodes)
@@ -1273,12 +1311,19 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
 
 ///|
 /// Render a styled `TreeView` from flat `@behaviors.TreeViewRow` items.
+/// `multiple`: Command (Control) and Shift choose several rows, by click or arrow
+/// keys, and Command+A all; `selected_ids` has them, `selected` the one chosen
+/// last. Copy (Command+C) takes their labels.
 /// `row_menu` gives the menu of a row's secondary click, which selects the row
 /// too; `on_row_menu` gets the row id and the item picked.
 pub fn[Msg, R] tree_view(
   rows~ : Array[@behaviors.TreeViewRow] = [],
   selected? : @Ui.Bind[String?],
   initial~ : String? = None,
+  multiple~ : Bool = false,
+  selected_ids? : @Ui.Bind[Array[String]],
+  initial_selected_ids~ : Array[String] = [],
+  on_selection_change? : (Array[String]) -> Unit,
   row_testid_prefix~ : String = "",
   on_toggle? : (String) -> Unit,
   on_select? : (String) -> Unit,
@@ -1293,6 +1338,10 @@ pub fn[Msg, R] tree_view(
     rows,
     selected,
     initial,
+    multiple,
+    selected_ids,
+    initial_selected_ids,
+    on_selection_change,
     row_testid_prefix,
     on_toggle,
     on_select,

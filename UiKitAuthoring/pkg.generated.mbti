@@ -332,7 +332,7 @@ pub fn tooltip_def() -> ComponentDef[TooltipProps]
 
 pub let tooltip_props_key : @Ui.SlotKey[TooltipProps]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, multiple? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tree_view_def() -> ComponentDef[TreeViewProps]
 
@@ -872,6 +872,21 @@ pub(all) struct RegistryEntry {
   bag_command : ((String, @UiKitSpec.PropBag, String, String) -> Result[BagOutcome, BagCommandError])?
 }
 
+pub struct RowPicker {
+  // private fields
+}
+pub fn RowPicker::choose(Self, @UiKitBehaviors.IdSelection) -> Unit
+pub fn RowPicker::click(Self, ArrayView[String], String, toggle? : Bool, range? : Bool) -> Unit
+pub fn RowPicker::click_for_menu(Self, ArrayView[String], String) -> Unit
+pub fn RowPicker::go(Self, ArrayView[String], String) -> Unit
+pub fn RowPicker::ids(Self) -> Array[String]
+pub fn RowPicker::key(Self, ArrayView[String], @Ui.DomEventPayload, show? : (Int32) -> Unit, page? : Int32, label? : (Int32) -> String) -> Int32?
+pub fn RowPicker::new(one~ : () -> @Ui.Bind[String], some~ : () -> @Ui.Bind[Array[String]], many~ : () -> Bool, on_change~ : (@UiKitBehaviors.IdSelection) -> Unit) -> Self
+pub fn RowPicker::peek(Self) -> @UiKitBehaviors.IdSelection
+pub fn RowPicker::reveals(Self, String) -> Bool
+pub fn RowPicker::scrolled(Self) -> Unit
+pub fn RowPicker::toggle_all(Self, ArrayView[String]) -> Unit
+
 pub(all) struct SecureFieldProps {
   value : @Ui.Bind[String]?
   initial : String
@@ -984,6 +999,10 @@ pub(all) struct TreeViewProps {
   rows : Array[@UiKitBehaviors.TreeViewRow]
   selected : @Ui.Bind[String?]?
   initial : String?
+  multiple : Bool
+  selected_ids : @Ui.Bind[Array[String]]?
+  initial_selected_ids : Array[String]
+  on_selection_change : ((Array[String]) -> Unit)?
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
