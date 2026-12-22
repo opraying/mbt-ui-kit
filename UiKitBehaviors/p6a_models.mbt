@@ -101,7 +101,12 @@ pub(all) enum MenuEntry {
     on_select~ : () -> Unit,
   )
   Separator
-  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry])
+  Submenu(
+    id~ : String,
+    label~ : String,
+    items~ : Array[MenuEntry],
+    disabled~ : Bool,
+  )
 }
 
 ///|
@@ -126,8 +131,9 @@ pub fn menu_submenu(
   id : String,
   label : String,
   items : Array[MenuEntry],
+  disabled~ : Bool = false,
 ) -> MenuEntry {
-  Submenu(id~, label~, items~)
+  Submenu(id~, label~, items~, disabled~)
 }
 
 ///|

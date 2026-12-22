@@ -117,7 +117,7 @@ pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? 
 
 pub fn menu_separator() -> MenuEntry
 
-pub fn menu_submenu(String, String, Array[MenuEntry]) -> MenuEntry
+pub fn menu_submenu(String, String, Array[MenuEntry], disabled? : Bool) -> MenuEntry
 
 pub fn month_grid(Int32, Int32, week_starts_on? : Int32) -> Array[CalDate?]
 
@@ -868,7 +868,7 @@ pub fn MenuAimState::should_hold(Self, AimRect?, AimPoint, Double) -> Bool
 pub(all) enum MenuEntry {
   Action(id~ : String, label~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
   Separator
-  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry])
+  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry], disabled~ : Bool)
 }
 
 pub(all) struct MenubarMenu {

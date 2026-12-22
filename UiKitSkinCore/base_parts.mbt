@@ -369,7 +369,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["collapsing_header.root"] = "w-full overflow-hidden border-b border-border bg-elevated justify-end gap-1 flex-col"
   parts["hovercard.panel"] = "w-60 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) flex-col gap-1 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["menubar.root"] = "h-[34px] px-2 gap-1 flex-row items-center rounded-(--radius-control) border border-border bg-card self-start"
-  parts["menubar.item"] = "h-[26px] px-2.5 rounded-[5px] flex-row items-center justify-center hover:bg-hover shrink-0"
+  parts["menubar.item"] = "h-[26px] px-2.5 rounded-[5px] flex-row items-center justify-center hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring shrink-0"
   parts["inspector.root"] = "w-full min-w-[420px] p-2 rounded-lg gap-0.5 flex-col bg-panel"
   parts["inspector.row"] = "w-full px-2 py-1 rounded flex-row items-center justify-between gap-2 bg-card"
   parts["collapsible.root"] = "w-full rounded-(--radius-control) border border-border bg-card overflow-hidden flex-col"
