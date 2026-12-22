@@ -423,6 +423,13 @@ fn carousel_setup(
 ] {
   let graph = @Reactive.Graph::default_graph()
   let internal = graph.signal(props_of().initial)
+  let track : CarouselPull = {
+    width: graph.signal(0.0),
+    pull: graph.signal(0.0),
+    glides: graph.signal(false),
+    swiped: 0.0,
+    spent: false,
+  }
   registrar.register(
     AgentHooks::new(
       state=fn() {
@@ -471,100 +478,99 @@ fn carousel_setup(
     let eff_id = eff_testid(p.id, p.testid)
     let count = p.slides.length()
     let idx = bound(p.active_index, internal).get()
-    let slide_node : @Ui.ViewNode[Silent, @Ui.NoEnv] = if count == 0 {
-      text_el("No slides", class="text-[12px] text-muted-foreground")
-    } else {
-      let safe = if idx < 0 {
-        0
-      } else if idx >= count {
-        count - 1
-      } else {
-        idx
-      }
-      content_slot(p.slides[safe])
+    let at = idx.max(0).min((count - 1).max(0))
+    let step = fn(by : Int32) {
+      track.settle(true)
+      ignore(carousel_step(props_of, internal, by, @spec.ActionSource::User))
     }
-    let footer : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [
-      slot_el(
+    let at_start = !p.looping && at == 0
+    let at_end = !p.looping && at >= count - 1
+    let arrow = fn(glyph : Glyph, label : String, id : String, off : Bool, by) {
+      let b = slot_el(
         "ui:row_button",
-        "carousel-prev",
-        @skin.part_class(design, "button.root.secondary.sm"),
+        "carousel-arrow",
+        @skin.part_class(design, "carousel.arrow"),
         role="button",
-        testid="\{eff_id}-prev",
-      )
-      .on_ex("click", fn(_) {
-        ignore(carousel_step(props_of, internal, -1, @spec.ActionSource::User))
-        None
-      })
-      .children([
-        slot_el(
-          "ui:label",
-          "carousel-prev-label",
-          @skin.part_class(design, "button.label.secondary.sm"),
-        )
-        .prop_str("text", "‹ Prev")
-        .text_child("‹ Prev"),
-      ]),
-    ]
-    if p.show_dots && count > 0 {
-      let dots : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-      for i in 0..<count {
-        let dot_cls = if idx == i {
-          "w-[10px] h-[10px] rounded-full bg-primary"
-        } else {
-          "w-[10px] h-[10px] rounded-full bg-border hover:bg-muted"
-        }
-        dots.push(
+        disabled=off,
+        testid=id,
+      ).attr("aria-label", label)
+      let b = if off {
+        b
+      } else {
+        b.on_ex("click", fn(_) {
+          step(by)
+          None
+        })
+      }
+      b.children([
+        glyph_view(
+          glyph,
+          color=if off { env.palette().border } else { env.palette().label },
+        ),
+      ])
+    }
+    let place : @Ui.ViewNode[Silent, @Ui.NoEnv] = if p.show_dots && count > 0 {
+      comp_row(
+        class="items-center",
+        children=Array::makei(count, fn(i) {
           with_identity(
             @Ui.ViewBuilder::make("ui:row_button"),
             "\{eff_id}-dot-\{i}",
           )
           .attr("role", "button")
           .attr("aria-label", "Slide \{i + 1}")
-          .prop_str("class", dot_cls)
+          .attr("aria-current", (at == i).to_string())
+          .prop_str("class", @skin.part_class(design, "carousel.dot"))
           .on_ex("click", fn(_) {
+            track.settle(true)
             ignore(
               carousel_go_to(props_of, internal, i, @spec.ActionSource::User),
             )
             None
           })
-          .to_node(),
-        )
-      }
-      footer.push(comp_row(class="items-center gap-1.5", children=dots))
+          .children([
+            @Ui.ViewBuilder::make("ui:vstack")
+            .prop_str(
+              "class",
+              @skin.part_class(
+                design,
+                if at == i {
+                  "carousel.markActive"
+                } else {
+                  "carousel.mark"
+                },
+              ),
+            )
+            .to_node(),
+          ])
+        }),
+      )
     } else {
-      footer.push(
-        text_el(
-          if count == 0 {
-            "0 / 0"
-          } else {
-            "\{idx + 1} / \{count}"
-          },
-          class="text-[12px] font-mono text-muted-foreground",
-        ),
+      text_el(
+        if count == 0 {
+          "0 / 0"
+        } else {
+          "\{at + 1} / \{count}"
+        },
+        class="text-[12px] tabular-nums text-muted-foreground",
       )
     }
-    footer.push(
-      slot_el(
-        "ui:row_button",
-        "carousel-next",
-        @skin.part_class(design, "button.root.secondary.sm"),
-        role="button",
-        testid="\{eff_id}-next",
-      )
-      .on_ex("click", fn(_) {
-        ignore(carousel_step(props_of, internal, 1, @spec.ActionSource::User))
-        None
-      })
-      .children([
+    let slides : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = if count == 0 {
+      [text_el("No slides", class="text-[12px] text-muted-foreground")]
+    } else {
+      p.slides.mapi(fn(i, s) {
         slot_el(
-          "ui:label",
-          "carousel-next-label",
-          @skin.part_class(design, "button.label.secondary.sm"),
+          "ui:vstack",
+          "carousel-slide",
+          @skin.part_class(design, "carousel.slide"),
+          role="group",
+          key="slide-\{i}",
         )
-        .prop_str("text", "Next ›")
-        .text_child("Next ›"),
-      ]),
-    )
+        .attr("aria-label", "\{i + 1} of \{count}")
+        .attr("aria-hidden", (i != at).to_string())
+        .children([content_slot(s)])
+      })
+    }
     slot_el(
       "ui:vstack",
       "carousel-root",
@@ -577,13 +583,153 @@ fn carousel_setup(
         "carousel-viewport",
         @skin.part_class(design, "carousel.viewport"),
         testid="\{eff_id}-viewport",
-      ).children([slide_node]),
-      comp_row(
-        class="w-full items-center justify-between gap-2",
-        children=footer,
-      ),
+      )
+      .prop_bool("pan_enabled", count > 1)
+      .prop_num("pan_threshold", 6.0)
+      .prop_str("pan_axis", "horizontal")
+      .on_ex("layout", fn(ev) {
+        if payload_numbers(ev.value()) is [_, _, w, ..] &&
+          w != track.width.peek() {
+          track.settle(false)
+          ignore(track.width.set(w))
+        }
+        None
+      })
+      .on_ex("pan_start", fn(_) {
+        track.settle(false)
+        None
+      })
+      .on_ex("pan_move", fn(ev) {
+        if payload_numbers(ev.value()) is [_, _, _, _, dx, ..] {
+          // Past the last slide it gives way less and less.
+          let stuck = (dx > 0.0 && at == 0) || (dx < 0.0 && at == count - 1)
+          ignore(
+            track.pull.set(
+              if stuck {
+                dx * @behaviors.CAROUSEL_RUBBER
+              } else {
+                dx
+              },
+            ),
+          )
+        }
+        None
+      })
+      .on_ex("pan_end", fn(ev) {
+        let (dx, vx) = match payload_numbers(ev.value()) {
+          [_, _, _, _, dx, _, vx, ..] => (dx, vx)
+          [_, _, _, _, dx, ..] => (dx, 0.0)
+          _ => (track.pull.peek(), 0.0)
+        }
+        let by = track.release(dx, vx)
+        track.settle(true)
+        // A drag does not go round from one end to the other.
+        if by != 0 && at + by >= 0 && at + by < count {
+          step(by)
+        }
+        None
+      })
+      .on_ex("wheel", fn(ev) {
+        let by = track.swipe(ev.delta_x(), ev.delta_y())
+        if by is Some(by) {
+          ev.mark_default_prevented()
+          if by != 0 && at + by >= 0 && at + by < count {
+            step(by)
+          }
+        }
+        None
+      })
+      .children([
+        slot_el("ui:hstack", "carousel-track", "")
+        .dyn_attr("ui_prop:class", fn() {
+          let x = (at.to_double() * track.width.get() - track.pull.get())
+            .round()
+            .to_int()
+          @skin.part_class(
+            design,
+            if track.glides.get() {
+              "carousel.trackGliding"
+            } else {
+              "carousel.track"
+            },
+            extra=if x >= 0 {
+              "-translate-x-[\{x}px]"
+            } else {
+              "translate-x-[\{-x}px]"
+            },
+          )
+        })
+        .children(slides),
+      ]),
+      comp_row(class="w-full items-center justify-between gap-2", children=[
+        arrow(ChevronLeft, "Previous slide", "\{eff_id}-prev", at_start, -1),
+        place,
+        arrow(ChevronRight, "Next slide", "\{eff_id}-next", at_end, 1),
+      ]),
     ])
   }
+}
+
+///|
+/// Where the row of slides is: a width per slide, and how far it is pulled.
+priv struct CarouselPull {
+  width : @Reactive.Signal[Double]
+  pull : @Reactive.Signal[Double]
+  /// Whether the next move is seen: not while it follows a finger, nor when the
+  /// view changes its size.
+  glides : @Reactive.Signal[Bool]
+  mut swiped : Double
+  mut spent : Bool
+}
+
+///|
+fn CarouselPull::settle(self : CarouselPull, glides : Bool) -> Unit {
+  ignore(self.glides.set(glides))
+  ignore(self.pull.set(0.0))
+}
+
+///|
+/// The slides to go on by when a drag ends: a third of the way, or a flick.
+fn CarouselPull::release(
+  self : CarouselPull,
+  dx : Double,
+  vx : Double,
+) -> Int32 {
+  let width = self.width.peek()
+  if width <= 0.0 {
+    return 0
+  }
+  if dx < -width / 3.0 || (vx < -@behaviors.CAROUSEL_FLING && dx < 0.0) {
+    1
+  } else if dx > width / 3.0 || (vx > @behaviors.CAROUSEL_FLING && dx > 0.0) {
+    -1
+  } else {
+    0
+  }
+}
+
+///|
+/// One slide per swipe on a trackpad. The rest of the swipe, which runs on by
+/// itself, is taken but does nothing. `None`: not a sideways swipe.
+fn CarouselPull::swipe(self : CarouselPull, dx : Double, dy : Double) -> Int32? {
+  if dx.abs() <= dy.abs() {
+    return None
+  }
+  if self.spent {
+    if dx.abs() < 2.0 {
+      self.spent = false
+      self.swiped = 0.0
+    }
+    return Some(0)
+  }
+  self.swiped += dx
+  if self.swiped.abs() < 30.0 {
+    return Some(0)
+  }
+  let by = if self.swiped > 0.0 { 1 } else { -1 }
+  self.spent = true
+  self.swiped = 0.0
+  Some(by)
 }
 
 ///|

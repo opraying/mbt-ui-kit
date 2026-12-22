@@ -151,6 +151,7 @@ fn[Msg, R] prim_button(
   on_press_cb? : () -> Unit,
   label_class~ : String = "",
   trailing~ : String = "",
+  leading? : @Ui.ViewNode[Msg, R],
   extra_class~ : String = "",
   testid? : String,
   key? : String,
@@ -194,9 +195,11 @@ fn[Msg, R] prim_button(
     on_press,
     on_press_cb,
   )
-  let children : Array[@Ui.ViewNode[Msg, R]] = [
-    prim_styled_text("button-label", label_cls, label),
-  ]
+  let children : Array[@Ui.ViewNode[Msg, R]] = []
+  if leading is Some(node) {
+    children.push(node)
+  }
+  children.push(prim_styled_text("button-label", label_cls, label))
   if !trailing.is_empty() {
     children.push(prim_styled_text("button-trailing", label_cls, trailing))
   }
@@ -578,6 +581,7 @@ fn[Msg, R] prim_nav_header_bar(
   title~ : String = "",
   subtitle~ : String = "",
   back_label~ : String = "Back",
+  back_color~ : UInt32,
   can_back~ : Bool = false,
   large_title~ : Bool = false,
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
@@ -599,6 +603,8 @@ fn[Msg, R] prim_nav_header_bar(
     items.push(
       prim_button(
         back_label,
+        leading=@UiKitAuthoring.glyph_view(ChevronLeft, color=back_color),
+        extra_class="-ml-1.5 gap-0.5 pl-1.5",
         design~,
         variant="ghost",
         size="sm",
@@ -711,6 +717,7 @@ priv struct BagAccordionItem[Msg, R] {
 ///|
 fn[Msg, R] prim_accordion(
   items : ArrayView[BagAccordionItem[Msg, R]],
+  mark_color~ : UInt32,
   design~ : @tw.DesignSystemSpec = @skin.default_design(),
   on_toggle? : (String) -> Msg,
   on_toggle_cb? : (String) -> Unit,
@@ -722,7 +729,6 @@ fn[Msg, R] prim_accordion(
   let item_cls = @skin.part_class(design, "accordion.item")
   let trig_cls = @skin.part_class(design, "accordion.trigger")
   let title_cls = @skin.part_class(design, "accordion.title")
-  let mark_cls = @skin.part_class(design, "accordion.mark")
   let content_cls = @skin.part_class(design, "accordion.content")
   let body_cls = @skin.part_class(design, "accordion.body")
   let nodes : Array[@Ui.ViewNode[Msg, R]] = []
@@ -735,6 +741,7 @@ fn[Msg, R] prim_accordion(
         trig_cls,
         role="button",
         state~,
+        testid?=testid.map(fn(t) { t + "-" + item.id }),
       ).attr("aria-expanded", if item.open { "true" } else { "false" }),
       false,
       item.id,
@@ -744,15 +751,7 @@ fn[Msg, R] prim_accordion(
     let children : Array[@Ui.ViewNode[Msg, R]] = [
       trig.children([
         prim_styled_text("accordion-title", title_cls, item.title),
-        prim_styled_text(
-          "accordion-mark",
-          mark_cls,
-          if item.open {
-            "−"
-          } else {
-            "+"
-          },
-        ),
+        @UiKitAuthoring.fold_mark(item.open, color=mark_color),
       ]),
     ]
     if item.open {
@@ -776,7 +775,9 @@ fn[Msg, R] prim_accordion(
         item_cls,
         state~,
         key=item.id,
-      ).children(children),
+      )
+      .prop_str("animate_layout", state)
+      .children(children),
     )
   }
   prim_styled_el(

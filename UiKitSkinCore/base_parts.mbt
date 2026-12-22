@@ -309,9 +309,9 @@ fn base_component_parts() -> Map[String, String] {
   parts["pagination.label"] = "text-xs text-foreground selected:font-bold selected:text-primary-foreground disabled:text-muted-foreground"
   // Accordion (card-styled disclosure matching Studio Inspector Rail)
   parts["accordion.root"] = "w-full flex-col gap-2.5"
-  parts["accordion.item"] = "w-full flex-col rounded-(--radius-card) border-(length:--border-w-card) border-border-soft bg-card [backdrop-filter:var(--surface-backdrop)] shadow-xs"
+  parts["accordion.item"] = "w-full flex-col overflow-hidden rounded-(--radius-card) border-(length:--border-w-card) border-border-soft bg-card [backdrop-filter:var(--surface-backdrop)] shadow-xs"
   parts["accordion.trigger"] = "w-full h-10 px-3.5 flex-row items-center justify-between gap-3 bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150"
-  parts["accordion.content"] = "w-full flex-col"
+  parts["accordion.content"] = "w-full flex-col starting:opacity-0 transition-opacity duration-200 ease-out"
   parts["accordion.title"] = "text-xs font-semibold text-foreground"
   parts["accordion.mark"] = "text-xs font-mono font-bold text-muted-foreground"
   parts["accordion.body"] = "w-full flex-col gap-2.5 px-3.5 pb-3.5 pt-1 text-xs text-muted-foreground"
@@ -380,8 +380,15 @@ fn base_component_parts() -> Map[String, String] {
   parts["alertdialog.panel"] = "w-[400px] max-w-full p-5 rounded-(--radius-card) bg-popover [backdrop-filter:var(--surface-backdrop)] text-popover-foreground border border-border shadow-2xl flex-col gap-3 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["terminal.root"] = "w-full p-3 rounded-(--radius-card) bg-card text-card-foreground border border-border shadow-(--shadow-card) flex-col gap-2"
   parts["terminal.buffer"] = "w-full p-2.5 gap-1 rounded-(--radius-control) bg-background border border-border flex-col"
-  parts["carousel.root"] = "w-full rounded-(--radius-control) border border-border bg-card p-3 gap-3 flex-col"
-  parts["carousel.viewport"] = "w-full min-h-[96px] rounded-(--radius-control) bg-background border border-border p-3 justify-center flex-col"
+  parts["carousel.root"] = "w-full gap-2 flex-col"
+  parts["carousel.viewport"] = "w-full rounded-(--radius-control) bg-card border border-border overflow-hidden flex-col"
+  parts["carousel.track"] = "w-full flex-row items-stretch"
+  parts["carousel.trackGliding"] = "w-full flex-row items-stretch transition-transform duration-300 ease-out"
+  parts["carousel.slide"] = "w-full min-h-[96px] shrink-0 p-4 justify-center flex-col"
+  parts["carousel.arrow"] = "w-7 h-7 shrink-0 flex-row items-center justify-center rounded-full hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+  parts["carousel.dot"] = "w-5 h-5 flex-row items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring group"
+  parts["carousel.mark"] = "w-2 h-2 rounded-full bg-border group-hover:bg-muted-foreground transition-colors duration-150"
+  parts["carousel.markActive"] = "w-2 h-2 rounded-full bg-primary transition-colors duration-150"
   parts["collapsing_header.root"] = "w-full overflow-hidden border-b border-border bg-elevated justify-end gap-1 flex-col"
   parts["hovercard.panel"] = "w-60 p-3 rounded-(--radius-panel) corner-continuous bg-card [backdrop-filter:var(--surface-backdrop)] border-(length:--border-w-card) border-border shadow-(--shadow-card) flex-col gap-1 starting:opacity-0 starting:scale-[0.97] transition-all duration-150 ease-out"
   parts["menubar.root"] = "h-[34px] px-2 gap-1 flex-row items-center rounded-(--radius-control) border border-border bg-card self-start"
@@ -389,7 +396,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["inspector.root"] = "w-full min-w-[420px] p-2 rounded-lg gap-0.5 flex-col bg-panel"
   parts["inspector.row"] = "w-full px-2 py-1 rounded flex-row items-center justify-between gap-2 bg-card"
   parts["collapsible.root"] = "w-full rounded-(--radius-control) border border-border bg-card overflow-hidden flex-col"
-  parts["collapsible.content"] = "w-full px-3 py-2.5 border-t border-border bg-background flex-col"
+  parts["collapsible.content"] = "w-full px-3 py-2.5 border-t border-border bg-background flex-col starting:opacity-0 transition-opacity duration-200 ease-out"
   parts["roller.root"] = "flex-row items-center shrink-0"
   parts["roller.digit"] = "w-[14px] h-[28px] overflow-hidden shrink-0 items-center justify-start"
   // Toolbar / ListRow / ListSection (platform-neutral bars and lists)
@@ -525,11 +532,49 @@ fn workbench_parts() -> Map[String, String] {
       "sidebar.item", "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between rounded-(--radius-control) bg-transparent text-xs text-foreground hover:bg-hover selected:bg-selection selected:hover:bg-selection selected:font-semibold transition-colors duration-150",
     ),
     ("sidebar.main", "flex-1 flex-col p-4 bg-background"),
-    ("split.root", "w-full flex-row items-stretch"),
-    ("split.pane", "flex-1 min-w-0"),
+    ("split.root", "w-full h-full flex-row items-stretch overflow-hidden"),
     (
-      "split.divider", "w-1 shrink-0 bg-border hover:bg-primary cursor-col-resize",
+      "split.rootVertical", "w-full h-full flex-col items-stretch overflow-hidden",
     ),
+    ("split.pane", "flex-1 min-w-0 min-h-0 overflow-hidden"),
+    ("split.sized", "relative h-full shrink-0"),
+    ("split.sizedFlat", "relative w-full shrink-0"),
+    ("split.contentLeft", "w-full h-full overflow-hidden pl-px"),
+    ("split.contentRight", "w-full h-full overflow-hidden pr-px"),
+    ("split.contentTop", "w-full h-full overflow-hidden pt-px"),
+    ("split.contentBottom", "w-full h-full overflow-hidden pb-px"),
+    (
+      "split.gripLeft", "absolute left-0 top-0 w-2 h-full flex-row items-stretch justify-start cursor-col-resize group focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    (
+      "split.gripRight", "absolute right-0 top-0 w-2 h-full flex-row items-stretch justify-end cursor-col-resize group focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    (
+      "split.gripTop", "absolute left-0 top-0 h-2 w-full flex-col items-stretch justify-start cursor-row-resize group focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    (
+      "split.gripBottom", "absolute left-0 bottom-0 h-2 w-full flex-col items-stretch justify-end cursor-row-resize group focus-visible:ring-2 focus-visible:ring-ring",
+    ),
+    (
+      "split.lineUpright", "w-px h-full bg-border group-hover:w-0.5 group-hover:bg-primary",
+    ),
+    (
+      "split.lineFlat", "h-px w-full bg-border group-hover:h-0.5 group-hover:bg-primary",
+    ),
+    ("split.lineUprightHeld", "w-0.5 h-full bg-primary"),
+    ("split.lineFlatHeld", "h-0.5 w-full bg-primary"),
+    ("dock.root", "w-full h-full flex-col overflow-hidden"),
+    ("dock.middle", "w-full flex-1 min-h-0 flex-row items-stretch"),
+    (
+      "dock.tabs", "w-full h-8 shrink-0 flex-row items-stretch border-b border-border bg-panel",
+    ),
+    (
+      "dock.tab", "px-3 flex-row items-center border-r border-border hover:bg-hover",
+    ),
+    (
+      "dock.tabActive", "px-3 flex-row items-center border-r border-border bg-background",
+    ),
+    ("dock.tabLabel", "text-xs font-medium text-foreground"),
     (
       "empty.root", "w-full flex-col items-center justify-center gap-2 p-6 rounded-(--radius-card) border-(length:--border-w-control) border-border bg-card",
     ),

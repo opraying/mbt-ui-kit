@@ -433,6 +433,7 @@ pub fn[Msg, R] kbd(
 /// `Accordion` (catalog entry; see `@spec.find_component_spec("Accordion")`).
 pub fn[Msg, R] accordion(
   items~ : Array[@spec.Item] = [],
+  content? : (String) -> @Ui.ViewNode[Msg, R],
   active? : @Ui.Bind[String],
   initial~ : String = "",
   open_ids~ : Array[String] = [],
@@ -446,7 +447,13 @@ pub fn[Msg, R] accordion(
     ("active", Str(seed(active, initial))),
     ("open_ids", @UiKitAuthoring.encode_str_array(open_ids)),
   ])
-  @UiKitAuthoring.mount_bag_named(
+  let slots : Array[(String, @Ui.ViewNode[Msg, R])] = []
+  if content is Some(f) {
+    for item in items {
+      slots.push(("body-" + item.id, f(item.id)))
+    }
+  }
+  @UiKitAuthoring.mount_bag_named_slots(
     "Accordion",
     fallback_entry("Accordion"),
     @UiKitAuthoring.BagProps::new(
@@ -463,6 +470,7 @@ pub fn[Msg, R] accordion(
       },
       binds=bind_one("active", active.map(@UiKitAuthoring.BagBind::str)),
     ),
+    slots,
     key?,
   )
 }

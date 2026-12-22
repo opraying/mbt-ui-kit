@@ -398,11 +398,12 @@ fn render_accordion(c : BagCtx) -> KitNode {
       id: pair.0,
       title: pair.1,
       open: is_open,
-      body: @Ui.ViewNode::empty(),
+      body: c.slot_or_empty("body-" + pair.0),
     })
   }
   prim_accordion(
     items[:],
+    mark_color=c.palette().muted,
     design=c.design,
     on_toggle_cb=fn(item_id) {
       let next = if c.state_str("active") == item_id { "" } else { item_id }
@@ -696,6 +697,7 @@ fn render_nav_stack(c : BagCtx) -> KitNode {
     title=c.str("title"),
     subtitle=c.str("subtitle"),
     back_label=c.str("back_label", default="Back"),
+    back_color=c.palette().label,
     can_back=c.bool("can_back"),
     large_title=c.bool("large_title"),
     design=c.design,

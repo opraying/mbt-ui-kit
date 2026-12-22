@@ -1861,6 +1861,7 @@ pub fn split_view_spec() -> ComponentSpec {
       PropSpec::value("size_px", ty=Float),
       PropSpec::value("min_size", ty=Float),
       PropSpec::value("max_size", ty=Float),
+      PropSpec::value("min_second_size", ty=Float),
       PropSpec::value("total_extent", ty=Float),
       PropSpec::value("rtl", ty=Bool),
     ],

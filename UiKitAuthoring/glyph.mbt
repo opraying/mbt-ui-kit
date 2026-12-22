@@ -269,3 +269,20 @@ pub fn[Msg, R] spinner_view(
     ring_view(size, 0.75, color~),
   ])
 }
+
+///|
+/// The mark of something that folds: points at the title, and turns down when
+/// what belongs to it shows.
+pub fn[Msg, R] fold_mark(
+  open : Bool,
+  color~ : UInt32,
+  size~ : Int32 = 12,
+) -> @Ui.ViewNode[Msg, R] {
+  @Ui.ViewBuilder::make("ui:vstack")
+  .prop_str(
+    "class",
+    "shrink-0 transition-transform duration-200 ease-out " +
+    (if open { "rotate-90" } else { "rotate-0" }),
+  )
+  .children([glyph_view(ChevronRight, color~, size~, stroke=2.5)])
+}

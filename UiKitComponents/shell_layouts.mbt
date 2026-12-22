@@ -65,8 +65,14 @@ pub fn[Msg, R] title_bar(
 }
 
 ///|
-/// Styled resizable `SplitView` built over `@behaviors.clamp_split_px` and
-/// `@Ui.Bind[Double]`.
+/// Two panes with a line between them that can be moved: dragged, stepped with
+/// the arrow keys (Shift for bigger steps, Home and End for the limits) and put
+/// back with a double click. The first pane keeps its size when the view
+/// changes its own; the second gets the rest, and never less than
+/// `min_second_size`.
+///
+/// It draws nothing but the line. `total_extent` is only a stand-in until the
+/// view has been laid out once.
 pub fn[Msg, R] split_view(
   first : () -> @Ui.ViewNode[Msg, R],
   second : () -> @Ui.ViewNode[Msg, R],
@@ -75,164 +81,98 @@ pub fn[Msg, R] split_view(
   axis~ : @behaviors.SplitAxis = @behaviors.Horizontal,
   min_size~ : Double = 120.0,
   max_size~ : Double = 600.0,
+  min_second_size~ : Double = 0.0,
   total_extent~ : Double = 800.0,
   rtl~ : Bool = false,
   testid~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  let build_split = fn(
-    get_size : () -> Double,
-    peek_size : () -> Double,
-    set_size : (Double) -> Unit,
-  ) -> @Ui.ViewNode[Msg, R] {
-    let drag_active : Ref[Bool] = { val: false, }
-    let drag_start_size : Ref[Double] = { val: initial_size_px, }
-    let pane1_builder = @UiKitAuthoring.comp_with_identity(
-      @Ui.ViewBuilder::make("ui:vstack"),
-      if testid != "" {
-        testid + "-first"
-      } else {
-        ""
-      },
-      None,
-      None,
-    ).prop_str("class", "overflow-hidden bg-elevated")
-    let sized_pane1 = match axis {
-      @behaviors.Horizontal =>
-        pane1_builder.dyn_attr("ui_prop:width", fn() {
-          @behaviors.clamp_split_px(
-            get_size(),
-            min_size,
-            max_size,
-            total_extent,
-          ).to_string()
-        })
-      @behaviors.Vertical =>
-        pane1_builder.dyn_attr("ui_prop:height", fn() {
-          @behaviors.clamp_split_px(
-            get_size(),
-            min_size,
-            max_size,
-            total_extent,
-          ).to_string()
-        })
+  let part_id = fn(name : String) {
+    if testid.is_empty() {
+      ""
+    } else {
+      testid + "-" + name
     }
-    let pane1 = sized_pane1.children([first()])
-    let pane2 = @UiKitAuthoring.comp_box(
-      id=if testid != "" { testid + "-second" } else { "" },
-      class="flex-1 overflow-hidden bg-surface",
-      children=[second()],
-    )
-    let apply_pan = fn(ev : @Ui.DomEventPayload) {
-      match parse_pan_deltas(ev.value()) {
-        Some((dx, dy)) => {
-          let raw_delta = match axis {
-            @behaviors.Horizontal => dx
-            @behaviors.Vertical => dy
-          }
-          let delta = match axis {
-            @behaviors.Horizontal => if rtl { -raw_delta } else { raw_delta }
-            @behaviors.Vertical => raw_delta
-          }
-          let next = @behaviors.clamp_split_px(
-            drag_start_size.val + delta,
-            min_size,
-            max_size,
-            total_extent,
-          )
-          set_size(next)
-        }
-        None => ()
+  }
+  @Ui.reactive_scoped(key="split:" + testid, fn() {
+    let own = @Ui.owned_signal(initial_size_px)
+    let extent = @Ui.owned_signal(total_extent)
+    let get = fn() {
+      match size_px {
+        Some(bn) => bn.get()
+        None => own.get()
       }
     }
-    let mut div_b = @UiKitAuthoring.comp_with_identity(
-        @Ui.ViewBuilder::make("ui:row_button"),
-        if testid != "" {
-          testid + "-divider"
-        } else {
-          ""
-        },
+    let set = fn(v : Double) {
+      match size_px {
+        Some(bn) => bn.set(v)
+        None => ignore(own.set(v))
+      }
+    }
+    let reset = match size_px {
+      Some(bn) => bn.peek()
+      None => initial_size_px
+    }
+    let edge : PaneEdge = {
+      side: match axis {
+        @behaviors.Horizontal => if rtl { AtLeft } else { AtRight }
+        @behaviors.Vertical => AtBottom
+      },
+      get,
+      set,
+      clamp: fn(v) {
+        @behaviors.clamp_split_px(
+          v,
+          min_size,
+          max_size,
+          extent.get(),
+          divider_px=min_second_size,
+        )
+      },
+      reset,
+      label: "Resize",
+      testid: part_id("divider"),
+    }
+    let root = @UiKitAuthoring.comp_with_identity(
+        @Ui.ViewBuilder::make("ui:hstack"),
+        testid,
         None,
         None,
       )
-      .attr("role", "separator")
-      .prop_bool("pan_enabled", true)
-      .prop_num("pan_threshold", 0.0)
       .prop_str(
-        "pan_axis",
-        match axis {
-          @behaviors.Horizontal => "horizontal"
-          @behaviors.Vertical => "vertical"
-        },
+        "class",
+        @skin.part_class(
+          @skin.default_design(),
+          match axis {
+            @behaviors.Horizontal => "split.root"
+            @behaviors.Vertical => "split.rootVertical"
+          },
+        ),
       )
-      .on_ex("click", fn(_) {
-        if !drag_active.val {
-          let cur = peek_size()
-          let next = cur + 24.0
-          set_size(if next > max_size { min_size } else { next })
+      .on_ex("layout", fn(ev) {
+        if parse_size(ev.value()) is Some((w, h)) {
+          let now = if axis == @behaviors.Horizontal { w } else { h }
+          if now > 0.0 && now != extent.peek() {
+            ignore(extent.set(now))
+          }
         }
         None
       })
-      .on_ex("pan_start", fn(ev) {
-        drag_active.val = true
-        drag_start_size.val = peek_size()
-        apply_pan(ev)
-        None
-      })
-      .on_ex("pan_move", fn(ev) {
-        if drag_active.val {
-          apply_pan(ev)
-        }
-        None
-      })
-      .on_ex("pan_end", fn(_) {
-        drag_active.val = false
-        None
-      })
-    div_b = match axis {
-      @behaviors.Horizontal =>
-        div_b
-        .prop_num("width", @behaviors.SPLIT_DIVIDER_PX)
-        .prop_str(
-          "class", "h-full items-center justify-center bg-line hover:bg-accent",
-        )
-      @behaviors.Vertical =>
-        div_b
-        .prop_num("height", @behaviors.SPLIT_DIVIDER_PX)
-        .prop_str(
-          "class", "w-full items-center justify-center bg-line hover:bg-accent",
-        )
+    let root = if axis == @behaviors.Horizontal {
+      root
+      .attr("dir", if rtl { "rtl" } else { "ltr" })
+      .attr("data-rtl", if rtl { "true" } else { "false" })
+    } else {
+      root
     }
-    let divider_node = div_b.to_node()
-    let root_cls = match axis {
-      @behaviors.Horizontal =>
-        "w-full h-full flex-row items-stretch rounded-(--radius-control) border border-line overflow-hidden"
-      @behaviors.Vertical =>
-        "w-full h-full flex-col items-stretch rounded-(--radius-control) border border-line overflow-hidden"
-    }
-    let mut root_b = @UiKitAuthoring.comp_with_identity(
-      @Ui.ViewBuilder::make("ui:hstack"),
-      testid,
-      None,
-      None,
-    ).prop_str("class", root_cls)
-    if axis == @behaviors.Horizontal {
-      let dir = if rtl { "rtl" } else { "ltr" }
-      let rtl_str = if rtl { "true" } else { "false" }
-      root_b = root_b.attr("dir", dir).attr("data-rtl", rtl_str)
-    }
-    root_b.children([pane1, divider_node, pane2])
-  }
-  match size_px {
-    Some(bn) =>
-      build_split(fn() { bn.get() }, fn() { bn.peek() }, fn(v) { bn.set(v) })
-    None =>
-      @Ui.reactive_scoped(key="split:" + testid, fn() {
-        let sig = @Ui.owned_signal(initial_size_px)
-        build_split(fn() { sig.get() }, fn() { sig.peek() }, fn(v) {
-          ignore(sig.set(v))
-        })
-      })
-  }
+    root.children([
+      sized_pane(edge, first(), testid=part_id("first")),
+      @UiKitAuthoring.comp_box(
+        id=part_id("second"),
+        class=@skin.part_class(@skin.default_design(), "split.pane"),
+        children=[second()],
+      ),
+    ])
+  })
 }
 
 ///|
@@ -265,13 +205,17 @@ fn[Msg, R] render_dock_panel(
               None,
             )
             .attr("role", "tab")
+            .dyn_attr("aria-selected", fn() {
+              (active_sig.get() == idx).to_string()
+            })
             .dyn_attr("ui_prop:class", fn() {
-              let bg_cls = if active_sig.get() == idx {
-                "bg-elevated"
-              } else {
-                "bg-surface"
-              }
-              "px-3 py-1 rounded-t-md " + bg_cls
+              dock_part(
+                if active_sig.get() == idx {
+                  "dock.tabActive"
+                } else {
+                  "dock.tab"
+                },
+              )
             })
             .on_ex("click", fn(_) {
               ignore(active_sig.set(idx))
@@ -280,7 +224,7 @@ fn[Msg, R] render_dock_panel(
             .children([
               @UiKitAuthoring.comp_text(
                 tab_label,
-                class="text-[12] font-semibold text-label",
+                class=dock_part("dock.tabLabel"),
               ),
             ]),
           )
@@ -293,103 +237,159 @@ fn[Msg, R] render_dock_panel(
           },
         )
         @UiKitAuthoring.comp_col(class="w-full h-full flex-1", children=[
-          @UiKitAuthoring.comp_row(
-            class="w-full px-2 pt-1 gap-1 bg-surface",
-            children=tab_bar,
-          ),
+          @Ui.ViewBuilder::make("ui:hstack")
+          .prop_str("class", dock_part("dock.tabs"))
+          .attr("role", "tablist")
+          .children(tab_bar),
           active_body,
         ])
       })
     }
-    @behaviors.Stack(axis~, ..) => {
-      let kids = panel.children.map(fn(c) { render_dock_panel(c, render_leaf) })
+    @behaviors.Stack(sizes~, axis~) => {
+      // Shares of the room, as they were saved.
+      let kids = panel.children.mapi(fn(i, c) {
+        let line = match (i, axis) {
+          (0, _) => ""
+          (_, @behaviors.Horizontal) => " border-l border-border"
+          (_, @behaviors.Vertical) => " border-t border-border"
+        }
+        @Ui.ViewBuilder::make("ui:vstack")
+        .prop_str("class", "basis-0 min-w-0 min-h-0 overflow-hidden" + line)
+        .prop_num(
+          "flex_grow",
+          if i < sizes.length() && sizes[i] > 0.0 {
+            sizes[i]
+          } else {
+            1.0
+          },
+        )
+        .children([render_dock_panel(c, render_leaf)])
+      })
       match axis {
         @behaviors.Horizontal =>
-          @UiKitAuthoring.comp_row(
-            class="w-full h-full flex-1 gap-1",
-            children=kids,
-          )
+          @UiKitAuthoring.comp_row(class="w-full h-full flex-1", children=kids)
         @behaviors.Vertical =>
-          @UiKitAuthoring.comp_col(
-            class="w-full h-full flex-1 gap-1",
-            children=kids,
-          )
+          @UiKitAuthoring.comp_col(class="w-full h-full flex-1", children=kids)
       }
     }
   }
 }
 
 ///|
-/// Styled multi-region `DockArea` built over `@behaviors.DockAreaState` and
-/// `@Ui.Bind`.
+fn dock_part(key : String) -> String {
+  @skin.part_class(@skin.default_design(), key)
+}
+
+///|
+/// A centre with panels docked to its edges. The open panels are resized like
+/// the panes of a `split_view`; `state` gets the new size when the drag ends,
+/// so the panels are not built anew on the way.
 pub fn[Msg, R] dock_area(
   state : @Ui.Bind[@behaviors.DockAreaState],
   render_panel~ : (String) -> @Ui.ViewNode[Msg, R],
   rtl~ : Bool = false,
   testid~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
-  @Ui.reactive_dyn(key="dock-" + testid, fn() {
-    let st = state.get()
-    let middle_row : Array[@Ui.ViewNode[Msg, R]] = []
-    match st.left_dock {
-      Some(d) if d.open =>
-        middle_row.push(
-          @UiKitAuthoring.comp_box(
-            id=if testid != "" { testid + "-left" } else { "" },
-            class="h-full overflow-hidden bg-surface",
-            width=Some(d.size),
-            children=[render_dock_panel(d.panel, render_panel)],
-          ),
-        )
-      _ => ()
+  let part_id = fn(name : String) {
+    if testid.is_empty() {
+      ""
+    } else {
+      testid + "-" + name
     }
-    middle_row.push(
-      @UiKitAuthoring.comp_box(
-        id=if testid != "" { testid + "-center" } else { "" },
-        class="flex-1 h-full overflow-hidden bg-canvas",
-        children=[render_dock_panel(st.center, render_panel)],
-      ),
-    )
-    match st.right_dock {
-      Some(d) if d.open =>
-        middle_row.push(
-          @UiKitAuthoring.comp_box(
-            id=if testid != "" { testid + "-right" } else { "" },
-            class="h-full overflow-hidden bg-surface",
-            width=Some(d.size),
-            children=[render_dock_panel(d.panel, render_panel)],
-          ),
-        )
-      _ => ()
+  }
+  @Ui.reactive_scoped(key="dock:" + testid, fn() {
+    let width = @Ui.owned_signal(0.0)
+    let height = @Ui.owned_signal(0.0)
+    let live = [
+      @Ui.owned_signal(0.0),
+      @Ui.owned_signal(0.0),
+      @Ui.owned_signal(0.0),
+    ]
+    let docked = fn(d : @behaviors.DockEdgeState, name : String) {
+      let (slot, side, room) = match d.placement {
+        @behaviors.Right => (1, if rtl { AtRight } else { AtLeft }, width)
+        @behaviors.Bottom => (2, AtTop, height)
+        _ => (0, if rtl { AtLeft } else { AtRight }, width)
+      }
+      let size = live[slot]
+      if size.peek() != d.size {
+        ignore(size.set(d.size))
+      }
+      let edge : PaneEdge = {
+        side,
+        get: fn() { size.get() },
+        set: fn(v) { ignore(size.set(v)) },
+        clamp: fn(v) {
+          @behaviors.clamp_split_px(
+            v,
+            @behaviors.DOCK_MIN_SIZE,
+            1.0e6,
+            room.get(),
+            divider_px=@behaviors.DOCK_MIN_SIZE,
+          )
+        },
+        reset: @behaviors.DOCK_DEFAULT_SIZE,
+        label: "Resize \{name} panel",
+        testid: part_id(name + "-divider"),
+      }
+      sized_pane(
+        edge,
+        render_dock_panel(d.panel, render_panel),
+        testid=part_id(name),
+        on_settled=fn(v) {
+          let st = state.peek()
+          let next = st.resize_dock(d.placement, v)
+          if next != st {
+            state.set(next)
+          }
+        },
+      )
     }
-    let dir = if rtl { "rtl" } else { "ltr" }
-    let middle = @UiKitAuthoring.comp_with_identity(
-        @Ui.ViewBuilder::make("ui:hstack"),
-        "",
+    @Ui.reactive_dyn(key="dock-" + testid, fn() {
+      let st = state.get()
+      let middle : Array[@Ui.ViewNode[Msg, R]] = []
+      if st.left_dock is Some(d) && d.open {
+        middle.push(docked(d, "left"))
+      }
+      middle.push(
+        @UiKitAuthoring.comp_box(
+          id=part_id("center"),
+          class=dock_part("split.pane"),
+          children=[render_dock_panel(st.center, render_panel)],
+        ),
+      )
+      if st.right_dock is Some(d) && d.open {
+        middle.push(docked(d, "right"))
+      }
+      let outer : Array[@Ui.ViewNode[Msg, R]] = [
+        @Ui.ViewBuilder::make("ui:hstack")
+        .prop_str("class", dock_part("dock.middle"))
+        .attr("dir", if rtl { "rtl" } else { "ltr" })
+        .children(middle),
+      ]
+      if st.bottom_dock is Some(d) && d.open {
+        outer.push(docked(d, "bottom"))
+      }
+      @UiKitAuthoring.comp_with_identity(
+        @Ui.ViewBuilder::make("ui:vstack"),
+        testid,
         None,
         None,
       )
-      .prop_str("class", "w-full flex-1 gap-1")
-      .attr("dir", dir)
-      .children(middle_row)
-    let outer : Array[@Ui.ViewNode[Msg, R]] = [middle]
-    match st.bottom_dock {
-      Some(d) if d.open =>
-        outer.push(
-          @UiKitAuthoring.comp_box(
-            id=if testid != "" { testid + "-bottom" } else { "" },
-            class="w-full overflow-hidden bg-surface",
-            height=Some(d.size),
-            children=[render_dock_panel(d.panel, render_panel)],
-          ),
-        )
-      _ => ()
-    }
-    @UiKitAuthoring.comp_col(
-      id=testid,
-      class="w-full h-full gap-1 bg-canvas",
-      children=outer,
-    )
+      .prop_str("class", dock_part("dock.root"))
+      .on_ex("layout", fn(ev) {
+        if parse_size(ev.value()) is Some((w, h)) {
+          if w != width.peek() {
+            ignore(width.set(w))
+          }
+          if h != height.peek() {
+            ignore(height.set(h))
+          }
+        }
+        None
+      })
+      .children(outer)
+    })
   })
 }
 
@@ -545,17 +545,13 @@ pub fn[Msg, R] sidebar_shell(
             ]
             if sec.collapsible {
               hdr_children.push(
-                @UiKitAuthoring.comp_dyn_text(
-                  fn() {
+                @UiKitAuthoring.with_kit_env(fn(env) {
+                  let color = env.palette().muted
+                  @Ui.reactive_dyn(key="fold-" + s_id, fn() {
                     let _ = rev.get()
-                    if sec.open {
-                      "−"
-                    } else {
-                      "+"
-                    }
-                  },
-                  class="text-[12] text-muted",
-                ),
+                    @UiKitAuthoring.fold_mark(sec.open, color~)
+                  })
+                }),
               )
             }
             sec_children.push(
@@ -589,10 +585,13 @@ pub fn[Msg, R] sidebar_shell(
             ),
           )
           sec_nodes.push(
-            @UiKitAuthoring.comp_col(
-              class="w-full gap-1",
-              children=sec_children,
-            ),
+            @Ui.ViewBuilder::make("ui:vstack")
+            .prop_str("class", "w-full gap-1 overflow-hidden")
+            .dyn_attr("ui_prop:animate_layout", fn() {
+              let _ = rev.get()
+              sec.open.to_string()
+            })
+            .children(sec_children),
           )
         }
         let pad_cls = if is_drawer {

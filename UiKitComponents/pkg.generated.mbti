@@ -11,7 +11,7 @@ import {
 }
 
 // Values
-pub fn[Msg, R] accordion(items? : Array[@UiKitSpec.Item], active? : @Ui.Bind[String], initial? : String, open_ids? : Array[String], on_toggle? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] accordion(items? : Array[@UiKitSpec.Item], content? : (String) -> @Ui.ViewNode[Msg, R], active? : @Ui.Bind[String], initial? : String, open_ids? : Array[String], on_toggle? : (String) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn add_all(@UiKitAuthoring.ComponentRegistry, Array[@UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]]) -> Unit
 
@@ -159,7 +159,7 @@ pub fn[Msg, R] slider(value? : @Ui.Bind[Double], initial? : Double, min? : Doubl
 
 pub fn[Msg, R] spinner(label? : String, size? : Int32, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] split_view(() -> @Ui.ViewNode[Msg, R], () -> @Ui.ViewNode[Msg, R], size_px? : @Ui.Bind[Double], initial_size_px? : Double, axis? : @UiKitBehaviors.SplitAxis, min_size? : Double, max_size? : Double, total_extent? : Double, rtl? : Bool, testid? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] split_view(() -> @Ui.ViewNode[Msg, R], () -> @Ui.ViewNode[Msg, R], size_px? : @Ui.Bind[Double], initial_size_px? : Double, axis? : @UiKitBehaviors.SplitAxis, min_size? : Double, max_size? : Double, min_second_size? : Double, total_extent? : Double, rtl? : Bool, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] stat_card(String, String, detail? : String, tone? : String, selected? : Bool, accent? : UInt32, on_press? : () -> Unit, children? : Array[@Ui.ViewNode[Msg, R]], testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

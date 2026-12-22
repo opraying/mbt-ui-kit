@@ -300,3 +300,45 @@ async test "batch2: time/color/emoji user events" {
   assert_false(root.exists(@UiTesting.Locator::test_id("emoji-item-clap")))
   root.dispose()
 }
+
+///|
+async test "carousel: a drag or a flick turns one slide, a short one goes back" {
+  let sig = @Reactive.Signal::new(0)
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "CarouselDrag",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitAuthoring.carousel(
+        ["one", "two", "three"].map(fn(s) {
+          @Ui.ViewBuilder::make("ui:label").prop_str("text", s).to_node()
+        }),
+        active_index=@Ui.Bind::signal(sig),
+        looping=false,
+        testid="car",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  let view = @UiTesting.Locator::test_id("car-viewport")
+  root.settle()
+  root.fire_value(view, "layout", "0,0,300,96")
+  let drag = async fn(dx : String, vx : String) {
+    root.fire_value(view, "pan_start", "0,0,0,0,0,0,0,0,1")
+    root.fire_value(view, "pan_move", "0,0,0,0,\{dx},0,\{vx},0,1")
+    root.fire_value(view, "pan_end", "0,0,0,0,\{dx},0,\{vx},0,0")
+    root.settle()
+  }
+  drag("-60", "0")
+  assert_eq(sig.peek(), 0)
+  drag("-120", "0")
+  assert_eq(sig.peek(), 1)
+  drag("-40", "-900")
+  assert_eq(sig.peek(), 2)
+  // Nothing behind the last one.
+  drag("-200", "0")
+  assert_eq(sig.peek(), 2)
+  drag("150", "0")
+  assert_eq(sig.peek(), 1)
+  root.dispose()
+}

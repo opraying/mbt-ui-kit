@@ -1319,18 +1319,6 @@ fn data_table_setup(
     let last_row_cls = part("row", "border-b-0")
     let cell_cls = part("cell", "")
     let menu_for = popup.target()
-    let fold_mark = fn(open : Bool) {
-      glyph_view(
-        if open {
-          ChevronDown
-        } else {
-          ChevronRight
-        },
-        color=muted,
-        size=12,
-        stroke=2.5,
-      )
-    }
     let group_label = match state.group_by {
       Some(key) =>
         match specs.search_by(fn(s) { s.key == key }) {
@@ -1362,7 +1350,7 @@ fn data_table_setup(
         comp_box(
           key="fold",
           class="w-8 h-full shrink-0 items-center justify-center",
-          children=[fold_mark(open)],
+          children=[fold_mark(open, color=muted)],
         ),
       )
       kids.push(text_el(group_label, class=part("note", "pl-3")))
@@ -1482,7 +1470,7 @@ fn data_table_setup(
                   change(fn(s) { s.toggle_expanded(row.id) })
                   None
                 })
-                .children([fold_mark(open)]),
+                .children([fold_mark(open, color=muted)]),
               )
             } else {
               None

@@ -128,7 +128,7 @@ fn collapsible_setup(
       state=if is_open { "open" } else { "closed" },
       disabled=p.disabled,
       testid="\{eff_id}-trigger",
-    )
+    ).attr("aria-expanded", is_open.to_string())
     if !p.disabled {
       trigger = trigger.on_ex("click", fn(_) {
         let cur = bound(props_of().open, internal).peek()
@@ -145,14 +145,7 @@ fn collapsible_setup(
     }
     let trigger_node = trigger.children([
       comp_col(class="gap-0.5 flex-1 min-w-0", children=title_nodes),
-      glyph_view(
-        if is_open {
-          ChevronDown
-        } else {
-          ChevronRight
-        },
-        color=env.palette().muted,
-      ),
+      fold_mark(is_open, color=env.palette().muted),
     ])
     let children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [trigger_node]
     if is_open {
@@ -172,7 +165,9 @@ fn collapsible_setup(
       role="region",
       state=if is_open { "open" } else { "closed" },
       testid=eff_id,
-    ).children(children)
+    )
+    .prop_str("animate_layout", if is_open { "open" } else { "closed" })
+    .children(children)
   }
 }
 

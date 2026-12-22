@@ -1419,18 +1419,7 @@ fn tree_view_setup(
         )
         // Leaves keep the column, so labels of one level line up.
         let mark : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = if row.has_children {
-          [
-            glyph_view(
-              if row.expanded {
-                ChevronDown
-              } else {
-                ChevronRight
-              },
-              color=env.palette().muted,
-              size=12,
-              stroke=2.5,
-            ),
-          ]
+          [fold_mark(row.expanded, color=env.palette().muted)]
         } else {
           []
         }
