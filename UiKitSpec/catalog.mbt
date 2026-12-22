@@ -718,6 +718,7 @@ pub fn data_table_spec() -> ComponentSpec {
     events: [
       EventSpec::new("sort", payload=Text),
       EventSpec::new("select", payload=Text),
+      EventSpec::new("row_menu", payload=Text),
     ],
     actions: [ActionSpec::new("select", arg=Text, ret=Text)],
   }
@@ -745,6 +746,7 @@ pub fn tree_view_spec() -> ComponentSpec {
     events: [
       EventSpec::new("toggle", payload=Text),
       EventSpec::new("select", payload=Text),
+      EventSpec::new("row_menu", payload=Text),
     ],
     actions: [
       ActionSpec::new("select", arg=Text, ret=Text),
@@ -1759,7 +1761,7 @@ pub fn lazy_list_spec() -> ComponentSpec {
       PropSpec::value("height", ty=Float),
       PropSpec::value("selected", ty=Text),
     ],
-    events: [EventSpec::new("select")],
+    events: [EventSpec::new("select"), EventSpec::new("row_menu", payload=Text)],
     actions: [],
   }
 }

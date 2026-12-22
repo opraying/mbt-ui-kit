@@ -34,7 +34,8 @@ fn list_window(
 ///
 /// `render` draws the inside of a row, the row itself (hover, selection,
 /// divider) comes from the skin. Without a `height` the list fills what
-/// `class` gives it.
+/// `class` gives it. `row_menu` gives the menu of a row's secondary click, which
+/// selects the row too; `on_row_menu` gets the row key and the item picked.
 pub fn[T, Msg, R] lazy_list(
   items : () -> Array[T],
   key~ : (T) -> String,
@@ -44,6 +45,8 @@ pub fn[T, Msg, R] lazy_list(
   selected? : @Ui.Bind[String],
   initial_selected~ : String = "",
   on_select? : (String) -> Unit,
+  row_menu? : (String) -> Array[Item],
+  on_row_menu? : (String, String) -> Unit,
   class~ : String = "",
   testid~ : String = "",
 ) -> @Ui.ViewNode[Msg, R] {
@@ -60,6 +63,7 @@ pub fn[T, Msg, R] lazy_list(
     // The row to bring into view, until the list scrolls.
     let moved = @Ui.owned_signal("")
     let seen = Ref(sel.peek())
+    let popup = @UiKitAuthoring.MenuPopup::new()
     let pick = fn(k : String) {
       seen.val = k
       sel.set(k)
@@ -102,6 +106,7 @@ pub fn[T, Msg, R] lazy_list(
         viewport.get(),
       )
       let target = moved.get()
+      let menu_for = popup.target()
       let kids : Array[@Ui.ViewNode[Msg, R]] = []
       if first > 0 {
         kids.push(
@@ -114,8 +119,7 @@ pub fn[T, Msg, R] lazy_list(
       }
       for i in first..<last {
         let k = key(data[i])
-        kids.push(
-          @UiKitAuthoring.slot_el(
+        let mut row = @UiKitAuthoring.slot_el(
             "ui:row_button",
             "list-row",
             if i == data.length() - 1 {
@@ -148,8 +152,26 @@ pub fn[T, Msg, R] lazy_list(
             pick(k)
             None
           })
-          .children([render(data[i], i)]),
-        )
+        if row_menu is Some(menu) {
+          row = popup.listen(row, k, before=fn() {
+            if menu(k).is_empty() {
+              return false
+            }
+            ignore(moved.set(""))
+            pick(k)
+            true
+          })
+        }
+        kids.push(row.children([render(data[i], i)]))
+        if menu_for == Some(k) && row_menu is Some(menu) {
+          kids.push(
+            popup.view(menu(k), id=id + "-menu", on_select=fn(item) {
+              if on_row_menu is Some(cb) {
+                cb(k, item)
+              }
+            }),
+          )
+        }
       }
       if last < data.length() {
         kids.push(

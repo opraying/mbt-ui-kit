@@ -61,7 +61,7 @@ pub fn[Msg, R] command_palette(open? : @Ui.Bind[Bool], initial? : Bool, commands
 
 pub fn[Msg, R] context_menu(content~ : @Ui.ViewNode[Msg, R], items? : Array[@UiKitSpec.Item], on_select? : (String, @UiKitSpec.ActionSource) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -87,7 +87,7 @@ pub fn[Msg, R] key_value_table(rows? : Array[(String, String)], testid? : String
 
 pub fn[T, Msg, R] lazy_grid(() -> Array[T], render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], config? : @UiKitBehaviors.LazyGridConfig, viewport_width? : () -> Double, viewport_height? : () -> Double, scroll_offset? : @Ui.Bind[Double], initial_scroll_offset? : Double, state? : @UiKitBehaviors.LazyGridState?, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[T, Msg, R] lazy_list(() -> Array[T], key~ : (T) -> String, render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], row_height? : Double, height? : Double, selected? : @Ui.Bind[String], initial_selected? : String, on_select? : (String) -> Unit, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[T, Msg, R] lazy_list(() -> Array[T], key~ : (T) -> String, render~ : (T, Int32) -> @Ui.ViewNode[Msg, R], row_height? : Double, height? : Double, selected? : @Ui.Bind[String], initial_selected? : String, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] link_view(String, href? : String, kind? : String, disabled? : Bool, current? : Bool, on_press? : () -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
@@ -185,7 +185,7 @@ pub fn[Msg, R] toolbar(title? : String, leading? : Array[@Ui.ViewNode[Msg, R]], 
 
 pub fn[Msg, R] tooltip(text? : String, open? : @Ui.Bind[Bool], initial? : Bool, trigger? : @Ui.ViewNode[Msg, R], placement? : @UiKitBehaviors.OverlaySide, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 // Errors
 

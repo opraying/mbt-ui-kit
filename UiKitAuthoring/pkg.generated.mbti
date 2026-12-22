@@ -140,7 +140,7 @@ pub fn context_menu_def() -> ComponentDef[ContextMenuProps]
 
 pub let context_menu_props_key : @Ui.SlotKey[ContextMenuProps]
 
-pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], selected_id? : @Ui.Bind[String], initial_selected_id? : String, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn data_table_def() -> ComponentDef[DataTableProps]
 
@@ -332,7 +332,7 @@ pub fn tooltip_def() -> ComponentDef[TooltipProps]
 
 pub let tooltip_props_key : @Ui.SlotKey[TooltipProps]
 
-pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] tree_view(rows? : Array[@UiKitBehaviors.TreeViewRow], selected? : @Ui.Bind[String?], initial? : String?, row_testid_prefix? : String, on_toggle? : (String) -> Unit, on_select? : (String) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn tree_view_def() -> ComponentDef[TreeViewProps]
 
@@ -616,6 +616,8 @@ pub(all) struct DataTableProps {
   on_sort_dir : ((String?, @UiKitBehaviors.SortDir?) -> Unit)?
   on_select : ((String) -> Unit)?
   on_row_click : ((Int32, @UiKitBehaviors.DataTableRow) -> Unit)?
+  row_menu : ((String) -> Array[@UiKitSpec.Item])?
+  on_row_menu : ((String, String) -> Unit)?
   extra_class : String
   id : String
   testid : String
@@ -967,6 +969,8 @@ pub(all) struct TreeViewProps {
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
+  row_menu : ((String) -> Array[@UiKitSpec.Item])?
+  on_row_menu : ((String, String) -> Unit)?
   extra_class : String
   id : String
   testid : String

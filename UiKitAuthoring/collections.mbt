@@ -1019,6 +1019,8 @@ pub(all) struct DataTableProps {
   on_sort_dir : ((String?, @behaviors.SortDir?) -> Unit)?
   on_select : ((String) -> Unit)?
   on_row_click : ((Int32, @behaviors.DataTableRow) -> Unit)?
+  row_menu : ((String) -> Array[@spec.Item])?
+  on_row_menu : ((String, String) -> Unit)?
   extra_class : String
   id : String
   testid : String
@@ -1124,6 +1126,7 @@ fn data_table_setup(
   )
   // The selection was moved with the keyboard: scroll to it.
   let by_key = Ref(false)
+  let popup = MenuPopup::new()
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1332,6 +1335,7 @@ fn data_table_setup(
         None => ()
       }
     }
+    let menu_for = popup.target()
     for r_idx in 0..<eff_rows.length() {
       let row = eff_rows[r_idx]
       let is_sel = (!cur_sel_id.is_empty() && row.id == cur_sel_id) ||
@@ -1367,6 +1371,16 @@ fn data_table_setup(
         pick(r_i)
         None
       })
+      if p.row_menu is Some(_) {
+        r = popup.listen(r, row.id, before=fn() {
+          guard props_of().row_menu is Some(f) && !f(row.id).is_empty() else {
+            return false
+          }
+          by_key.val = false
+          pick(r_i)
+          true
+        })
+      }
       let cells : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
       for c in row.cells {
         cells.push(
@@ -1376,6 +1390,25 @@ fn data_table_setup(
         )
       }
       row_nodes.push(r.children(cells))
+      if menu_for == Some(row.id) && p.row_menu is Some(f) {
+        row_nodes.push(
+          popup.view(
+            f(row.id),
+            id=if eff_id.is_empty() {
+              "kit-table-menu"
+            } else {
+              eff_id + "-menu"
+            },
+            on_select=fn(item) {
+              if props_of().on_row_menu is Some(cb) {
+                cb(row.id, item)
+              }
+            },
+            design=Some(design),
+            palette=Some(env.palette()),
+          ),
+        )
+      }
     }
     let root_children : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = [header_node]
     match p.viewport_height {
@@ -1417,7 +1450,9 @@ pub fn data_table_def() -> ComponentDef[DataTableProps] {
 
 ///|
 /// Render a styled `DataTable` from either `@behaviors.TableColumns` + `rows_fn`
-/// or static `(id, label)` `columns` + `rows`.
+/// or static `(id, label)` `columns` + `rows`. `row_menu` gives the menu of a
+/// row's secondary click, which selects the row too; `on_row_menu` gets the row
+/// id and the item picked.
 pub fn[Msg, R] data_table(
   columns~ : Array[(String, String)] = [],
   rows~ : Array[@behaviors.DataTableRow] = [],
@@ -1435,6 +1470,8 @@ pub fn[Msg, R] data_table(
   on_sort_dir? : (String?, @behaviors.SortDir?) -> Unit,
   on_select? : (String) -> Unit,
   on_row_click? : (Int32, @behaviors.DataTableRow) -> Unit,
+  row_menu? : (String) -> Array[@spec.Item],
+  on_row_menu? : (String, String) -> Unit,
   class~ : String = "",
   testid~ : String = "",
   key? : String,
@@ -1457,6 +1494,8 @@ pub fn[Msg, R] data_table(
     on_sort_dir,
     on_select,
     on_row_click,
+    row_menu,
+    on_row_menu,
     extra_class: class,
     id,
     testid,
@@ -1476,6 +1515,8 @@ pub(all) struct TreeViewProps {
   row_testid_prefix : String
   on_toggle : ((String) -> Unit)?
   on_select : ((String) -> Unit)?
+  row_menu : ((String) -> Array[@spec.Item])?
+  on_row_menu : ((String, String) -> Unit)?
   extra_class : String
   id : String
   testid : String
@@ -1557,6 +1598,7 @@ fn tree_view_setup(
   )
   // The selection was moved with the keyboard: scroll to it.
   let by_key = Ref(false)
+  let popup = MenuPopup::new()
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1605,6 +1647,7 @@ fn tree_view_setup(
           }
       }
     }
+    let menu_for = popup.target()
     let nodes : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
     for row in p.rows {
       let is_dis = row.disabled
@@ -1634,6 +1677,7 @@ fn tree_view_setup(
           key=row.id,
         )
         .attr("aria-expanded", if row.expanded { "true" } else { "false" })
+        .attr("aria-selected", if is_sel { "true" } else { "false" })
         .prop_bool("reveal", by_key.val && is_sel)
       let rid = row.id
       if !is_dis {
@@ -1642,6 +1686,16 @@ fn tree_view_setup(
           pick(rid)
           None
         })
+        if p.row_menu is Some(_) {
+          r = popup.listen(r, rid, before=fn() {
+            guard props_of().row_menu is Some(f) && !f(rid).is_empty() else {
+              return false
+            }
+            by_key.val = false
+            pick(rid)
+            true
+          })
+        }
       }
       let mut chev = slot_el(
         "ui:row_button",
@@ -1683,6 +1737,25 @@ fn tree_view_setup(
           .text_child(row.label),
         ]),
       )
+      if menu_for == Some(rid) && p.row_menu is Some(f) {
+        nodes.push(
+          popup.view(
+            f(rid),
+            id=if eff_id.is_empty() {
+              "kit-tree-menu"
+            } else {
+              eff_id + "-menu"
+            },
+            on_select=fn(item) {
+              if props_of().on_row_menu is Some(cb) {
+                cb(rid, item)
+              }
+            },
+            design=Some(design),
+            palette=Some(env.palette()),
+          ),
+        )
+      }
     }
     slot_el("ui:vstack", "tree-root", root_cls, role="tree", testid?=tid)
     .on_ex("keydown", fn(ev) {
@@ -1706,6 +1779,8 @@ pub fn tree_view_def() -> ComponentDef[TreeViewProps] {
 
 ///|
 /// Render a styled `TreeView` from flat `@behaviors.TreeViewRow` items.
+/// `row_menu` gives the menu of a row's secondary click, which selects the row
+/// too; `on_row_menu` gets the row id and the item picked.
 pub fn[Msg, R] tree_view(
   rows~ : Array[@behaviors.TreeViewRow] = [],
   selected? : @Ui.Bind[String?],
@@ -1713,6 +1788,8 @@ pub fn[Msg, R] tree_view(
   row_testid_prefix~ : String = "",
   on_toggle? : (String) -> Unit,
   on_select? : (String) -> Unit,
+  row_menu? : (String) -> Array[@spec.Item],
+  on_row_menu? : (String, String) -> Unit,
   class~ : String = "",
   testid~ : String = "",
   key? : String,
@@ -1725,6 +1802,8 @@ pub fn[Msg, R] tree_view(
     row_testid_prefix,
     on_toggle,
     on_select,
+    row_menu,
+    on_row_menu,
     extra_class: class,
     id,
     testid,

@@ -300,3 +300,79 @@ async test "Menu: nested items open beside it, details and check marks show" {
   assert_false(root.html().contains("m-export"))
   root.dispose()
 }
+
+///|
+async test "TreeView, DataTable, lazy_list: a secondary click selects the row and opens its menu" {
+  let items = fn(id : String) -> Array[@UiKitComponents.Item] {
+    if id == "b" {
+      []
+    } else {
+      [@UiKitComponents.Item::new("open", label="Open " + id)]
+    }
+  }
+  for kind in ["tree", "table", "list"] {
+    let log : Array[String] = []
+    let on_select = fn(id : String) { log.push("select " + id) }
+    let on_row_menu = fn(id : String, item : String) {
+      log.push("\{item} \{id}")
+    }
+    let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+      "Rows",
+      init=fn(ctx) { ctx.set(()) },
+      update=fn(ctx, _) { ctx.set(()) },
+      view=fn(_, _) {
+        match kind {
+          "tree" =>
+            @UiKitComponents.tree_view(
+              rows=["a", "b"].map(fn(id) { @behaviors.TreeViewRow::new(id, id) }),
+              row_testid_prefix="v-row-",
+              on_select~,
+              row_menu=items,
+              on_row_menu~,
+              testid="v",
+            )
+          "table" =>
+            @UiKitComponents.data_table(
+              table_columns=@behaviors.TableColumns::new([
+                @behaviors.ColumnSpec::new("name", "Name"),
+              ]),
+              rows_fn=fn() {
+                ["a", "b"].map(fn(id) { @behaviors.DataTableRow::new(id, [id]) })
+              },
+              on_select~,
+              row_menu=items,
+              on_row_menu~,
+              testid="v",
+            )
+          _ =>
+            @UiKitComponents.lazy_list(
+              fn() { ["a", "b"] },
+              key=fn(id) { id },
+              render=fn(id, _) { @Ui.ViewNode::text(id) },
+              height=100.0,
+              on_select~,
+              row_menu=items,
+              on_row_menu~,
+              testid="v",
+            )
+        }
+      },
+    )
+    let root = @UiTesting.mount_test_root(app, ())
+    root.settle()
+    let row = fn(id : String) { @UiTesting.Locator::test_id("v-row-" + id) }
+    // A row without items has no menu and is left alone.
+    root.fire_value(row("b"), "contextmenu", "5,6")
+    root.settle()
+    assert_false(root.html().contains("v-menu-list"))
+    assert_eq(log, [])
+    root.fire_value(row("a"), "contextmenu", "5,6")
+    root.settle()
+    assert_true(root.html().contains("Open a"))
+    root.fire(@UiTesting.Locator::test_id("v-menu-open"), "click")
+    root.settle()
+    assert_eq(log, ["select a", "open a"])
+    assert_false(root.html().contains("v-menu-list"))
+    root.dispose()
+  }
+}

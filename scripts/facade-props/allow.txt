@@ -5,6 +5,7 @@ collapsing_header.trailing # ViewNode content slot of the typed pilot
 command_palette.on_execute # typed CommandItem callback; the wire event is `select`
 data_table.on_row_click # typed row callback (index, DataTableRow); the wire event is `select`
 data_table.on_sort_dir # typed sort callback; the wire event is `sort`
+data_table.row_menu # typed closure giving the items of a row's menu
 data_table.row_height # virtualisation geometry of the typed table
 data_table.rows_fn # lazy row source of the typed table
 data_table.table_columns # typed TableColumns model; spec `columns` is its wire form
@@ -19,6 +20,7 @@ lazy_grid.state # typed LazyGridState controller
 lazy_grid.viewport_height # dynamic viewport height getter
 lazy_grid.viewport_width # dynamic viewport width getter
 lazy_list.render # typed item render closure
+lazy_list.row_menu # typed closure giving the items of a row's menu
 list_row.leading # ViewNode content slot
 list_row.trailing # ViewNode content slot
 nav_split.sidebar # ViewNode content slot
@@ -37,5 +39,6 @@ toggle_group.selected # Bind of spec `value`
 toolbar.leading # ViewNode content slot
 toolbar.trailing # ViewNode content slot
 tooltip.trigger # ViewNode content slot
+tree_view.row_menu # typed closure giving the items of a row's menu
 tree_view.row_testid_prefix # test hook for row test ids
 tree_view.selected # Bind of spec `selected_id`
