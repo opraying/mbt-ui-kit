@@ -529,7 +529,11 @@ fn combobox_setup(
             bound(props_of().open, open_int).set(true)
           "ArrowDown" => ignore(active.set(move_row(ids, current, 1)))
           "ArrowUp" => ignore(active.set(move_row(ids, current, -1)))
-          "Enter" if is_open && !current.is_empty() => choose(current)
+          "Enter" if is_open && !current.is_empty() => {
+            // Picks the option; a dialog around it must not submit as well.
+            ev.stop_propagation()
+            choose(current)
+          }
           _ => ()
         }
         None

@@ -63,7 +63,7 @@ pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiK
 
 pub fn[Msg, R] date_picker(selected? : @Ui.Bind[@UiKitBehaviors.CalDate], initial? : @UiKitBehaviors.CalDate, on_change? : (@UiKitBehaviors.CalDate) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, on_submit? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] dock_area(@Ui.Bind[@UiKitBehaviors.DockAreaState], render_panel~ : (String) -> @Ui.ViewNode[Msg, R], rtl? : Bool, testid? : String) -> @Ui.ViewNode[Msg, R]
 

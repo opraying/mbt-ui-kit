@@ -154,7 +154,7 @@ pub fn[Props] define_component(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, A
 
 pub fn[Props] define_component_with_key(@UiKitSpec.ComponentSpec, (KitEnv, () -> Props, AgentRegistrar) -> (@Ui.ViewCtx[@Ui.Dyn], KitEnv, Props) -> @Ui.ViewNode[Silent, @Ui.NoEnv], @Ui.SlotKey[Props], props_eq? : (Props, Props) -> Bool, cache_view? : Bool) -> ComponentDef[Props]
 
-pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] dialog(@Ui.ViewNode[Msg, R], open? : @Ui.Bind[Bool], initial? : Bool, title? : String, on_close? : (@UiKitSpec.ActionSource) -> Unit, on_submit? : (@UiKitSpec.ActionSource) -> Unit, testid? : String, animated? : Bool, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn dialog_def() -> ComponentDef[DialogProps]
 
@@ -613,6 +613,7 @@ pub(all) struct DialogProps {
   initial : Bool
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   on_close : ((@UiKitSpec.ActionSource) -> Unit)?
+  on_submit : ((@UiKitSpec.ActionSource) -> Unit)?
   testid : String
   animated : Bool
   title : String

@@ -26,6 +26,7 @@ pub(all) struct DialogProps {
   initial : Bool
   content : @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]
   on_close : ((@spec.ActionSource) -> Unit)?
+  on_submit : ((@spec.ActionSource) -> Unit)?
   testid : String
   animated : Bool
   title : String
@@ -192,8 +193,15 @@ fn dialog_setup(
       }
       panel_b = panel_b
         .on_ex("keydown", fn(ev) {
-          if ev.key() == "Escape" {
-            ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
+          match ev.key() {
+            "Escape" =>
+              ignore(dialog_close(props_of, internal, @spec.ActionSource::User))
+            // From a text field, or with nothing focused. A focused button
+            // presses itself.
+            "Enter" if !ev.is_composing() &&
+              props_of().on_submit is Some(submit) =>
+              submit(@spec.ActionSource::User)
+            _ => ()
           }
           None
         })
@@ -249,6 +257,12 @@ fn dialog_header(
       role="button",
       testid?=close_tid,
     )
+    .on_ex("keydown", fn(ev) {
+      if ev.key() == "Enter" {
+        ev.stop_propagation()
+      }
+      None
+    })
     .on_ex("click", fn(_) {
       close()
       None
@@ -303,12 +317,16 @@ pub fn dialog_def() -> ComponentDef[DialogProps] {
 /// `open`: `@Ui.Bind::signal(sig)` or `@Ui.Bind::of(value, set)` binds
 /// visibility (every dismissal writes `false` through it, then calls
 /// `on_close`); unbound, the dialog keeps its own state from `initial`.
+///
+/// `on_submit` is the default action, the one Return stands for: give it what
+/// the primary button does. It does not close the dialog, so it can refuse.
 pub fn[Msg, R] dialog(
   content : @Ui.ViewNode[Msg, R],
   open? : @Ui.Bind[Bool],
   initial~ : Bool = false,
   title~ : String = "",
   on_close? : (@spec.ActionSource) -> Unit,
+  on_submit? : (@spec.ActionSource) -> Unit,
   testid~ : String = "",
   animated~ : Bool = false,
   key? : String,
@@ -318,6 +336,7 @@ pub fn[Msg, R] dialog(
     initial,
     content: pack_content(content),
     on_close,
+    on_submit,
     testid,
     animated,
     title,

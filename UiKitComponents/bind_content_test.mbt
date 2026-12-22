@@ -67,6 +67,33 @@ async test "Dialog: Bind::signal gets false written on Close; unbound keeps its 
 }
 
 ///|
+async test "Dialog: Return submits and leaves closing to the app" {
+  let log : Array[String] = []
+  let root = @UiTesting.mount_test_root(
+    bind_root("DialogSubmit", fn() {
+      @UiKitComponents.dialog(
+        bind_txt("rename-body"),
+        initial=true,
+        title="Rename",
+        on_submit=fn(_) { log.push("submit") },
+        testid="dr",
+      )
+    }),
+    (),
+  )
+  root.settle()
+  root.press_key(@UiTesting.Locator::test_id("dr"), "Enter")
+  root.settle()
+  assert_eq(log, ["submit"])
+  assert_true(root.html().contains("rename-body"))
+  // Return on the Close button is that button's press.
+  root.press_key(@UiTesting.Locator::test_id("dr-close"), "Enter")
+  root.settle()
+  assert_eq(log, ["submit"])
+  root.dispose()
+}
+
+///|
 async test "Collapsible: Bind::signal and unbound modes toggle from the trigger" {
   let open = @Reactive.Graph::default_graph().signal(false)
   let changes : Array[String] = []
