@@ -407,3 +407,77 @@ async test "data_table: rows that come from the app page by page" {
   assert_eq(ids.peek(), ["r20"])
   root.dispose()
 }
+
+///|
+async test "table: editing cells" {
+  let edits : Array[(String, String, String)] = []
+  let rows = @Ui.owned_signal([
+    @behaviors.DataTableRow::new("1", ["Ada", "Core", "10"]),
+    @behaviors.DataTableRow::new("2", ["Bo", "Web", "20"]),
+  ])
+  let chosen = @Ui.owned_signal("")
+  let columns = @behaviors.TableColumns::new([
+    @behaviors.ColumnSpec::new("name", "Name", editable=true),
+    @behaviors.ColumnSpec::new("team", "Team"),
+    @behaviors.ColumnSpec::new("pay", "Pay", editable=true),
+  ])
+  let app : @Ui.UiComp[Unit, Unit, Unit, @Ui.NoEnv] = @Ui.UiComp::make(
+    "Edit",
+    init=fn(ctx) { ctx.set(()) },
+    update=fn(ctx, _) { ctx.set(()) },
+    view=fn(_, _) {
+      @UiKitComponents.data_table(
+        table_columns=columns,
+        rows_fn=fn() { rows.get() },
+        selected_id=@Ui.Bind::signal(chosen),
+        on_edit=fn(id, key, text) { edits.push((id, key, text)) },
+        can_edit=fn(_, _, text) { text != "" },
+        testid="e",
+      )
+    },
+  )
+  let root = @UiTesting.mount_test_root(app, ())
+  root.settle()
+  let input = @UiTesting.Locator::test_id("e-edit")
+  let open = fn() { root.html().contains("\"e-edit\"") }
+  let type_in = async fn(text : String) {
+    root.fire_value(input, "input", text)
+    root.settle()
+  }
+  let press = async fn(key : String) {
+    root.press_key(input, key)
+    root.settle()
+  }
+  root.fire(@UiTesting.Locator::test_id("e-cell-1-name"), "dblclick")
+  root.settle()
+  assert_true(open())
+  // Refused: it stays open, until the text is another.
+  type_in("")
+  press("Enter")
+  assert_true(open())
+  assert_true(root.html().contains("aria-invalid=\"true\""))
+  type_in("Eve")
+  assert_false(root.html().contains("aria-invalid=\"true\""))
+  // Tab keeps it and goes to the next cell, over the one that is not editable.
+  press("Tab")
+  assert_eq(edits, [("1", "name", "Eve")])
+  assert_true(root.html().contains("aria-label=\"Pay\""))
+  // Nothing typed: nothing to tell. On to the next row.
+  press("Tab")
+  assert_eq(edits.length(), 1)
+  assert_eq(chosen.peek(), "2")
+  type_in("Zed")
+  press("Escape")
+  assert_false(open())
+  assert_eq(edits.length(), 1)
+  // Return on the chosen row.
+  root.press_key(@UiTesting.Locator::test_id("e"), "Enter")
+  root.settle()
+  assert_true(open())
+  type_in("Cy")
+  root.fire(input, "blur")
+  root.settle()
+  assert_false(open())
+  assert_eq(edits.last(), Some(("2", "name", "Cy")))
+  root.dispose()
+}

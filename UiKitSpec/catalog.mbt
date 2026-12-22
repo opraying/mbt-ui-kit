@@ -733,6 +733,7 @@ pub fn data_table_spec() -> ComponentSpec {
       EventSpec::new("sort", payload=Text),
       EventSpec::new("select", payload=Text),
       EventSpec::new("selection_change", payload=Structured("string[]")),
+      EventSpec::new("edit", payload=Structured("CellEdit")),
       EventSpec::new("row_menu", payload=Text),
     ],
     actions: [ActionSpec::new("select", arg=Text, ret=Text)],
@@ -1786,6 +1787,7 @@ pub fn lazy_list_spec() -> ComponentSpec {
       PropSpec::value("selected_ids", ty=Structured("string[]")),
     ],
     events: [
+      EventSpec::new("move", payload=Structured("RowMove")),
       EventSpec::new("select"),
       EventSpec::new("selection_change", payload=Structured("string[]")),
       EventSpec::new("row_menu", payload=Text),

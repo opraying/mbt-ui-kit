@@ -121,6 +121,8 @@ pub fn is_leap_year(Int32) -> Bool
 
 pub fn is_number_text(String) -> Bool
 
+pub fn list_drop_at(ArrayView[String], ArrayView[String], Double) -> (String, TreeDrop)?
+
 pub fn menu_item(String, String, detail? : String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
 
 pub fn menu_separator() -> MenuEntry
@@ -128,6 +130,8 @@ pub fn menu_separator() -> MenuEntry
 pub fn menu_submenu(String, String, Array[MenuEntry], disabled? : Bool) -> MenuEntry
 
 pub fn month_grid(Int32, Int32, week_starts_on? : Int32) -> Array[CalDate?]
+
+pub fn[T] move_rows(Array[T], (T) -> String, ArrayView[String], String, TreeDrop) -> Array[T]
 
 pub fn[T] move_tree_items(Array[TreeItem[T]], ArrayView[String], String, TreeDrop) -> Array[TreeItem[T]]
 
@@ -216,6 +220,8 @@ pub fn should_commit_pop(Double, Double) -> Bool
 pub fn should_snap_collapse(Double, Bool, Double) -> Bool
 
 pub fn solve_split_tree(SplitNode, x~ : Double, y~ : Double, w~ : Double, h~ : Double, divider_px? : Double) -> SplitSolution
+
+pub fn step_drop(ArrayView[TreeViewRow], ArrayView[String], up~ : Bool) -> (String, TreeDrop)?
 
 pub fn stepper_clamp(Double, Double, Double) -> Double
 
@@ -514,8 +520,9 @@ pub(all) struct ColumnSpec {
   hideable : Bool
   groupable : Bool
   choices : Array[String]
+  editable : Bool
 }
-pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool, filter? : ColumnFilterKind, align? : ColumnAlign, hideable? : Bool, groupable? : Bool, choices? : Array[String]) -> Self
+pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool, filter? : ColumnFilterKind, align? : ColumnAlign, hideable? : Bool, groupable? : Bool, choices? : Array[String], editable? : Bool) -> Self
 
 pub struct ComboboxState {
   options : Array[SelectOption]

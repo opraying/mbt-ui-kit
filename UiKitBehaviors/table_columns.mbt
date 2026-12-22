@@ -68,6 +68,8 @@ pub(all) struct ColumnSpec {
   /// What a `ByChoice` filter offers; empty = the values in the rows. For tables
   /// that do not have all rows at hand.
   choices : Array[String]
+  /// Whether its cells can be edited, in a table with `on_edit`.
+  editable : Bool
 }
 
 ///|
@@ -86,6 +88,7 @@ pub fn ColumnSpec::new(
   hideable~ : Bool = true,
   groupable~ : Bool = filter == ByChoice,
   choices~ : Array[String] = [],
+  editable~ : Bool = false,
 ) -> ColumnSpec {
   {
     key,
@@ -102,6 +105,7 @@ pub fn ColumnSpec::new(
     hideable,
     groupable,
     choices,
+    editable,
   }
 }
 

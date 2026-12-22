@@ -140,7 +140,7 @@ pub fn context_menu_def() -> ComponentDef[ContextMenuProps]
 
 pub let context_menu_props_key : @Ui.SlotKey[ContextMenuProps]
 
-pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], state? : @Ui.Bind[@UiKitBehaviors.TableState], initial_state? : @UiKitBehaviors.TableState, page_size? : Int32, manual? : Bool, total_rows? : Int32, selected_id? : @Ui.Bind[String], initial_selected_id? : String, multiple? : Bool, checkboxes? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, scrolls? : Bool, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, cell? : (@UiKitBehaviors.DataTableRow, String) -> @Ui.ViewNode[Msg, R]?, detail? : (@UiKitBehaviors.DataTableRow) -> @Ui.ViewNode[Msg, R]?, detail_height? : Double, toolbar? : Bool, footer? : Bool, page_sizes? : Array[Int32], loading? : Bool, empty_text? : String, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] data_table(columns? : Array[(String, String)], rows? : Array[@UiKitBehaviors.DataTableRow], table_columns? : @UiKitBehaviors.TableColumns, rows_fn? : () -> Array[@UiKitBehaviors.DataTableRow], state? : @Ui.Bind[@UiKitBehaviors.TableState], initial_state? : @UiKitBehaviors.TableState, page_size? : Int32, manual? : Bool, total_rows? : Int32, selected_id? : @Ui.Bind[String], initial_selected_id? : String, multiple? : Bool, checkboxes? : Bool, selected_ids? : @Ui.Bind[Array[String]], initial_selected_ids? : Array[String], on_selection_change? : (Array[String]) -> Unit, sort_column? : @Ui.Bind[String], initial_sort_column? : String, sort_dir? : @Ui.Bind[String], initial_sort_dir? : String, row_height? : Double, viewport_height? : Double, scrolls? : Bool, on_sort? : (String) -> Unit, on_sort_dir? : (String?, @UiKitBehaviors.SortDir?) -> Unit, on_select? : (String) -> Unit, on_row_click? : (Int32, @UiKitBehaviors.DataTableRow) -> Unit, row_menu? : (String) -> Array[@UiKitSpec.Item], on_row_menu? : (String, String) -> Unit, cell? : (@UiKitBehaviors.DataTableRow, String) -> @Ui.ViewNode[Msg, R]?, on_edit? : (String, String, String) -> Unit, can_edit? : (String, String, String) -> Bool, detail? : (@UiKitBehaviors.DataTableRow) -> @Ui.ViewNode[Msg, R]?, detail_height? : Double, toolbar? : Bool, footer? : Bool, page_sizes? : Array[Int32], loading? : Bool, empty_text? : String, class? : String, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn data_table_def() -> ComponentDef[DataTableProps]
 
@@ -630,6 +630,8 @@ pub(all) struct DataTableProps {
   row_menu : ((String) -> Array[@UiKitSpec.Item])?
   on_row_menu : ((String, String) -> Unit)?
   cell : ((@UiKitBehaviors.DataTableRow, String) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?)?
+  on_edit : ((String, String, String) -> Unit)?
+  can_edit : ((String, String, String) -> Bool)?
   detail : ((@UiKitBehaviors.DataTableRow) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?)?
   detail_height : Double?
   toolbar : Bool
@@ -873,6 +875,19 @@ pub(all) struct RegistryEntry {
   host : @Ui.UiEmitComp[@Ui.Dyn, HostModel, HostMsg, @Ui.Dyn, @Ui.NoEnv]
   bag_command : ((String, @UiKitSpec.PropBag, String, String) -> Result[BagOutcome, BagCommandError])?
 }
+
+pub struct RowDrag {
+  // private fields
+}
+pub fn[Msg, R] RowDrag::drop_line(Self, String, left? : Int32) -> @Ui.ViewNode[Msg, R]?
+pub fn RowDrag::in_hand(Self) -> String
+pub fn RowDrag::key(Self, @Ui.DomEventPayload, ArrayView[@UiKitBehaviors.TreeViewRow], () -> Array[String], (Array[String], String, @UiKitBehaviors.TreeDrop) -> Unit) -> Bool
+pub fn RowDrag::let_go(Self) -> Unit
+pub fn[Msg, R] RowDrag::listen(Self, @Ui.ViewBuilder[Msg, R], String, take~ : () -> (Array[String], Double), at~ : (Array[String], Double) -> (String, @UiKitBehaviors.TreeDrop)?, on_drop~ : (Array[String], String, @UiKitBehaviors.TreeDrop) -> Unit, on_rest? : (String, @UiKitBehaviors.TreeDrop) -> Unit) -> @Ui.ViewBuilder[Msg, R]
+pub fn RowDrag::moves(Self, String) -> Bool
+pub fn RowDrag::new() -> Self
+pub fn RowDrag::place_at(Self, String) -> @UiKitBehaviors.TreeDrop?
+pub fn RowDrag::row_class(Self, String, parked? : Bool) -> String
 
 pub struct RowPicker {
   // private fields

@@ -33,6 +33,8 @@ pub(all) struct DataTableProps {
   row_menu : ((String) -> Array[@spec.Item])?
   on_row_menu : ((String, String) -> Unit)?
   cell : ((@behaviors.DataTableRow, String) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?)?
+  on_edit : ((String, String, String) -> Unit)?
+  can_edit : ((String, String, String) -> Bool)?
   detail : ((@behaviors.DataTableRow) -> @Ui.ViewNode[@Ui.Dyn, @Ui.NoEnv]?)?
   detail_height : Double?
   toolbar : Bool
@@ -87,6 +89,7 @@ fn data_table_props_eq(a : DataTableProps, b : DataTableProps) -> Bool {
   a.footer == b.footer &&
   a.page_sizes == b.page_sizes &&
   a.loading == b.loading &&
+  (a.on_edit is Some(_)) == (b.on_edit is Some(_)) &&
   a.empty_text == b.empty_text &&
   a.extra_class == b.extra_class &&
   a.id == b.id &&
@@ -282,6 +285,13 @@ fn data_table_setup(
   let at_head : @Reactive.Signal[String?] = graph.signal(None)
   let head_by_key = Ref(false)
   let leave_head = fn() { ignore(at_head.set(None)) }
+  // The cell being edited (row id, column key), what is typed, and whether it was
+  // refused.
+  let editing : @Reactive.Signal[(String, String)?] = @Reactive.Graph::default_graph().signal(
+    None,
+  )
+  let draft = @Reactive.Graph::default_graph().signal("")
+  let refused = @Reactive.Graph::default_graph().signal(false)
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
@@ -1154,6 +1164,156 @@ fn data_table_setup(
       picker.click(order, rows[i].id, toggle~, range~)
       clicked(i)
     }
+    // ------------------------------------------------------------ editing a cell
+    let edit_columns = if p.on_edit is Some(_) {
+      columns.filter(fn(c) { c.spec.editable })
+    } else {
+      []
+    }
+    let text_of = fn(
+      row : @behaviors.DataTableRow,
+      c : @behaviors.TableColumn,
+    ) {
+      row.cells.get(c.index).unwrap_or("")
+    }
+    let start_edit = fn(i : Int32, c : @behaviors.TableColumn) {
+      ignore(draft.set(text_of(rows[i], c)))
+      ignore(refused.set(false))
+      ignore(editing.set(Some((rows[i].id, c.spec.key))))
+      if picker.peek().lead != Some(rows[i].id) {
+        picker.go(order, rows[i].id)
+      }
+      if scrolls && lines.search(RowLine(i)) is Some(at) {
+        window.bring(at)
+      }
+      if c.pin == Center && max_x() > 0.0 {
+        // Sideways into view.
+        let widths = widths_now()
+        let mut left = 0.0
+        for at, other in columns {
+          if other.spec.key == c.spec.key {
+            let from = scroll_x.peek().min(max_x())
+            let over = left + widths[at] - (from + center_room())
+            if left < from {
+              scroll_by(left - from)
+            } else if over > 0.0 {
+              scroll_by(over)
+            }
+            break
+          }
+          if other.pin == Center {
+            left += widths[at]
+          }
+        }
+      }
+    }
+    let stop_edit = fn() {
+      ignore(editing.set(None))
+      ignore(refused.set(false))
+    }
+    // Whether the edit is over: a text the app refuses stays.
+    let commit_edit = fn(i : Int32, c : @behaviors.TableColumn) -> Bool {
+      let (id, key, text) = (rows[i].id, c.spec.key, draft.peek())
+      if text == text_of(rows[i], c) {
+        stop_edit()
+        return true
+      }
+      let cur_p = props_of()
+      if cur_p.can_edit is Some(ok) && !ok(id, key, text) {
+        ignore(refused.set(true))
+        return false
+      }
+      stop_edit()
+      if cur_p.on_edit is Some(cb) {
+        cb(id, key, text)
+      }
+      true
+    }
+    // The next cell that can be edited, on the row below after the last one.
+    let edit_next = fn(i : Int32, c : @behaviors.TableColumn, back : Bool) {
+      guard edit_columns.search_by(fn(x) { x.spec.key == c.spec.key })
+        is Some(at) &&
+        order.search(rows[i].id) is Some(line) else {
+        return
+      }
+      let n = edit_columns.length()
+      let by = if back { -1 } else { 1 }
+      for to = line * n + at + by
+          to >= 0 && to < order.length() * n
+          to = to + by {
+        // Not in a group that is closed.
+        if lines.contains(RowLine(to / n)) {
+          start_edit(to / n, edit_columns[to % n])
+          break
+        }
+      }
+    }
+    let edit_field = fn(i : Int32, c : @behaviors.TableColumn) {
+      let own = Some((rows[i].id, c.spec.key))
+      @Ui.reactive_dyn(key="edit-\{rows[i].id}-\{c.spec.key}", fn() {
+        let bad = refused.get()
+        slot_el(
+          "ui:text_field",
+          "table-cell-input",
+          @skin.part_class(
+            design,
+            "input.root",
+            extra="w-full h-7 px-2 text-xs" +
+              (if bad { " border-destructive ring-destructive" } else { "" }),
+          ),
+          role="textbox",
+          testid=base + "-edit",
+          key="input",
+        )
+        .attr("aria-label", c.spec.label)
+        .attr("aria-invalid", if bad { "true" } else { "false" })
+        .prop_bool("autofocus", true)
+        .prop_bool("edit_keys", true)
+        .prop_str("value", draft.get())
+        .on_ex("input", fn(ev) {
+          ignore(draft.set(ev.value()))
+          ignore(refused.set(false))
+          None
+        })
+        .on_ex("click", fn(ev) {
+          ev.stop_propagation()
+          None
+        })
+        .on_ex("dblclick", fn(ev) {
+          ev.stop_propagation()
+          None
+        })
+        .on_ex("keydown", fn(ev) {
+          ev.stop_propagation()
+          match ev.key() {
+            "Escape" => {
+              ev.mark_default_prevented()
+              stop_edit()
+            }
+            "Enter" => {
+              ev.mark_default_prevented()
+              ignore(commit_edit(i, c))
+            }
+            "Tab" => {
+              ev.mark_default_prevented()
+              if commit_edit(i, c) {
+                edit_next(i, c, ev.shift_key())
+              }
+            }
+            _ => ()
+          }
+          None
+        })
+        .on_ex("blur", fn(_) {
+          // Left for something else, not for the next cell.
+          if editing.peek() == own && !commit_edit(i, c) {
+            stop_edit()
+          }
+          None
+        })
+        .children([])
+      })
+    }
     let row_cls = part("row", "")
     // The table's own border closes the last row.
     let last_row_cls = part("row", "border-b-0")
@@ -1338,19 +1498,37 @@ fn data_table_setup(
               Some(f) => f(row, c.spec.key)
               None => None
             }
-            let cls = part("cellBox", align_class(c.spec.align))
-            sized(
+            let edits = p.on_edit is Some(_) && c.spec.editable
+            let here = edits && editing.get() == Some((row.id, c.spec.key))
+            let cls = part(
+              "cellBox",
+              align_class(c.spec.align) + (if here { " px-1" } else { "" }),
+            )
+            let mut box = sized(
               slot_el(
                 "ui:hstack",
                 "table-cell",
                 cls,
                 role="cell",
+                testid?=if edits {
+                  tag("cell-\{row.id}-\{c.spec.key}")
+                } else {
+                  None
+                },
                 key=c.spec.key,
               ),
               c,
               cls,
-            ).children([
+            )
+            if edits && !here {
+              box = box.on_ex("dblclick", fn(_) {
+                start_edit(i, c)
+                None
+              })
+            }
+            box.children([
               match own {
+                _ if here => edit_field(i, c)
                 Some(node) => content_slot(node)
                 None =>
                   slot_el("ui:label", "table-cell-text", cell_cls)
@@ -1674,6 +1852,18 @@ fn data_table_setup(
           ev.mark_default_prevented()
           return None
         }
+        if plain && ev.key() == "Enter" {
+          if at_head.peek() is Some(value) {
+            ev.mark_default_prevented()
+            change(fn(s) { s.toggle_group(value) })
+          } else if edit_columns is [first, ..] &&
+            now.lead is Some(id) &&
+            order.search(id) is Some(i) {
+            ev.mark_default_prevented()
+            start_edit(i, first)
+          }
+          return None
+        }
         leave_head()
         // Right opens the detail of the row, Left closes it.
         if ev.key() is ("ArrowLeft" | "ArrowRight") &&
@@ -1899,6 +2089,12 @@ pub fn data_table_def() -> ComponentDef[DataTableProps] {
 /// `row_menu` gives the menu of a row's secondary click, which selects the row
 /// too; `on_row_menu` gets the row id and the item picked.
 ///
+/// With `on_edit` the cells of columns that are `editable` can be changed: a
+/// double click opens one, Return the first one of the row chosen. Return keeps
+/// what was typed, Escape does not, Tab goes on to the next cell. It gets the row
+/// id, the column key and the text; `can_edit` may refuse that, the field stays
+/// open then.
+///
 /// `detail` draws what a row opens to; a row it gives nothing for has none. Its
 /// arrow opens it, or the Right key. The column menu groups the rows by a column
 /// that is `groupable`. Copy (Command+C) puts the chosen rows on the clipboard as
@@ -1942,6 +2138,8 @@ pub fn[Msg, R] data_table(
   row_menu? : (String) -> Array[@spec.Item],
   on_row_menu? : (String, String) -> Unit,
   cell? : (@behaviors.DataTableRow, String) -> @Ui.ViewNode[Msg, R]?,
+  on_edit? : (String, String, String) -> Unit,
+  can_edit? : (String, String, String) -> Bool,
   detail? : (@behaviors.DataTableRow) -> @Ui.ViewNode[Msg, R]?,
   detail_height? : Double,
   toolbar~ : Bool = false,
@@ -2002,6 +2200,8 @@ pub fn[Msg, R] data_table(
     row_menu,
     on_row_menu,
     cell: packed_cell,
+    on_edit,
+    can_edit,
     detail: packed_detail,
     detail_height,
     toolbar,
