@@ -238,7 +238,7 @@ pub fn object_inspector_def() -> ComponentDef[ObjectInspectorProps]
 
 pub let object_inspector_props_key : @Ui.SlotKey[ObjectInspectorProps]
 
-pub fn[Msg, R] otp_input(value? : @Ui.Bind[String], initial? : String, length? : Int32, alphanumeric? : Bool, on_change? : (String) -> Unit, on_complete? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] otp_input(value? : @Ui.Bind[String], initial? : String, length? : Int32, alphanumeric? : Bool, label? : String, autofocus? : Bool, on_change? : (String) -> Unit, on_complete? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn otp_input_def() -> ComponentDef[OtpInputProps]
 
@@ -824,6 +824,8 @@ pub(all) struct OtpInputProps {
   initial : String
   length : Int32
   alphanumeric : Bool
+  label : String
+  autofocus : Bool
   on_change : ((String) -> Unit)?
   on_complete : ((String, @UiKitSpec.ActionSource) -> Unit)?
   id : String

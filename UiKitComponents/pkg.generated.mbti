@@ -119,7 +119,7 @@ pub fn[Msg, R] number_roller(value? : @Ui.Bind[Int32], initial? : Int32, prefix?
 
 pub fn[Msg, R] object_inspector(@UiKitBehaviors.ObjectValue, expanded? : @Ui.Bind[Array[String]], initial? : Array[String], query? : String, limit? : Int32, hide_root? : Bool, on_copy_path? : (String, @UiKitSpec.ActionSource) -> Unit, on_load_lazy? : (String, @UiKitSpec.ActionSource) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
-pub fn[Msg, R] otp_input(value? : @Ui.Bind[String], initial? : String, length? : Int32, alphanumeric? : Bool, on_change? : (String) -> Unit, on_complete? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+pub fn[Msg, R] otp_input(value? : @Ui.Bind[String], initial? : String, length? : Int32, alphanumeric? : Bool, label? : String, autofocus? : Bool, on_change? : (String) -> Unit, on_complete? : (String) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 
 pub fn[Msg, R] page_indicator(count~ : Int32, page? : @Ui.Bind[Int32], initial? : Int32, disabled? : Bool, on_change? : (Int32) -> Unit, testid? : String, class? : String, key? : String) -> @Ui.ViewNode[Msg, R]
 

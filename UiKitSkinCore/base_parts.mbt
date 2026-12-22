@@ -333,7 +333,9 @@ fn base_component_parts() -> Map[String, String] {
   parts["search.row"] = "flex-1 h-(--control-h-sm) flex-row items-center gap-2 min-w-0"
   parts["search.count"] = "shrink-0 text-xs text-muted-foreground"
   // Native kit extras
-  parts["otp.slot"] = "w-9 h-10 items-center justify-center rounded-(--radius-control) bg-field border-(length:--border-w-control) border-input text-center text-sm font-mono font-bold text-foreground focus:border-primary focus:ring-1 focus:ring-ring"
+  parts["otp.slot"] = "w-9 h-10 items-center justify-center rounded-(--radius-control) bg-field border-(length:--border-w-control) border-input shadow-(--shadow-field)"
+  parts["otp.text"] = "text-base font-medium tabular-nums text-foreground"
+  parts["otp.caret"] = "w-px h-4 bg-foreground animate-pulse"
   parts["calendar.root"] = "w-[264px] flex-col gap-2 p-3 rounded-(--radius-card) bg-card border-(length:--border-w-card) border-border"
   // P6a batch2 slots (CalendarGrid/TimeField/ColorPicker): the layout
   // classes the UiKitReactive originals carried as literals, now recipes.
@@ -407,7 +409,7 @@ fn base_component_parts() -> Map[String, String] {
   parts["ptr.content"] = "w-full flex-col"
   parts["ptr.status"] = "w-full h-8 shrink-0 flex-row items-center justify-center gap-2"
   parts["ptr.status.label"] = "text-xs text-muted-foreground animate-pulse"
-  parts["tokeninput.root"] = "w-full min-h-9 px-1.5 py-[5px] flex-row flex-wrap items-center gap-1 rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-input bg-field"
+  parts["tokeninput.root"] = "w-full min-h-9 px-1.5 py-[5px] flex-row flex-wrap items-center gap-1 rounded-(--radius-control) corner-continuous border-(length:--border-w-control) border-input bg-field shadow-(--shadow-field) focus-within:border-primary focus-within:shadow-(--shadow-field-focus)"
   parts["tokeninput.token"] = "h-6 pl-2 pr-0.5 flex-row items-center gap-0.5 rounded-sm corner-continuous bg-secondary border border-border"
   parts["tokeninput.token.label"] = "text-xs text-foreground whitespace-nowrap"
   parts["tokeninput.remove"] = "w-5 h-5 shrink-0 flex-row items-center justify-center rounded-sm bg-transparent hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"

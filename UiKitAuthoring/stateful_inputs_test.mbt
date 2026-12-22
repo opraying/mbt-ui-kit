@@ -131,14 +131,14 @@ async test "batch1: user events drive each entry's signal and on_change" {
   assert_eq(model.sec_sig.peek(), "pw")
   assert_true(model.log.val.contains("sec:pw"))
 
-  for i in 0..<4 {
-    root.fire_value(
-      @UiTesting.Locator::test_id("otp-slot-\{i}"),
-      "input",
-      "\{i + 1}",
-    )
+  // One field over the places: it holds the whole code, and only digits.
+  let code = @UiTesting.Locator::test_id("otp-input")
+  for typed in ["1", "12", "12x", "123", "12", "1 2-34567"] {
+    root.fire_value(code, "input", typed)
     root.settle()
   }
+  assert_eq(model.otp_sig.peek(), "1234")
+  root.fire(code, "blur")
   assert_eq(model.otp_sig.peek(), "1234")
   assert_true(model.log.val.contains("otp:1234"))
   root.dispose()

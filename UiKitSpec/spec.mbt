@@ -603,11 +603,16 @@ pub fn otp_input_spec() -> ComponentSpec {
       focusable=true,
     ),
     layer: Core,
-    slots: [SlotSpec::new("otp-slot", part_key="otp.slot", role="textbox")],
+    slots: [
+      SlotSpec::new("otp-slot", part_key="otp.slot"),
+      SlotSpec::new("otp-caret", part_key="otp.caret"),
+    ],
     props: [
       PropSpec::value("value", ty=Text),
       PropSpec::value("length", ty=Int),
       PropSpec::value("alphanumeric", ty=Bool),
+      PropSpec::value("label", ty=Text),
+      PropSpec::value("autofocus", ty=Bool),
     ],
     events: [
       EventSpec::new("change", payload=Text),

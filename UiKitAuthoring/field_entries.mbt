@@ -706,6 +706,8 @@ pub(all) struct OtpInputProps {
   initial : String
   length : Int32
   alphanumeric : Bool
+  label : String
+  autofocus : Bool
   on_change : ((String) -> Unit)?
   on_complete : ((String, @spec.ActionSource) -> Unit)?
   id : String
@@ -721,6 +723,8 @@ fn otp_input_props_eq(a : OtpInputProps, b : OtpInputProps) -> Bool {
   a.initial == b.initial &&
   a.length == b.length &&
   a.alphanumeric == b.alphanumeric &&
+  a.label == b.label &&
+  a.autofocus == b.autofocus &&
   a.id == b.id &&
   a.testid == b.testid
 }
@@ -734,78 +738,121 @@ fn otp_input_setup(
   Silent,
   @Ui.NoEnv,
 ] {
-  let p0 = props_of()
-  let internal = @Reactive.Graph::default_graph().signal(p0.initial)
-  let st = @behaviors.OtpState::new(
-    length=p0.length,
-    alphanumeric=p0.alphanumeric,
-  )
-  let rev = @Reactive.Graph::default_graph().signal(0)
+  let graph = @Reactive.Graph::default_graph()
+  let internal = graph.signal(props_of().initial)
+  let focused = graph.signal(false)
+  // The characters of a code, as many as there are places.
+  let read = fn(raw : String) -> String {
+    let p = props_of()
+    let st = @behaviors.OtpState::new(
+      length=p.length,
+      alphanumeric=p.alphanumeric,
+    )
+    ignore(st.input_at(0, raw))
+    st.value()
+  }
   fn(_h, env, _props) {
     let p = props_of()
     let design = env.design()
-    ignore(rev.get())
-    let cur_val = bound(p.value, internal).get()
-    if st.value() != cur_val {
-      st.clear()
-      if !cur_val.is_empty() {
-        ignore(st.input_at(0, cur_val))
+    let length = p.length.max(1)
+    let code = read(bound(p.value, internal).get())
+    let chars = code.to_array()
+    let at = chars.length().min(length - 1)
+    let kids : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
+    for i in 0..<length {
+      let here = focused.get() && i == at
+      let text = match chars.get(i) {
+        Some(c) => c.to_string()
+        None => ""
       }
-    }
-    let slots : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = []
-    for i in 0..<st.length {
-      let idx = i
-      let focused = st.focused_idx == idx
-      let cls = if focused {
-        @skin.part_class(design, "otp.slot", extra="border-primary bg-card")
+      let inside : Array[@Ui.ViewNode[Silent, @Ui.NoEnv]] = if text.is_empty() {
+        if here {
+          [
+            @Ui.ViewBuilder::make("ui:vstack")
+            .attr("data-slot", "otp-caret")
+            .prop_str("class", @skin.part_class(design, "otp.caret"))
+            .to_node(),
+          ]
+        } else {
+          []
+        }
       } else {
-        @skin.part_class(
-          design,
-          "otp.slot",
-          extra="border-border bg-background",
-        )
+        [text_el(text, class=@skin.part_class(design, "otp.text"))]
       }
-      slots.push(
+      kids.push(
         slot_el(
-          "ui:text_field",
+          "ui:vstack",
           "otp-slot",
-          cls,
-          role="textbox",
-          testid="\{p.id}-slot-\{idx}",
-        )
-        .prop_str("value", st.digits[idx])
-        .attr("placeholder", "•")
-        .prop_str("placeholder", "•")
-        .on_ex("input", fn(ev) {
-          let cur = props_of()
-          let v = ev.value()
-          if v == "" {
-            ignore(st.backspace_at(idx))
+          @skin.part_class(
+            design,
+            "otp.slot",
+            extra=if here { "border-primary ring-1 ring-ring" } else { "" },
+          ),
+          state=if here {
+            "active"
+          } else if text.is_empty() {
+            "empty"
           } else {
-            ignore(st.input_at(idx, v))
-          }
-          let next_val = st.value()
-          bound(cur.value, internal).set(next_val)
-          match cur.on_change {
-            Some(cb) => cb(next_val)
-            None => ()
-          }
-          ignore(rev.set(rev.peek() + 1))
-          if st.is_complete() {
-            match cur.on_complete {
-              Some(cb) => cb(next_val, @spec.ActionSource::User)
-              None => ()
-            }
-          }
-          None
-        })
-        .to_node(),
+            "filled"
+          },
+          testid="\{p.id}-slot-\{i}",
+        )
+        .attr("aria-hidden", "true")
+        .children(inside),
       )
     }
+    // One field over the places takes the keys: typing, pasting, deleting and
+    // what the system fills in go on as in any other field. Its own text is
+    // not seen, and so small that a press lands behind it.
+    kids.push(
+      slot_el(
+        "ui:text_field",
+        "otp-input",
+        "absolute inset-0 w-full h-full px-0 border-0 bg-transparent shadow-none text-[1px] opacity-[0.02]",
+        role="textbox",
+        testid="\{p.id}-input",
+      )
+      .attr("aria-label", p.label)
+      .attr("autocomplete", "one-time-code")
+      .attr("inputmode", if p.alphanumeric { "text" } else { "numeric" })
+      .prop_bool("autofocus", p.autofocus)
+      .attr("value", code)
+      .prop_str("value", code)
+      .on_ex("focus", fn(_) {
+        ignore(focused.set(true))
+        None
+      })
+      .on_ex("blur", fn(_) {
+        ignore(focused.set(false))
+        None
+      })
+      .on_ex("input", fn(ev) {
+        let cur = props_of()
+        let sig = bound(cur.value, internal)
+        let before = read(sig.peek())
+        let next = read(ev.value())
+        if next == before {
+          return None
+        }
+        sig.set(next)
+        match cur.on_change {
+          Some(cb) => cb(next)
+          None => ()
+        }
+        if next.length() == cur.length.max(1) {
+          match cur.on_complete {
+            Some(cb) => cb(next, @spec.ActionSource::User)
+            None => ()
+          }
+        }
+        None
+      })
+      .to_node(),
+    )
     comp_row(
       id=eff_testid(p.id, p.testid),
-      class="items-center gap-2 self-start",
-      children=slots,
+      class="relative items-center gap-2 self-start",
+      children=kids,
     )
   }
 }
@@ -828,6 +875,8 @@ pub fn[Msg, R] otp_input(
   initial~ : String = "",
   length~ : Int32 = 6,
   alphanumeric~ : Bool = false,
+  label~ : String = "One-time code",
+  autofocus~ : Bool = false,
   on_change? : (String) -> Unit,
   on_complete? : (String) -> Unit,
   testid~ : String = "",
@@ -839,6 +888,8 @@ pub fn[Msg, R] otp_input(
     initial,
     length,
     alphanumeric,
+    label,
+    autofocus,
     on_change,
     on_complete: match on_complete {
       Some(cb) => Some(fn(v, _src) { cb(v) })
