@@ -353,8 +353,31 @@ pub fn part_class_or(
 }
 
 ///|
+/// Whether `part` is the box of something filled in.
+fn is_entry_box(part : String) -> Bool {
+  match part {
+    "input.root"
+    | "input.group"
+    | "field.single"
+    | "field.multi"
+    | "select.trigger"
+    | "combobox.field"
+    | "tokeninput.root"
+    | "timefield.root"
+    | "stepper.control"
+    | "otp.slot" => true
+    _ => false
+  }
+}
+
+///|
+/// Within a `Field` that has an error, also while it has the focus.
+const ENTRY_BOX_IN_ERROR : String = " group-aria-invalid/field:border-destructive group-aria-invalid/field:focus:border-destructive group-aria-invalid/field:focus-within:border-destructive"
+
+///|
 /// Resolve a component part's class list from `design` (falling back to the
-/// SkinCore base table), conflict-merging optional `extra` utilities.
+/// SkinCore base table), conflict-merging optional `extra` utilities. The box of
+/// an entry turns red in a `Field` with an error, in every skin.
 pub fn part_class(
   design : @tw.DesignSystemSpec,
   part : String,
@@ -366,6 +389,7 @@ pub fn part_class(
   } else {
     raw
   }
+  let base = if is_entry_box(part) { base + ENTRY_BOX_IN_ERROR } else { base }
   if extra.is_empty() {
     base
   } else if base.is_empty() {

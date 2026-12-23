@@ -508,7 +508,8 @@ fn[Msg, R] prim_field(
   testid? : String,
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
-  let root_cls = @skin.part_class(design, "field.column", extra=extra_class)
+  let root_cls = "group/field " +
+    @skin.part_class(design, "field.column", extra=extra_class)
   let items : Array[@Ui.ViewNode[Msg, R]] = []
   if !label.is_empty() {
     let lbl_cls = @skin.part_class(design, "label.bold.label.xs")
@@ -522,14 +523,18 @@ fn[Msg, R] prim_field(
     let hint_cls = @skin.part_class(design, "label.regular.muted.xs")
     items.push(prim_styled_text("field-hint", hint_cls, hint))
   }
-  prim_styled_el(
+  let root = prim_styled_el(
     prim_tag_vstack,
     "field-root",
     root_cls,
     role="group",
+    state=if error.is_empty() { "idle" } else { "invalid" },
     testid?,
     key?,
-  ).children(items)
+  )
+  (if error.is_empty() { root } else { root.attr("aria-invalid", "true") }).children(
+    items,
+  )
 }
 
 ///|
