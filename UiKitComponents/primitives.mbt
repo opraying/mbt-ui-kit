@@ -936,26 +936,33 @@ fn[Msg, R] prim_sheet(
     Starting | Open => "open"
     Ending | Closed => "closed"
   }
-  let backdrop_cls = @skin.part_class(
-    design,
-    "sheet.backdrop",
-    extra=backdrop_extra_class,
-  )
   let panel_cls = @skin.part_class(design, "sheet.panel", extra=extra_class)
-  let mut backdrop = prim_apply_presence_attrs(
-    prim_styled_el(
-      prim_tag_row_button,
-      "sheet-backdrop",
-      backdrop_cls,
-      state~,
-      testid?,
-      key?,
-    ),
-    eff_phase,
+  let mut layer = prim_styled_el(
+    prim_tag_row_button,
+    "sheet-layer",
+    backdrop_extra_class,
+    state~,
+    testid?,
+    key?,
   )
   if close_on_backdrop {
-    backdrop = prim_with_click(backdrop, false, on_dismiss, on_dismiss_cb)
+    layer = prim_with_click(layer, false, on_dismiss, on_dismiss_cb)
   }
+  // The dimming lies beside the panel, not around it: it fades, and what is in
+  // it would fade along while it slides.
+  let backdrop = prim_apply_presence_attrs(
+    prim_styled_el(
+      prim_tag_vstack,
+      "sheet-backdrop",
+      @skin.part_class(
+        design,
+        "sheet.backdrop",
+        extra="absolute inset-0 pointer-events-none",
+      ),
+      state~,
+    ).attr("aria-hidden", "true"),
+    eff_phase,
+  ).children([])
   let mut panel = prim_apply_presence_attrs(
     prim_styled_el(
       prim_tag_vstack,
@@ -983,7 +990,7 @@ fn[Msg, R] prim_sheet(
       })
     None => ()
   }
-  backdrop.children([panel.children(children)])
+  layer.children([backdrop, panel.children(children)])
 }
 
 ///|
@@ -1005,9 +1012,10 @@ fn prim_sheet_backdrop_layout(side : String) -> String {
 fn prim_sheet_panel_layout(side : String) -> String {
   match side {
     "bottom" =>
-      "w-full min-h-[220px] max-h-[420px] rounded-t-[14px] starting:translate-y-[260px]"
-    "left" => "w-[320px] max-w-full h-full starting:-translate-x-[320px]"
-    _ => "w-[320px] max-w-full h-full starting:translate-x-[320px]"
+      "relative w-full min-h-[220px] max-h-[420px] rounded-t-[14px] starting:translate-y-[260px]"
+    "left" =>
+      "relative w-[320px] max-w-full h-full starting:-translate-x-[320px]"
+    _ => "relative w-[320px] max-w-full h-full starting:translate-x-[320px]"
   }
 }
 

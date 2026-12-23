@@ -43,6 +43,13 @@ async test "Sheet: title row, content slot, Close commits open=false and dismiss
   assert_true(html.contains("Inspector"))
   assert_true(html.contains("sheet-body"))
   assert_true(html.contains("data-side=\"left\""))
+  // The dimming is a sibling of the panel, which would fade along inside it.
+  assert_true(
+    html.find("data-slot=\"sheet-backdrop\"").unwrap() <
+    html.find("data-slot=\"sheet-panel\"").unwrap(),
+  )
+  let layer = html[:html.find("data-slot=\"sheet-backdrop\"").unwrap()].to_owned()
+  assert_false(layer.contains("starting:opacity-0"))
   root.fire(@UiTesting.Locator::test_id("sh-close"), "click")
   root.settle()
   assert_false(open.peek())
