@@ -56,6 +56,29 @@ fn avatar_hex6(hex : UInt32) -> String {
 }
 
 ///|
+/// Black or white, whichever reads better on a colour the app gave.
+fn ink_on(rgb : UInt32) -> String {
+  let r = (rgb >> 16) & 0xFFU
+  let g = (rgb >> 8) & 0xFFU
+  let b = rgb & 0xFFU
+  if r * 299U + g * 587U + b * 114U < 150000U {
+    "text-white"
+  } else {
+    "text-black"
+  }
+}
+
+///|
+fn ink_on_hex(hex : String) -> String {
+  let body = hex.strip_prefix("#").unwrap_or(hex)
+  try @string.parse_int(body, radix=16) catch {
+    _ => "text-white"
+  } noraise {
+    rgb => ink_on(rgb.reinterpret_as_uint())
+  }
+}
+
+///|
 fn suffix_testid(t : String?, suffix : String) -> String? {
   match t {
     Some(t) => Some(t + suffix)
@@ -325,7 +348,10 @@ fn render_avatar(c : BagCtx) -> KitNode {
       b.children([
         @Ui.ViewBuilder::make("ui:label")
         .attr("data-slot", "avatar-initials")
-        .prop_str("class", "text-[12px] font-bold text-primary-foreground")
+        .prop_str(
+          "class",
+          "text-[12px] font-bold \{ink_on(bg_num.to_int().reinterpret_as_uint())}",
+        )
         .prop_str("text", eff_initials)
         .text_child(eff_initials),
       ])
@@ -1071,7 +1097,7 @@ fn render_avatar_group(c : BagCtx) -> KitNode {
       extra = extra + " -ml-2"
     }
     let tone = if color_or_label.has_prefix("#") {
-      extra = extra + " bg-[\{color_or_label}]"
+      extra = extra + " bg-[\{color_or_label}] \{ink_on_hex(color_or_label)}"
       "plain"
     } else {
       fallback_tones[i % fallback_tones.length()]

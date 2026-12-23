@@ -153,20 +153,20 @@ fn base_component_parts() -> Map[String, String] {
     ("lg", "w-10 h-10"),
   ]
   let avatar_tones : Array[(String, String)] = [
-    ("accent", " bg-primary"),
-    ("neutral", " bg-secondary"),
-    ("info", " bg-info"),
-    ("success", " bg-success"),
-    ("warning", " bg-warning"),
-    ("danger", " bg-destructive"),
-    ("indigo", " bg-indigo-500"),
-    ("blue", " bg-blue-500"),
-    ("teal", " bg-teal-500"),
-    ("green", " bg-green-500"),
-    ("orange", " bg-orange-500"),
-    ("pink", " bg-pink-500"),
-    ("purple", " bg-purple-500"),
-    ("red", " bg-red-500"),
+    ("accent", " bg-primary text-primary-foreground"),
+    ("neutral", " bg-secondary text-secondary-foreground"),
+    ("info", " bg-info text-info-foreground"),
+    ("success", " bg-success text-success-foreground"),
+    ("warning", " bg-warning text-warning-foreground"),
+    ("danger", " bg-destructive text-destructive-foreground"),
+    ("indigo", " bg-indigo-500 text-white"),
+    ("blue", " bg-blue-500 text-white"),
+    ("teal", " bg-teal-500 text-white"),
+    ("green", " bg-green-500 text-white"),
+    ("orange", " bg-orange-500 text-white"),
+    ("pink", " bg-pink-500 text-white"),
+    ("purple", " bg-purple-500 text-white"),
+    ("red", " bg-red-500 text-white"),
     ("plain", ""),
   ]
   for asz in avatar_sizes {
@@ -174,7 +174,7 @@ fn base_component_parts() -> Map[String, String] {
       parts["avatar.root.\{asz.0}.\{atone.0}"] = "\{asz.1} shrink-0 items-center justify-center rounded-full\{atone.1}"
     }
   }
-  parts["avatar.initials"] = "text-xs font-bold text-primary-foreground"
+  parts["avatar.initials"] = "text-xs font-bold"
   // Skeleton
   parts["skeleton.text"] = "h-3 w-full rounded-sm bg-panel animate-pulse"
   parts["skeleton.block"] = "h-10 w-full rounded-lg bg-panel animate-pulse"
