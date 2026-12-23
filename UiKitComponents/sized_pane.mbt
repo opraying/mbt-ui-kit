@@ -98,6 +98,15 @@ fn[Msg, R] sized_pane(
       }
       None
     })
+    // Taken away on the way: as if it had not been moved.
+    .on_ex("pan_cancel", fn(_) {
+      if from.val is Some(start) {
+        from.val = None
+        ignore(held.set(false))
+        (edge.set)(start)
+      }
+      None
+    })
     .on_ex("dblclick", fn(_) {
       step(edge.reset)
       None

@@ -41,6 +41,12 @@ async test "split_view: drag, keys, double click and the room there is" {
   assert_eq(size.peek(), 120.0)
   root.fire(grip, "dblclick")
   assert_eq(size.peek(), 200.0)
+  // Taken away on the way: as before.
+  root.fire_value(grip, "pan_start", "0,0,0,0,0,0")
+  root.fire_value(grip, "pan_move", "0,0,0,0,60,5")
+  assert_eq(size.peek(), 260.0)
+  root.fire_value(grip, "pan_cancel", "0,0,0,0,60,5")
+  assert_eq(size.peek(), 200.0)
   // A press alone changes nothing.
   root.fire(grip, "click")
   assert_eq(size.peek(), 200.0)
