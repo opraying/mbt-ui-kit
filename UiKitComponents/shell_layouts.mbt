@@ -176,8 +176,53 @@ pub fn[Msg, R] split_view(
 }
 
 ///|
+/// Where a panel stands in the state of its area. `read(track)` is `None`
+/// once it is gone from there.
+priv struct DockSpot {
+  tab_id : (String) -> String
+  read : (Bool) -> @behaviors.DockPanelState?
+  write : (@behaviors.DockPanelState) -> Unit
+}
+
+///|
+fn DockSpot::child(self : DockSpot, i : Int32) -> DockSpot {
+  {
+    tab_id: self.tab_id,
+    read: fn(track) {
+      match (self.read)(track) {
+        Some(p) => p.children.get(i)
+        None => None
+      }
+    },
+    write: fn(next) {
+      guard (self.read)(false) is Some(p) && i < p.children.length() else {
+        return
+      }
+      let children = p.children.copy()
+      children[i] = next
+      (self.write)({ ..p, children, })
+    },
+  }
+}
+
+///|
+fn DockSpot::active(
+  self : DockSpot,
+  track~ : Bool,
+  initial : Int32,
+  count : Int32,
+) -> Int32 {
+  let at = match (self.read)(track) {
+    Some({ info: @behaviors.Tabs(active_index~), .. }) => active_index
+    _ => initial
+  }
+  at.max(0).min(count - 1)
+}
+
+///|
 fn[Msg, R] render_dock_panel(
   panel : @behaviors.DockPanelState,
+  spot : DockSpot,
   render_leaf : (String) -> @Ui.ViewNode[Msg, R],
 ) -> @Ui.ViewNode[Msg, R] {
   match panel.info {
@@ -186,31 +231,33 @@ fn[Msg, R] render_dock_panel(
       if panel.children.is_empty() {
         return @UiKitAuthoring.comp_box(class="flex-1")
       }
-      @Ui.reactive_scoped(key="dock_tabs:" + panel.panel_name, fn() {
-        let active_sig = @Ui.owned_signal(
-          active_index.max(0).min(panel.children.length() - 1),
-        )
+      let count = panel.children.length()
+      let names = panel.children.map(fn(c) {
+        match c.info {
+          @behaviors.Panel(id~) => id
+          _ => c.panel_name
+        }
+      })
+      @Ui.reactive_scoped(key="dock_tabs:" + names.join("|"), fn() {
+        // The state of the area says which one shows, so that a layout that was
+        // saved comes back as it was left.
+        let active = fn() { spot.active(track=true, active_index, count) }
         let tab_bar : Array[@Ui.ViewNode[Msg, R]] = []
         for i in 0..<panel.children.length() {
           let idx = i
-          let tab_label = match panel.children[i].info {
-            @behaviors.Panel(id~) => id
-            _ => panel.children[i].panel_name
-          }
+          let tab_label = names[i]
           tab_bar.push(
             @UiKitAuthoring.comp_with_identity(
               @Ui.ViewBuilder::make("ui:row_button"),
-              "",
+              (spot.tab_id)(tab_label),
               None,
               None,
             )
             .attr("role", "tab")
-            .dyn_attr("aria-selected", fn() {
-              (active_sig.get() == idx).to_string()
-            })
+            .dyn_attr("aria-selected", fn() { (active() == idx).to_string() })
             .dyn_attr("ui_prop:class", fn() {
               dock_part(
-                if active_sig.get() == idx {
+                if active() == idx {
                   "dock.tabActive"
                 } else {
                   "dock.tab"
@@ -218,7 +265,10 @@ fn[Msg, R] render_dock_panel(
               )
             })
             .on_ex("click", fn(_) {
-              ignore(active_sig.set(idx))
+              if (spot.read)(false) is Some(p) &&
+                spot.active(track=false, active_index, count) != idx {
+                (spot.write)({ ..p, info: @behaviors.Tabs(active_index=idx), })
+              }
               None
             })
             .children([
@@ -232,8 +282,8 @@ fn[Msg, R] render_dock_panel(
         let active_body = @Ui.reactive_dyn(
           key="dock-tabs-" + panel.panel_name,
           fn() {
-            let idx = active_sig.get()
-            render_dock_panel(panel.children[idx], render_leaf)
+            let idx = active()
+            render_dock_panel(panel.children[idx], spot.child(idx), render_leaf)
           },
         )
         @UiKitAuthoring.comp_col(class="w-full h-full flex-1", children=[
@@ -263,7 +313,7 @@ fn[Msg, R] render_dock_panel(
             1.0
           },
         )
-        .children([render_dock_panel(c, render_leaf)])
+        .children([render_dock_panel(c, spot.child(i), render_leaf)])
       })
       match axis {
         @behaviors.Horizontal =>
@@ -297,6 +347,7 @@ pub fn[Msg, R] dock_area(
       testid + "-" + name
     }
   }
+  let tab_id = fn(name : String) { part_id("tab-" + name) }
   @Ui.reactive_scoped(key="dock:" + testid, fn() {
     let width = @Ui.owned_signal(0.0)
     let height = @Ui.owned_signal(0.0)
@@ -334,7 +385,20 @@ pub fn[Msg, R] dock_area(
       }
       sized_pane(
         edge,
-        render_dock_panel(d.panel, render_panel),
+        render_dock_panel(
+          d.panel,
+          {
+            tab_id,
+            read: fn(track) {
+              let st = if track { state.get() } else { state.peek() }
+              st.edge(d.placement).map(fn(e) { e.panel })
+            },
+            write: fn(panel) {
+              state.set(state.peek().with_panel(d.placement, panel))
+            },
+          },
+          render_panel,
+        ),
         testid=part_id(name),
         on_settled=fn(v) {
           let st = state.peek()
@@ -355,7 +419,22 @@ pub fn[Msg, R] dock_area(
         @UiKitAuthoring.comp_box(
           id=part_id("center"),
           class=dock_part("split.pane"),
-          children=[render_dock_panel(st.center, render_panel)],
+          children=[
+            render_dock_panel(
+              st.center,
+              {
+                tab_id,
+                read: fn(track) {
+                  let st = if track { state.get() } else { state.peek() }
+                  Some(st.center)
+                },
+                write: fn(panel) {
+                  state.set(state.peek().with_panel(@behaviors.Center, panel))
+                },
+              },
+              render_panel,
+            ),
+          ],
         ),
       )
       if st.right_dock is Some(d) && d.open {

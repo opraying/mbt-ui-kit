@@ -667,11 +667,13 @@ pub(all) struct DockAreaState {
   right_dock : DockEdgeState?
   bottom_dock : DockEdgeState?
 }
+pub fn DockAreaState::edge(Self, DockPlacement) -> DockEdgeState?
 pub fn DockAreaState::from_json_string(String) -> Result[Self, String]
 pub fn DockAreaState::new(DockPanelState, left_dock? : DockEdgeState?, right_dock? : DockEdgeState?, bottom_dock? : DockEdgeState?, version? : Int32?) -> Self
 pub fn DockAreaState::resize_dock(Self, DockPlacement, Double) -> Self
 pub fn DockAreaState::to_json_string(Self) -> String
 pub fn DockAreaState::toggle_dock(Self, DockPlacement) -> Self
+pub fn DockAreaState::with_panel(Self, DockPlacement, DockPanelState) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct DockEdgeState {

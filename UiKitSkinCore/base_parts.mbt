@@ -558,28 +558,29 @@ fn workbench_parts() -> Map[String, String] {
       "sidebar.item", "w-full h-(--control-h-sm) px-2.5 flex-row items-center justify-between rounded-(--radius-control) bg-transparent text-xs text-foreground hover:bg-hover selected:bg-selection selected:hover:bg-selection selected:font-semibold transition-colors duration-150",
     ),
     ("sidebar.main", "flex-1 flex-col p-4 bg-background"),
+    // What is taken hold of lies on both sides of the line, over the next pane.
     ("split.root", "w-full h-full flex-row items-stretch overflow-hidden"),
     (
       "split.rootVertical", "w-full h-full flex-col items-stretch overflow-hidden",
     ),
     ("split.pane", "flex-1 min-w-0 min-h-0 overflow-hidden"),
-    ("split.sized", "relative h-full shrink-0"),
-    ("split.sizedFlat", "relative w-full shrink-0"),
+    ("split.sized", "relative z-10 h-full shrink-0"),
+    ("split.sizedFlat", "relative z-10 w-full shrink-0"),
     ("split.contentLeft", "w-full h-full overflow-hidden pl-px"),
     ("split.contentRight", "w-full h-full overflow-hidden pr-px"),
     ("split.contentTop", "w-full h-full overflow-hidden pt-px"),
     ("split.contentBottom", "w-full h-full overflow-hidden pb-px"),
     (
-      "split.gripLeft", "absolute left-0 top-0 w-2 h-full flex-row items-stretch justify-start cursor-col-resize group focus-visible:ring-2 focus-visible:ring-ring",
+      "split.gripLeft", "absolute -left-1 top-0 w-[9px] h-full pl-1 flex-row items-stretch justify-start cursor-col-resize group focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (
-      "split.gripRight", "absolute right-0 top-0 w-2 h-full flex-row items-stretch justify-end cursor-col-resize group focus-visible:ring-2 focus-visible:ring-ring",
+      "split.gripRight", "absolute -right-1 top-0 w-[9px] h-full pr-1 flex-row items-stretch justify-end cursor-col-resize group focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (
-      "split.gripTop", "absolute left-0 top-0 h-2 w-full flex-col items-stretch justify-start cursor-row-resize group focus-visible:ring-2 focus-visible:ring-ring",
+      "split.gripTop", "absolute left-0 -top-1 h-[9px] w-full pt-1 flex-col items-stretch justify-start cursor-row-resize group focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (
-      "split.gripBottom", "absolute left-0 bottom-0 h-2 w-full flex-col items-stretch justify-end cursor-row-resize group focus-visible:ring-2 focus-visible:ring-ring",
+      "split.gripBottom", "absolute left-0 -bottom-1 h-[9px] w-full pb-1 flex-col items-stretch justify-end cursor-row-resize group focus-visible:ring-2 focus-visible:ring-ring",
     ),
     (
       "split.lineUpright", "w-px h-full bg-border group-hover:w-0.5 group-hover:bg-primary",

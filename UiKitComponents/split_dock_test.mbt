@@ -112,6 +112,42 @@ async test "dock_area: a docked panel is resized, the state learns of it at the 
 }
 
 ///|
+async test "dock_area: the state says which tab shows, and learns of a press" {
+  let state = @Reactive.Signal::new(
+    @behaviors.DockAreaState::new(
+      @behaviors.DockPanelState::tabs(["one", "two", "three"], active_index=1),
+    ),
+  )
+  let root = @UiTesting.mount_test_root(
+    split_app(fn() {
+      @UiKitComponents.dock_area(
+        @Ui.Bind::signal(state),
+        render_panel=fn(id) { note("body of " + id) },
+        testid="dk",
+      )
+    }),
+    (),
+  )
+  root.settle()
+  assert_true(root.html().contains("body of two"))
+  root.fire(@UiTesting.Locator::test_id("dk-tab-three"), "click")
+  root.settle()
+  assert_true(root.html().contains("body of three"))
+  assert_true(state.peek().center.info is @behaviors.Tabs(active_index=2))
+  // A saved layout comes back as it was left.
+  ignore(
+    state.set(
+      @behaviors.DockAreaState::new(
+        @behaviors.DockPanelState::tabs(["one", "two", "three"]),
+      ),
+    ),
+  )
+  root.settle()
+  assert_true(root.html().contains("body of one"))
+  root.dispose()
+}
+
+///|
 fn note(text : String) -> @Ui.ViewNode[Unit, @Ui.NoEnv] {
   @Ui.ViewBuilder::make("ui:label").prop_str("text", text).text_child(text)
 }

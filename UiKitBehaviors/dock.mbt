@@ -111,6 +111,36 @@ pub fn DockAreaState::new(
 }
 
 ///|
+/// The panel docked to an edge. The centre is not an edge.
+pub fn DockAreaState::edge(
+  self : DockAreaState,
+  placement : DockPlacement,
+) -> DockEdgeState? {
+  match placement {
+    Left => self.left_dock
+    Right => self.right_dock
+    Bottom => self.bottom_dock
+    Center => None
+  }
+}
+
+///|
+/// The same area with another panel in one place.
+pub fn DockAreaState::with_panel(
+  self : DockAreaState,
+  placement : DockPlacement,
+  panel : DockPanelState,
+) -> DockAreaState {
+  let put = fn(e : DockEdgeState?) { e.map(fn(e) { { ..e, panel, } }) }
+  match placement {
+    Center => { ..self, center: panel, }
+    Left => { ..self, left_dock: put(self.left_dock), }
+    Right => { ..self, right_dock: put(self.right_dock), }
+    Bottom => { ..self, bottom_dock: put(self.bottom_dock), }
+  }
+}
+
+///|
 pub fn DockAreaState::toggle_dock(
   self : DockAreaState,
   placement : DockPlacement,

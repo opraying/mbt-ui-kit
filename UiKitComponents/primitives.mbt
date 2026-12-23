@@ -616,9 +616,9 @@ fn[Msg, R] prim_nav_header_bar(
   key? : String,
 ) -> @Ui.ViewNode[Msg, R] {
   let root_cls = if extra_class.is_empty() {
-    "w-full shrink-0 flex-row items-center gap-2 px-3 py-2 border-b border-border bg-panel"
+    "w-full min-h-11 shrink-0 flex-row items-center gap-2 px-3 py-2 border-b border-border bg-panel"
   } else {
-    "w-full shrink-0 flex-row items-center gap-2 px-3 py-2 border-b border-border bg-panel " +
+    "w-full min-h-11 shrink-0 flex-row items-center gap-2 px-3 py-2 border-b border-border bg-panel " +
     extra_class
   }
   let items : Array[@Ui.ViewNode[Msg, R]] = []
