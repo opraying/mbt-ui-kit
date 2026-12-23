@@ -89,3 +89,22 @@ test "overlay backdrops dim the window on every builtin skin and the raw default
     }
   }
 }
+
+///|
+test "what is drawn on the primary colour can be seen, in every skin" {
+  for entry in @UiKitSkinBuiltin.builtin_skins() {
+    let skin = entry.skin()
+    for dark in [false, true] {
+      let palette = skin.palette_for(dark)
+      let light = fn(rgb : UInt32) {
+        ((rgb >> 16) & 0xFFU).to_double() * 0.3 +
+        ((rgb >> 8) & 0xFFU).to_double() * 0.59 +
+        (rgb & 0xFFU).to_double() * 0.11
+      }
+      let apart = (light(palette.accent) - light(palette.on_accent)).abs()
+      if apart < 60.0 {
+        fail("\{entry.name} dark=\{dark}: \{apart}")
+      }
+    }
+  }
+}

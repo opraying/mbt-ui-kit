@@ -515,7 +515,7 @@ fn workbench_parts() -> Map[String, String] {
       "table.resizer", "absolute right-0 top-0 w-2 h-full items-end justify-center cursor-col-resize group",
     ),
     (
-      "table.scrollbar", "h-1.5 rounded-full bg-border hover:bg-muted-foreground",
+      "table.scrollbar", "h-1.5 rounded-full bg-muted-foreground/40 hover:bg-muted-foreground/70",
     ),
     ("table.empty", "w-full h-28 flex-col items-center justify-center gap-2"),
     ("table.toolbar", "w-full flex-row items-center gap-2"),

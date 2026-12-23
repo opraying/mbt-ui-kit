@@ -42,15 +42,10 @@ fn entry(
 fn recipe_skin(
   name : String,
   recipe : @tw.StyleRecipe,
-  family : @tw.SemanticFamily,
   parts~ : Map[String, String] = Map([]),
 ) -> @skin.Skin {
-  @skin.Skin::new(
-    name,
-    base=recipe.semantic_design_system(),
-    parts~,
-    palette=@skin.family_palette(family),
-  )
+  let base = recipe.semantic_design_system()
+  @skin.Skin::new(name, base~, parts~, palette=@skin.palette_from_tokens(base))
 }
 
 ///|
@@ -87,29 +82,15 @@ let entries : Array[SkinEntry] = [
     )
   }),
   entry("@ui-kit/cartridge", ["cartridge", "tactile", "joyful-tactile"], fn() {
-    recipe_skin(
-      "@ui-kit/cartridge",
-      @tw.joyful_tactile_recipe(),
-      @tw.SemanticFamily::Apple,
-    )
+    recipe_skin("@ui-kit/cartridge", @tw.joyful_tactile_recipe())
   }),
   entry("@ui-kit/tokyo90s", ["tokyo90s", "pixel", "vaporwave-pixel"], fn() {
-    recipe_skin(
-      "@ui-kit/tokyo90s",
-      @tw.vaporwave_pixel_recipe(),
-      @tw.SemanticFamily::Synth,
-    )
+    recipe_skin("@ui-kit/tokyo90s", @tw.vaporwave_pixel_recipe())
   }),
   entry(
     "@ui-kit/material3",
     ["material", "material3", "tonal", "material-tonal"],
-    fn() {
-      recipe_skin(
-        "@ui-kit/material3",
-        @tw.material_tonal_recipe(),
-        @tw.SemanticFamily::Apple,
-      )
-    },
+    fn() { recipe_skin("@ui-kit/material3", @tw.material_tonal_recipe()) },
   ),
   entry(
     "@ui-kit/apple-hig",
@@ -118,17 +99,12 @@ let entries : Array[SkinEntry] = [
       recipe_skin(
         "@ui-kit/apple-hig",
         @tw.cupertino_glass_recipe(),
-        @tw.SemanticFamily::Apple,
         parts=apple_hig_parts(),
       )
     },
   ),
   entry("@ui-kit/winui3", ["fluent", "mica", "winui3", "fluent-mica"], fn() {
-    recipe_skin(
-      "@ui-kit/winui3",
-      @tw.fluent_mica_recipe(),
-      @tw.SemanticFamily::Apple,
-    )
+    recipe_skin("@ui-kit/winui3", @tw.fluent_mica_recipe())
   }),
 ]
 
