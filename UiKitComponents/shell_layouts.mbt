@@ -291,7 +291,12 @@ fn[Msg, R] render_dock_panel(
           .prop_str("class", dock_part("dock.tabs"))
           .attr("role", "tablist")
           .children(tab_bar),
-          active_body,
+          // The room below the tabs, however little: what is too tall is cut off
+          // at the bottom and does not slide under them.
+          @UiKitAuthoring.comp_col(
+            class="w-full flex-1 basis-0 min-h-0 overflow-hidden",
+            children=[active_body],
+          ),
         ])
       })
     }

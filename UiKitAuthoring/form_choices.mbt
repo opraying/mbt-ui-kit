@@ -662,7 +662,10 @@ fn text_area_setup_for(
     }
     if !hdr.is_empty() {
       rows_ui.push(
-        comp_row(class="w-full items-center justify-between", children=hdr),
+        comp_row(
+          class="w-full shrink-0 items-center justify-between",
+          children=hdr,
+        ),
       )
     }
     rows_ui.push(field_node)
