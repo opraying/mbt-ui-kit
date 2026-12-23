@@ -275,8 +275,12 @@ fn data_table_setup(
   let scroll_x = graph.signal(0.0)
   // Which lines of a table that scrolls are mounted.
   let window = RowWindow::new()
-  // A column in hand: resized (its width at the start) or moved.
+  // A column in hand: resized or moved. The width goes into the state when it is
+  // let go; on the way only what is as wide as the column hears of it.
   let resize_from = Ref(0.0)
+  let resizing = graph.signal("")
+  let resized_to = graph.signal(0.0)
+  let turned_wide = graph.signal(0)
   let moving = graph.signal("")
   let drop_on = graph.signal("")
   let thumb_from = Ref(0.0)
@@ -359,14 +363,24 @@ fn data_table_setup(
     let lead_width = (if p.checkboxes { TABLE_CHECK_WIDTH } else { 0.0 }) +
       (if p.detail is Some(_) { TABLE_EXPAND_WIDTH } else { 0.0 })
     let center_width = sum(center)
+    let in_hand = resizing.get()
+    let held = columns.iter().find_first(fn(c) { c.spec.key == in_hand })
+    let grown = fn(pin : @behaviors.ColumnPin) -> Double {
+      match held {
+        Some(c) if c.pin == pin => resized_to.get() - c.width
+        _ => 0.0
+      }
+    }
     let sides = sum(left) + sum(right) + lead_width
-    let center_room = fn() { (room.get() - sides).max(0.0) }
+    let center_room = fn() {
+      (room.get() - sides - grown(Left) - grown(Right)).max(0.0)
+    }
     // How far the center can go; nothing is known before the first layout.
     let max_x = fn() {
       if room.get() <= 0.0 {
         0.0
       } else {
-        (center_width - center_room()).max(0.0)
+        (center_width + grown(Center) - center_room()).max(0.0)
       }
     }
     let scroll_by = fn(dx : Double) {
@@ -374,7 +388,10 @@ fn data_table_setup(
         scroll_x.set((scroll_x.peek().min(max_x()) + dx).max(0.0).min(max_x())),
       )
     }
-    let wide = max_x() > 0.0
+    // Drawn again when that turns, not for every width on the way.
+    ignore((room.get(), turned_wide.get()))
+    let is_wide = fn() { graph.untrack(fn() { max_x() > 0.0 }) }
+    let wide = is_wide()
     let widths_now = fn() {
       @behaviors.column_widths(columns, (room.peek() - lead_width).max(0.0))
     }
@@ -419,7 +436,9 @@ fn data_table_setup(
           slot_el(
             "ui:hstack", "table-strip", "h-full shrink-0 min-w-full flex-row items-center",
           )
-          .prop_num("width", center_width)
+          .dyn_attr("ui_prop:width", fn() {
+            (center_width + grown(Center)).to_string()
+          })
           .dyn_attr("ui_prop:translate_x", fn() {
             (-scroll_x.get().min(max_x())).to_string()
           })
@@ -436,7 +455,12 @@ fn data_table_setup(
     ) {
       let grow = if c.grow > 0.0 { " grow-[\{c.grow}]" } else { "" }
       let cls = "\{cls} shrink-0\{grow}"
-      b.class_name(cls).prop_str("class", cls).prop_num("width", c.width)
+      let b = b.class_name(cls).prop_str("class", cls)
+      if c.spec.key == in_hand {
+        b.dyn_attr("ui_prop:width", fn() { resized_to.get().to_string() })
+      } else {
+        b.prop_num("width", c.width)
+      }
     }
     let check_box = fn(
       on : Bool,
@@ -1032,21 +1056,36 @@ fn data_table_setup(
               resize_from.val = widths[at]
             }
             change(fn(s) { s.hold_widths(columns, widths, key) })
+            ignore(resized_to.set(resize_from.val))
+            ignore(resizing.set(key))
             None
           })
           .on_ex("pan_move", fn(ev) {
             ev.stop_propagation()
-            if event_numbers(ev.value()) is [_, _, _, _, dx, ..] {
+            if resizing.peek() == key &&
+              event_numbers(ev.value()) is [_, _, _, _, dx, ..] {
               let by = if c.pin == Right { -dx } else { dx }
               let width = (resize_from.val + by)
                 .max(c.spec.min_width)
                 .min(c.spec.max_width)
-              change(fn(s) { s.set_width(key, Some(width)) })
+              ignore(resized_to.set(width))
+              if is_wide() != wide {
+                ignore(turned_wide.update(fn(n) { n + 1 }))
+              }
             }
             None
           })
           .on_ex("pan_end", fn(ev) {
             ev.stop_propagation()
+            if resizing.peek() == key {
+              change(fn(s) { s.set_width(key, Some(resized_to.peek())) })
+              ignore(resizing.set(""))
+            }
+            None
+          })
+          .on_ex("pan_cancel", fn(ev) {
+            ev.stop_propagation()
+            ignore(resizing.set(""))
             None
           })
           .children([
@@ -1690,19 +1729,30 @@ fn data_table_setup(
     }
     // ------------------------------------------------------------- scrollbar
     if wide {
-      let track = center_room()
-      let thumb = (track * track / center_width).max(32.0).min(track)
-      let per = if track > thumb { max_x() / (track - thumb) } else { 0.0 }
+      let thumb = fn() {
+        let track = center_room()
+        (track * track / (center_width + grown(Center))).max(32.0).min(track)
+      }
+      let per = fn() {
+        let free = center_room() - thumb()
+        if free > 0.0 {
+          max_x() / free
+        } else {
+          0.0
+        }
+      }
       body.push(
         comp_row(
           key="scrollbar",
           class="w-full h-2.5 shrink-0 items-center bg-panel border-t border-border",
           children=[
-            comp_box(
-              class="shrink-0",
-              width=Some(sum(left) + lead_width),
-              height=Some(1.0),
-            ),
+            @Ui.ViewBuilder::make("ui:vstack")
+            .prop_str("class", "shrink-0")
+            .prop_num("height", 1.0)
+            .dyn_attr("ui_prop:width", fn() {
+              (sum(left) + lead_width + grown(Left)).to_string()
+            })
+            .to_node(),
             slot_el(
               "ui:row_button",
               "table-scrollbar",
@@ -1711,7 +1761,7 @@ fn data_table_setup(
               testid?=tag("scrollbar"),
             )
             .attr("tabindex", "-1")
-            .prop_num("width", thumb)
+            .dyn_attr("ui_prop:width", fn() { thumb().to_string() })
             .prop_bool("pan_enabled", true)
             .prop_num("pan_threshold", 0.0)
             .prop_str("pan_axis", "horizontal")
@@ -1723,13 +1773,14 @@ fn data_table_setup(
               if event_numbers(ev.value()) is [_, _, _, _, dx, ..] {
                 ignore(
                   scroll_x.set(
-                    (thumb_from.val + dx * per).max(0.0).min(max_x()),
+                    (thumb_from.val + dx * per()).max(0.0).min(max_x()),
                   ),
                 )
               }
               None
             })
             .dyn_attr("ui_prop:translate_x", fn() {
+              let per = per()
               if per > 0.0 {
                 (scroll_x.get().min(max_x()) / per).to_string()
               } else {

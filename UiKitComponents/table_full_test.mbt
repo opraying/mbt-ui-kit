@@ -143,7 +143,15 @@ async test "data_table: sort by two columns, column menu, moving and resizing" {
   root.settle()
   fire("resize-team", "pan_start", "0,0,0,0,0,0")
   fire("resize-team", "pan_move", "0,0,0,0,31,0")
+  // On the way the cells follow; the state learns of it at the end.
+  assert_eq(state.peek().widths.get("team"), Some(209.0))
+  assert_eq(root.html().split("ui_prop:width=\"240\"").count(), 14)
   fire("resize-team", "pan_end", "0,0,0,0,31,0")
+  assert_eq(state.peek().widths.get("team"), Some(240.0))
+  // Given up, it is as wide as before.
+  fire("resize-team", "pan_start", "0,0,0,0,0,0")
+  fire("resize-team", "pan_move", "0,0,0,0,90,0")
+  fire("resize-team", "pan_cancel", "0,0,0,0,90,0")
   assert_eq(state.peek().widths.get("team"), Some(240.0))
   // Team is dropped on Pay; the click that sorts is not part of it.
   fire("col-team", "pan_start", "0,0,0,0,0,0")
