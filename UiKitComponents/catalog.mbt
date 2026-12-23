@@ -1088,13 +1088,15 @@ fn render_avatar_group(c : BagCtx) -> KitNode {
     pairs.length()
   }
   let overflow = pairs.length() - limit
+  // Not so far that the next one lies over the letters.
+  let overlap = "-ml-[\{(sz * 3 / 16).max(4)}px]"
   let nodes : Array[KitNode] = []
   let fallback_tones = ["indigo", "teal", "orange", "purple", "blue"]
   for i in 0..<limit {
     let color_or_label = pairs[i].1
     let mut extra = "w-[\{sz}px] h-[\{sz}px] border-2 border-canvas"
     if i > 0 {
-      extra = extra + " -ml-2"
+      extra = extra + " " + overlap
     }
     let tone = if color_or_label.has_prefix("#") {
       extra = extra + " bg-[\{color_or_label}] \{ink_on_hex(color_or_label)}"
@@ -1110,7 +1112,7 @@ fn render_avatar_group(c : BagCtx) -> KitNode {
     let ov_cls = @skin.part_class(
       c.design,
       "avatargroup.overflow",
-      extra="w-[\{sz}px] h-[\{sz}px]",
+      extra="w-[\{sz}px] h-[\{sz}px] " + overlap,
     )
     nodes.push(
       @Ui.ViewBuilder::make("ui:vstack")

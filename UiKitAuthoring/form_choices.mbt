@@ -383,6 +383,7 @@ fn radio_group_setup(
     }
     let root_cls = @skin.part_class(design, "radio.root", extra=dir_extra)
     let opt_cls = @skin.part_class(design, "radio.option")
+    let tall_cls = @skin.part_class(design, "radio.option", extra="items-start")
     let ctrl_cls = @skin.part_class(design, "radio.control")
     let dot_cls = @skin.part_class(design, "radio.dot")
     let lbl_cls = @skin.part_class(design, "label.regular.label.sm")
@@ -399,13 +400,14 @@ fn radio_group_setup(
       } else {
         Some("\{eff_id}-\{opt_id}")
       }
+      let cls = if opt.detail.is_empty() { opt_cls } else { tall_cls }
       let mut row = slot_el(
         "ui:row_button",
         "radio-option",
         if off {
-          opt_cls + " opacity-50"
+          cls + " opacity-50"
         } else {
-          opt_cls
+          cls
         },
         role="radio",
         state~,
@@ -443,7 +445,13 @@ fn radio_group_setup(
           text_el(opt.detail, class="text-xs text-muted-foreground"),
         ])
       }
-      rows.push(row.children([ctrl, text]))
+      // Beside the first line, however many follow.
+      let mark = if opt.detail.is_empty() {
+        ctrl
+      } else {
+        comp_row(class="h-5 shrink-0 items-center", children=[ctrl])
+      }
+      rows.push(row.children([mark, text]))
     }
     slot_el("ui:vstack", "radio-root", root_cls, role="radiogroup", testid?=tid).children(
       rows,
